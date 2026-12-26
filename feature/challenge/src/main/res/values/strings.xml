@@ -55,6 +55,7 @@
     <string name="examples_passed">All %1$d examples passed</string>
     <string name="ready_submit">Ready? Submit runs hidden tests too and gives you stars.</string>
     <string name="hidden_tests">Hidden tests</string>
+    <string name="extension_tests">New code tests</string>
     <string name="random_tests">Random tests</string>
     <string name="passed_of">%1$d of %2$d passed</string>
     <string name="failed_case">Failed case: %1$s</string>

@@ -42,6 +42,20 @@ data class TestCase(
     val script: String? = null,
 )
 
+/**
+ * A hidden test that adds code the player has never seen, such as a new subclass or a fake dependency.
+ * Passing it means the player's code takes new behaviour without being changed.
+ *
+ * @property inject Hax source compiled together with the player's program
+ * @property script Hax code that uses both
+ */
+@Serializable
+data class ExtensionTest(
+    val inject: String,
+    val script: String,
+    val category: Localized? = null,
+)
+
 /** A design rule the code must follow; [message] is the key of its text in core/i18n. */
 @Serializable
 data class Rule(val rule: String, val message: String)
@@ -91,6 +105,8 @@ data class Challenge(
     val limits: Limits = Limits(),
     val visibleTests: List<TestCase> = emptyList(),
     val hiddenTests: List<TestCase> = emptyList(),
+    /** api tests only: run on "Submit". */
+    val extensionTests: List<ExtensionTest> = emptyList(),
     val generator: Generator? = null,
     val referenceSolution: String? = null,
     val rules: List<Rule> = emptyList(),

@@ -1,0 +1,37 @@
+interface Shape
+  func area(): number
+end
+
+class Circle implements Shape
+  private radius: number
+
+  init(radius: number)
+    self.radius = radius
+  end
+
+  func area(): number
+    return 3.14159 * self.radius ** 2
+  end
+end
+
+class Rect implements Shape
+  private width: number
+  private height: number
+
+  init(width: number, height: number)
+    self.width = width
+    self.height = height
+  end
+
+  func area(): number
+    return self.width * self.height
+  end
+end
+
+func totalArea(shapes: list<Shape>): number
+  let total = 0
+  for shape in shapes do
+    total += shape.area()
+  end
+  return total
+end

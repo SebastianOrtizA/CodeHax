@@ -76,11 +76,11 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["name", "inject", "script"],
+        "required": ["inject", "script", "category"],
         "properties": {
-          "name": { "type": "string" },
           "inject": { "type": "string", "description": "Hax source added to the player's program before the script runs." },
-          "script": { "type": "string" }
+          "script": { "type": "string" },
+          "category": { "$ref": "#/$defs/i18n" }
         }
       }
     },

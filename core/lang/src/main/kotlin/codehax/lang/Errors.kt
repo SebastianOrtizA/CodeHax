@@ -36,6 +36,9 @@ enum class ErrorCode {
     E_UNDEFINED_VAR,
     E_ASSIGN_UNDECLARED,
     E_ALREADY_DECLARED,
+
+    /** The challenge's tests declare or rely on the name, so the player cannot. */
+    E_NAME_RESERVED,
     E_BREAK_OUTSIDE_LOOP,
     E_CONTINUE_OUTSIDE_LOOP,
     E_RETURN_OUTSIDE_FUNCTION,

@@ -54,6 +54,7 @@ internal object Spanish {
                 "`{name}` todavía no existe. ¿Quisiste decir `{suggestion}`? (Usa `let` para crear una variable nueva.)",
             "E_ASSIGN_UNDECLARED.plain" to "`{name}` todavía no existe. Usa `let {name} = ...` para crearla.",
             "E_ALREADY_DECLARED" to "`{name}` ya existe aquí. Usa `{name} = ...` para cambiarla.",
+            "E_NAME_RESERVED" to "Las pruebas de este reto usan el nombre `{name}`. Elige otro nombre para el tuyo.",
             "E_BREAK_OUTSIDE_LOOP" to "`break` solo funciona dentro de un bucle.",
             "E_CONTINUE_OUTSIDE_LOOP" to "`continue` solo funciona dentro de un bucle.",
             "E_RETURN_OUTSIDE_FUNCTION" to "`return` solo funciona dentro de una función.",

@@ -84,7 +84,7 @@ class ApiJudgeTest {
     @Test
     fun thePlayerCannotReplaceExpect() {
         val verdict = judge.submit(code("$good\nfunc expect(x) return x end"))
-        assertEquals(ErrorCode.E_ALREADY_DECLARED, verdict.compileErrors.single().code)
+        assertEquals(ErrorCode.E_NAME_RESERVED, verdict.compileErrors.single().code)
         assertTrue(verdict.cases.isEmpty())
     }
 

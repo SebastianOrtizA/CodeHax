@@ -191,6 +191,7 @@ internal fun TestsPane(
         var shown = visible.size
         for ((kind, title) in listOf(
             TestKind.HIDDEN to R.string.hidden_tests,
+            TestKind.EXTENSION to R.string.extension_tests,
             TestKind.GENERATED to R.string.random_tests,
         )) {
             val group = cases.filter { it.kind == kind }

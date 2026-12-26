@@ -1,0 +1,46 @@
+{
+  "id": "act3_ocp_shape_relay",
+  "act": 3,
+  "chapter": "open_closed",
+  "order": 1,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "Shape Relay", "es": "El repetidor de figuras" },
+  "description": {
+    "en": "The relay collects light with panels of many shapes. Define an interface `Shape` that asks only for `area(): number`. Create `Circle(radius)` and `Rect(width, height)` that implement it (use 3.14159 for pi). Write `totalArea(shapes)`, which returns the sum of the areas. New shapes will arrive later: `totalArea` must work with them without any change.",
+    "es": "El repetidor capta luz con paneles de muchas formas. Define una interfaz `Shape` que pida solo `area(): number`. Crea `Circle(radius)` y `Rect(width, height)` que la implementen (usa 3.14159 como pi). Escribe `totalArea(shapes)`, que devuelve la suma de las áreas. Más adelante llegarán formas nuevas: `totalArea` debe funcionar con ellas sin ningún cambio."
+  },
+  "story": { "en": "New panels keep arriving. The relay must welcome them all.", "es": "Siguen llegando paneles nuevos. El repetidor debe aceptarlos todos." },
+  "topics": ["interfaces", "polymorphism", "open_closed"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(Circle(2).area()).toBeNear(12.56636)\nexpect(Rect(2, 3).area()).toBe(6)" },
+    { "script": "expect(totalArea([Circle(1), Rect(2, 3)])).toBeNear(9.14159)" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(totalArea([])).toBe(0)", "category": { "en": "no shapes", "es": "ninguna figura" } },
+    { "script": "expect(totalArea([Rect(1, 2), Rect(3, 4), Rect(5, 6)])).toBe(44)", "category": { "en": "many shapes", "es": "muchas figuras" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class Triangle implements Shape\n  private base: number\n  private height: number\n  init(base: number, height: number)\n    self.base = base\n    self.height = height\n  end\n  func area(): number\n    return self.base * self.height / 2\n  end\nend",
+      "script": "expect(totalArea([Triangle(4, 3), Rect(2, 2)])).toBeNear(10)",
+      "category": { "en": "a shape you have not seen", "es": "una figura que no has visto" }
+    },
+    {
+      "inject": "class Ring implements Shape\n  private outer: number\n  private inner: number\n  init(outer: number, inner: number)\n    self.outer = outer\n    self.inner = inner\n  end\n  func area(): number\n    return 3.14159 * (self.outer ** 2 - self.inner ** 2)\n  end\nend",
+      "script": "expect(totalArea([Ring(2, 1), Circle(1)])).toBeNear(12.56636)",
+      "category": { "en": "another new shape", "es": "otra figura nueva" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noTypeSwitch", "message": "rule.noTypeSwitch" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "`totalArea` does not need to know which shape it has. Who knows how to work out an area?", "es": "`totalArea` no necesita saber qué figura tiene. ¿Quién sabe calcular un área?" },
+    { "en": "Each class works out its own area. `totalArea` only calls `area()` and adds up.", "es": "Cada clase calcula su propia área. `totalArea` solo llama a `area()` y suma." },
+    { "en": "func totalArea(shapes: list<Shape>): number\n  let total = 0\n  for shape in shapes do\n    ...\n  end\n  return total\nend", "es": "func totalArea(shapes: list<Shape>): number\n  let total = 0\n  for shape in shapes do\n    ...\n  end\n  return total\nend" }
+  ]
+}

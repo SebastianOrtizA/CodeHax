@@ -76,7 +76,9 @@ internal fun validate(loaded: LoadedChallenge): List<String> {
         require(challenge.signature != null, "a signature is missing")
     } else {
         // A script without an expectation would pass whatever the player's code does.
-        val scripts = (challenge.visibleTests + challenge.hiddenTests).map { it.script.orEmpty() }
+        val scripts =
+            (challenge.visibleTests + challenge.hiddenTests).map { it.script.orEmpty() } +
+                challenge.extensionTests.map { it.script }
         require(scripts.all { "expect(" in it }, "every api test needs a script that uses `expect`")
     }
     require(loaded.starter.isNotEmpty(), "starter files are missing")
@@ -86,6 +88,11 @@ internal fun validate(loaded: LoadedChallenge): List<String> {
         challenge.hiddenTests.all { test -> test.category?.let(::complete) == true },
         "every hidden test needs a category in en and es",
     )
+    require(
+        challenge.extensionTests.all { test -> test.category?.let(::complete) == true },
+        "every extension test needs a category in en and es",
+    )
+    require(challenge.type == "api" || challenge.extensionTests.isEmpty(), "only api tests can have extension tests")
     require(challenge.visibleTests.isNotEmpty(), "there are no visible tests")
     require(challenge.hiddenTests.isNotEmpty(), "there are no hidden tests")
     if (problems.isNotEmpty()) return problems

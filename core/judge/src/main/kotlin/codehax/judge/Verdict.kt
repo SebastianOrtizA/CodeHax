@@ -4,7 +4,7 @@ import codehax.content.Localized
 import codehax.lang.ErrorCode
 import codehax.lang.HaxError
 
-enum class TestKind { VISIBLE, HIDDEN, GENERATED }
+enum class TestKind { VISIBLE, HIDDEN, EXTENSION, GENERATED }
 
 /** What the player may see about a visible test. Hidden and generated tests never have one. */
 data class Details(

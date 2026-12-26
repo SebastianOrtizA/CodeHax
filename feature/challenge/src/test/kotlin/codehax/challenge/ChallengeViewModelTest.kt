@@ -21,6 +21,8 @@ import java.io.File
 internal val sumTo = ChallengeLoader.load(File("../../content/challenges/act1_basics/sum_to"))
 internal val battery = ChallengeLoader.load(File("../../content/challenges/act2_objects/battery_cell"))
 
+internal val relay = ChallengeLoader.load(File("../../content/challenges/act3_solid/ocp_shape_relay"))
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChallengeViewModelTest {
     @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())

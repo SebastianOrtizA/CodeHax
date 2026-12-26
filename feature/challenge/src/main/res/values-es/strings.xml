@@ -55,6 +55,7 @@
     <string name="examples_passed">Los %1$d ejemplos pasaron</string>
     <string name="ready_submit">¿Listo? Entregar también ejecuta las pruebas ocultas y te da estrellas.</string>
     <string name="hidden_tests">Pruebas ocultas</string>
+    <string name="extension_tests">Pruebas con código nuevo</string>
     <string name="random_tests">Pruebas al azar</string>
     <string name="passed_of">%1$d de %2$d superadas</string>
     <string name="failed_case">Caso fallido: %1$s</string>

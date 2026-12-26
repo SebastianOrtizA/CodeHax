@@ -11,11 +11,15 @@ object RuleMessages {
         mapOf(
             "rule.noPublicFields" to "Every field must be `private`.",
             "rule.noPublicFields.broken" to "The field `{field}` of `{class}` is public.",
+            "rule.noTypeSwitch" to "Do not ask a value what `type` it is.",
+            "rule.noTypeSwitch.broken" to "Line {line} calls `type`.",
         )
     private val spanish =
         mapOf(
             "rule.noPublicFields" to "Todos los campos deben ser `private`.",
             "rule.noPublicFields.broken" to "El campo `{field}` de `{class}` es público.",
+            "rule.noTypeSwitch" to "No preguntes a un valor su tipo con `type`.",
+            "rule.noTypeSwitch.broken" to "La línea {line} llama a `type`.",
         )
 
     /** Whether [key] has both of its texts in both languages. */

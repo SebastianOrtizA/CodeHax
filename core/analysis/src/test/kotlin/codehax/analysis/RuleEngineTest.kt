@@ -21,6 +21,25 @@ class RuleEngineTest {
     }
 
     @Test
+    fun askingForATypeIsFoundAnywhere() {
+        val source =
+            """
+            class A
+              func f(x)
+                for y in [x] do
+                  if type(y) == "A" then
+                    return 1
+                  end
+                end
+                return fn(z) -> type(z)
+              end
+            end
+            """.trimIndent()
+        val violations = RuleEngine.check(Hax.compile(source).program, "noTypeSwitch")
+        assertEquals(listOf("4", "8"), violations.map { it.args["line"] })
+    }
+
+    @Test
     fun anUnknownRuleIsAMistakeInTheChallenge() {
         assertFailsWith<IllegalArgumentException> { RuleEngine.check(Hax.compile("").program, "nope") }
     }

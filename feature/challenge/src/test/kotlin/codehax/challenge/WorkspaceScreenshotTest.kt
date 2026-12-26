@@ -70,6 +70,24 @@ class WorkspaceScreenshotTest {
         )
     }
 
+    /** Passes the examples, but only counts the shapes it knows by name. */
+    private val closedToNewShapes: ChallengeUiState
+        get() {
+            val code =
+                relay.reference.single().source.replace(
+                    "total += shape.area()",
+                    "if type(shape) == \"Circle\" or type(shape) == \"Rect\" then\n" +
+                        "      total += shape.area()\n    end",
+                )
+            return ChallengeUiState(
+                challenge = relay.challenge,
+                code = TextFieldValue(code),
+                tab = Tab.TESTS,
+                verdict = Judge.of(relay.challenge).submit(listOf(SourceFile("main.hax", code)), seed = 1),
+                submitted = true,
+            )
+        }
+
     private val hardcoded = "func sum_to(n)\n  if n == 3 then\n    return 6\n  end\n  return 55\nend"
     private val slow =
         "func sum_to(n)\n  let total = 0\n  for i from 1 to n do\n    total += i\n" +
@@ -93,6 +111,8 @@ class WorkspaceScreenshotTest {
     @Test fun starsSlowSpanish() = capture("stars_slow_es", submitted(slow, open = true), ThemeId.RELAY, spanish = true)
 
     @Test fun starsLargeText() = capture("stars_large_text", submitted(hints = 1, open = true), fontScale = 2f)
+
+    @Test fun extensionFailed() = capture("extension_failed", closedToNewShapes)
 
     @Test fun apiProblem() = capture("api_problem", classState(good, Tab.PROBLEM).copy(verdict = null))
 
