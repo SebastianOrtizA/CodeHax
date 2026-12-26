@@ -1,0 +1,9 @@
+class Battery
+  private charge_level: number
+
+  init(capacity: number)
+    self.charge_level = 0
+  end
+
+  # Add charge, level and use here.
+end

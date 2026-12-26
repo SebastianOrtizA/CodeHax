@@ -2,6 +2,7 @@ package codehax.content
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 
 /** A text in the two languages the game ships with. */
 @Serializable
@@ -33,8 +34,11 @@ data class Limits(val steps: Long? = null, val timeoutMs: Long? = null)
 @Serializable
 data class TestCase(
     val args: List<JsonElement> = emptyList(),
-    val expected: JsonElement,
+    /** io tests only. */
+    val expected: JsonElement = JsonNull,
     val category: String? = null,
+    /** api tests only: Hax code that uses the player's classes and functions. */
+    val script: String? = null,
 )
 
 /** How to make up one argument of a generated test. */
@@ -58,7 +62,7 @@ data class StarTargets(val efficiency: Efficiency? = null)
 
 /**
  * A challenge as written in `challenge.json` (see content/challenge-schema.json). Only the fields
- * of input/output challenges are read so far.
+ * of io and api challenges are read so far.
  */
 @Serializable
 data class Challenge(

@@ -139,7 +139,7 @@
     },
     "test": {
       "type": "object",
-      "required": ["expected"],
+      "anyOf": [{ "required": ["expected"] }, { "required": ["script"] }],
       "properties": {
         "args": { "type": "array" },
         "expected": {},

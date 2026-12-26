@@ -1,0 +1,25 @@
+class Battery
+  private capacity: number
+  private charge_level: number
+
+  init(capacity: number)
+    self.capacity = capacity
+    self.charge_level = 0
+  end
+
+  func charge(amount: number)
+    self.charge_level = min(self.charge_level + amount, self.capacity)
+  end
+
+  func level(): number
+    return self.charge_level
+  end
+
+  func use(amount: number): bool
+    if amount > self.charge_level then
+      return false
+    end
+    self.charge_level = self.charge_level - amount
+    return true
+  end
+end

@@ -1,0 +1,32 @@
+{
+  "id": "act2_battery_cell",
+  "act": 2,
+  "chapter": "encapsulation",
+  "order": 1,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "The battery cell", "es": "La celda de batería" },
+  "description": {
+    "en": "Build a `Battery` class. `Battery(capacity)` starts empty. `charge(amount)` adds energy but never goes over the capacity. `level()` returns the energy stored. `use(amount)` spends energy and returns `true`; if there is not enough, it spends nothing and returns `false`. Keep the fields private.",
+    "es": "Crea una clase `Battery`. `Battery(capacity)` empieza vacía. `charge(amount)` añade energía sin pasar nunca de la capacidad. `level()` devuelve la energía guardada. `use(amount)` gasta energía y devuelve `true`; si no alcanza, no gasta nada y devuelve `false`. Mantén privados los campos."
+  },
+  "topics": ["classes", "encapsulation", "invariants"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let b = Battery(100)\nb.charge(30)\nexpect(b.level()).toBe(30)" },
+    { "script": "let b = Battery(100)\nb.charge(30)\nexpect(b.use(10)).toBe(true)\nexpect(b.level()).toBe(20)" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(Battery(50).level()).toBe(0)", "category": "starts empty" },
+    { "script": "let b = Battery(50)\nb.charge(40)\nb.charge(40)\nexpect(b.level()).toBe(50)", "category": "full" },
+    { "script": "let b = Battery(50)\nb.charge(5)\nexpect(b.use(6)).toBe(false)\nexpect(b.level()).toBe(5)", "category": "not enough" },
+    { "script": "let b = Battery(50)\nb.charge(5)\nexpect(b.use(5)).toBe(true)\nexpect(b.level()).toBe(0)", "category": "all of it" },
+    { "script": "let a = Battery(10)\nlet b = Battery(20)\na.charge(3)\nb.charge(15)\nexpect(a.level()).toBe(3)\nexpect(b.level()).toBe(15)", "category": "two batteries" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "The object must remember both its capacity and its energy.", "es": "El objeto debe recordar su capacidad y su energía." },
+    { "en": "Store the capacity in `init`. `min` helps you stop at the top.", "es": "Guarda la capacidad en `init`. `min` te ayuda a no pasarte." },
+    { "en": "func charge(amount: number)\n  self.charge_level = min(..., ...)\nend", "es": "func charge(amount: number)\n  self.charge_level = min(..., ...)\nend" }
+  ]
+}

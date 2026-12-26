@@ -2,8 +2,6 @@ package codehax.judge
 
 import codehax.content.Challenge
 import codehax.content.TestCase
-import codehax.lang.CompileOptions
-import codehax.lang.ErrorCode
 import codehax.lang.Hax
 import codehax.lang.Program
 import codehax.lang.RunLimits
@@ -18,35 +16,10 @@ import kotlin.random.Random
  * @param reference the reference solution, which works out the expected values of generated tests
  */
 class IoJudge(
-    private val challenge: Challenge,
+    challenge: Challenge,
     private val reference: List<SourceFile> = emptyList(),
-) {
+) : Judge(challenge) {
     private val signature = requireNotNull(challenge.signature) { "an io challenge needs a signature" }
-
-    /** "Run": the visible tests only. */
-    fun run(player: List<SourceFile>): Verdict = judge(player, submit = false, seed = 0)
-
-    /** "Submit": visible, hidden and freshly generated tests. */
-    fun submit(
-        player: List<SourceFile>,
-        seed: Long = Random.nextLong(),
-    ): Verdict = judge(player, submit = true, seed = seed)
-
-    /** The stars a submission earns. */
-    fun stars(
-        verdict: Verdict,
-        hintsUsed: Int,
-    ): Stars {
-        val solved = verdict.passed && verdict.cases.any { it.kind != TestKind.VISIBLE }
-        // Generated inputs differ from submit to submit, so they do not count towards efficiency.
-        val steps = verdict.cases.filter { it.kind != TestKind.GENERATED }.maxOfOrNull { it.steps } ?: 0
-        val target = challenge.stars.efficiency?.maxSteps
-        return Stars(
-            solved = solved,
-            efficient = solved && (target == null || steps <= target),
-            unaided = solved && hintsUsed == 0,
-        )
-    }
 
     private class Case(
         val kind: TestKind,
@@ -56,43 +29,21 @@ class IoJudge(
         val category: String? = null,
     )
 
-    private fun judge(
+    override fun tests(
         player: List<SourceFile>,
+        program: Program,
         submit: Boolean,
         seed: Long,
-    ): Verdict {
-        val options = CompileOptions(challenge.bannedBuiltins.toSet())
-        val compiled = Hax.compile(player, options)
-        if (!compiled.ok) return Verdict(emptyList(), compiled.errors)
-
+    ): List<Test> {
         val cases = fixed(TestKind.VISIBLE, challenge.visibleTests).toMutableList()
         if (submit) {
             cases += fixed(TestKind.HIDDEN, challenge.hiddenTests)
             cases += generated(seed)
         }
         val limits = limits(player.size)
-        var timedOut = false
-        return Verdict(
-            cases.map { case ->
-                // One timeout is enough: running the rest could keep the player waiting for minutes.
-                val result =
-                    if (timedOut) {
-                        CaseResult(case.kind, case.number, false, 0, case.category, ErrorCode.E_TIMEOUT)
-                    } else {
-                        runCase(compiled.program, case, limits)
-                    }
-                timedOut = timedOut || result.errorCode == ErrorCode.E_TIMEOUT
-                result
-            },
-        )
-    }
-
-    private fun limits(files: Int): RunLimits {
-        val base = RunLimits.forFiles(files)
-        return base.copy(
-            maxSteps = challenge.limits.steps ?: base.maxSteps,
-            timeoutMs = challenge.limits.timeoutMs ?: base.timeoutMs,
-        )
+        return cases.map { case ->
+            Test(case.kind, case.number, case.category) { runCase(program, case, limits) }
+        }
     }
 
     private fun fixed(

@@ -3,7 +3,7 @@ package codehax.tools
 import codehax.content.ChallengeLoader
 import codehax.content.LoadedChallenge
 import codehax.content.Localized
-import codehax.judge.IoJudge
+import codehax.judge.Judge
 import java.io.File
 import kotlin.system.exitProcess
 
@@ -11,8 +11,8 @@ import kotlin.system.exitProcess
 private val SEEDS = 1L..5L
 
 /**
- * Checks every challenge under a content folder. Only input/output challenges can be judged so
- * far, so other types are reported as problems. Encryption into content.bin comes later.
+ * Checks every challenge under a content folder. Only io and api challenges can be judged so far,
+ * so other types are reported as problems. Encryption into content.bin comes later.
  */
 fun main(args: Array<String>) {
     val command = args.firstOrNull()
@@ -53,7 +53,11 @@ fun main(args: Array<String>) {
 /** Everything wrong with one challenge; empty when it is good. */
 internal fun validate(loaded: LoadedChallenge): List<String> {
     val challenge = loaded.challenge
-    if (challenge.type != "io") return listOf("challenges of type `${challenge.type}` cannot be checked yet")
+    if (challenge.type !in
+        setOf("io", "api")
+    ) {
+        return listOf("challenges of type `${challenge.type}` cannot be checked yet")
+    }
     val problems = mutableListOf<String>()
 
     fun require(
@@ -67,14 +71,20 @@ internal fun validate(loaded: LoadedChallenge): List<String> {
 
     require(complete(challenge.title) && complete(challenge.description), "title and description need en and es")
     require(challenge.hints.size == 3 && challenge.hints.all(::complete), "there must be 3 hints, each in en and es")
-    require(challenge.signature != null, "a signature is missing")
+    if (challenge.type == "io") {
+        require(challenge.signature != null, "a signature is missing")
+    } else {
+        // A script without an expectation would pass whatever the player's code does.
+        val scripts = (challenge.visibleTests + challenge.hiddenTests).map { it.script.orEmpty() }
+        require(scripts.all { "expect(" in it }, "every api test needs a script that uses `expect`")
+    }
     require(loaded.starter.isNotEmpty(), "starter files are missing")
     require(loaded.reference.isNotEmpty(), "a reference solution is missing")
     require(challenge.visibleTests.isNotEmpty(), "there are no visible tests")
     require(challenge.hiddenTests.isNotEmpty(), "there are no hidden tests")
     if (problems.isNotEmpty()) return problems
 
-    val judge = IoJudge(challenge, loaded.reference)
+    val judge = Judge.of(challenge, loaded.reference)
     for (seed in SEEDS) {
         val verdict = judge.submit(loaded.reference, seed)
         require(verdict.compileErrors.isEmpty(), "the reference solution does not compile: ${verdict.compileErrors}")
