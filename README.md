@@ -16,11 +16,12 @@ core/i18n       en/es messages for errors and rules (pure Kotlin/JVM)
 tools/content-compiler   validates and packs challenges
 tools/hax-cli   `hax run file.hax` command-line runner
 content/        challenge sources (JSON + .hax)
-app             Android app: opens one challenge
+app             Android app: the Relay Map, then the challenge picked on it
 core/designsystem   themes, fonts and colours generated from design/tokens/tokens.json
 core/data       saved drafts, stars, hints and misses (Room)
 core/editor     the code editor
 feature/challenge   the challenge workspace screen
+feature/map         the Relay Map and its unlock animations
 ```
 
 ## Build (JVM modules)
@@ -45,7 +46,6 @@ Errors are printed with a position and a caret, in English or Spanish (`--lang e
 Needs the Android SDK; put its path in `local.properties` (`sdk.dir=...`).
 ```
 ./gradlew :app:assembleDebug
-./gradlew :app:installDebug -Pchallenge=act2_objects/battery_cell   # open another challenge
 ./gradlew verifyRoborazziDebug     # compare screens with the saved screenshots
 ./gradlew recordRoborazziDebug     # save new screenshots after a deliberate change
 ```

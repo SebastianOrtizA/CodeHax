@@ -1,0 +1,74 @@
+package codehax.content
+
+import io.kotest.matchers.booleans.shouldBeTrue
+import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.shouldBe
+import java.io.File
+import kotlin.test.Test
+
+class RelayMapTest {
+    private val challenges =
+        File("../../content/challenges")
+            .walkTopDown()
+            .filter { it.name == ChallengeLoader.FILE_NAME }
+            .map { ChallengeLoader.parse(it.readText()) }
+            .toList()
+
+    private fun map(vararg solved: String) = RelayMap.of(challenges, solved.associateWith { 3 })
+
+    private val inOrder =
+        listOf(
+            "act1_sum_to",
+            "act1_count_vowels",
+            "act2_battery_cell",
+            "act3_refactor_relay_report",
+            "act3_tdd_leap_year",
+            "act3_ocp_shape_relay",
+            "act3_review_shape_smell",
+            "act3_lsp_square_trap",
+        )
+
+    private fun first(count: Int) = map(*inOrder.take(count).toTypedArray())
+
+    @Test
+    fun `every challenge is on the map, in curriculum order`() {
+        map().nodes.map { it.id } shouldContainExactly inOrder
+        challenges.all { it.chapter in Curriculum.chapters }.shouldBeTrue()
+    }
+
+    @Test
+    fun `a new player can only play the first chapter`() {
+        map().nodes.filter { it.open }.map { it.id } shouldContainExactly listOf("act1_sum_to")
+        map().blocker()?.second?.id shouldBe "strings"
+    }
+
+    @Test
+    fun `a chapter of two needs both solved to open the next`() {
+        // 70% of 2 rounds up to 2.
+        first(5).blocker()?.first?.id shouldBe "open_closed"
+        first(6).blocker()?.first?.missing shouldBe 1
+        first(7).blocker() shouldBe null
+    }
+
+    @Test
+    fun `a challenge solved out of order stays playable`() {
+        val node = map("act3_lsp_square_trap").node("act3_lsp_square_trap")
+        node?.open shouldBe true
+    }
+
+    @Test
+    fun `finishing an act is reported once the next one opens`() {
+        first(2).changesSince(first(1)) shouldBe
+            MapChanges(solved = listOf("act1_count_vowels"), unlocked = listOf("act2_battery_cell"), clearedAct = 1)
+        first(4).changesSince(first(3)).clearedAct shouldBe null
+        first(3).changesSince(first(3)) shouldBe MapChanges()
+    }
+
+    @Test
+    fun `solving the last challenge restores the relay`() {
+        val changes = first(8).changesSince(first(7))
+        changes.restored shouldBe true
+        changes.clearedAct shouldBe null
+        first(8).next shouldBe null
+    }
+}

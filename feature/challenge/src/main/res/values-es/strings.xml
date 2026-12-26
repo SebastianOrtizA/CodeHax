@@ -1,10 +1,5 @@
 <resources>
     <string name="back">Atrás</string>
-    <string name="theme_settings">Ajustes de tema</string>
-    <string name="theme">Tema</string>
-    <string name="theme_terminal">Terminal hacker</string>
-    <string name="theme_relay">Relé cubierto de musgo</string>
-    <string name="theme_studio">Estudio limpio</string>
     <string name="tab_problem">Reto</string>
     <string name="tab_code">Código</string>
     <string name="tab_tests">Pruebas</string>
@@ -46,9 +41,6 @@
     </plurals>
     <string name="tests_passed_but">Las pruebas pasaron, %1$s</string>
     <string name="act">Acto %1$s</string>
-    <string name="chapter_loops">Bucles</string>
-    <string name="chapter_strings">Textos</string>
-    <string name="chapter_encapsulation">Encapsulamiento</string>
     <string name="not_run">Pulsa Ejecutar para probar los ejemplos, o Entregar.</string>
     <string name="submit">Entregar</string>
     <string name="checking_hidden">Revisando las pruebas ocultas…</string>
@@ -78,7 +70,6 @@
     </plurals>
     <string name="see_tests">Ver pruebas</string>
     <string name="improve">Mejorar</string>
-    <string name="chapter_open_closed">Abierto/Cerrado</string>
     <string name="review_name_problem">Nombrar el problema</string>
     <string name="review_which">¿Qué tienen de malo esas líneas?</string>
     <string name="review_pick_one">Elige una.</string>
@@ -122,9 +113,6 @@
     <string name="principle_dry_name">DRY</string>
     <string name="principle_none">No hay nada malo</string>
     <string name="principle_none_name">El código está bien</string>
-    <string name="chapter_testing">Pruebas</string>
-    <string name="chapter_liskov">Sustitución de Liskov</string>
-    <string name="chapter_refactoring">Refactorización</string>
     <string name="how_to_win">Cómo se gana</string>
     <string name="size">Tamaño</string>
     <string name="size_for_star">Tamaño para ★ 2</string>

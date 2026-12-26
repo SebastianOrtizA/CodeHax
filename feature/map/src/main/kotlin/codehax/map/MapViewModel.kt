@@ -1,0 +1,88 @@
+package codehax.map
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import codehax.content.Challenge
+import codehax.content.MapChanges
+import codehax.content.RelayMap
+import codehax.data.ProgressStore
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** A full-screen moment, shown once. */
+sealed interface Moment {
+    data class ActUnlocked(
+        val cleared: Int,
+    ) : Moment
+
+    data object Restored : Moment
+}
+
+data class MapUiState(
+    /** Null until the saved progress has been read. */
+    val map: RelayMap? = null,
+    val failed: Boolean = false,
+    /** What is new since the map was last shown, and still has to be animated. */
+    val changes: MapChanges = MapChanges(),
+    val moment: Moment? = null,
+)
+
+sealed interface MapEvent {
+    /** The map came on screen. */
+    data object Shown : MapEvent
+
+    data object Animated : MapEvent
+
+    data object MomentClosed : MapEvent
+}
+
+class MapViewModel(
+    private val challenges: List<Challenge>,
+    private val store: ProgressStore,
+) : ViewModel() {
+    private val mutableState = MutableStateFlow(MapUiState())
+    val state: StateFlow<MapUiState> = mutableState.asStateFlow()
+
+    fun onEvent(event: MapEvent) {
+        when (event) {
+            MapEvent.Shown -> load()
+            MapEvent.Animated -> mutableState.update { it.copy(changes = MapChanges()) }
+            MapEvent.MomentClosed -> mutableState.update { it.copy(moment = null) }
+        }
+    }
+
+    private fun load() {
+        mutableState.update { it.copy(failed = false) }
+        viewModelScope.launch {
+            val progress =
+                try {
+                    store.loadProgress()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (
+                    @Suppress("TooGenericExceptionCaught") e: Exception,
+                ) {
+                    mutableState.update { it.copy(failed = true) }
+                    return@launch
+                }
+            val map = RelayMap.of(challenges, progress.mapValues { it.value.bestStars })
+            mutableState.update {
+                val before = it.map
+                if (before == null || before == map) return@update it.copy(map = map)
+                val changes = map.changesSince(before)
+                val cleared = changes.clearedAct
+                val moment =
+                    when {
+                        changes.restored -> Moment.Restored
+                        cleared != null -> Moment.ActUnlocked(cleared)
+                        else -> null
+                    }
+                it.copy(map = map, changes = changes, moment = moment)
+            }
+        }
+    }
+}

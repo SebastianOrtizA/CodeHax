@@ -1,0 +1,59 @@
+import org.gradle.api.DefaultTask
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.tasks.InputDirectory
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.TaskAction
+import java.io.File
+
+/**
+ * Puts every challenge into the app's assets, with a list of their folders in `challenges/index.txt`.
+ * A reference solution goes in only when the judge needs it: to work out generated tests, or as the
+ * code a tdd challenge tests, along with its mutants. It is readable there until the content is
+ * encrypted, which has to happen before the app is published.
+ */
+abstract class BundleChallengesTask : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val contentDir: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun bundle() {
+        val target = outputDir.get().asFile.resolve("challenges")
+        // A challenge that has since been removed must not stay.
+        target.deleteRecursively()
+        target.mkdirs()
+        val root = contentDir.get().asFile
+        val folders =
+            root.walkTopDown()
+                .filter { it.name == "challenge.json" }
+                .map { it.parentFile }
+                .sorted()
+                .toList()
+        folders.forEach { copy(it, target.resolve(it.relativeTo(root))) }
+        target.resolve("index.txt").writeText(folders.joinToString("\n") { it.relativeTo(root).invariantSeparatorsPath })
+    }
+
+    private fun copy(
+        source: File,
+        target: File,
+    ) {
+        val json = source.resolve("challenge.json").readText()
+        val tdd = "\"mutants\"" in json
+        val needsReference = tdd || "\"generator\"" in json
+        val mutants = source.list().orEmpty().filter { tdd && it.startsWith("mutant_") }
+        target.mkdirs()
+        listOfNotNull(
+            "challenge.json",
+            // Review challenges have nothing to start from.
+            "starter.hax".takeIf { source.resolve(it).exists() },
+            "solution.hax".takeIf { needsReference },
+        ).plus(mutants).forEach {
+            source.resolve(it).copyTo(target.resolve(it), overwrite = true)
+        }
+    }
+}

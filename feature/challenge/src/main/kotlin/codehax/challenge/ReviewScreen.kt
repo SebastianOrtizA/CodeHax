@@ -57,11 +57,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import codehax.content.Principle
+import codehax.design.BottomPanel
 import codehax.design.CodeFont
 import codehax.design.DurationTokens
 import codehax.design.LocalReducedMotion
 import codehax.design.LocalStyle
 import codehax.design.ThemeId
+import codehax.design.ThemeSheet
 import codehax.design.scanlines
 import codehax.editor.colorCode
 import codehax.judge.ReviewOutcome

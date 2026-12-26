@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import codehax.content.Challenge
 import codehax.design.LocalStyle
+import codehax.design.language
 import codehax.i18n.Messages
 import codehax.judge.CaseResult
 import codehax.judge.TestKind

@@ -1,0 +1,15 @@
+package codehax.design
+
+private val CHAPTER_NAMES =
+    mapOf(
+        "loops" to R.string.chapter_loops,
+        "strings" to R.string.chapter_strings,
+        "encapsulation" to R.string.chapter_encapsulation,
+        "open_closed" to R.string.chapter_open_closed,
+        "testing" to R.string.chapter_testing,
+        "liskov" to R.string.chapter_liskov,
+        "refactoring" to R.string.chapter_refactoring,
+    )
+
+/** The string resource naming a chapter, or null if it has none yet. */
+fun chapterNameResource(chapter: String): Int? = CHAPTER_NAMES[chapter]

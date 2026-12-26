@@ -51,6 +51,7 @@ import codehax.design.CodeFont
 import codehax.design.DurationTokens
 import codehax.design.LocalReducedMotion
 import codehax.design.LocalStyle
+import codehax.design.SprigDrone
 import codehax.design.ThemeId
 import codehax.i18n.Messages
 import codehax.i18n.RuleMessages
@@ -137,23 +138,11 @@ internal fun ProblemPane(challenge: Challenge) {
     }
 }
 
-/** The drone guide of the Relay theme. */
+/** What the drone guide of the Relay theme says. */
 @Composable
 private fun Sprig(says: String) {
-    val colors = LocalStyle.current.colors
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Canvas(Modifier.size(52.dp)) {
-            val unit = size.width / 52
-            for (x in listOf(1f, 31f)) {
-                drawOval(colors.accent.copy(alpha = 0.6f), Offset(x * unit, 10 * unit), Size(20 * unit, 8 * unit))
-            }
-            drawCircle(colors.line, 14 * unit, Offset(26 * unit, 29 * unit))
-            drawCircle(colors.accent, 14 * unit, Offset(26 * unit, 29 * unit), style = Stroke(2 * unit))
-            drawCircle(colors.accent, 7 * unit, Offset(26 * unit, 29 * unit))
-            drawCircle(colors.onAccent, 2 * unit, Offset(28 * unit, 27 * unit))
-            drawLine(colors.accent, Offset(26 * unit, 15 * unit), Offset(26 * unit, 9 * unit), 2 * unit)
-            drawCircle(colors.hint, 3 * unit, Offset(26 * unit, 8 * unit))
-        }
+        SprigDrone()
         Panel { Text(says, style = MaterialTheme.typography.bodyMedium) }
     }
 }

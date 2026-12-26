@@ -1,0 +1,108 @@
+package codehax.map
+
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import codehax.content.MapChanges
+import codehax.content.RelayMap
+import codehax.design.CodeHaxTheme
+import codehax.design.ThemeId
+import com.github.takahirom.roborazzi.RoborazziOptions
+import com.github.takahirom.roborazzi.captureRoboImage
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36], qualifiers = "w411dp-h891dp-xhdpi")
+class MapScreenshotTest {
+    private val solvedSoFar = mapOf("act1_sum_to" to 3, "act1_count_vowels" to 2)
+    private val fresh = RelayMap.of(CHALLENGES, emptyMap())
+    private val partway = RelayMap.of(CHALLENGES, solvedSoFar)
+    private val done = RelayMap.of(CHALLENGES, CHALLENGES.associate { it.id to 3 })
+
+    @Test fun newPlayer() = screen("map_new", MapUiState(fresh))
+
+    @Test fun partway() = screen("map_partway", MapUiState(partway))
+
+    @Test fun partwayRelaySpanish() = screen("map_partway_es", MapUiState(partway), ThemeId.RELAY, spanish = true)
+
+    @Test fun partwayStudio() = screen("map_partway_studio", MapUiState(partway), ThemeId.STUDIO)
+
+    @Test fun partwayLargeText() = screen("map_partway_large_text", MapUiState(partway), fontScale = 2f)
+
+    @Test fun allSolved() = screen("map_done", MapUiState(done), ThemeId.RELAY)
+
+    @Test fun loading() = screen("map_loading", MapUiState())
+
+    @Test fun failed() = screen("map_failed", MapUiState(failed = true))
+
+    @Test fun afterUnlocking() =
+        screen(
+            "map_unlocked",
+            MapUiState(partway, changes = MapChanges(listOf("act1_count_vowels"), listOf("act2_battery_cell"))),
+        )
+
+    @Test fun actUnlockedCharging() = act("act_unlocked_charging", 1900f)
+
+    @Test fun actUnlockedBursting() = act("act_unlocked_bursting", 2750f, ThemeId.RELAY)
+
+    @Test fun actUnlocked() = act("act_unlocked", ACT_UNLOCK_MS.toFloat())
+
+    @Test fun actUnlockedLargeSpanish() =
+        act("act_unlocked_large_es", ACT_UNLOCK_MS.toFloat(), ThemeId.STUDIO, spanish = true, fontScale = 2f)
+
+    @Test fun restoredLighting() = restored("restored_lighting", 1500f)
+
+    @Test fun restoredBursting() = restored("restored_bursting", 3100f, ThemeId.RELAY)
+
+    @Test fun restored() = restored("restored", RESTORED_MS.toFloat(), ThemeId.RELAY)
+
+    @Test fun restoredSpanish() = restored("restored_es", RESTORED_MS.toFloat(), spanish = true)
+
+    private fun screen(
+        name: String,
+        state: MapUiState,
+        theme: ThemeId = ThemeId.TERMINAL,
+        spanish: Boolean = false,
+        fontScale: Float = 1f,
+    ) = capture(name, theme, spanish, fontScale) {
+        RelayMapScreen(state, onEvent = {}, onOpen = {}, theme, onThemeChange = {})
+    }
+
+    private fun act(
+        name: String,
+        time: Float,
+        theme: ThemeId = ThemeId.TERMINAL,
+        spanish: Boolean = false,
+        fontScale: Float = 1f,
+    ) = capture(name, theme, spanish, fontScale) {
+        ActUnlockedScreen(1, partway.nodes.filter { it.challenge.act == 1 }, time, onSkip = {}, onEnter = {})
+    }
+
+    private fun restored(
+        name: String,
+        time: Float,
+        theme: ThemeId = ThemeId.TERMINAL,
+        spanish: Boolean = false,
+    ) = capture(name, theme, spanish, 1f) { RestoredScreen(done.nodes, time, onSkip = {}, onDone = {}) }
+
+    private fun capture(
+        name: String,
+        theme: ThemeId,
+        spanish: Boolean,
+        fontScale: Float,
+        content: @Composable () -> Unit,
+    ) {
+        if (spanish) RuntimeEnvironment.setQualifiers("+es")
+        RuntimeEnvironment.setFontScale(fontScale)
+        // A small tolerance absorbs anti-aliasing differences between the recording machine and CI.
+        val options = RoborazziOptions(compareOptions = RoborazziOptions.CompareOptions(changeThreshold = 0.01f))
+        captureRoboImage("src/test/screenshots/$name.png", roborazziOptions = options) {
+            CodeHaxTheme(theme, systemDark = false, reducedMotion = true) { Surface { content() } }
+        }
+    }
+}

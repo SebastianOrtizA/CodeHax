@@ -28,6 +28,11 @@ class RoomProgressStore internal constructor(
             )
         }
 
+    override suspend fun loadProgress(): Map<String, Progress> =
+        withContext(queue) {
+            dao.allProgress().associate { it.challengeId to Progress(it.bestStars, it.hintsShown, it.misses) }
+        }
+
     override fun saveFile(
         challengeId: String,
         name: String,

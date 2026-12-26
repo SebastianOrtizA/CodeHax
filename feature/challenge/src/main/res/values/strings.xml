@@ -1,10 +1,5 @@
 <resources>
     <string name="back">Back</string>
-    <string name="theme_settings">Theme settings</string>
-    <string name="theme">Theme</string>
-    <string name="theme_terminal">Hacker terminal</string>
-    <string name="theme_relay">Overgrown Relay</string>
-    <string name="theme_studio">Clean studio</string>
     <string name="tab_problem">Problem</string>
     <string name="tab_code">Code</string>
     <string name="tab_tests">Tests</string>
@@ -46,9 +41,6 @@
     </plurals>
     <string name="tests_passed_but">Tests passed, %1$s</string>
     <string name="act">Act %1$s</string>
-    <string name="chapter_loops">Loops</string>
-    <string name="chapter_strings">Strings</string>
-    <string name="chapter_encapsulation">Encapsulation</string>
     <string name="not_run">Press Run to try the examples, or Submit to hand in.</string>
     <string name="submit">Submit</string>
     <string name="checking_hidden">Checking hidden tests…</string>
@@ -78,7 +70,6 @@
     </plurals>
     <string name="see_tests">See tests</string>
     <string name="improve">Keep improving</string>
-    <string name="chapter_open_closed">Open/Closed</string>
     <string name="review_name_problem">Name the problem</string>
     <string name="review_which">What is wrong with those lines?</string>
     <string name="review_pick_one">Pick one.</string>
@@ -122,9 +113,6 @@
     <string name="principle_dry_name">DRY</string>
     <string name="principle_none">Nothing is wrong</string>
     <string name="principle_none_name">The code is fine</string>
-    <string name="chapter_testing">Testing</string>
-    <string name="chapter_liskov">Liskov Substitution</string>
-    <string name="chapter_refactoring">Refactoring</string>
     <string name="how_to_win">How you win</string>
     <string name="size">Size</string>
     <string name="size_for_star">Size for ★ 2</string>

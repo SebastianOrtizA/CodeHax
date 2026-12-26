@@ -29,5 +29,6 @@ include(
     ":core:editor",
     ":core:data",
     ":feature:challenge",
+    ":feature:map",
     ":app",
 )

@@ -25,21 +25,20 @@ kotlin {
     compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
 }
 
-val bundleChallenge =
-    tasks.register<BundleChallengeTask>("bundleChallenge") {
-        // Until there is a map to pick from, `-Pchallenge=act2_objects/battery_cell` opens another one.
-        val challenge = providers.gradleProperty("challenge").getOrElse("act1_basics/sum_to")
-        challengeDir.set(rootProject.layout.projectDirectory.dir("content/challenges/$challenge"))
+val bundleChallenges =
+    tasks.register<BundleChallengesTask>("bundleChallenges") {
+        contentDir.set(rootProject.layout.projectDirectory.dir("content/challenges"))
         outputDir.set(layout.buildDirectory.dir("generated/challengeAssets"))
     }
 
 androidComponents {
     onVariants { variant ->
-        variant.sources.assets?.addGeneratedSourceDirectory(bundleChallenge, BundleChallengeTask::outputDir)
+        variant.sources.assets?.addGeneratedSourceDirectory(bundleChallenges, BundleChallengesTask::outputDir)
     }
 }
 
 dependencies {
+    implementation(project(":feature:map"))
     implementation(project(":feature:challenge"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

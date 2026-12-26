@@ -1,0 +1,505 @@
+package codehax.map
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import codehax.content.MapChapter
+import codehax.content.MapNode
+import codehax.content.RelayMap
+import codehax.design.BottomPanel
+import codehax.design.DurationTokens
+import codehax.design.LocalReducedMotion
+import codehax.design.LocalStyle
+import codehax.design.SprigDrone
+import codehax.design.ThemeButton
+import codehax.design.ThemeId
+import codehax.design.ThemeSheet
+import codehax.design.chapterNameResource
+import codehax.design.language
+import codehax.design.scanlines
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+
+/** One line of the list. */
+private sealed interface Item {
+    data object Guide : Item
+
+    data class Act(
+        val number: Int,
+        val nodes: List<MapNode>,
+    ) : Item
+
+    data class Chapter(
+        val chapter: MapChapter,
+        val poweredIn: Boolean,
+    ) : Item
+
+    data class Node(
+        val node: MapNode,
+        val poweredIn: Boolean,
+    ) : Item
+}
+
+private fun items(
+    map: RelayMap,
+    guide: Boolean,
+): List<Item> =
+    buildList {
+        if (guide) add(Item.Guide)
+        var powered = false
+        map.chapters.groupBy { it.act }.forEach { (act, chapters) ->
+            add(Item.Act(act, chapters.flatMap { it.nodes }))
+            chapters.forEach { chapter ->
+                add(Item.Chapter(chapter, powered))
+                chapter.nodes.forEach {
+                    add(Item.Node(it, powered))
+                    powered = it.solved
+                }
+            }
+        }
+    }
+
+@Composable
+fun RelayMapScreen(
+    state: MapUiState,
+    onEvent: (MapEvent) -> Unit,
+    onOpen: (String) -> Unit,
+    theme: ThemeId,
+    onThemeChange: (ThemeId) -> Unit,
+) {
+    val style = LocalStyle.current
+    var picking by rememberSaveable { mutableStateOf(false) }
+    var lockedOpen by rememberSaveable { mutableStateOf(false) }
+    val map = state.map
+    val still = LocalReducedMotion.current
+    val changes = state.changes
+    val fresh = changes.solved.isNotEmpty() || changes.unlocked.isNotEmpty()
+
+    // One clock for the map: first the solved node blooms, then the new ones unlock.
+    val bloomEnd = DurationTokens.nodeBloomMs.toFloat()
+    val end = bloomEnd + DurationTokens.lockOpenMs
+    val clock = remember(changes) { Animatable(if (fresh && !still) 0f else end) }
+    val moment = state.moment
+    // The full-screen moment waits for the bloom, and the padlock waits for the moment.
+    val momentShown = moment != null && clock.value >= bloomEnd
+    val list = rememberLazyListState()
+    val items = map?.let { items(it, style.id == ThemeId.RELAY) }.orEmpty()
+
+    fun indexOf(id: String) = items.indexOfFirst { it is Item.Node && it.node.id == id }
+
+    LaunchedEffect(map != null) {
+        // A new player starts at the top, where the story is.
+        val target =
+            changes.solved.firstOrNull() ?: map?.takeIf { it.stars > 0 }?.next?.id
+                ?: return@LaunchedEffect
+        // Where the middle is can only be told once the list has been measured.
+        snapshotFlow { list.layoutInfo.viewportSize.height }.first { it > 0 }
+        list.show(indexOf(target), animate = false)
+    }
+    LaunchedEffect(clock, moment) {
+        if (!fresh && moment == null) return@LaunchedEffect
+        if (clock.value < bloomEnd) {
+            clock.animateTo(bloomEnd, tween((bloomEnd - clock.value).toInt(), 0, LinearEasing))
+        }
+        if (moment != null) return@LaunchedEffect
+        changes.unlocked.firstOrNull()?.let { list.show(indexOf(it), animate = !still) }
+        if (still) {
+            clock.snapTo(end)
+        } else {
+            delay(DurationTokens.tabMs.toLong())
+            clock.animateTo(end, tween((end - clock.value).toInt(), 0, LinearEasing))
+        }
+        if (fresh) onEvent(MapEvent.Animated)
+    }
+
+    Surface(Modifier.fillMaxSize().scanlines(style), color = style.colors.bg) {
+        // While something covers the map, a screen reader must not reach it.
+        val covered = if (momentShown || lockedOpen) Modifier.clearAndSetSemantics {} else Modifier
+        Column(Modifier.safeDrawingPadding().then(covered)) {
+            Header(map) { picking = true }
+            HorizontalDivider(color = style.colors.line)
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                when {
+                    state.failed -> Failed()
+                    map == null -> Loading()
+                    else ->
+                        MapList(map, items, list, changes.solved, changes.unlocked, clock.value) { node ->
+                            if (node.open) {
+                                onOpen(node.id)
+                            } else {
+                                lockedOpen = true
+                            }
+                        }
+                }
+            }
+            HorizontalDivider(color = style.colors.line)
+            Footer(map, state.failed, onOpen) { onEvent(MapEvent.Shown) }
+        }
+        if (lockedOpen && map != null) {
+            WhyLocked(map, onClose = { lockedOpen = false }, onGo = { id ->
+                lockedOpen = false
+                indexOf(id)
+            }, list)
+        }
+        if (momentShown && map != null) MomentOverlay(moment!!, map) { onEvent(MapEvent.MomentClosed) }
+    }
+    if (picking) ThemeSheet(theme, onThemeChange) { picking = false }
+}
+
+private suspend fun LazyListState.show(
+    index: Int,
+    animate: Boolean,
+) {
+    if (index < 0) return
+    // About the middle of the screen.
+    val offset = -layoutInfo.viewportSize.height / 3
+    if (animate) animateScrollToItem(index, offset) else scrollToItem(index, offset)
+}
+
+@Composable
+private fun MomentOverlay(
+    moment: Moment,
+    map: RelayMap,
+    onClose: () -> Unit,
+) {
+    when (moment) {
+        is Moment.ActUnlocked ->
+            Playback(ACT_UNLOCK_MS) { time, skip ->
+                val nodes = map.nodes.filter { it.challenge.act == moment.cleared }
+                ActUnlockedScreen(moment.cleared, nodes, time, skip, onClose)
+            }
+        Moment.Restored -> Playback(RESTORED_MS) { time, skip -> RestoredScreen(map.nodes, time, skip, onClose) }
+    }
+}
+
+@Composable
+private fun Header(
+    map: RelayMap?,
+    onTheme: () -> Unit,
+) {
+    val style = LocalStyle.current
+    Row(
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        val title = stringResource(R.string.relay_map)
+        Text(
+            if (style.id == ThemeId.TERMINAL) "> $title" else title,
+            Modifier.weight(1f),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        if (map != null) {
+            val spoken = stringResource(R.string.total_stars, map.stars, map.maxStars)
+            Text(
+                "★ ${map.stars}/${map.maxStars}",
+                Modifier.semantics { contentDescription = spoken },
+                style = MaterialTheme.typography.titleSmall,
+                color = style.colors.hint,
+            )
+        }
+        ThemeButton(onTheme)
+    }
+}
+
+@Composable
+private fun MapList(
+    map: RelayMap,
+    items: List<Item>,
+    list: LazyListState,
+    solved: List<String>,
+    unlocked: List<String>,
+    time: Float,
+    onNode: (MapNode) -> Unit,
+) {
+    val colors = LocalStyle.current.colors
+    val bloom = part(time, 0f, DurationTokens.nodeBloomMs.toFloat())
+    val unlock =
+        part(
+            time,
+            DurationTokens.nodeBloomMs.toFloat(),
+            (DurationTokens.nodeBloomMs + DurationTokens.lockOpenMs).toFloat(),
+        )
+    LazyColumn(
+        state = list,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 20.dp),
+    ) {
+        itemsIndexed(items) { _, item ->
+            when (item) {
+                Item.Guide -> Guide(map)
+                is Item.Act -> ActHeader(item, solved, bloom)
+                is Item.Chapter -> {
+                    val name = chapterNameResource(item.chapter.id)?.let { stringResource(it) } ?: item.chapter.id
+                    Text(
+                        name.uppercase(),
+                        Modifier
+                            .fillMaxWidth()
+                            .cable(colors.line, colors.accent, item.poweredIn, item.poweredIn, 0.dp)
+                            .padding(start = DOT + 16.dp, top = 14.dp),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.muted,
+                    )
+                }
+                is Item.Node ->
+                    NodeRow(
+                        item.node,
+                        NodeMotion(
+                            bloom = if (item.node.id in solved) bloom else 1f,
+                            unlock = if (item.node.id in unlocked) unlock else 1f,
+                        ),
+                        next = item.node.id == map.next?.id,
+                        poweredIn = item.poweredIn,
+                    ) { onNode(item.node) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Guide(map: RelayMap) {
+    val style = LocalStyle.current
+    val text =
+        when {
+            map.stars == 0 -> R.string.sprig_new
+            map.complete -> R.string.sprig_done
+            else -> R.string.sprig_going
+        }
+    Row(
+        Modifier.padding(top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        SprigDrone()
+        Text(
+            stringResource(text),
+            Modifier.background(style.colors.surface, style.cardShape).padding(12.dp),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ActHeader(
+    act: Item.Act,
+    fresh: List<String>,
+    bloom: Float,
+) {
+    val style = LocalStyle.current
+    val colors = style.colors
+    val done = act.nodes.count { it.solved }
+    // The bar grows by the newly solved nodes while they bloom.
+    val before = act.nodes.count { it.solved && it.id !in fresh }
+    val filled = (before + (done - before) * bloom) / act.nodes.size
+    Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
+        FlowRow(
+            Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                stringResource(
+                    R.string.act_header,
+                    ACT_NUMBERS[act.number - 1],
+                    stringArrayResource(R.array.act_names)[act.number - 1],
+                ),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                stringResource(R.string.powered, done, act.nodes.size),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.muted,
+            )
+        }
+        Box(
+            Modifier
+                .padding(top = 6.dp)
+                .fillMaxWidth()
+                .height(6.dp)
+                .background(colors.line, style.cardShape),
+        ) {
+            Box(Modifier.fillMaxWidth(filled).height(6.dp).background(colors.accent, style.cardShape))
+        }
+    }
+}
+
+@Composable
+private fun Loading() {
+    val style = LocalStyle.current
+    val spoken = stringResource(R.string.loading)
+    Column(
+        Modifier.padding(start = DOT + 32.dp, end = 16.dp).semantics { contentDescription = spoken },
+    ) {
+        repeat(6) {
+            Box(
+                Modifier
+                    .padding(
+                        top = 20.dp,
+                    ).fillMaxWidth()
+                    .height(56.dp)
+                    .background(style.colors.surface, style.cardShape),
+            )
+        }
+    }
+}
+
+@Composable
+private fun Failed() {
+    val colors = LocalStyle.current.colors
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+    ) {
+        Text("✘", style = MaterialTheme.typography.headlineLarge, color = colors.fail)
+        Text(
+            stringResource(R.string.load_failed),
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            stringResource(R.string.load_failed_text),
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.muted,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/** The button to carry on from where the player is. */
+@Composable
+private fun Footer(
+    map: RelayMap?,
+    failed: Boolean,
+    onOpen: (String) -> Unit,
+    onRetry: () -> Unit,
+) {
+    val style = LocalStyle.current
+    val next = map?.next
+    Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+        when {
+            failed -> MainButton(stringResource(R.string.retry), null, onClick = onRetry)
+            map == null -> Box(Modifier.height(52.dp))
+            next == null ->
+                MainButton(
+                    "✔ " + stringResource(R.string.all_powered),
+                    stringResource(R.string.replay),
+                    enabled = false,
+                ) {}
+            else -> {
+                val title = if (language() == "es") next.challenge.title.es else next.challenge.title.en
+                val label = if (map.stars == 0) R.string.start else R.string.resume
+                MainButton(stringResource(label), title) { onOpen(next.id) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MainButton(
+    text: String,
+    detail: String?,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    val style = LocalStyle.current
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        shape = style.buttonShape,
+        colors =
+            ButtonDefaults.buttonColors(
+                disabledContainerColor = style.colors.surface,
+                disabledContentColor = style.colors.muted,
+            ),
+        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp),
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(text)
+            if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun WhyLocked(
+    map: RelayMap,
+    onClose: () -> Unit,
+    onGo: (String) -> Int,
+    list: LazyListState,
+) {
+    val (blocker, target) = map.blocker() ?: return
+    val first = blocker.nodes.firstOrNull { !it.solved } ?: return
+    val scope = rememberCoroutineScope()
+    val still = LocalReducedMotion.current
+    val spanish = language() == "es"
+
+    @Composable
+    fun name(id: String) = chapterNameResource(id)?.let { stringResource(it) } ?: id
+    BottomPanel(stringResource(R.string.still_locked), onClose) {
+        Text(
+            if (blocker.nodes.size == 1) {
+                val title = if (spanish) first.challenge.title.es else first.challenge.title.en
+                stringResource(R.string.solve_one, title, name(target.id))
+            } else {
+                stringResource(R.string.solve_more, blocker.missing, name(blocker.id), name(target.id))
+            },
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        MainButton(stringResource(R.string.go_there), null) {
+            val index = onGo(first.id)
+            scope.launch { list.show(index, animate = !still) }
+        }
+        OutlinedButton(
+            onClick = onClose,
+            shape = LocalStyle.current.buttonShape,
+            border = BorderStroke(1.dp, LocalStyle.current.colors.line),
+            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
+        ) { Text(stringResource(R.string.close)) }
+    }
+}

@@ -1,0 +1,14 @@
+<resources>
+    <string name="theme_settings">Theme settings</string>
+    <string name="theme">Theme</string>
+    <string name="theme_terminal">Hacker terminal</string>
+    <string name="theme_relay">Overgrown Relay</string>
+    <string name="theme_studio">Clean studio</string>
+    <string name="chapter_loops">Loops</string>
+    <string name="chapter_strings">Strings</string>
+    <string name="chapter_encapsulation">Encapsulation</string>
+    <string name="chapter_open_closed">Open/Closed</string>
+    <string name="chapter_testing">Testing</string>
+    <string name="chapter_liskov">Liskov Substitution</string>
+    <string name="chapter_refactoring">Refactoring</string>
+</resources>

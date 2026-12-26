@@ -30,6 +30,9 @@ internal interface ProgressDao {
     @Query("SELECT * FROM challenge_progress WHERE challengeId = :challengeId")
     fun progress(challengeId: String): ProgressRow?
 
+    @Query("SELECT * FROM challenge_progress")
+    fun allProgress(): List<ProgressRow>
+
     @Query("SELECT * FROM solution WHERE challengeId = :challengeId")
     fun solutions(challengeId: String): List<SolutionRow>
 

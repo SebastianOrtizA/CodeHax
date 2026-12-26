@@ -33,8 +33,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -45,11 +43,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -68,7 +64,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -81,7 +76,11 @@ import codehax.design.CodeFont
 import codehax.design.DurationTokens
 import codehax.design.LocalReducedMotion
 import codehax.design.LocalStyle
+import codehax.design.ThemeButton
 import codehax.design.ThemeId
+import codehax.design.ThemeSheet
+import codehax.design.chapterNameResource
+import codehax.design.language
 import codehax.design.scanlines
 import codehax.editor.CodeEditor
 import codehax.i18n.Messages
@@ -126,27 +125,13 @@ private fun keys(challenge: Challenge): List<String> =
 
 private val ACTS = listOf("I", "II", "III", "IV", "V")
 
-private val CHAPTERS =
-    mapOf(
-        "loops" to R.string.chapter_loops,
-        "strings" to R.string.chapter_strings,
-        "encapsulation" to R.string.chapter_encapsulation,
-        "open_closed" to R.string.chapter_open_closed,
-        "testing" to R.string.chapter_testing,
-        "liskov" to R.string.chapter_liskov,
-        "refactoring" to R.string.chapter_refactoring,
-    )
-
 /** For example "Act II · Encapsulation". */
 @Composable
 private fun subtitle(challenge: Challenge): String {
     val act = stringResource(R.string.act, ACTS[challenge.act - 1])
-    val chapter = CHAPTERS[challenge.chapter] ?: return act
+    val chapter = chapterNameResource(challenge.chapter) ?: return act
     return "$act · ${stringResource(chapter)}"
 }
-
-@Composable
-internal fun language(): String = if (LocalConfiguration.current.locales[0].language == "es") "es" else "en"
 
 @Composable
 internal fun Localized.text(): String = if (language() == "es") es else en
@@ -247,20 +232,6 @@ internal fun rememberShake(
 }
 
 @Composable
-internal fun ThemeSheet(
-    theme: ThemeId,
-    onThemeChange: (ThemeId) -> Unit,
-    onClose: () -> Unit,
-) {
-    ModalBottomSheet(onDismissRequest = onClose, containerColor = LocalStyle.current.colors.surface) {
-        ThemePicker(theme) {
-            onThemeChange(it)
-            onClose()
-        }
-    }
-}
-
-@Composable
 internal fun Header(
     challenge: Challenge,
     onBack: () -> Unit,
@@ -288,11 +259,6 @@ internal fun Header(
         }
         ThemeButton(onTheme)
     }
-}
-
-@Composable
-private fun ThemeButton(onClick: () -> Unit) {
-    IconButton(onClick) { Icon(painterResource(DesignR.drawable.ic_settings), stringResource(R.string.theme_settings)) }
 }
 
 @Composable
@@ -604,39 +570,5 @@ private fun ColumnScope.Progress() {
         Box(modifier.background(colors.accent))
     } else {
         LinearProgressIndicator(modifier = modifier, color = colors.accent, trackColor = Color.Transparent)
-    }
-}
-
-@Composable
-internal fun ThemePicker(
-    selected: ThemeId,
-    onSelect: (ThemeId) -> Unit,
-) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .padding(bottom = 24.dp)
-            .selectableGroup(),
-    ) {
-        Text(stringResource(R.string.theme), style = MaterialTheme.typography.titleMedium)
-        ThemeId.entries.forEach {
-            val name =
-                when (it) {
-                    ThemeId.TERMINAL -> R.string.theme_terminal
-                    ThemeId.RELAY -> R.string.theme_relay
-                    ThemeId.STUDIO -> R.string.theme_studio
-                }
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .defaultMinSize(minHeight = 56.dp)
-                    .selectable(selected = it == selected, role = Role.RadioButton) { onSelect(it) },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RadioButton(selected = it == selected, onClick = null)
-                Text(stringResource(name), Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodyLarge)
-            }
-        }
     }
 }

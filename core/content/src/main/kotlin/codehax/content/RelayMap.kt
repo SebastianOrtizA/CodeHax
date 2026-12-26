@@ -1,0 +1,142 @@
+package codehax.content
+
+/** The chapters in the order they are played. A chapter with no challenge yet is left off the map. */
+object Curriculum {
+    val chapters: List<String> =
+        listOf(
+            // Act I
+            "output",
+            "variables",
+            "conditionals",
+            "loops",
+            "strings",
+            "lists",
+            "functions",
+            "grids",
+            "maps",
+            "recursion",
+            // Act II
+            "errors",
+            "functional",
+            "classes",
+            "encapsulation",
+            "inheritance",
+            "interfaces",
+            "composition",
+            "optionals",
+            // Act III
+            "clean_code",
+            "refactoring",
+            "testing",
+            "single_responsibility",
+            "open_closed",
+            "liskov",
+            "interface_segregation",
+            "dependency_inversion",
+            "boss",
+        )
+}
+
+/** The part of a chapter that has to be solved before the next one opens. */
+private const val PERCENT_TO_PASS = 70
+
+/** @property number the place of the challenge on the whole map, from 1 */
+data class MapNode(
+    val challenge: Challenge,
+    val number: Int,
+    val stars: Int,
+    val open: Boolean,
+) {
+    val id: String get() = challenge.id
+    val solved: Boolean get() = stars > 0
+}
+
+data class MapChapter(
+    val id: String,
+    val act: Int,
+    val open: Boolean,
+    val nodes: List<MapNode>,
+) {
+    val solved: Int get() = nodes.count { it.solved }
+
+    /** How many challenges are still to be solved before the next chapter opens. */
+    val missing: Int get() = maxOf(0, (nodes.size * PERCENT_TO_PASS + 99) / 100 - solved)
+}
+
+/** What happened on the map while the player was away from it. */
+data class MapChanges(
+    /** Challenges solved for the first time. */
+    val solved: List<String> = emptyList(),
+    /** Challenges that were locked and no longer are. */
+    val unlocked: List<String> = emptyList(),
+    /** The act just left behind, when the next one opened. */
+    val clearedAct: Int? = null,
+    /** The last challenge has just been solved. */
+    val restored: Boolean = false,
+)
+
+data class RelayMap(val chapters: List<MapChapter>) {
+    val nodes: List<MapNode> = chapters.flatMap { it.nodes }
+
+    val stars: Int get() = nodes.sumOf { it.stars }
+
+    val maxStars: Int get() = nodes.size * 3
+
+    val complete: Boolean get() = nodes.all { it.solved }
+
+    /** The first challenge that can be played and is not solved yet. */
+    val next: MapNode? get() = nodes.firstOrNull { it.open && !it.solved }
+
+    fun node(id: String): MapNode? = nodes.firstOrNull { it.id == id }
+
+    /**
+     * Why a locked chapter is locked: the last open chapter, which needs more solved, and the chapter
+     * that opens after it. Null when everything is open.
+     */
+    fun blocker(): Pair<MapChapter, MapChapter>? {
+        val first = chapters.indexOfFirst { !it.open }
+        return if (first < 1) null else chapters[first - 1] to chapters[first]
+    }
+
+    fun changesSince(before: RelayMap): MapChanges {
+        val solved = nodes.filter { it.solved && before.node(it.id)?.solved == false }
+        val unlocked = nodes.filter { it.open && before.node(it.id)?.open == false }
+        val left = solved.maxOfOrNull { it.challenge.act }
+        val reached = unlocked.maxOfOrNull { it.challenge.act }
+        val restored = complete && !before.complete
+        return MapChanges(
+            solved = solved.map { it.id },
+            unlocked = unlocked.map { it.id },
+            clearedAct = left?.takeIf { !restored && reached != null && reached > it },
+            restored = restored,
+        )
+    }
+
+    companion object {
+        /** @param bestStars by challenge id; missing or 0 means not solved */
+        fun of(
+            challenges: List<Challenge>,
+            bestStars: Map<String, Int>,
+        ): RelayMap {
+            val byChapter =
+                challenges
+                    .sortedWith(compareBy({ Curriculum.chapters.indexOf(it.chapter) }, { it.order }))
+                    .groupBy { it.chapter }
+            var open = true
+            var number = 0
+            val chapters =
+                byChapter.map { (id, inChapter) ->
+                    val nodes =
+                        inChapter.map {
+                            val stars = bestStars[it.id] ?: 0
+                            // What was solved once stays playable, whatever the chapters before it say.
+                            MapNode(it, ++number, stars, open || stars > 0)
+                        }
+                    val chapter = MapChapter(id, inChapter.first().act, open, nodes)
+                    open = open && chapter.missing == 0
+                    chapter
+                }
+            return RelayMap(chapters)
+        }
+    }
+}

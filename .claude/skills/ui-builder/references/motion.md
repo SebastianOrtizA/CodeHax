@@ -10,6 +10,9 @@ Animation explains what changed. If it does not, leave it out.
 | Test rows appearing | 220 ms each, 90 ms apart | slide up and fade |
 | Failure | 300 ms | one soft horizontal shake |
 | Success | 1200 ms at most | celebration, skippable by tapping |
+| A locked node opens | 900 ms, after the solved one blooms | the padlock rattles and opens |
+| A new act opens | 3500 ms, once per act, skippable by tapping | full screen |
+| Every challenge solved | 4500 ms, skippable by tapping | full screen |
 
 ## Rules
 - Never block input while something animates.

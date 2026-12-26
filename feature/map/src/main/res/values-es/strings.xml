@@ -1,0 +1,51 @@
+<resources>
+    <string name="relay_map">Mapa del repetidor</string>
+    <string name="total_stars">%1$d de %2$d estrellas</string>
+    <string name="act_header">Acto %1$s · %2$s</string>
+    <string name="powered">%1$d de %2$d con energía</string>
+    <string-array name="act_names">
+        <item>Fundamentos</item>
+        <item>Objetos</item>
+        <item>Oficio</item>
+        <item>Patrones</item>
+        <item>Experto</item>
+    </string-array>
+    <string-array name="act_learn">
+        <item>Valores, bucles y funciones</item>
+        <item>Clases, datos privados e interfaces</item>
+        <item>Código limpio, pruebas y diseño SOLID</item>
+        <item>Patrones de diseño y cuándo usarlos</item>
+        <item>Estructuras de datos, algoritmos y arquitectura</item>
+    </string-array>
+    <string name="type_io">Código</string>
+    <string name="type_api">Objetos</string>
+    <string name="type_refactor">Refactorizar</string>
+    <string name="type_tdd">Escribir pruebas</string>
+    <string name="type_review">Revisión</string>
+    <string name="locked">Bloqueado</string>
+    <string name="ready">Listo</string>
+    <string name="node_stars">%1$d de 3 estrellas</string>
+    <string name="start">▶ Empezar</string>
+    <string name="resume">▶ Continuar</string>
+    <string name="all_powered">Todos los nodos con energía</string>
+    <string name="replay">Repite cualquier nodo para ganar más estrellas.</string>
+    <string name="still_locked">Aún bloqueado</string>
+    <string name="solve_one">Resuelve «%1$s» para abrir %2$s.</string>
+    <string name="solve_more">Resuelve %1$d más en %2$s para abrir %3$s.</string>
+    <string name="go_there">Ir allí</string>
+    <string name="close">Cerrar</string>
+    <string name="load_failed">No se puede abrir tu progreso guardado</string>
+    <string name="load_failed_text">No se ha borrado nada. Inténtalo de nuevo.</string>
+    <string name="retry">Reintentar</string>
+    <string name="loading">Cargando el repetidor…</string>
+    <string name="sprig_new">El repetidor está en silencio. Empieza por el primer nodo.</string>
+    <string name="sprig_going">Cada nodo resuelto devuelve energía.</string>
+    <string name="sprig_done">Todo el repetidor brilla. Bien hecho.</string>
+    <string name="act_cleared">Acto %1$s superado</string>
+    <string name="act_unlocked">Acto %1$s desbloqueado</string>
+    <string name="enter_act">Entrar al Acto %1$s</string>
+    <string name="restored">Repetidor restaurado</string>
+    <string name="restored_kicker">Los %1$d nodos con energía</string>
+    <string name="restored_text">El repetidor vuelve a hablar. Sprig nunca lo había visto brillar tanto.</string>
+    <string name="back_to_map">Volver al mapa</string>
+</resources>

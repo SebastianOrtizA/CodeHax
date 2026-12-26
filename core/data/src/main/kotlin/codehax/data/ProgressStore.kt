@@ -26,6 +26,9 @@ interface ProgressStore {
     /** Includes every write made before the call. */
     suspend fun load(challengeId: String): SavedChallenge
 
+    /** Every challenge with something saved about its progress. Includes every write made before the call. */
+    suspend fun loadProgress(): Map<String, Progress>
+
     fun saveFile(
         challengeId: String,
         name: String,
@@ -45,6 +48,8 @@ class InMemoryProgressStore : ProgressStore {
     fun saved(challengeId: String): SavedChallenge = saved[challengeId] ?: SavedChallenge()
 
     override suspend fun load(challengeId: String) = saved(challengeId)
+
+    override suspend fun loadProgress() = saved.mapValues { it.value.progress }
 
     override fun saveFile(
         challengeId: String,

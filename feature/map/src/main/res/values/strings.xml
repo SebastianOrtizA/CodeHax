@@ -1,0 +1,51 @@
+<resources>
+    <string name="relay_map">Relay Map</string>
+    <string name="total_stars">%1$d of %2$d stars</string>
+    <string name="act_header">Act %1$s · %2$s</string>
+    <string name="powered">%1$d of %2$d powered</string>
+    <string-array name="act_names">
+        <item>Fundamentals</item>
+        <item>Objects</item>
+        <item>Craft</item>
+        <item>Patterns</item>
+        <item>Expert</item>
+    </string-array>
+    <string-array name="act_learn">
+        <item>Values, loops and functions</item>
+        <item>Classes, private data and interfaces</item>
+        <item>Clean code, testing and SOLID design</item>
+        <item>Design patterns and when to use them</item>
+        <item>Data structures, algorithms and architecture</item>
+    </string-array>
+    <string name="type_io">Code</string>
+    <string name="type_api">Objects</string>
+    <string name="type_refactor">Refactor</string>
+    <string name="type_tdd">Write tests</string>
+    <string name="type_review">Review</string>
+    <string name="locked">Locked</string>
+    <string name="ready">Ready</string>
+    <string name="node_stars">%1$d of 3 stars</string>
+    <string name="start">▶ Start</string>
+    <string name="resume">▶ Continue</string>
+    <string name="all_powered">All nodes powered</string>
+    <string name="replay">Replay any node to earn more stars.</string>
+    <string name="still_locked">Still locked</string>
+    <string name="solve_one">Solve “%1$s” to open %2$s.</string>
+    <string name="solve_more">Solve %1$d more in %2$s to open %3$s.</string>
+    <string name="go_there">Go there</string>
+    <string name="close">Close</string>
+    <string name="load_failed">Cannot open your saved progress</string>
+    <string name="load_failed_text">Nothing has been deleted. Try again.</string>
+    <string name="retry">Try again</string>
+    <string name="loading">Loading the relay…</string>
+    <string name="sprig_new">The relay has gone quiet. Start at the first node.</string>
+    <string name="sprig_going">Every solved node sends power back.</string>
+    <string name="sprig_done">The whole relay is glowing. Well done.</string>
+    <string name="act_cleared">Act %1$s cleared</string>
+    <string name="act_unlocked">Act %1$s unlocked</string>
+    <string name="enter_act">Enter Act %1$s</string>
+    <string name="restored">Relay restored</string>
+    <string name="restored_kicker">All %1$d nodes powered</string>
+    <string name="restored_text">The relay is speaking again. Sprig has never seen it this bright.</string>
+    <string name="back_to_map">Back to the map</string>
+</resources>
