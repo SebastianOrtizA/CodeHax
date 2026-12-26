@@ -17,6 +17,7 @@ import org.junit.Test
 import java.io.File
 
 internal val sumTo = ChallengeLoader.load(File("../../content/challenges/act1_basics/sum_to"))
+internal val battery = ChallengeLoader.load(File("../../content/challenges/act2_objects/battery_cell"))
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChallengeViewModelTest {
@@ -93,5 +94,23 @@ class ChallengeViewModelTest {
             model.onEvent(ChallengeEvent.HintClosed)
         }
         assertEquals(3, model.state.value.hintsShown)
+    }
+
+    @Test
+    fun anApiChallengeRunsItsScriptsAndRules() {
+        val model =
+            ChallengeViewModel(
+                battery.challenge,
+                battery.reference.single().source,
+                dispatcher = Dispatchers.Unconfined,
+            )
+        model.onEvent(ChallengeEvent.Run)
+        assertEquals(Effect.PASSED, model.state.value.effect)
+        assertTrue(
+            model.state.value.verdict!!
+                .rules
+                .single()
+                .passed,
+        )
     }
 }

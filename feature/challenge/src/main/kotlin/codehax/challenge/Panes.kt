@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -49,6 +50,7 @@ import codehax.design.LocalReducedMotion
 import codehax.design.LocalStyle
 import codehax.design.ThemeId
 import codehax.i18n.Messages
+import codehax.i18n.RuleMessages
 import codehax.judge.CaseResult
 
 /** Shows the parts between backticks in the code font. */
@@ -86,19 +88,33 @@ private fun Pane(content: @Composable () -> Unit) {
 internal fun ProblemPane(challenge: Challenge) {
     val style = LocalStyle.current
     Pane {
-        if (style.id == ThemeId.RELAY) Sprig()
+        if (style.id == ThemeId.RELAY) Sprig(challenge.story?.text() ?: stringResource(R.string.sprig_says))
         Panel {
             Column {
                 Text(stringResource(R.string.your_task), style = MaterialTheme.typography.titleSmall)
                 Text(inlineCode(challenge.description.text()), style = MaterialTheme.typography.bodyMedium)
             }
         }
+        if (challenge.rules.isNotEmpty()) {
+            val locale = LocalConfiguration.current.locales[0]
+            Panel {
+                Column {
+                    Text(stringResource(R.string.design_rules), style = MaterialTheme.typography.titleSmall)
+                    challenge.rules.forEach {
+                        Text(
+                            inlineCode("◆ " + RuleMessages.format(it.message, locale = locale)),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
+            }
+        }
         Panel {
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.examples), style = MaterialTheme.typography.titleSmall)
                 val name = challenge.signature?.name.orEmpty()
                 challenge.visibleTests.forEach {
-                    Text("$name(${it.args.joinToString()}) → ${it.expected}", fontFamily = CodeFont)
+                    ScriptBlock(it.script ?: "$name(${it.args.joinToString()}) → ${it.expected}")
                 }
             }
         }
@@ -107,7 +123,7 @@ internal fun ProblemPane(challenge: Challenge) {
 
 /** The drone guide of the Relay theme. */
 @Composable
-private fun Sprig() {
+private fun Sprig(says: String) {
     val colors = LocalStyle.current.colors
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Canvas(Modifier.size(52.dp)) {
@@ -122,7 +138,7 @@ private fun Sprig() {
             drawLine(colors.accent, Offset(26 * unit, 15 * unit), Offset(26 * unit, 9 * unit), 2 * unit)
             drawCircle(colors.hint, 3 * unit, Offset(26 * unit, 8 * unit))
         }
-        Panel { Text(stringResource(R.string.sprig_says), style = MaterialTheme.typography.bodyMedium) }
+        Panel { Text(says, style = MaterialTheme.typography.bodyMedium) }
     }
 }
 
@@ -132,13 +148,20 @@ internal fun TestsPane(state: ChallengeUiState) {
     val cases = state.verdict?.cases.orEmpty()
     Pane {
         val failed = cases.count { !it.passed }
+        val rules = state.verdict?.rules.orEmpty()
+        val broken = rules.count { !it.passed }
+        val brokenText = pluralStringResource(R.plurals.rules_broken, broken, broken)
         val summary =
             when {
                 state.running -> stringResource(R.string.running)
                 state.verdict == null -> stringResource(R.string.not_run)
                 cases.isEmpty() -> stringResource(R.string.not_compiled)
-                failed == 0 -> "✔ " + stringResource(R.string.all_passed, cases.size)
-                else -> "✘ " + stringResource(R.string.some_failed, failed, cases.size)
+                failed > 0 ->
+                    "✘ " + stringResource(R.string.some_failed, failed, cases.size) +
+                        if (broken > 0) " · $brokenText" else ""
+                broken > 0 -> "✘ " + stringResource(R.string.tests_passed_but, brokenText)
+                rules.isNotEmpty() -> "✔ " + stringResource(R.string.all_met)
+                else -> "✔ " + stringResource(R.string.all_passed, cases.size)
             }
         Text(
             summary,
@@ -146,16 +169,46 @@ internal fun TestsPane(state: ChallengeUiState) {
             color = colors.text,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
+        val function = state.challenge.signature?.name
         cases.forEachIndexed { i, case ->
-            TestRow(
-                state.challenge.signature
-                    ?.name
-                    .orEmpty(),
-                case,
-                i,
+            if (function != null) {
+                TestRow(function, case, i)
+            } else {
+                Appearing(case, i) { ScriptTest(case) }
+            }
+        }
+        if (rules.isNotEmpty()) {
+            Text(
+                stringResource(R.string.design_rules),
+                style = MaterialTheme.typography.titleSmall,
+                color = colors.muted,
             )
+            rules.forEachIndexed { i, rule ->
+                Appearing(rule, cases.size + i) { RuleRow(rule) }
+            }
         }
     }
+}
+
+/** A result card that slides in after the ones above it. */
+@Composable
+private fun Appearing(
+    key: Any,
+    index: Int,
+    content: @Composable () -> Unit,
+) {
+    val still = LocalReducedMotion.current
+    val shown = remember(key) { Animatable(if (still) 1f else 0f) }
+    LaunchedEffect(key) {
+        shown.animateTo(1f, tween(DurationTokens.testRowMs, delayMillis = index * DurationTokens.testStaggerMs))
+    }
+    Panel(
+        Modifier.graphicsLayer {
+            alpha = shown.value
+            translationY = (1 - shown.value) * 14.dp.toPx()
+        },
+        content,
+    )
 }
 
 @Composable
@@ -165,24 +218,16 @@ private fun TestRow(
     index: Int,
 ) {
     val colors = LocalStyle.current.colors
-    val still = LocalReducedMotion.current
-    val shown = remember(case) { Animatable(if (still) 1f else 0f) }
-    LaunchedEffect(case) {
-        shown.animateTo(1f, tween(DurationTokens.testRowMs, delayMillis = index * DurationTokens.testStaggerMs))
-    }
     val color = if (case.passed) colors.pass else colors.fail
-    Panel(
-        Modifier
-            .graphicsLayer {
-                alpha = shown.value
-                translationY = (1 - shown.value) * 14.dp.toPx()
-            }.semantics(mergeDescendants = true) {},
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Appearing(case, index) {
+        Row(
+            Modifier.semantics(mergeDescendants = true) {},
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Text(if (case.passed) "✔" else "✘", color = color, style = MaterialTheme.typography.titleLarge)
             Column {
                 Text(
-                    stringResource(if (case.passed) R.string.pass else R.string.fail),
+                    resultTitle(case),
                     color = color,
                     style = MaterialTheme.typography.labelMedium,
                 )

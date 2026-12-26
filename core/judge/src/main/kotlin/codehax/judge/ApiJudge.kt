@@ -86,6 +86,7 @@ class ApiJudge(challenge: Challenge) : Judge(challenge) {
                     actual = error?.args?.get("actual"),
                     output = output,
                     error = error?.copy(span = authorSpan(error.span)),
+                    scriptLine = error?.span?.takeIf { it.file == SCRIPT_FILE }?.let { authorSpan(it).line },
                 )
             }
         return CaseResult(kind, number, error == null, steps, test.category, error?.code, details)

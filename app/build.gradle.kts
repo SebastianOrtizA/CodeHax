@@ -27,7 +27,9 @@ kotlin {
 
 val bundleChallenge =
     tasks.register<BundleChallengeTask>("bundleChallenge") {
-        challengeDir.set(rootProject.layout.projectDirectory.dir("content/challenges/act1_basics/sum_to"))
+        // Until there is a map to pick from, `-Pchallenge=act2_objects/battery_cell` opens another one.
+        val challenge = providers.gradleProperty("challenge").getOrElse("act1_basics/sum_to")
+        challengeDir.set(rootProject.layout.projectDirectory.dir("content/challenges/$challenge"))
         outputDir.set(layout.buildDirectory.dir("generated/challengeAssets"))
     }
 

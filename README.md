@@ -44,6 +44,7 @@ Errors are printed with a position and a caret, in English or Spanish (`--lang e
 Needs the Android SDK; put its path in `local.properties` (`sdk.dir=...`).
 ```
 ./gradlew :app:assembleDebug
+./gradlew :app:installDebug -Pchallenge=act2_objects/battery_cell   # open another challenge
 ./gradlew verifyRoborazziDebug     # compare screens with the saved screenshots
 ./gradlew recordRoborazziDebug     # save new screenshots after a deliberate change
 ```

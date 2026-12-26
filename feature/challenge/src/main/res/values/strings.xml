@@ -5,7 +5,6 @@
     <string name="theme_terminal">Hacker terminal</string>
     <string name="theme_relay">Overgrown Relay</string>
     <string name="theme_studio">Clean studio</string>
-    <string name="subtitle_loops">Act %1$d · Loops</string>
     <string name="tab_problem">Problem</string>
     <string name="tab_code">Code</string>
     <string name="tab_tests">Tests</string>
@@ -34,4 +33,21 @@
     <string name="output_none">Your program ran. It printed nothing.</string>
     <string name="win_terminal">ACCESS GRANTED</string>
     <string name="win_relay">The node blooms</string>
+    <string name="design_rules">Design rules</string>
+    <string name="rule_met">MET</string>
+    <string name="rule_broken">BROKEN</string>
+    <string name="script">Script</string>
+    <string name="show_script">Show the script</string>
+    <string name="hide_script">Hide the script</string>
+    <string name="test_number">Test %1$d</string>
+    <string name="all_met">All tests and rules passed</string>
+    <plurals name="rules_broken">
+        <item quantity="one">%1$d design rule broken</item>
+        <item quantity="other">%1$d design rules broken</item>
+    </plurals>
+    <string name="tests_passed_but">Tests passed, %1$s</string>
+    <string name="act">Act %1$s</string>
+    <string name="chapter_loops">Loops</string>
+    <string name="chapter_strings">Strings</string>
+    <string name="chapter_encapsulation">Encapsulation</string>
 </resources>

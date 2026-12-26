@@ -7,9 +7,10 @@
   "type": "api",
   "title": { "en": "The battery cell", "es": "La celda de batería" },
   "description": {
-    "en": "Build a `Battery` class. `Battery(capacity)` starts empty. `charge(amount)` adds energy but never goes over the capacity. `level()` returns the energy stored. `use(amount)` spends energy and returns `true`; if there is not enough, it spends nothing and returns `false`. Keep the fields private.",
-    "es": "Crea una clase `Battery`. `Battery(capacity)` empieza vacía. `charge(amount)` añade energía sin pasar nunca de la capacidad. `level()` devuelve la energía guardada. `use(amount)` gasta energía y devuelve `true`; si no alcanza, no gasta nada y devuelve `false`. Mantén privados los campos."
+    "en": "Build a `Battery` class. `Battery(capacity)` starts empty. `charge(amount)` adds energy but never goes over the capacity. `level()` returns the energy stored. `use(amount)` spends energy and returns `true`; if there is not enough, it spends nothing and returns `false`.",
+    "es": "Crea una clase `Battery`. `Battery(capacity)` empieza vacía. `charge(amount)` añade energía sin pasar nunca de la capacidad. `level()` devuelve la energía guardada. `use(amount)` gasta energía y devuelve `true`; si no alcanza, no gasta nada y devuelve `false`."
   },
+  "story": { "en": "This node needs a cell that never overfills.", "es": "Este nodo necesita una celda que nunca se desborde." },
   "topics": ["classes", "encapsulation", "invariants"],
   "files": [{ "name": "main.hax", "starter": "starter.hax" }],
   "visibleTests": [

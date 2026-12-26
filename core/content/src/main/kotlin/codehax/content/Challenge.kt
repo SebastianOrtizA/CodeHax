@@ -78,6 +78,8 @@ data class Challenge(
     val type: String,
     val title: Localized,
     val description: Localized,
+    /** A line of story the guide says about this challenge. */
+    val story: Localized? = null,
     val topics: List<String> = emptyList(),
     val files: List<StarterFile> = emptyList(),
     val signature: Signature? = null,

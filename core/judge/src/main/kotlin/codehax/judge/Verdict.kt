@@ -12,6 +12,8 @@ data class Details(
     val actual: String?,
     val output: String,
     val error: HaxError?,
+    /** api tests only: the 1-based line of the script that failed, if the failure was in the script. */
+    val scriptLine: Int? = null,
 )
 
 /**

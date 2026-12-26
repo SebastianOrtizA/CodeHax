@@ -43,7 +43,8 @@ import codehax.design.CodeFont
 import codehax.design.CodeHaxColors
 import codehax.design.LocalStyle
 
-private fun colored(
+/** [code] with its syntax coloured, as the editor shows it. */
+fun colorCode(
     code: String,
     colors: CodeHaxColors,
 ): AnnotatedString =
@@ -105,7 +106,7 @@ fun CodeEditor(
                 onValueChange = onValueChange,
                 textStyle = textStyle,
                 cursorBrush = SolidColor(colors.accent),
-                visualTransformation = { TransformedText(colored(it.text, colors), OffsetMapping.Identity) },
+                visualTransformation = { TransformedText(colorCode(it.text, colors), OffsetMapping.Identity) },
                 keyboardOptions =
                     KeyboardOptions(
                         capitalization = KeyboardCapitalization.None,

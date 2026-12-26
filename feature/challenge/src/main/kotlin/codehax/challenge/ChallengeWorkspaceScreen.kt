@@ -72,6 +72,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import codehax.content.Challenge
 import codehax.content.Localized
 import codehax.design.CodeFont
 import codehax.design.DurationTokens
@@ -83,8 +84,47 @@ import codehax.editor.CodeEditor
 import codehax.i18n.Messages
 import codehax.design.R as DesignR
 
-private val KEYS =
+private val LOOP_KEYS =
     listOf("for", "if", "end", "then", "do", "(", ")", "[", "]", "+=", "+", "-", "=", ">", "<", "return", "let")
+private val CLASS_KEYS =
+    listOf(
+        "class",
+        "init",
+        "func",
+        "self.",
+        "private",
+        "return",
+        "end",
+        "(",
+        ")",
+        ":",
+        "=",
+        "+",
+        "-",
+        ">",
+        "if",
+        "then",
+    )
+
+/** The symbol bar offers what the challenge is likely to need. */
+private fun keys(challenge: Challenge) = if (challenge.type == "api") CLASS_KEYS else LOOP_KEYS
+
+private val ACTS = listOf("I", "II", "III", "IV", "V")
+
+private val CHAPTERS =
+    mapOf(
+        "loops" to R.string.chapter_loops,
+        "strings" to R.string.chapter_strings,
+        "encapsulation" to R.string.chapter_encapsulation,
+    )
+
+/** For example "Act II · Encapsulation". */
+@Composable
+private fun subtitle(challenge: Challenge): String {
+    val act = stringResource(R.string.act, ACTS[challenge.act - 1])
+    val chapter = CHAPTERS[challenge.chapter] ?: return act
+    return "$act · ${stringResource(chapter)}"
+}
 
 @Composable
 internal fun language(): String = if (LocalConfiguration.current.locales[0].language == "es") "es" else "en"
@@ -190,7 +230,7 @@ private fun Header(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                stringResource(R.string.subtitle_loops, state.challenge.act),
+                subtitle(state.challenge),
                 style = MaterialTheme.typography.bodySmall,
                 color = style.colors.muted,
             )
@@ -325,9 +365,9 @@ private fun CodePane(
                 stringResource(R.string.redo),
                 state.canRedo,
             ) { onEvent(ChallengeEvent.Redo) }
-            KEYS.forEach { key ->
+            keys(state.challenge).forEach { key ->
                 // Words get a space after them so the next one can be typed straight away.
-                Key(key) { onEvent(ChallengeEvent.KeyPressed(if (key.first().isLetter()) "$key " else key)) }
+                Key(key) { onEvent(ChallengeEvent.KeyPressed(if (key.last().isLetter()) "$key " else key)) }
             }
         }
     }

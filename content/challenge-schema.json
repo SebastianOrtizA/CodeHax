@@ -13,6 +13,7 @@
     "type": { "enum": ["io", "api", "refactor", "tdd", "review"] },
     "title": { "$ref": "#/$defs/i18n" },
     "description": { "$ref": "#/$defs/i18n" },
+    "story": { "$ref": "#/$defs/i18n" },
     "topics": { "type": "array", "items": { "type": "string" } },
     "files": {
       "type": "array",

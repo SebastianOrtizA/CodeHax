@@ -10,6 +10,7 @@
     "en": "The node needs every unit of power from 1 to `n`. Write `sum_to(n)`, which returns 1 + 2 + ... + n. For `n = 0` it returns 0.",
     "es": "El nodo necesita todas las unidades de energía del 1 al `n`. Escribe `sum_to(n)`, que devuelve 1 + 2 + ... + n. Para `n = 0` devuelve 0."
   },
+  "story": { "en": "This node is nearly empty. Every unit of power counts.", "es": "Este nodo está casi vacío. Cada unidad de energía cuenta." },
   "topics": ["loops", "accumulator"],
   "files": [{ "name": "main.hax", "starter": "starter.hax" }],
   "signature": { "name": "sum_to", "params": ["n"] },

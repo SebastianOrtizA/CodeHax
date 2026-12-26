@@ -8,7 +8,7 @@ import androidx.lifecycle.viewModelScope
 import codehax.content.Challenge
 import codehax.editor.EditorHistory
 import codehax.editor.insert
-import codehax.judge.IoJudge
+import codehax.judge.Judge
 import codehax.judge.Verdict
 import codehax.lang.SourceFile
 import kotlinx.coroutines.CoroutineDispatcher
@@ -69,7 +69,7 @@ class ChallengeViewModel(
     private val saved: SavedStateHandle = SavedStateHandle(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
-    private val judge = IoJudge(challenge)
+    private val judge = Judge.of(challenge)
     private val history = EditorHistory()
     private var job: Job? = null
 

@@ -10,6 +10,7 @@
     "en": "Write `count_vowels(word)`, which returns how many vowels (a, e, i, o, u) the text has. Upper case counts too.",
     "es": "Escribe `count_vowels(word)`, que devuelve cuántas vocales (a, e, i, o, u) tiene el texto. Las mayúsculas también cuentan."
   },
+  "story": { "en": "The node is humming something. Help me decode it.", "es": "El nodo está zumbando algo. Ayúdame a descifrarlo." },
   "topics": ["strings", "loops", "conditionals"],
   "files": [{ "name": "main.hax", "starter": "starter.hax" }],
   "signature": { "name": "count_vowels", "params": ["word"] },

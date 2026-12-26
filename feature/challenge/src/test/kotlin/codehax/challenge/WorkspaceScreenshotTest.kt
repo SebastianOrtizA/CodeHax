@@ -5,6 +5,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import codehax.design.CodeHaxTheme
 import codehax.design.ThemeId
 import codehax.judge.IoJudge
+import codehax.judge.Judge
 import codehax.lang.SourceFile
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -37,6 +38,40 @@ class WorkspaceScreenshotTest {
     private val passed get() = state(solution, Tab.TESTS, run = true)
     private val failed get() = state(starter, Tab.TESTS, run = true)
     private val error get() = state("func sum_to(n)\n  return 0\n", run = true)
+
+    private val good = battery.reference.single().source
+
+    private fun classState(
+        code: String,
+        tab: Tab = Tab.TESTS,
+    ) = ChallengeUiState(
+        challenge = battery.challenge,
+        code = TextFieldValue(code),
+        tab = tab,
+        verdict = Judge.of(battery.challenge).run(listOf(SourceFile("main.hax", code))),
+    )
+
+    private val wrong get() = classState(good.replace("self.charge_level = 0", "self.charge_level = capacity"))
+    private val publicField get() = classState(good.replace("private capacity", "capacity"))
+
+    @Test fun apiProblem() = capture("api_problem", classState(good, Tab.PROBLEM).copy(verdict = null))
+
+    @Test fun apiPassed() = capture("api_passed", classState(good))
+
+    @Test fun apiFailed() = capture("api_failed", wrong)
+
+    @Test fun apiRuleBroken() = capture("api_rule_broken", publicField)
+
+    @Test fun apiCodeKeys() = capture("api_code", classState(good, Tab.CODE))
+
+    @Test fun apiRuleBrokenSpanish() = capture("api_rule_broken_es", publicField, spanish = true)
+
+    @Test fun apiFailedLargeText() = capture("api_large_text", wrong, fontScale = 2f)
+
+    @Test fun apiFailedStudio() = capture("api_studio_failed", wrong, ThemeId.STUDIO)
+
+    @Test fun apiProblemRelay() =
+        capture("api_relay_problem", classState(good, Tab.PROBLEM).copy(verdict = null), ThemeId.RELAY)
 
     @Test fun terminalIdle() = capture("terminal_idle", state(starter))
 
