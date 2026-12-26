@@ -1,0 +1,4 @@
+# Return the first three letters in upper case
+func call_sign(name)
+  return name
+end

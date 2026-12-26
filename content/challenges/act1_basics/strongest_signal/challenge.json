@@ -1,0 +1,35 @@
+{
+  "id": "act1_strongest_signal",
+  "act": 1,
+  "chapter": "lists",
+  "order": 4,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Strongest signal", "es": "La señal más fuerte" },
+  "description": {
+    "en": "Write `strongest(signals)`, which returns the largest number in the list. The list is never empty, and signals can be below zero. `max` and `sort` are switched off here.",
+    "es": "Escribe `strongest(signals)`, que devuelve el número más grande de la lista. La lista nunca está vacía y las señales pueden ser menores que cero. Aquí `max` y `sort` están desactivadas."
+  },
+  "story": { "en": "Many faint voices. Find the clearest one.", "es": "Muchas voces débiles. Encuentra la más clara." },
+  "topics": ["lists", "loops", "largest value"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "strongest", "params": ["signals"] },
+  "bannedBuiltins": ["max", "sort", "reduce"],
+  "visibleTests": [
+    { "args": [[3, 9, 4]], "expected": 9 },
+    { "args": [[12, 5]], "expected": 12 }
+  ],
+  "hiddenTests": [
+    { "args": [[-8, -3, -20]], "expected": -3, "category": { "en": "every signal below zero", "es": "todas las señales bajo cero" } },
+    { "args": [[6]], "expected": 6, "category": { "en": "only one signal", "es": "una sola señal" } },
+    { "args": [[1, 2, 3, 40]], "expected": 40, "category": { "en": "the strongest comes last", "es": "la más fuerte llega al final" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "list", "of": { "type": "int", "range": [-100, 100] }, "len": [1, 30] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 1000 } },
+  "hints": [
+    { "en": "Remember the best one you have seen so far.", "es": "Recuerda la mejor que hayas visto hasta ahora." },
+    { "en": "Don't start from 0: every signal could be below it. Start from the first one.", "es": "No empieces en 0: todas las señales podrían estar por debajo. Empieza por la primera." },
+    { "en": "let best = signals[0]\nfor s in signals do\n  if ... then\n    best = s\n  end\nend\nreturn best", "es": "let best = signals[0]\nfor s in signals do\n  if ... then\n    best = s\n  end\nend\nreturn best" }
+  ]
+}

@@ -1,0 +1,8 @@
+func double(n)
+  return n * 2
+end
+
+# Return four times n, using double
+func quadruple(n)
+  return double(n)
+end

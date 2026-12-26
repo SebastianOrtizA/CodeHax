@@ -1,0 +1,34 @@
+{
+  "id": "act1_loud_call",
+  "act": 1,
+  "chapter": "strings",
+  "order": 1,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Loud and clear", "es": "Alto y claro" },
+  "description": {
+    "en": "Write `shout(message)`, which returns the message in upper case with a `!` at the end.",
+    "es": "Escribe `shout(message)`, que devuelve el mensaje en mayúsculas con un `!` al final."
+  },
+  "story": { "en": "The far node can barely hear us. Speak up.", "es": "El nodo lejano apenas nos oye. Habla más alto." },
+  "topics": ["strings", "upper", "joining text"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "shout", "params": ["message"] },
+  "visibleTests": [
+    { "args": ["wake up"], "expected": "WAKE UP!" },
+    { "args": ["Relay"], "expected": "RELAY!" }
+  ],
+  "hiddenTests": [
+    { "args": [""], "expected": "!", "category": { "en": "an empty message", "es": "un mensaje vacío" } },
+    { "args": ["SOS"], "expected": "SOS!", "category": { "en": "already loud", "es": "ya en mayúsculas" } },
+    { "args": ["node 7"], "expected": "NODE 7!", "category": { "en": "a message with a number", "es": "un mensaje con un número" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "text", "len": [1, 20] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 50 } },
+  "hints": [
+    { "en": "There is a function that turns text into upper case.", "es": "Hay una función que pasa un texto a mayúsculas." },
+    { "en": "`upper(message)` gives the loud version. `+` joins two texts.", "es": "`upper(message)` da la versión en mayúsculas. `+` une dos textos." },
+    { "en": "return upper(...) + \"!\"", "es": "return upper(...) + \"!\"" }
+  ]
+}

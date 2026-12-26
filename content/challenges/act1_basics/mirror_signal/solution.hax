@@ -1,0 +1,8 @@
+func clean(message)
+  return replace(lower(message), " ", "")
+end
+
+func is_mirror(message)
+  let text = clean(message)
+  return text == reverse(text)
+end

@@ -1,0 +1,4 @@
+# Keep every level between low and high
+func limit_all(levels, low, high)
+  return levels
+end

@@ -1,0 +1,7 @@
+func total_charge(cells)
+  let total = 0
+  for cell in cells do
+    total += cell
+  end
+  return total
+end

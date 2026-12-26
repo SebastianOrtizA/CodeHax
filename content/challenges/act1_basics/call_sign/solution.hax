@@ -1,0 +1,3 @@
+func call_sign(name)
+  return upper(substr(name, 0, 3))
+end

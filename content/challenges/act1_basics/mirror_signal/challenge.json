@@ -1,0 +1,36 @@
+{
+  "id": "act1_mirror_signal",
+  "act": 1,
+  "chapter": "functions",
+  "order": 4,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Mirror signal", "es": "Señal espejo" },
+  "description": {
+    "en": "A mirror signal reads the same forwards and backwards. Write `is_mirror(message)`, which returns `true` or `false`. Spaces and upper case make no difference.\n\nTry writing a function `clean(message)` that removes what doesn't matter.",
+    "es": "Una señal espejo se lee igual al derecho y al revés. Escribe `is_mirror(message)`, que devuelve `true` o `false`. Los espacios y las mayúsculas no importan.\n\nPrueba a escribir una función `clean(message)` que quite lo que no importa."
+  },
+  "story": { "en": "Some beacons answer with their own echo.", "es": "Algunas balizas responden con su propio eco." },
+  "topics": ["functions", "strings", "helpers"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "is_mirror", "params": ["message"] },
+  "visibleTests": [
+    { "args": ["level"], "expected": true },
+    { "args": ["relay"], "expected": false },
+    { "args": ["Never odd or even"], "expected": true }
+  ],
+  "hiddenTests": [
+    { "args": [""], "expected": true, "category": { "en": "an empty message", "es": "un mensaje vacío" } },
+    { "args": ["Noon"], "expected": true, "category": { "en": "an upper case letter", "es": "una letra mayúscula" } },
+    { "args": ["ab a"], "expected": true, "category": { "en": "a space in the way", "es": "un espacio en medio" } },
+    { "args": ["moss om!"], "expected": false, "category": { "en": "almost a mirror", "es": "casi un espejo" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "text", "len": [1, 10] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 500 } },
+  "hints": [
+    { "en": "Tidy the message first, then compare it with itself turned around.", "es": "Ordena primero el mensaje y luego compáralo consigo mismo al revés." },
+    { "en": "`lower`, `replace(text, \" \", \"\")` and `reverse` do most of the work.", "es": "`lower`, `replace(text, \" \", \"\")` y `reverse` hacen casi todo el trabajo." },
+    { "en": "func clean(message)\n  return replace(lower(message), ..., ...)\nend", "es": "func clean(message)\n  return replace(lower(message), ..., ...)\nend" }
+  ]
+}

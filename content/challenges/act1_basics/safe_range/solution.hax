@@ -1,0 +1,16 @@
+func limit(level, low, high)
+  if level < low then
+    return low
+  elif level > high then
+    return high
+  end
+  return level
+end
+
+func limit_all(levels, low, high)
+  let result = []
+  for level in levels do
+    push(result, limit(level, low, high))
+  end
+  return result
+end

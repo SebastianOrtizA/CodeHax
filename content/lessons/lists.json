@@ -1,0 +1,52 @@
+{
+  "chapter": "lists",
+  "cards": [
+    {
+      "title": { "en": "Many values, one name", "es": "Muchos valores, un nombre" },
+      "body": {
+        "en": "A **list** holds values in order, between `[` and `]`. Ask for one by its position, **counting from 0**.",
+        "es": "Una **lista** guarda valores en orden, entre `[` y `]`. Pide uno por su posición, **contando desde 0**."
+      },
+      "tryIt": {
+        "code": "let cells = [80, 25, 60]\nprint(cells[0])\nprint(len(cells))",
+        "changes": [
+          { "label": { "en": "Ask for the last one", "es": "Pedir el último" }, "code": "let cells = [80, 25, 60]\nprint(cells[2])\nprint(len(cells))" },
+          { "label": { "en": "Ask for one too many", "es": "Pedir uno de más" }, "code": "let cells = [80, 25, 60]\nprint(cells[3])", "fails": "E_INDEX_OUT_OF_RANGE" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Change the list", "es": "Cambia la lista" },
+      "body": {
+        "en": "`push` adds a value at the end. Put a position on the left of `=` to replace a value.",
+        "es": "`push` añade un valor al final. Pon una posición a la izquierda del `=` para reemplazar un valor."
+      },
+      "tryIt": {
+        "code": "let log = [\"wake\"]\npush(log, \"scan\")\nprint(log)",
+        "changes": [
+          { "label": { "en": "Replace the first", "es": "Reemplazar el primero" }, "code": "let log = [\"wake\"]\npush(log, \"scan\")\nlog[0] = \"sleep\"\nprint(log)" },
+          { "label": { "en": "Start empty", "es": "Empezar vacía" }, "code": "let log = []\npush(log, \"scan\")\npush(log, \"send\")\nprint(log)" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Visit every item", "es": "Visita cada elemento" },
+      "body": {
+        "en": "`for` takes the items one by one. Together with `if`, it can pick out just the ones you want.",
+        "es": "`for` toma los elementos de uno en uno. Junto con `if`, puede escoger solo los que quieres."
+      },
+      "tryIt": {
+        "code": "for cell in [80, 25, 60] do\n  if cell >= 50 then\n    print(cell)\n  end\nend",
+        "changes": [
+          { "label": { "en": "Show the weak ones", "es": "Mostrar las débiles" }, "code": "for cell in [80, 25, 60] do\n  if cell < 50 then\n    print(cell)\n  end\nend" },
+          { "label": { "en": "Add them all up", "es": "Sumarlos todos" }, "code": "let total = 0\nfor cell in [80, 25, 60] do\n  total += cell\nend\nprint(total)" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Keep values in order in a list", "es": "Guardar valores en orden en una lista" },
+    { "en": "Read and replace items by position, from 0", "es": "Leer y reemplazar elementos por posición, desde 0" },
+    { "en": "Add with `push` and visit items with `for`", "es": "Añadir con `push` y recorrer con `for`" }
+  ]
+}

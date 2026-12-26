@@ -1,0 +1,13 @@
+func is_ready(level)
+  return level >= 80
+end
+
+func count_ready(cells)
+  let count = 0
+  for cell in cells do
+    if is_ready(cell) then
+      count += 1
+    end
+  end
+  return count
+end

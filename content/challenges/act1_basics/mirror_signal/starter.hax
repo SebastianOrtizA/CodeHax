@@ -1,0 +1,4 @@
+# Does the message read the same both ways?
+func is_mirror(message)
+  return false
+end

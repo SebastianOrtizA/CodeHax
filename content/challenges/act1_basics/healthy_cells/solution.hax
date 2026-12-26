@@ -1,0 +1,9 @@
+func healthy(cells)
+  let good = []
+  for cell in cells do
+    if cell >= 50 then
+      push(good, cell)
+    end
+  end
+  return good
+end

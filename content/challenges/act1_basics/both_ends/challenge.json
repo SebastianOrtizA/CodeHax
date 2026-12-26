@@ -1,0 +1,33 @@
+{
+  "id": "act1_both_ends",
+  "act": 1,
+  "chapter": "lists",
+  "order": 2,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Both ends", "es": "Los dos extremos" },
+  "description": {
+    "en": "Write `both_ends(readings)`, which returns a new list with the first and the last reading. The list always has at least one item.",
+    "es": "Escribe `both_ends(readings)`, que devuelve una lista nueva con la primera y la última lectura. La lista siempre tiene al menos un elemento."
+  },
+  "story": { "en": "Only the oldest and newest readings matter today.", "es": "Hoy solo importan la lectura más antigua y la más reciente." },
+  "topics": ["lists", "indexes", "len"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "both_ends", "params": ["readings"] },
+  "visibleTests": [
+    { "args": [[3, 8, 5]], "expected": [3, 5] },
+    { "args": [[10, 20]], "expected": [10, 20] }
+  ],
+  "hiddenTests": [
+    { "args": [[4]], "expected": [4, 4], "category": { "en": "only one reading", "es": "una sola lectura" } },
+    { "args": [[1, 2, 3, 4, 5, 6]], "expected": [1, 6], "category": { "en": "a longer list", "es": "una lista más larga" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "list", "of": { "type": "int", "range": [-50, 50] }, "len": [1, 20] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 50 } },
+  "hints": [
+    { "en": "Each item has a position, and the first one is 0.", "es": "Cada elemento tiene una posición, y la primera es la 0." },
+    { "en": "The last position is one less than `len(readings)`.", "es": "La última posición es una menos que `len(readings)`." },
+    { "en": "return [readings[0], readings[...]]", "es": "return [readings[0], readings[...]]" }
+  ]
+}

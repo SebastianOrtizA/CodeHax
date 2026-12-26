@@ -1,0 +1,4 @@
+# Return one "-" for every letter of the title
+func underline(title)
+  return "-"
+end

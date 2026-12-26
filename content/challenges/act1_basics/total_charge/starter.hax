@@ -1,0 +1,4 @@
+# Return all the numbers in the list added together
+func total_charge(cells)
+  return 0
+end

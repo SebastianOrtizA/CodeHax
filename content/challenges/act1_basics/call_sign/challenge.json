@@ -1,0 +1,34 @@
+{
+  "id": "act1_call_sign",
+  "act": 1,
+  "chapter": "strings",
+  "order": 2,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Call sign", "es": "Indicativo" },
+  "description": {
+    "en": "Every node has a short call sign. Write `call_sign(name)`, which returns the first three letters of the name in upper case. A shorter name is used whole.",
+    "es": "Cada nodo tiene un indicativo corto. Escribe `call_sign(name)`, que devuelve las tres primeras letras del nombre en mayúsculas. Si el nombre es más corto, se usa entero."
+  },
+  "story": { "en": "The radio only has room for three letters.", "es": "En la radio solo caben tres letras." },
+  "topics": ["strings", "substr", "upper"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "call_sign", "params": ["name"] },
+  "visibleTests": [
+    { "args": ["sprig"], "expected": "SPR" },
+    { "args": ["Moss"], "expected": "MOS" }
+  ],
+  "hiddenTests": [
+    { "args": ["ox"], "expected": "OX", "category": { "en": "a name shorter than three letters", "es": "un nombre de menos de tres letras" } },
+    { "args": ["ivy"], "expected": "IVY", "category": { "en": "exactly three letters", "es": "justo tres letras" } },
+    { "args": [""], "expected": "", "category": { "en": "no name at all", "es": "ningún nombre" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "text", "len": [1, 12] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 50 } },
+  "hints": [
+    { "en": "You need a piece of the text, starting at the beginning.", "es": "Necesitas un trozo del texto, empezando por el principio." },
+    { "en": "`substr(text, start, length)` cuts a piece. The first letter is at position 0.", "es": "`substr(text, start, length)` corta un trozo. La primera letra está en la posición 0." },
+    { "en": "return upper(substr(name, ..., ...))", "es": "return upper(substr(name, ..., ...))" }
+  ]
+}

@@ -1,0 +1,4 @@
+# Return the largest number in the list
+func strongest(signals)
+  return 0
+end

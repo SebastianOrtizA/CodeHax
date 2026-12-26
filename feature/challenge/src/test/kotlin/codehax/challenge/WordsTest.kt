@@ -1,6 +1,7 @@
 package codehax.challenge
 
 import codehax.content.ChallengeLoader
+import codehax.content.Curriculum
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -34,6 +35,11 @@ class WordsTest {
             val needed = (loaded.reference + loaded.referenceTests).flatMap { wordsIn(it.source) }.toSet()
             assertEquals(loaded.challenge.id, emptySet<String>(), needed - offered - shown)
         }
+    }
+
+    @Test
+    fun everyWordBelongsToAChapterOfTheMap() {
+        assertEquals(emptyList<String>(), WORDS.map { it.chapter }.filterNot { it in Curriculum.chapters })
     }
 
     @Test

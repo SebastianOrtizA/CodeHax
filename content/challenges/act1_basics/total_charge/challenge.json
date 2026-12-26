@@ -1,0 +1,34 @@
+{
+  "id": "act1_total_charge",
+  "act": 1,
+  "chapter": "lists",
+  "order": 1,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Count the cells", "es": "Cuenta las celdas" },
+  "description": {
+    "en": "Write `total_charge(cells)`, which returns all the numbers in the list added together. Add them yourself: `sum` is switched off here.",
+    "es": "Escribe `total_charge(cells)`, que devuelve la suma de todos los números de la lista. Súmalos tú: aquí `sum` está desactivada."
+  },
+  "story": { "en": "A whole rack of cells. How much is left in it?", "es": "Un estante entero de celdas. ¿Cuánto queda dentro?" },
+  "topics": ["lists", "loops", "accumulator"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "total_charge", "params": ["cells"] },
+  "bannedBuiltins": ["sum", "reduce"],
+  "visibleTests": [
+    { "args": [[5, 10, 20]], "expected": 35 },
+    { "args": [[7]], "expected": 7 }
+  ],
+  "hiddenTests": [
+    { "args": [[]], "expected": 0, "category": { "en": "an empty rack", "es": "un estante vacío" } },
+    { "args": [[0, 0, 0]], "expected": 0, "category": { "en": "all cells flat", "es": "todas las celdas agotadas" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "list", "of": { "type": "int", "range": [0, 100] }, "len": [1, 30] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 1000 } },
+  "hints": [
+    { "en": "Visit the cells one at a time, keeping a total.", "es": "Visita las celdas una a una, llevando un total." },
+    { "en": "`for cell in cells do` gives you each number in turn.", "es": "`for cell in cells do` te da cada número por turno." },
+    { "en": "let total = 0\nfor cell in cells do\n  ...\nend\nreturn total", "es": "let total = 0\nfor cell in cells do\n  ...\nend\nreturn total" }
+  ]
+}

@@ -1,0 +1,4 @@
+# Return the message in upper case, ending with !
+func shout(message)
+  return message
+end

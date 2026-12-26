@@ -11,6 +11,8 @@
     <string name="chapter_conditionals">Conditionals</string>
     <string name="chapter_loops">Loops</string>
     <string name="chapter_strings">Strings</string>
+    <string name="chapter_lists">Lists</string>
+    <string name="chapter_functions">Functions</string>
     <string name="chapter_encapsulation">Encapsulation</string>
     <string name="chapter_open_closed">Open/Closed</string>
     <string name="chapter_testing">Testing</string>

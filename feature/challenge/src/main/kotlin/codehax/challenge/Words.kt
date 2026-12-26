@@ -1,38 +1,7 @@
 package codehax.challenge
 
 import codehax.content.Challenge
-
-/** Chapters in the order they are taught. A word can be offered from the chapter that teaches it. */
-private val CHAPTERS =
-    listOf(
-        "output",
-        "variables",
-        "conditionals",
-        "loops",
-        "strings",
-        "lists",
-        "functions",
-        "nested",
-        "maps",
-        "recursion",
-        "errors",
-        "function_values",
-        "classes",
-        "encapsulation",
-        "inheritance",
-        "interfaces",
-        "composition",
-        "optionals",
-        "clean_code",
-        "refactoring",
-        "testing",
-        "srp",
-        "open_closed",
-        "liskov",
-        "isp",
-        "dip",
-        "final",
-    )
+import codehax.content.Curriculum
 
 internal enum class WordGroup(
     val title: Int,
@@ -76,7 +45,7 @@ internal val WORDS =
         Word("func", "functions", WordGroup.FUNCTIONS, R.string.word_func, "func double(n)\n  return n * 2\nend"),
         Word("try", "errors", WordGroup.ERRORS, R.string.word_try, "try\n  load()\ncatch e\n  print(e.message)\nend"),
         Word("throw", "errors", WordGroup.ERRORS, R.string.word_throw, "throw Error(\"empty\")"),
-        Word("fn", "function_values", WordGroup.FUNCTIONS, R.string.word_fn, "map(list, fn(x) -> x * 2)"),
+        Word("fn", "functional", WordGroup.FUNCTIONS, R.string.word_fn, "map(list, fn(x) -> x * 2)"),
         Word("class", "classes", WordGroup.OBJECTS, R.string.word_class, "class Cell\nend"),
         Word("init", "classes", WordGroup.OBJECTS, R.string.word_init, "init(size)\n  self.size = size\nend"),
         Word("self", "classes", WordGroup.OBJECTS, R.string.word_self, "self.size"),
@@ -91,7 +60,8 @@ internal val WORDS =
     )
 
 /** An unknown chapter gets every word: better than hiding one the player needs. */
-private fun position(chapter: String) = CHAPTERS.indexOf(chapter).takeIf { it >= 0 } ?: CHAPTERS.lastIndex
+private fun position(chapter: String) =
+    Curriculum.chapters.indexOf(chapter).takeIf { it >= 0 } ?: Curriculum.chapters.lastIndex
 
 /** The words taught by the time the player reaches this challenge. */
 internal fun learned(challenge: Challenge): List<Word> =

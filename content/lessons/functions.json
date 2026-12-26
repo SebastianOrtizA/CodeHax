@@ -1,0 +1,53 @@
+{
+  "chapter": "functions",
+  "cards": [
+    {
+      "title": { "en": "Name a job", "es": "Ponle nombre a una tarea" },
+      "body": {
+        "en": "`func` makes your own function. Write it once, then **call** it by name as often as you like.",
+        "es": "`func` crea tu propia función. Escríbela una vez y **llámala** por su nombre cuantas veces quieras."
+      },
+      "example": {
+        "code": "print(\"-----\")\nprint(\"Power\")\nprint(\"-----\")\nprint(\"-----\")\nprint(\"Signal\")\nprint(\"-----\")",
+        "then": {
+          "en": "The same three lines, twice. With a function, they are written once.",
+          "es": "Las mismas tres líneas, dos veces. Con una función se escriben una sola."
+        },
+        "thenCode": "func heading(title)\n  print(\"-----\")\n  print(title)\n  print(\"-----\")\nend\n\nheading(\"Power\")\nheading(\"Signal\")"
+      }
+    },
+    {
+      "title": { "en": "Give and get back", "es": "Entrega y recibe" },
+      "body": {
+        "en": "The names in parentheses are **parameters**: they take the values you pass in. `return` sends a result back.",
+        "es": "Los nombres entre paréntesis son **parámetros**: reciben los valores que pasas. `return` devuelve un resultado."
+      },
+      "tryIt": {
+        "code": "func area(width, height)\n  return width * height\nend\n\nprint(area(4, 5))",
+        "changes": [
+          { "label": { "en": "Use it twice", "es": "Usarla dos veces" }, "code": "func area(width, height)\n  return width * height\nend\n\nprint(area(4, 5) + area(2, 3))" },
+          { "label": { "en": "Forget a value", "es": "Olvidar un valor" }, "code": "func area(width, height)\n  return width * height\nend\n\nprint(area(4))", "fails": "E_WRONG_ARG_COUNT" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Small helpers", "es": "Pequeñas ayudantes" },
+      "body": {
+        "en": "A function can call another. Names made inside a function stay **inside** it.",
+        "es": "Una función puede llamar a otra. Los nombres creados dentro de una función se quedan **dentro**."
+      },
+      "tryIt": {
+        "code": "func is_low(level)\n  return level < 20\nend\n\nfunc check(level)\n  if is_low(level) then\n    return \"recharge\"\n  end\n  return \"fine\"\nend\n\nprint(check(12))",
+        "changes": [
+          { "label": { "en": "Check a full cell", "es": "Revisar una celda llena" }, "code": "func is_low(level)\n  return level < 20\nend\n\nfunc check(level)\n  if is_low(level) then\n    return \"recharge\"\n  end\n  return \"fine\"\nend\n\nprint(check(95))" },
+          { "label": { "en": "Peek inside from outside", "es": "Mirar dentro desde fuera" }, "code": "func store()\n  let secret = 7\nend\n\nstore()\nprint(secret)", "fails": "E_UNDEFINED_VAR" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Write your own functions with `func`", "es": "Escribir tus propias funciones con `func`" },
+    { "en": "Pass values in and `return` a result", "es": "Pasar valores y devolver un resultado con `return`" },
+    { "en": "Split a problem into small helpers", "es": "Dividir un problema en pequeñas ayudantes" }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "chapter": "strings",
+  "cards": [
+    {
+      "title": { "en": "Work with text", "es": "Trabaja con texto" },
+      "body": {
+        "en": "Built-in functions change text for you. `upper` and `lower` change the case, and `len` counts the characters.",
+        "es": "Hay funciones ya hechas que transforman texto. `upper` y `lower` cambian entre mayúsculas y minúsculas, y `len` cuenta los caracteres."
+      },
+      "tryIt": {
+        "code": "let name = \"Sprig\"\nprint(upper(name))\nprint(len(name))",
+        "changes": [
+          { "label": { "en": "Make it quiet", "es": "Bajar la voz" }, "code": "let name = \"Sprig\"\nprint(lower(name))\nprint(len(name))" },
+          { "label": { "en": "Add a number to text", "es": "Sumar un número a un texto" }, "code": "let name = \"Sprig\"\nprint(name + 7)", "fails": "E_TYPE_MISMATCH" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Cut out a piece", "es": "Corta un trozo" },
+      "body": {
+        "en": "`substr(text, start, length)` takes a piece. Positions are counted **from 0**, so the first letter is at 0.",
+        "es": "`substr(text, start, length)` toma un trozo. Las posiciones se cuentan **desde 0**, así que la primera letra está en la 0."
+      },
+      "tryIt": {
+        "code": "let word = \"overgrown\"\nprint(substr(word, 0, 4))",
+        "changes": [
+          { "label": { "en": "Take the end", "es": "Tomar el final" }, "code": "let word = \"overgrown\"\nprint(substr(word, 4, 5))" },
+          { "label": { "en": "Start past the end", "es": "Empezar más allá del final" }, "code": "let word = \"overgrown\"\nprint(substr(word, 20, 4))", "fails": "E_INDEX_OUT_OF_RANGE" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Letter by letter", "es": "Letra a letra" },
+      "body": {
+        "en": "A `for` loop can walk through text, one letter at a time. `contains` asks whether one text is inside another.",
+        "es": "Un bucle `for` puede recorrer un texto letra a letra. `contains` pregunta si un texto está dentro de otro."
+      },
+      "tryIt": {
+        "code": "for letter in \"moss\" do\n  print(letter, contains(\"aeiou\", letter))\nend",
+        "changes": [
+          { "label": { "en": "Spell another word", "es": "Deletrear otra palabra" }, "code": "for letter in \"relay\" do\n  print(letter, contains(\"aeiou\", letter))\nend" },
+          { "label": { "en": "Build it backwards", "es": "Armarlo al revés" }, "code": "let back = \"\"\nfor letter in \"moss\" do\n  back = letter + back\nend\nprint(back)" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Change and measure text with `upper`, `lower` and `len`", "es": "Transformar y medir texto con `upper`, `lower` y `len`" },
+    { "en": "Take a piece with `substr`", "es": "Tomar un trozo con `substr`" },
+    { "en": "Go through text letter by letter", "es": "Recorrer un texto letra a letra" }
+  ]
+}

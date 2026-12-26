@@ -1,0 +1,33 @@
+{
+  "id": "act1_four_times",
+  "act": 1,
+  "chapter": "functions",
+  "order": 1,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Double, then double", "es": "Doble del doble" },
+  "description": {
+    "en": "`double(n)` is already written. Write `quadruple(n)`, which returns four times `n` by calling `double`.",
+    "es": "`double(n)` ya está escrita. Escribe `quadruple(n)`, que devuelve cuatro veces `n` llamando a `double`."
+  },
+  "story": { "en": "The booster only knows how to double. Use it well.", "es": "El amplificador solo sabe duplicar. Aprovéchalo." },
+  "topics": ["functions", "calling"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "quadruple", "params": ["n"] },
+  "visibleTests": [
+    { "args": [2], "expected": 8 },
+    { "args": [5], "expected": 20 }
+  ],
+  "hiddenTests": [
+    { "args": [0], "expected": 0, "category": { "en": "nothing to boost", "es": "nada que amplificar" } },
+    { "args": [-3], "expected": -12, "category": { "en": "a number below zero", "es": "un número bajo cero" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "int", "range": [-1000, 1000] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 50 } },
+  "hints": [
+    { "en": "Four times something is its double, doubled.", "es": "Cuatro veces algo es el doble de su doble." },
+    { "en": "A call gives back a value, so you can pass it to another call.", "es": "Una llamada devuelve un valor, así que puedes pasárselo a otra llamada." },
+    { "en": "return double(...)", "es": "return double(...)" }
+  ]
+}

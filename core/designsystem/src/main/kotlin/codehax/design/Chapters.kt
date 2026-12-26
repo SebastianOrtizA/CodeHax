@@ -7,6 +7,8 @@ private val CHAPTER_NAMES =
         "conditionals" to R.string.chapter_conditionals,
         "loops" to R.string.chapter_loops,
         "strings" to R.string.chapter_strings,
+        "lists" to R.string.chapter_lists,
+        "functions" to R.string.chapter_functions,
         "encapsulation" to R.string.chapter_encapsulation,
         "open_closed" to R.string.chapter_open_closed,
         "testing" to R.string.chapter_testing,

@@ -1,0 +1,7 @@
+func underline(title)
+  let line = ""
+  repeat len(title) times
+    line += "-"
+  end
+  return line
+end

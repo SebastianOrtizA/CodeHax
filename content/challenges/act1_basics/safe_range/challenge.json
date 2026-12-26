@@ -1,0 +1,34 @@
+{
+  "id": "act1_safe_range",
+  "act": 1,
+  "chapter": "functions",
+  "order": 3,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Within limits", "es": "Dentro de los límites" },
+  "description": {
+    "en": "Write `limit_all(levels, low, high)`. It returns a new list where a level below `low` becomes `low`, one above `high` becomes `high`, and the rest stay as they are.\n\nTry writing a second function, `limit(level, low, high)`, that fixes one level.",
+    "es": "Escribe `limit_all(levels, low, high)`. Devuelve una lista nueva donde un nivel menor que `low` pasa a ser `low`, uno mayor que `high` pasa a ser `high`, y el resto se queda igual.\n\nPrueba a escribir una segunda función, `limit(level, low, high)`, que arregle un solo nivel."
+  },
+  "story": { "en": "Some nodes get too much, some too little. Even them out.", "es": "Unos nodos reciben demasiado y otros muy poco. Equilíbralos." },
+  "topics": ["functions", "parameters", "lists"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "limit_all", "params": ["levels", "low", "high"] },
+  "visibleTests": [
+    { "args": [[5, 50, 95], 10, 90], "expected": [10, 50, 90] },
+    { "args": [[1, 2, 3], 0, 2], "expected": [1, 2, 2] }
+  ],
+  "hiddenTests": [
+    { "args": [[], 0, 10], "expected": [], "category": { "en": "no levels", "es": "ningún nivel" } },
+    { "args": [[10, 90], 10, 90], "expected": [10, 90], "category": { "en": "right on the limits", "es": "justo en los límites" } },
+    { "args": [[-5, 0, 5], -1, 1], "expected": [-1, 0, 1], "category": { "en": "limits below zero", "es": "límites bajo cero" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "list", "of": { "type": "int", "range": [0, 100] }, "len": [1, 20] }, { "type": "int", "range": [0, 40] }, { "type": "int", "range": [60, 100] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 2000 } },
+  "hints": [
+    { "en": "Fix one level first, then do the same to every level in the list.", "es": "Arregla primero un nivel y luego haz lo mismo con cada nivel de la lista." },
+    { "en": "A function can take several values: `func limit(level, low, high)`.", "es": "Una función puede recibir varios valores: `func limit(level, low, high)`." },
+    { "en": "let result = []\nfor level in levels do\n  push(result, limit(level, low, high))\nend\nreturn result", "es": "let result = []\nfor level in levels do\n  push(result, limit(level, low, high))\nend\nreturn result" }
+  ]
+}

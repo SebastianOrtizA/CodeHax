@@ -1,0 +1,33 @@
+{
+  "id": "act1_ready_cells",
+  "act": 1,
+  "chapter": "functions",
+  "order": 2,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Ready or not", "es": "Listas o no" },
+  "description": {
+    "en": "A cell is ready at level 80 or more. Finish `is_ready(level)`, which returns `true` or `false`. Then write `count_ready(cells)`, which uses it to count the ready cells in the list.",
+    "es": "Una celda está lista a partir del nivel 80. Completa `is_ready(level)`, que devuelve `true` o `false`. Luego escribe `count_ready(cells)`, que la usa para contar las celdas listas de la lista."
+  },
+  "story": { "en": "Give the question a name, and ask it of every cell.", "es": "Ponle nombre a la pregunta y házsela a cada celda." },
+  "topics": ["functions", "lists", "helpers"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "count_ready", "params": ["cells"] },
+  "visibleTests": [
+    { "args": [[90, 20, 85]], "expected": 2 },
+    { "args": [[10, 50]], "expected": 0 }
+  ],
+  "hiddenTests": [
+    { "args": [[]], "expected": 0, "category": { "en": "no cells", "es": "ninguna celda" } },
+    { "args": [[80, 79, 81]], "expected": 2, "category": { "en": "right at the limit", "es": "justo en el límite" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "list", "of": { "type": "int", "range": [50, 100] }, "len": [1, 30] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 2000 } },
+  "hints": [
+    { "en": "Solve the small question first: is one cell ready?", "es": "Resuelve primero la pregunta pequeña: ¿está lista una celda?" },
+    { "en": "`level >= 80` is already `true` or `false`, so `is_ready` can return it.", "es": "`level >= 80` ya es `true` o `false`, así que `is_ready` puede devolverlo." },
+    { "en": "let count = 0\nfor cell in cells do\n  if is_ready(cell) then\n    ...\n  end\nend\nreturn count", "es": "let count = 0\nfor cell in cells do\n  if is_ready(cell) then\n    ...\n  end\nend\nreturn count" }
+  ]
+}

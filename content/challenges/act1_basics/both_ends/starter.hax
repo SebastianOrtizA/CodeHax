@@ -1,0 +1,4 @@
+# Return a list with the first and the last reading
+func both_ends(readings)
+  return []
+end

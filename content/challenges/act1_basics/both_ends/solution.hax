@@ -1,0 +1,3 @@
+func both_ends(readings)
+  return [readings[0], readings[len(readings) - 1]]
+end

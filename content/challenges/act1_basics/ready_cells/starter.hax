@@ -1,0 +1,9 @@
+# True when the level is 80 or more
+func is_ready(level)
+  return false
+end
+
+# How many cells are ready?
+func count_ready(cells)
+  return 0
+end

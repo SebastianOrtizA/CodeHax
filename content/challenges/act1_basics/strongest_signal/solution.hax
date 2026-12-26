@@ -1,0 +1,9 @@
+func strongest(signals)
+  let best = signals[0]
+  for signal in signals do
+    if signal > best then
+      best = signal
+    end
+  end
+  return best
+end

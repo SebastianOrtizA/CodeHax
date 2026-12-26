@@ -1,0 +1,35 @@
+{
+  "id": "act1_healthy_cells",
+  "act": 1,
+  "chapter": "lists",
+  "order": 3,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Keep the good ones", "es": "Quédate con las buenas" },
+  "description": {
+    "en": "Write `healthy(cells)`, which returns a new list with the levels that are 50 or more, in the same order. Build it yourself: `filter` is switched off here.",
+    "es": "Escribe `healthy(cells)`, que devuelve una lista nueva con los niveles de 50 o más, en el mismo orden. Constrúyela tú: aquí `filter` está desactivada."
+  },
+  "story": { "en": "Half of these cells are dead. Sort the living from the rest.", "es": "La mitad de estas celdas están muertas. Separa las vivas." },
+  "topics": ["lists", "push", "conditionals"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "healthy", "params": ["cells"] },
+  "bannedBuiltins": ["filter"],
+  "visibleTests": [
+    { "args": [[80, 20, 55]], "expected": [80, 55] },
+    { "args": [[10, 30]], "expected": [] }
+  ],
+  "hiddenTests": [
+    { "args": [[]], "expected": [], "category": { "en": "no cells", "es": "ninguna celda" } },
+    { "args": [[50, 49, 50]], "expected": [50, 50], "category": { "en": "right at the limit", "es": "justo en el límite" } },
+    { "args": [[100, 90]], "expected": [100, 90], "category": { "en": "every cell healthy", "es": "todas las celdas sanas" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "list", "of": { "type": "int", "range": [0, 100] }, "len": [1, 30] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 1000 } },
+  "hints": [
+    { "en": "Start with an empty list and put the good levels in it.", "es": "Empieza con una lista vacía y mete en ella los niveles buenos." },
+    { "en": "`push(list, item)` adds an item at the end.", "es": "`push(list, item)` añade un elemento al final." },
+    { "en": "let good = []\nfor cell in cells do\n  if ... then\n    push(good, cell)\n  end\nend\nreturn good", "es": "let good = []\nfor cell in cells do\n  if ... then\n    push(good, cell)\n  end\nend\nreturn good" }
+  ]
+}

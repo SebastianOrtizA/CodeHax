@@ -2,7 +2,7 @@
   "id": "act1_count_vowels",
   "act": 1,
   "chapter": "strings",
-  "order": 1,
+  "order": 4,
   "version": 1,
   "type": "io",
   "title": { "en": "Decode the hum", "es": "Descifra el zumbido" },
