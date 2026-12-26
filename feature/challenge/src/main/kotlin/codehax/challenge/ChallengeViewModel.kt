@@ -8,8 +8,15 @@ import codehax.content.Challenge
 import codehax.data.InMemoryProgressStore
 import codehax.data.ProgressStore
 import codehax.data.SavedChallenge
+import codehax.editor.Branch
 import codehax.editor.EditorHistory
+import codehax.editor.addBranch
+import codehax.editor.addWord
+import codehax.editor.blankLine
 import codehax.editor.insert
+import codehax.editor.nextBlank
+import codehax.editor.selectBlankOnLine
+import codehax.editor.snapToBlank
 import codehax.judge.Judge
 import codehax.judge.Stars
 import codehax.judge.Verdict
@@ -47,12 +54,21 @@ data class ChallengeUiState(
     /** Earned by the last submit; null when it did not solve the challenge. */
     val stars: Stars? = null,
     val starsOpen: Boolean = false,
+    /** A run was refused: the line of the first blank still to fill. */
+    val blankLine: Int? = null,
 )
 
 sealed interface ChallengeEvent {
     data class CodeChanged(val value: TextFieldValue) : ChallengeEvent
 
     data class KeyPressed(val text: String) : ChallengeEvent
+
+    /** A word of the language; with [template], its whole shape with blanks. */
+    data class WordPressed(val word: String, val template: Boolean) : ChallengeEvent
+
+    data class BranchPressed(val branch: Branch, val template: Boolean) : ChallengeEvent
+
+    data object NextBlank : ChallengeEvent
 
     data object Undo : ChallengeEvent
 
@@ -110,8 +126,11 @@ class ChallengeViewModel(
     fun onEvent(event: ChallengeEvent) {
         val current = state.value
         when (event) {
-            is ChallengeEvent.CodeChanged -> edit(event.value)
+            is ChallengeEvent.CodeChanged -> edit(event.value.snapToBlank(current.code))
             is ChallengeEvent.KeyPressed -> edit(current.code.insert(event.text))
+            is ChallengeEvent.WordPressed -> edit(current.code.addWord(event.word, event.template))
+            is ChallengeEvent.BranchPressed -> edit(current.code.addBranch(event.branch, event.template))
+            ChallengeEvent.NextBlank -> show(current.code.nextBlank())
             ChallengeEvent.Undo -> show(history.undo(current.code))
             ChallengeEvent.Redo -> show(history.redo(current.code))
             is ChallengeEvent.TabSelected -> mutableState.update { it.copy(tab = event.tab, hintOpen = false) }
@@ -148,6 +167,7 @@ class ChallengeViewModel(
                 code = value,
                 // Results belong to the code that produced them.
                 verdict = if (changed) null else it.verdict,
+                blankLine = if (changed) null else it.blankLine,
                 stars = if (changed) null else it.stars,
                 starsOpen = it.starsOpen && !changed,
                 canUndo = history.canUndo,
@@ -174,9 +194,24 @@ class ChallengeViewModel(
             }
         }
 
+    /** Code with a blank cannot run: go to the blank instead. */
+    private fun refuse(line: Int) =
+        mutableState.update {
+            it.copy(
+                code = it.code.selectBlankOnLine(line),
+                tab = Tab.CODE,
+                blankLine = line,
+                verdict = null,
+                stars = null,
+                hintOpen = false,
+                effect = Effect.FAILED,
+            )
+        }
+
     private fun run(submit: Boolean) {
         if (state.value.running) return
         val source = state.value.code.text
+        blankLine(source)?.let { line -> return refuse(line) }
         mutableState.update {
             it.copy(
                 running = true,
@@ -186,6 +221,7 @@ class ChallengeViewModel(
                 starsOpen = false,
                 effect = null,
                 hintOpen = false,
+                blankLine = null,
                 tab = if (submit) Tab.TESTS else it.tab,
             )
         }

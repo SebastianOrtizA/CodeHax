@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeHax: Key bar and code templates</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #22252b; color: #eef0f4; font: 14px/1.45 'CH Inter', system-ui, sans-serif; padding: 20px; display: flex; gap: 32px; justify-content: center; flex-wrap: wrap; align-items: flex-start; }
+aside { width: 320px; }
+h1 { font: 700 22px 'CH SpaceGrotesk', sans-serif; margin-bottom: 8px; }
+aside p, aside li { color: #aab0bd; }
+aside ol { margin: 8px 0 4px 18px; }
+aside h2 { font: 700 13px 'CH SpaceGrotesk', sans-serif; margin: 16px 0 6px; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; }
+.controls button { font: inherit; color: inherit; background: #333844; border: 1px solid #4a5061; border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+.controls button.on { background: #eef0f4; color: #16181d; }
+aside label { display: flex; gap: 8px; align-items: center; margin-top: 6px; cursor: pointer; }
+
+.phone { width: 390px; height: 844px; border: 10px solid #0b0b0d; border-radius: 46px; overflow: hidden; position: relative; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--text); font-family: var(--body); box-shadow: 0 20px 60px #0008; content-box: border-box; }
+.status { display: flex; justify-content: space-between; padding: 8px 24px 0; font-size: 12px; color: var(--muted); }
+header { display: flex; align-items: center; gap: 10px; padding: 4px 16px; }
+header h2 { font: 700 18px var(--head); flex: 1; }
+header .sub { display: block; font: 400 12px var(--body); color: var(--muted); }
+header .back, header .gear { width: 48px; height: 48px; background: none; border: 0; color: var(--muted); font-size: 21px; cursor: pointer; }
+header .back { margin-left: -12px; } header .gear { margin-right: -10px; }
+.tabs { display: flex; border-bottom: 1px solid var(--line); }
+.tabs span { flex: 1; height: 44px; display: grid; place-items: center; color: var(--muted); font: 600 13px var(--head); }
+.tabs span.on { color: var(--accent); border-bottom: 3px solid var(--accent); }
+
+.editor { flex: 1; scrollbar-width: none; min-height: 0; display: flex; background: var(--editor); overflow: auto; font: 14px/24px 'CH JetBrainsMono', monospace; font-variant-ligatures: none; }
+.gutter { padding: 10px 8px; text-align: right; color: var(--muted); min-width: 36px; height: max-content; user-select: none; }
+.gutter span { display: block; }
+.gutter span.bad { color: var(--fail); font-weight: 700; }
+.src { position: relative; flex: 1; min-width: max-content; height: max-content; min-height: 100%; }
+.src pre, .src textarea { font: inherit; white-space: pre; padding: 10px 12px; }
+.src pre { pointer-events: none; min-height: 200px; }
+.src textarea { position: absolute; inset: 0; width: 100%; height: 100%; resize: none; border: 0; outline: 0; background: transparent; color: transparent; caret-color: var(--accent); overflow: hidden; }
+.src textarea::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: transparent; }
+.kw { color: var(--kw); } .num { color: var(--numc); } .com { color: var(--muted); font-style: italic; }
+.blank { color: var(--hint); background: color-mix(in srgb, var(--hint) 22%, transparent); outline: 1px dashed var(--hint); outline-offset: -1px; }
+
+.banner { display: none; background: var(--surface); border-top: 2px solid var(--c); padding: 8px 14px; }
+.banner.on { display: block; animation: up .22s ease-out; }
+.banner b { color: var(--c); }
+
+.bar { display: flex; gap: 6px; padding: 8px 8px 6px; background: var(--surface); border-top: 1px solid var(--line); }
+.bar .scroll { display: flex; gap: 6px; flex: 1; min-width: 0; }
+.bar .scroll .key { flex: 1 0 auto; }
+.bar .fixed:empty { display: none; }
+.key { flex: none; font-variant-ligatures: none; position: relative; min-width: 48px; height: 48px; padding: 0 12px; border-radius: var(--radius-key); border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 14px 'CH JetBrainsMono', monospace; font-variant-ligatures: none; cursor: pointer; transition: transform .1s; user-select: none; touch-action: pan-x; }
+.key:active { transform: scale(.92); }
+.key.next { background: var(--accent); color: var(--on); border-color: var(--accent); font-weight: 700; }
+.key.branch { border-color: var(--accent); color: var(--accent); }
+.key.new { border-color: var(--hint); }
+.key.new::after { content: attr(data-new); position: absolute; top: -7px; right: 1px; font: 700 9px var(--body); background: var(--hint); color: var(--bg); padding: 0 4px; border-radius: 6px; line-height: 13px; }
+.key.enter { animation: pop .35s cubic-bezier(.3,1.6,.5,1) both; }
+.key.more { font-size: 20px; }
+.syms { display: flex; gap: 6px; padding: 0 8px 8px; background: var(--surface); }
+.syms .key { flex: 1 1 0; min-width: 0; padding: 0; }
+.syms .key.page { color: var(--accent); border-color: var(--accent); font-size: 20px; }
+
+.actions { display: flex; gap: 10px; padding: 8px 16px; background: var(--bg); }
+.actions button { height: 48px; border-radius: var(--btn); font: 700 15px var(--head); cursor: pointer; }
+.hintbtn { width: 92px; background: none; border: 1px solid var(--line); color: var(--hint); }
+.run { flex: 1; border: 0; background: var(--accent); color: var(--on); }
+
+.kbd { background: #1b1c20; padding: 8px 4px 12px; display: grid; gap: 7px; }
+.kbd div { display: flex; gap: 5px; justify-content: center; }
+.kbd button { flex: 1; max-width: 34px; height: 40px; border: 0; border-radius: 6px; background: #3a3c42; color: #fff; font: 15px 'CH Inter', sans-serif; cursor: pointer; }
+.kbd button.wide { max-width: 56px; } .kbd button.space { max-width: 170px; }
+.nokbd .kbd { display: none; }
+
+.scrim { position: absolute; inset: 0; background: #0009; z-index: 7; display: none; }
+.scrim.on { display: block; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; max-height: 78%; overflow: auto; background: var(--surface); border-top: 1px solid var(--accent); border-radius: var(--radius) var(--radius) 0 0; padding: 14px 16px 24px; display: none; }
+.sheet.on { display: block; animation: up .22s ease-out; }
+.sheet h3 { font: 700 17px var(--head); }
+.sheet h4 { font: 700 12px var(--head); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 14px 0 2px; }
+.sheet .note { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.row { display: flex; gap: 12px; align-items: flex-start; width: 100%; min-height: 56px; margin-top: 8px; padding: 10px 12px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); font: 14px var(--body); text-align: left; cursor: pointer; }
+.row .w { font: 700 14px 'CH JetBrainsMono', monospace; color: var(--kw); min-width: 62px; }
+.row pre { font-variant-ligatures: none; font: 12px/18px 'CH JetBrainsMono', monospace; color: var(--muted); margin-top: 4px; }
+.row .tag { margin-left: auto; font: 700 10px var(--body); color: var(--hint); }
+.row.theme { align-items: center; font: 600 14px var(--head); }
+.row.theme[aria-checked="true"] { border: 2px solid var(--accent); }
+.row.theme i { width: 28px; height: 28px; flex: none; border-radius: 50%; border: 6px solid; }
+.row.theme b { margin-left: auto; color: var(--accent); visibility: hidden; }
+.row.theme[aria-checked="true"] b { visibility: visible; }
+.switch { align-items: center; }
+.switch small { display: block; color: var(--muted); font-size: 12px; }
+.switch em { margin-left: auto; font: 700 12px var(--head); font-style: normal; flex: none; padding: 6px 10px; border-radius: 20px; border: 1px solid var(--line); color: var(--muted); }
+.switch[aria-checked="true"] em { background: var(--accent); color: var(--on); border-color: var(--accent); }
+
+.toast { position: absolute; left: 50%; bottom: 380px; transform: translateX(-50%); white-space: nowrap; background: var(--text); color: var(--bg); padding: 8px 14px; border-radius: 20px; font-size: 12px; z-index: 6; display: none; }
+.toast.on { display: block; animation: up .2s ease-out; }
+
+.shake { animation: shake .3s; }
+@keyframes shake { 20% { transform: translateX(-9px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+@keyframes up { from { opacity: 0; translate: 0 14px; } }
+@keyframes pop { from { opacity: 0; transform: scale(.4); } }
+.still *, .still *::before, .still *::after { animation: none !important; transition: none !important; }
+
+.relay { --bg:#0E1412; --surface:#16201C; --editor:#0A0F0D; --text:#E6F2EC; --muted:#8FA39A; --line:#26362F; --accent:#7CF29A; --on:#06210F; --hint:#FFB347; --kw:#B79CFF; --numc:#FFB347; --pass:#4FD1C5; --fail:#FF6B8B; --radius:16px; --radius-key:14px; --btn:26px; --head:'CH SpaceGrotesk', sans-serif; --body:'CH Inter', sans-serif; }
+.terminal { --bg:#030603; --surface:#08100A; --editor:#000; --text:#C8FFD0; --muted:#5FA36C; --line:#17401F; --accent:#33FF66; --on:#001A06; --hint:#FFD23F; --kw:#6BE4FF; --numc:#FFD23F; --pass:#33FF66; --fail:#FF5C5C; --radius:2px; --radius-key:2px; --btn:2px; --head:'CH JetBrainsMono', monospace; --body:'CH JetBrainsMono', monospace; font-size: 13px; }
+.terminal::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, #00000040 2px 3px); z-index: 9; }
+.terminal header h2::before { content: '> '; color: var(--accent); }
+.studio { --bg:#FAFAFC; --surface:#FFFFFF; --editor:#FFFFFF; --text:#171A22; --muted:#666D7E; --line:#E3E5EC; --accent:#4B45E5; --on:#FFFFFF; --hint:#9A5B00; --kw:#7B2FBE; --numc:#0B6E69; --pass:#0F7A46; --fail:#C02646; --radius:12px; --radius-key:12px; --btn:12px; --head:'CH Inter', sans-serif; --body:'CH Inter', sans-serif; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Key bar and templates</h1>
+  <p>A picture that moves, not the real app. Things to try in the phone:</p>
+  <ol>
+    <li>Tap a key such as <b>if</b>, then type to fill the blank.</li>
+    <li>Tap <b>Next</b> to jump to the next blank.</li>
+    <li><b>Hold</b> a key for only the word.</li>
+    <li>Put the cursor inside an <b>if</b> to get <b>+ elif</b> and <b>+ else</b>.</li>
+    <li>Tap <b>⋯</b> for every word you know.</li>
+    <li>Tap <b>Run</b> with a blank left.</li>
+  </ol>
+  <h2>Chapter (the bar grows)</h2>
+  <div class="controls" id="chapters">
+    <button data-go="start">1 Variables</button>
+    <button data-go="conditionals">3 Conditionals</button>
+    <button data-go="loops">4 Loops</button>
+  </div>
+  <h2>Jump to a moment</h2>
+  <div class="controls">
+    <button data-go="insideif">Inside an if</button>
+    <button data-go="blank">Run with a blank</button>
+    <button data-go="sheet">⋯ sheet</button>
+    <button data-go="settings">Switch in ⚙</button>
+    <button data-go="off">Templates off</button>
+  </div>
+  <h2>View</h2>
+  <label><input type="checkbox" id="es"> Spanish</label>
+  <label><input type="checkbox" id="kbdbox" checked> Phone keyboard open</label>
+  <label><input type="checkbox" id="still"> Reduce motion</label>
+  <p style="margin-top:8px">Change theme with ⚙ in the phone.</p>
+</aside>
+
+<main>
+<div class="phone terminal">
+  <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+  <header><button class="back" aria-label="Back">←</button><h2><span id="title"></span><span class="sub" id="sub"></span></h2><button class="gear" aria-label="Settings">⚙</button></header>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="editor"><div class="gutter"></div><div class="src"><pre></pre><textarea spellcheck="false" autocapitalize="off" aria-label="Code"></textarea></div></div>
+  <div class="banner" role="alert"><b></b><p></p></div>
+  <div class="bar"><div class="fixed"></div><div class="scroll"></div><button class="key more" aria-label="All words">⋯</button></div>
+  <div class="syms"></div>
+  <div class="actions"><button class="hintbtn"></button><button class="run"></button></div>
+  <div class="kbd" aria-hidden="true"></div>
+  <div class="toast"></div>
+  <div class="scrim"></div>
+  <div class="sheet" id="words"></div>
+  <div class="sheet" id="settings"></div>
+</div>
+</main>
+
+<script>
+const B = '▢';
+const T = {
+  en: { tabs:['Problem','Code','Tests','Output'], hint:'Hint', run:'▶ Run', next:'Next ▸', new:'NEW', just:'Only the word', words:'Words you know', more:'New words appear as you learn them. Tap one to add it.', settings:'Settings', theme:'Theme', tpl:'Code templates', tplSub:'Keys add the whole shape, with blanks to fill. Holding a key adds only the word.', on:'On', offw:'Off',
+    fill:n=>`✘ Line ${n}`, fillText:'Fill in the blank before you run.', noend:n=>`✘ Line ${n}`, noendText:'This block needs an `end`.', ok:'✔ Ready', okText:'No blanks left. The real app would run your tests now.',
+    groups:{ values:'Values', decide:'Decide', repeat:'Repeat' } },
+  es: { tabs:['Problema','Código','Pruebas','Salida'], hint:'Pista', run:'▶ Ejecutar', next:'Siguiente ▸', new:'NUEVO', just:'Solo la palabra', words:'Palabras que conoces', more:'Aparecen palabras nuevas según aprendes. Toca una para añadirla.', settings:'Ajustes', theme:'Tema', tpl:'Plantillas de código', tplSub:'Las teclas añaden la estructura completa, con huecos. Mantén pulsada una para añadir solo la palabra.', on:'Sí', offw:'No',
+    fill:n=>`✘ Línea ${n}`, fillText:'Rellena el hueco antes de ejecutar.', noend:n=>`✘ Línea ${n}`, noendText:'A este bloque le falta un `end`.', ok:'✔ Listo', okText:'No quedan huecos. La app real ejecutaría ahora tus pruebas.',
+    groups:{ values:'Valores', decide:'Decidir', repeat:'Repetir' } },
+};
+
+/* One entry per word: chapter that teaches it, sheet group, template, explanation, example. */
+const W = [
+  ['let',1,'values','let ▢ = ▢','Make a named box for a value.','Crea una caja con nombre para un valor.','let power = 10'],
+  ['print',1,'values','print(▢)','Show something on the output.','Muestra algo en la salida.','print("Hi")'],
+  ['return',1,'values','return ▢','Give back the answer of a function.','Devuelve la respuesta de una función.','return total'],
+  ['if',3,'decide','if ▢ then\n  ▢\nend','Run lines only when something is true.','Ejecuta líneas solo si algo es cierto.','if power > 50 then\n  print("on")\nend'],
+  ['elif',3,'decide',null,'"Otherwise, if…": another question to try.','"Si no, pero si…": otra pregunta.','elif power > 10 then'],
+  ['else',3,'decide',null,'What to do when nothing above was true.','Qué hacer si nada de arriba era cierto.','else\n  print("off")'],
+  ['and',3,'decide',null,'Both must be true.','Las dos deben ser ciertas.','a > 0 and b > 0'],
+  ['or',3,'decide',null,'At least one must be true.','Al menos una debe ser cierta.','a > 0 or b > 0'],
+  ['not',3,'decide',null,'Flips true and false.','Invierte cierto y falso.','not ready'],
+  ['true',3,'decide',null,'Yes.','Sí.','let ready = true'],
+  ['false',3,'decide',null,'No.','No.','let ready = false'],
+  ['for',4,'repeat','for ▢ in ▢ do\n  ▢\nend','Repeat once for each item in a list.','Repite una vez por cada elemento de una lista.','for c in cells do\n  print(c)\nend'],
+  ['while',4,'repeat','while ▢ do\n  ▢\nend','Repeat as long as something is true.','Repite mientras algo sea cierto.','while power < 100 do\n  power += 1\nend'],
+  ['repeat',4,'repeat','repeat ▢ times\n  ▢\nend','Repeat a set number of times.','Repite un número fijo de veces.','repeat 3 times\n  print("pulse")\nend'],
+  ['break',4,'repeat',null,'Leave the loop now.','Sale del bucle ya.','break'],
+].map(([w,ch,group,tpl,en,es,ex])=>({w,ch,group,tpl,en,es,ex}));
+const SYMBOLS = { 1:['=','+','-','(',')','"'], 3:['>','<','==','>=','!=','=','+','-','(',')','"'], 4:['+=','>','<','==','=','+','-','(',')','[',']','"'] };
+const ON_BAR = { 1:['let','print','return'], 3:['if','return','let','and','or','not','print'], 4:['for','if','while','repeat','let','return','print','break'] };
+
+const SCENES = {
+  1: { title:['Name the node','Ponle nombre'], sub:['Act I · Variables','Acto I · Variables'], code:`# Return the power of both cells together\nfunc total_power(a, b)\n  \nend` },
+  3: { title:['Power check','Revisa la energía'], sub:['Act I · Conditionals','Acto I · Condicionales'], code:`# Return "on" above 50 power, else "off"\nfunc status(power)\n  \nend` },
+  4: { title:['Wake Node 3','Despierta el nodo 3'], sub:['Act I · Loops','Acto I · Bucles'], code:`# Add up the charged cells\nfunc solve(cells)\n  let total = 0\n  \n  return total\nend` },
+};
+const INSIDE = `# Return "on" above 50 power, else "off"\nfunc status(power)\n  if power > 50 then\n    return "on"\n  end\nend`;
+const THEMES = { terminal:['Hacker terminal','#33FF66','#030603'], relay:['Overgrown Relay','#7CF29A','#16201C'], studio:['Clean studio','#4B45E5','#FAFAFC'] };
+
+const $ = s => document.querySelector(s);
+const phone = $('.phone'), ta = $('textarea');
+let lang = 'en', chapter = 3, templates = true, theme = 'terminal', used = new Set(), lastBar = '', symPage = 0;
+const t = () => T[lang];
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const paint = line => esc(line).replace(/(#.*$)|(▢)|\b(func|let|for|in|do|while|repeat|times|break|and|or|not|if|then|elif|else|end|return|true|false|nil)\b|\b(\d+)\b/g,
+  (m,c,b,k,n) => c ? `<span class="com">${c}</span>` : b ? `<span class="blank">${b}</span>` : k ? `<span class="kw">${k}</span>` : `<span class="num">${n}</span>`);
+
+const lines = () => ta.value.split('\n');
+const lineOf = pos => ta.value.slice(0,pos).split('\n').length - 1;
+const bare = l => l.replace(/#.*$/,'').replace(/"[^"]*"/g,'""').trim();
+
+/* The innermost `if` block around the cursor, or null. */
+function ifAround() {
+  const here = lineOf(ta.selectionStart), stack = [];
+  let found = null;
+  lines().forEach((l,i) => {
+    const s = bare(l);
+    if (/^(func|if|for|while|repeat|class|init|try|test)\b/.test(s)) stack.push({ kind:s.split(/\s/)[0], start:i, els:null });
+    else if (s === 'else' && stack.length) stack.at(-1).els = i;
+    else if (s === 'end') { const b = stack.pop(); if (b && b.kind==='if' && b.start<=here && here<=i && !found) found = { ...b, end:i }; }
+  });
+  return found;
+}
+
+function render(badLine) {
+  const ls = lines();
+  $('pre').innerHTML = ls.map(paint).join('\n') + '\n';
+  $('.gutter').innerHTML = ls.map((_,i)=>`<span class="${i+1===badLine?'bad':''}">${i+1===badLine?'✘':i+1}</span>`).join('');
+  bar();
+}
+
+function key(label, cls, tap, hold) {
+  const b = document.createElement('button');
+  b.className = 'key ' + cls; b.textContent = label;
+  if (cls.includes('new')) b.dataset.new = t().new;
+  let timer, held = false;
+  b.onpointerdown = e => { held = false; if (hold) timer = setTimeout(()=>{ held = true; hold(); }, 450); };
+  b.onpointerup = b.onpointerleave = () => clearTimeout(timer);
+  b.onclick = () => { if (!held) tap(); };
+  b.oncontextmenu = e => e.preventDefault();
+  return b;
+}
+
+function bar() {
+  const inIf = chapter >= 3 ? ifAround() : null;
+  const blanks = ta.value.includes(B);
+  const sig = [chapter,lang,!!inIf,symPage,inIf&&inIf.els!==null,blanks,[...used].join()].join('|');
+  if (sig === lastBar) return;
+  const enter = lastBar && !lastBar.startsWith(sig.split('|').slice(0,3).join('|'));
+  lastBar = sig;
+  const fixed = $('.fixed'), sc = $('.scroll');
+  const syms = $('.syms');
+  fixed.innerHTML = ''; sc.innerHTML = ''; syms.innerHTML = '';
+  if (blanks) fixed.append(key(t().next, 'next', nextBlank));
+  if (inIf) {
+    sc.append(key('+ elif', 'branch' + (enter?' enter':''), ()=>branch('elif')));
+    if (inIf.els === null) sc.append(key('+ else', 'branch' + (enter?' enter':''), ()=>branch('else')));
+  }
+  ON_BAR[chapter].forEach(w => {
+    const word = W.find(x=>x.w===w), isNew = word.ch===chapter && !used.has(w);
+    sc.append(key(w, isNew?'new':'', ()=>addWord(word), ()=>{ plain(w+' '); toast(t().just); }));
+  });
+  fit(sc);
+  symbols(syms);
+}
+
+/* Words that do not fit stay in the ⋯ sheet, so no key is ever cut off. */
+function fit(row) {
+  while (row.lastChild && row.scrollWidth > row.clientWidth) row.lastChild.remove();
+}
+
+/* Symbols that do not fit go on further pages, turned by the last key. */
+function symbols(row) {
+  const all = SYMBOLS[chapter], slots = Math.floor((row.clientWidth - 16 + 6) / (48 + 6));
+  const per = all.length > slots ? slots - 1 : slots, pages = Math.ceil(all.length / per);
+  const page = symPage % pages, shown = all.slice(page*per, (page+1)*per);
+  shown.forEach(s => row.append(key(s, '', ()=>plain(s))));
+  if (pages === 1) return;
+  /* Blank slots keep the keys the same width on every page. */
+  for (let n = shown.length; n < per; n++) row.insertAdjacentHTML('beforeend', '<span class="key" style="visibility:hidden"></span>');
+  const more = key('›', 'page', ()=>{ symPage++; bar(); });
+  more.setAttribute('aria-label', 'More symbols');
+  row.append(more);
+}
+
+function toast(text) { const e = $('.toast'); e.textContent = text; e.classList.add('on'); setTimeout(()=>e.classList.remove('on'), 1200); }
+function plain(text) { ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end'); changed(); }
+function changed() { ta.focus({preventScroll:true}); $('.banner').classList.remove('on'); render(); }
+
+function addWord(word) {
+  used.add(word.w);
+  if (!templates || !word.tpl) return plain(word.w + ' ');
+  const start = ta.selectionStart, lineStart = ta.value.lastIndexOf('\n', start-1) + 1;
+  const before = ta.value.slice(lineStart, start);
+  const multi = word.tpl.includes('\n');
+  let text = word.tpl;
+  if (multi) {
+    const indent = before.match(/^\s*/)[0];
+    text = text.replace(/\n/g, '\n' + indent);
+    /* A block needs its own line. */
+    if (before.trim()) text = '\n' + indent + text;
+  }
+  ta.setRangeText(text, start, ta.selectionEnd, 'end');
+  ta.setSelectionRange(start, start);
+  nextBlank(start);
+}
+
+function nextBlank(from) {
+  const at = typeof from === 'number' ? from : ta.selectionEnd;
+  let i = ta.value.indexOf(B, at);
+  if (i < 0) i = ta.value.indexOf(B);
+  if (i >= 0) ta.setSelectionRange(i, i+1);
+  changed();
+}
+
+/* `elif` goes before an existing `else`; both go before the block's `end`. */
+function branch(kind) {
+  const block = ifAround(); if (!block) return;
+  const ls = lines(), indent = ls[block.start].match(/^\s*/)[0];
+  const at = kind==='elif' && block.els!==null ? block.els : block.end;
+  const added = kind==='elif'
+    ? [indent + 'elif ' + (templates?B:'') + ' then', indent + '  ' + (templates?B:'')]
+    : [indent + 'else', indent + '  ' + (templates?B:'')];
+  ls.splice(at, 0, ...added);
+  ta.value = ls.join('\n');
+  const pos = ls.slice(0,at).join('\n').length + 1;
+  if (templates) { ta.setSelectionRange(pos,pos); nextBlank(pos); }
+  else { const p = pos + (kind==='elif' ? added[0].indexOf(' then') : added[0].length + 1 + added[1].length); ta.setSelectionRange(p,p); changed(); }
+}
+
+function banner(color, title, text) {
+  const e = $('.banner');
+  e.style.setProperty('--c', `var(--${color})`);
+  e.querySelector('b').textContent = title;
+  e.querySelector('p').innerHTML = esc(text).replace(/`([^`]+)`/g,'<code>$1</code>');
+  e.classList.add('on');
+}
+function shake() { phone.classList.remove('shake'); void phone.offsetWidth; phone.classList.add('shake'); }
+function run() {
+  const i = ta.value.indexOf(B);
+  if (i >= 0) {
+    const n = lineOf(i) + 1;
+    ta.setSelectionRange(i, i+1); ta.focus({preventScroll:true}); render(n);
+    banner('fail', t().fill(n), t().fillText); shake(); return;
+  }
+  const open = [];
+  lines().forEach((l,n)=>{ const s = bare(l); if (/^(func|if|for|while|repeat)\b/.test(s)) open.push(n+1); else if (s==='end') open.pop(); });
+  if (open.length) { render(open.at(-1)); banner('fail', t().noend(open.at(-1)), t().noendText); shake(); return; }
+  render(); banner('pass', t().ok, t().okText);
+}
+
+function closeSheets() { document.querySelectorAll('.sheet,.scrim').forEach(e=>e.classList.remove('on')); }
+function openSheet(id) { closeSheets(); ({words:wordsSheet, settings:settingsSheet})[id](); $('#'+id).classList.add('on'); $('.scrim').classList.add('on'); }
+
+function wordsSheet() {
+  const el = $('#words');
+  el.innerHTML = `<h3>${t().words}</h3><p class="note">${t().more}</p>`;
+  ['values','decide','repeat'].forEach(g => {
+    const list = W.filter(x=>x.group===g && x.ch<=chapter);
+    if (!list.length) return;
+    el.insertAdjacentHTML('beforeend', `<h4>${t().groups[g]}</h4>`);
+    list.forEach(word => {
+      const b = document.createElement('button');
+      b.className = 'row';
+      b.innerHTML = `<span class="w">${word.w}</span><span>${word[lang]}<pre>${esc(word.ex)}</pre></span>${word.ch===chapter?`<span class="tag">${t().new}</span>`:''}`;
+      b.onclick = () => {
+        closeSheets();
+        if (word.w==='elif' || word.w==='else') { if (ifAround()) return branch(word.w); }
+        addWord(word);
+      };
+      el.append(b);
+    });
+  });
+}
+
+function settingsSheet() {
+  const el = $('#settings');
+  el.innerHTML = `<h3>${t().settings}</h3>
+    <button class="row switch" role="switch" aria-checked="${templates}"><span>${t().tpl}<small>${t().tplSub}</small></span><em>${templates?t().on:t().offw}</em></button>
+    <h4>${t().theme}</h4>` + Object.entries(THEMES).map(([id,[n,a,b]])=>`<button class="row theme" role="radio" aria-checked="${id===theme}" data-theme="${id}"><i style="border-color:${a};background:${b}"></i>${n}<b>✔</b></button>`).join('');
+  el.querySelector('.switch').onclick = () => { templates = !templates; settingsSheet(); };
+  el.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { setTheme(b.dataset.theme); settingsSheet(); });
+}
+
+function setTheme(id) { theme = id; phone.classList.remove(...Object.keys(THEMES)); phone.classList.add(id); }
+
+function labels() {
+  const i = lang==='es' ? 1 : 0, scene = SCENES[chapter];
+  $('#title').textContent = scene.title[i]; $('#sub').textContent = scene.sub[i];
+  $('#tabs').innerHTML = t().tabs.map((x,n)=>`<span class="${n===1?'on':''}">${x}</span>`).join('');
+  $('.hintbtn').textContent = t().hint; $('.run').textContent = t().run;
+}
+
+function load(ch, code, cursor) {
+  chapter = ch; used = new Set(); lastBar = ''; symPage = 0;
+  ta.value = code ?? SCENES[ch].code;
+  const at = cursor ?? ta.value.indexOf('\n  \n') + 3;
+  ta.setSelectionRange(at, at);
+  closeSheets(); $('.banner').classList.remove('on'); labels(); render(); ta.focus({preventScroll:true});
+}
+
+let current = 'conditionals';
+function go(state) {
+  current = state;
+  templates = state !== 'off';
+  document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('on', b.dataset.go===state));
+  if (state==='start') load(1);
+  else if (state==='loops') load(4);
+  else if (state==='insideif') load(3, INSIDE, INSIDE.indexOf('"on"\n') + 4);
+  else {
+    load(3);
+    if (state==='blank') { addWord(W.find(x=>x.w==='if')); ta.setRangeText('power > 50', ta.selectionStart, ta.selectionEnd, 'end'); run(); }
+    if (state==='sheet') openSheet('words');
+    if (state==='settings') openSheet('settings');
+    if (state==='off') { openSheet('settings'); }
+  }
+}
+
+document.addEventListener('selectionchange', ()=>{ if (document.activeElement===ta) bar(); });
+ta.addEventListener('input', changed);
+ta.addEventListener('click', ()=>{
+  const s = ta.selectionStart;
+  if (s !== ta.selectionEnd) return;
+  if (ta.value[s]===B) ta.setSelectionRange(s,s+1); else if (ta.value[s-1]===B) ta.setSelectionRange(s-1,s);
+  bar();
+});
+ta.addEventListener('keydown', e=>{ if (e.key==='Tab') { e.preventDefault(); nextBlank(); } });
+/* Keys and buttons must not take the cursor out of the code. */
+phone.addEventListener('mousedown', e=>{ if (e.target.closest('button')) e.preventDefault(); });
+$('.more').onclick = ()=>openSheet('words');
+$('.gear').onclick = ()=>openSheet('settings');
+$('.scrim').onclick = closeSheets;
+$('.run').onclick = run;
+
+[['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l'],['z','x','c','v','b','n','m','⌫'],['123',',','space','.','↵']].forEach(row=>{
+  const d = document.createElement('div');
+  row.forEach(k=>{
+    const b = document.createElement('button');
+    b.textContent = k==='space' ? ' ' : k;
+    b.className = k==='space' ? 'space' : (k.length>1 || k==='⌫' || k==='↵') ? 'wide' : '';
+    b.onclick = () => {
+      if (k==='123') return;
+      if (k==='⌫') { if (ta.selectionStart===ta.selectionEnd && ta.selectionStart) ta.setSelectionRange(ta.selectionStart-1, ta.selectionEnd); plain(''); }
+      else plain(k==='space' ? ' ' : k==='↵' ? '\n' : k);
+    };
+    d.append(b);
+  });
+  $('.kbd').append(d);
+});
+
+document.querySelectorAll('[data-go]').forEach(b=> b.onclick = ()=>go(b.dataset.go));
+$('#es').onchange = e => { lang = e.target.checked ? 'es' : 'en'; go(current); };
+$('#kbdbox').onchange = e => phone.classList.toggle('nokbd', !e.target.checked);
+$('#still').onchange = e => document.body.classList.toggle('still', e.target.checked);
+
+const params = new URLSearchParams(location.search);
+if (params.get('lang')==='es') { lang = 'es'; $('#es').checked = true; }
+if (params.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches) { $('#still').checked = true; document.body.classList.add('still'); }
+if (THEMES[params.get('theme')]) setTheme(params.get('theme'));
+document.fonts.ready.then(()=>{ lastBar = ''; render(); });
+go(['start','conditionals','loops','insideif','blank','sheet','settings','off'].includes(params.get('state')) ? params.get('state') : 'conditionals');
+</script>
+</body>
+</html>

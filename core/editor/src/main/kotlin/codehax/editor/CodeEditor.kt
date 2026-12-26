@@ -60,6 +60,12 @@ fun colorCode(
                 }
             addStyle(style, it.start, it.end)
         }
+        // Blanks stand out even inside a text.
+        code.forEachIndexed { i, char ->
+            if (char == BLANK) {
+                addStyle(SpanStyle(color = colors.hint, background = colors.hint.copy(alpha = 0.25f)), i, i + 1)
+            }
+        }
     }
 
 /**

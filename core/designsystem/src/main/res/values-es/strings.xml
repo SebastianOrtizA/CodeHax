@@ -1,5 +1,7 @@
 <resources>
-    <string name="theme_settings">Ajustes de tema</string>
+    <string name="theme_settings">Ajustes</string>
+    <string name="code_templates">Plantillas de código</string>
+    <string name="code_templates_detail">Las teclas añaden la estructura completa, con huecos. Mantén pulsada una para añadir solo la palabra.</string>
     <string name="theme">Tema</string>
     <string name="theme_terminal">Terminal hacker</string>
     <string name="theme_relay">Relé cubierto de musgo</string>

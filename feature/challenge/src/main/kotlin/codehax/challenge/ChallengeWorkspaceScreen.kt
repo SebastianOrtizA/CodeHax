@@ -14,7 +14,6 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -61,19 +60,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import codehax.analysis.Metrics
 import codehax.content.Challenge
 import codehax.content.Localized
-import codehax.design.CodeFont
 import codehax.design.DurationTokens
+import codehax.design.LocalCodeTemplates
 import codehax.design.LocalReducedMotion
 import codehax.design.LocalStyle
 import codehax.design.ThemeButton
@@ -82,46 +83,11 @@ import codehax.design.ThemeSheet
 import codehax.design.chapterNameResource
 import codehax.design.language
 import codehax.design.scanlines
+import codehax.editor.Branch
 import codehax.editor.CodeEditor
 import codehax.i18n.Messages
 import codehax.lang.SourceFile
 import codehax.design.R as DesignR
-
-private val LOOP_KEYS =
-    listOf("for", "if", "end", "then", "do", "(", ")", "[", "]", "+=", "+", "-", "=", ">", "<", "return", "let")
-private val CLASS_KEYS =
-    listOf(
-        "class",
-        "init",
-        "func",
-        "self.",
-        "private",
-        "return",
-        "end",
-        "(",
-        ")",
-        ":",
-        "=",
-        "+",
-        "-",
-        ">",
-        "if",
-        "then",
-    )
-
-private val REFACTOR_KEYS =
-    listOf("func", "return", "end", "let", "sum(", "max(", "filter(", "fn(", "->", "(", ")", ",", "+", ">")
-
-/** The symbol bar offers what the challenge is likely to need. */
-private fun keys(challenge: Challenge): List<String> =
-    when (challenge.type) {
-        "api" -> CLASS_KEYS
-        "refactor" -> REFACTOR_KEYS
-        "tdd" ->
-            listOfNotNull("test", "expect(", challenge.signature?.let { "${it.name}(" }) +
-                listOf(".toBe(", "true", "false", "end", "\"", "(", ")")
-        else -> LOOP_KEYS
-    }
 
 private val ACTS = listOf("I", "II", "III", "IV", "V")
 
@@ -146,17 +112,25 @@ fun ChallengeWorkspaceScreen(
 ) {
     val style = LocalStyle.current
     var picking by rememberSaveable { mutableStateOf(false) }
+    var listing by rememberSaveable { mutableStateOf(false) }
+    val templates = LocalCodeTemplates.current.on
+    val keyboard = LocalSoftwareKeyboardController.current
+    val listWords = {
+        keyboard?.hide()
+        listing = true
+    }
     val shake = rememberShake(state.effect == Effect.FAILED) { onEvent(ChallengeEvent.EffectShown) }
 
     Surface(Modifier.fillMaxSize().scanlines(style), color = style.colors.bg) {
         BoxWithConstraints(Modifier.safeDrawingPadding().imePadding()) {
             // In landscape or with little room left by the keyboard, the code needs the height:
             // the title goes, and Run moves up beside the tabs.
-            val short = maxHeight < 480.dp
+            // Large text needs that room sooner.
+            val short = maxHeight < if (LocalDensity.current.fontScale > 1.3f) 640.dp else 480.dp
             // A landscape keyboard leaves room for the code and nothing else.
             val tiny = maxHeight < 200.dp
             // While the stars are up, a screen reader must not reach what they cover.
-            val covered = if (state.starsOpen) Modifier.clearAndSetSemantics {} else Modifier
+            val covered = if (state.starsOpen || listing) Modifier.clearAndSetSemantics {} else Modifier
             Column(Modifier.fillMaxSize().offset(x = shake.value.dp).then(covered)) {
                 when {
                     tiny -> Unit
@@ -180,13 +154,31 @@ fun ChallengeWorkspaceScreen(
                             )
                         }
                     else -> {
-                        Header(state.challenge, onBack, onTheme = { picking = true })
+                        Header(state.challenge, onBack, onTheme = { picking = true }) {
+                            if (state.tab == Tab.CODE) UndoRedo(state, onEvent)
+                        }
                         Tabs(state.tab) { onEvent(ChallengeEvent.TabSelected(it)) }
                     }
                 }
-                Panes(state, onEvent, showTools = !tiny, Modifier.weight(1f))
+                Panes(state, onEvent, showTools = !tiny, withUndo = short, listWords, Modifier.weight(1f))
                 if (state.hintOpen) HintCard(state) { onEvent(ChallengeEvent.HintClosed) }
                 if (!short) BottomBar(state, onEvent)
+            }
+            if (listing) {
+                WordList(
+                    state.challenge,
+                    onPick = { word ->
+                        listing = false
+                        val branch = Branch.entries.find { it.word == word }
+                        onEvent(
+                            if (branch != null) {
+                                ChallengeEvent.BranchPressed(branch, templates)
+                            } else {
+                                ChallengeEvent.WordPressed(word, templates)
+                            },
+                        )
+                    },
+                ) { listing = false }
             }
             if (state.effect == Effect.PASSED) Celebration { onEvent(ChallengeEvent.EffectShown) }
             val stars = state.stars
@@ -236,6 +228,7 @@ internal fun Header(
     challenge: Challenge,
     onBack: () -> Unit,
     onTheme: () -> Unit,
+    actions: @Composable () -> Unit = {},
 ) {
     val style = LocalStyle.current
     Row(
@@ -257,7 +250,21 @@ internal fun Header(
                 color = style.colors.muted,
             )
         }
+        actions()
         ThemeButton(onTheme)
+    }
+}
+
+@Composable
+private fun UndoRedo(
+    state: ChallengeUiState,
+    onEvent: (ChallengeEvent) -> Unit,
+) {
+    IconButton({ onEvent(ChallengeEvent.Undo) }, enabled = state.canUndo) {
+        Icon(painterResource(DesignR.drawable.ic_undo), stringResource(R.string.undo), Modifier.size(20.dp))
+    }
+    IconButton({ onEvent(ChallengeEvent.Redo) }, enabled = state.canRedo) {
+        Icon(painterResource(DesignR.drawable.ic_redo), stringResource(R.string.redo), Modifier.size(20.dp))
     }
 }
 
@@ -305,6 +312,8 @@ private fun Panes(
     state: ChallengeUiState,
     onEvent: (ChallengeEvent) -> Unit,
     showTools: Boolean,
+    withUndo: Boolean,
+    onAllWords: () -> Unit,
     modifier: Modifier,
 ) {
     val still = LocalReducedMotion.current
@@ -321,7 +330,7 @@ private fun Panes(
     ) { tab ->
         when (tab) {
             Tab.PROBLEM -> ProblemPane(state.challenge)
-            Tab.CODE -> CodePane(state, onEvent, showTools)
+            Tab.CODE -> CodePane(state, onEvent, showTools, withUndo, onAllWords)
             Tab.TESTS -> TestsPane(state, onEvent)
             Tab.OUTPUT -> OutputPane(state)
         }
@@ -333,6 +342,8 @@ private fun CodePane(
     state: ChallengeUiState,
     onEvent: (ChallengeEvent) -> Unit,
     showTools: Boolean,
+    withUndo: Boolean,
+    onAllWords: () -> Unit,
 ) {
     val colors = LocalStyle.current.colors
     val error = state.verdict?.compileErrors?.firstOrNull()
@@ -341,94 +352,44 @@ private fun CodePane(
             value = state.code,
             onValueChange = { onEvent(ChallengeEvent.CodeChanged(it)) },
             label = stringResource(R.string.code_field),
-            errorLine = error?.span?.line,
+            errorLine = state.blankLine ?: error?.span?.line,
             modifier = Modifier.weight(1f).fillMaxWidth(),
         )
         if (!showTools) return@Column
-        if (error != null) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .background(colors.surface)
-                    .padding(horizontal = 16.dp, vertical = 10.dp)
-                    .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-            ) {
-                Text(
-                    "✘ " + stringResource(R.string.line, error.span.line),
-                    color = colors.fail,
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                Text(
-                    inlineCode(Messages.format(error, LocalConfiguration.current.locales[0])),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
+        val locale = LocalConfiguration.current.locales[0]
+        if (state.blankLine != null) {
+            ErrorBanner(state.blankLine, AnnotatedString(stringResource(R.string.fill_blank)))
+        } else if (error != null) {
+            ErrorBanner(error.span.line, inlineCode(Messages.format(error, locale)))
         }
         state.challenge.stars.quality?.maxTokens?.let { par ->
             val size = remember(state.code.text) { Metrics.tokens(listOf(SourceFile("main.hax", state.code.text))) }
             SizeBar(size, par)
         }
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .background(colors.surface)
-                .horizontalScroll(rememberScrollState())
-                .padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            IconKey(
-                DesignR.drawable.ic_undo,
-                stringResource(R.string.undo),
-                state.canUndo,
-            ) { onEvent(ChallengeEvent.Undo) }
-            IconKey(
-                DesignR.drawable.ic_redo,
-                stringResource(R.string.redo),
-                state.canRedo,
-            ) { onEvent(ChallengeEvent.Redo) }
-            keys(state.challenge).forEach { key ->
-                // Words get a space after them so the next one can be typed straight away.
-                Key(key) { onEvent(ChallengeEvent.KeyPressed(if (key.last().isLetter()) "$key " else key)) }
-            }
-        }
+        KeyBar(state, onEvent, onAllWords, withUndo)
     }
 }
 
 @Composable
-private fun Key(
-    label: String,
-    onClick: () -> Unit,
-) = KeyFrame(true, onClick) { Text(label, fontFamily = CodeFont) }
-
-@Composable
-private fun IconKey(
-    icon: Int,
-    description: String,
-    enabled: Boolean,
-    onClick: () -> Unit,
-) = KeyFrame(enabled, onClick) { Icon(painterResource(icon), description, Modifier.size(20.dp)) }
-
-@Composable
-private fun KeyFrame(
-    enabled: Boolean,
-    onClick: () -> Unit,
-    content: @Composable () -> Unit,
+private fun ErrorBanner(
+    line: Int,
+    message: AnnotatedString,
 ) {
-    val style = LocalStyle.current
-    OutlinedButton(
-        onClick = onClick,
-        enabled = enabled,
-        shape = style.cardShape,
-        border = BorderStroke(1.dp, style.colors.line),
-        colors =
-            ButtonDefaults.outlinedButtonColors(
-                containerColor = style.colors.bg,
-                contentColor = style.colors.text,
-                disabledContentColor = style.colors.muted.copy(alpha = 0.6f),
-            ),
-        contentPadding = ButtonDefaults.TextButtonContentPadding,
-        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
-    ) { content() }
+    val colors = LocalStyle.current.colors
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(colors.surface)
+            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+    ) {
+        Text(
+            "✘ " + stringResource(R.string.line, line),
+            color = colors.fail,
+            style = MaterialTheme.typography.titleSmall,
+        )
+        Text(message, style = MaterialTheme.typography.bodyMedium)
+    }
 }
 
 @Composable

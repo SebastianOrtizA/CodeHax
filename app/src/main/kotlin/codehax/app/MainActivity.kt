@@ -8,6 +8,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -32,6 +33,8 @@ import codehax.data.ProgressStore
 import codehax.data.RoomProgressStore
 import codehax.data.SavedChallenge
 import codehax.design.CodeHaxTheme
+import codehax.design.CodeTemplates
+import codehax.design.LocalCodeTemplates
 import codehax.design.LocalStyle
 import codehax.design.ThemeId
 import codehax.design.chapterNameResource
@@ -48,6 +51,7 @@ private const val THEME_KEY = "theme"
 private const val CONTENT = "challenges"
 private const val LESSONS = "lessons"
 private const val SEEN_KEY = "lessons_seen"
+private const val TEMPLATES_KEY = "code_templates"
 
 /** A challenge and the folder of the assets it came from. */
 private class Bundled(
@@ -74,6 +78,12 @@ class MainActivity : ComponentActivity() {
                     ThemeId.entries.find { it.name == preferences.getString(THEME_KEY, null) } ?: ThemeId.TERMINAL,
                 )
             }
+            var templates by remember { mutableStateOf(preferences.getBoolean(TEMPLATES_KEY, true)) }
+            val codeTemplates =
+                CodeTemplates(templates) {
+                    templates = it
+                    preferences.edit().putBoolean(TEMPLATES_KEY, it).apply()
+                }
             CodeHaxTheme(theme) {
                 val dark = LocalStyle.current.dark
                 SideEffect {
@@ -124,36 +134,38 @@ class MainActivity : ComponentActivity() {
                     if (chapter != null) read(chapter, id) else playing = id
                 }
 
-                val current = playing?.let { bundled[it] }
-                val lesson = reading
-                if (current != null) {
-                    val leave = { playing = null }
-                    BackHandler(onBack = leave)
-                    Play(current, store, theme, changeTheme, leave)
-                } else if (lesson != null) {
-                    val leadsTo = target?.let { bundled[it]?.challenge } ?: return@CodeHaxTheme
-                    val stars =
-                        mapModel.state.value.map
-                            ?.node(leadsTo.id)
-                            ?.stars ?: 0
-                    Read(lesson, LeadsTo(leadsTo.title, stars), theme, changeTheme, {
-                        reading = null
-                        playing = leadsTo.id
-                    }) { reading = null }
-                } else {
-                    val state by mapModel.state.collectAsStateWithLifecycle()
-                    LaunchedEffect(Unit) { mapModel.onEvent(MapEvent.Shown) }
-                    RelayMapScreen(
-                        state,
-                        mapModel::onEvent,
-                        open,
-                        theme,
-                        changeTheme,
-                        lessons = chaptersWithLesson.associateWith { it !in seen },
-                    ) { id ->
-                        val chapter = state.map?.chapters?.find { it.id == id } ?: return@RelayMapScreen
-                        val node = chapter.nodes.firstOrNull { !it.solved } ?: chapter.nodes.first()
-                        read(id, node.id)
+                CompositionLocalProvider(LocalCodeTemplates provides codeTemplates) {
+                    val current = playing?.let { bundled[it] }
+                    val lesson = reading
+                    if (current != null) {
+                        val leave = { playing = null }
+                        BackHandler(onBack = leave)
+                        Play(current, store, theme, changeTheme, leave)
+                    } else if (lesson != null) {
+                        val leadsTo = target?.let { bundled[it]?.challenge } ?: return@CompositionLocalProvider
+                        val stars =
+                            mapModel.state.value.map
+                                ?.node(leadsTo.id)
+                                ?.stars ?: 0
+                        Read(lesson, LeadsTo(leadsTo.title, stars), theme, changeTheme, {
+                            reading = null
+                            playing = leadsTo.id
+                        }) { reading = null }
+                    } else {
+                        val state by mapModel.state.collectAsStateWithLifecycle()
+                        LaunchedEffect(Unit) { mapModel.onEvent(MapEvent.Shown) }
+                        RelayMapScreen(
+                            state,
+                            mapModel::onEvent,
+                            open,
+                            theme,
+                            changeTheme,
+                            lessons = chaptersWithLesson.associateWith { it !in seen },
+                        ) { id ->
+                            val chapter = state.map?.chapters?.find { it.id == id } ?: return@RelayMapScreen
+                            val node = chapter.nodes.firstOrNull { !it.solved } ?: chapter.nodes.first()
+                            read(id, node.id)
+                        }
                     }
                 }
             }

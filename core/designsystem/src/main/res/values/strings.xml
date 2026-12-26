@@ -1,5 +1,7 @@
 <resources>
-    <string name="theme_settings">Theme settings</string>
+    <string name="theme_settings">Settings</string>
+    <string name="code_templates">Code templates</string>
+    <string name="code_templates_detail">Keys add the whole shape, with blanks to fill. Holding a key adds only the word.</string>
     <string name="theme">Theme</string>
     <string name="theme_terminal">Hacker terminal</string>
     <string name="theme_relay">Overgrown Relay</string>
