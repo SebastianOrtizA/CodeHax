@@ -18,6 +18,7 @@ tools/hax-cli   `hax run file.hax` command-line runner
 content/        challenge sources (JSON + .hax)
 app             Android app: opens one challenge
 core/designsystem   themes, fonts and colours generated from design/tokens/tokens.json
+core/data       saved drafts, stars, hints and misses (Room)
 core/editor     the code editor
 feature/challenge   the challenge workspace screen
 ```

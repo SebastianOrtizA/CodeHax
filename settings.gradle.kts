@@ -27,6 +27,7 @@ include(
     ":tools:hax-cli",
     ":core:designsystem",
     ":core:editor",
+    ":core:data",
     ":feature:challenge",
     ":app",
 )

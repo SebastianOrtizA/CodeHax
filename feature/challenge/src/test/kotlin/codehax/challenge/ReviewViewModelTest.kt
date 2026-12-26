@@ -1,8 +1,8 @@
 package codehax.challenge
 
-import androidx.lifecycle.SavedStateHandle
 import codehax.content.ChallengeLoader
 import codehax.content.Principle
+import codehax.data.InMemoryProgressStore
 import codehax.judge.ReviewOutcome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -13,8 +13,8 @@ import java.io.File
 internal val smell = ChallengeLoader.load(File("../../content/challenges/act3_solid/review_shape_smell")).challenge
 
 class ReviewViewModelTest {
-    private val saved = SavedStateHandle()
-    private val model = ReviewViewModel(smell, saved)
+    private val store = InMemoryProgressStore()
+    private val model = ReviewViewModel(smell, store)
     private val state get() = model.state.value
 
     private fun answer(
@@ -56,10 +56,21 @@ class ReviewViewModelTest {
     fun aRestartDoesNotHandBackStars() {
         model.onEvent(ReviewEvent.Hint)
         answer(Principle.OCP, 5)
-        val restored = ReviewViewModel(smell, saved).state.value
+        val restored = ReviewViewModel(smell, store, store.saved(smell.id)).state.value
         assertEquals(1, restored.misses)
         assertEquals(1, restored.hintsShown)
         assertEquals(setOf(5), restored.selected)
         assertFalse(restored.solved)
+    }
+
+    @Test
+    fun aSolvedOneStaysSolvedWithItsStars() {
+        answer(Principle.DRY, 4, 6)
+        answer(Principle.OCP, 4, 6)
+        assertEquals(2, store.saved(smell.id).progress.bestStars)
+        val restored = ReviewViewModel(smell, store, store.saved(smell.id)).state.value
+        assertTrue(restored.solved)
+        assertEquals(Principle.OCP, restored.principle)
+        assertEquals(setOf(4, 6), restored.selected)
     }
 }

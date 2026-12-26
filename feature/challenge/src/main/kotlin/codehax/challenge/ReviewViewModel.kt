@@ -1,10 +1,12 @@
 package codehax.challenge
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import codehax.content.Challenge
 import codehax.content.Principle
 import codehax.content.Review
+import codehax.data.InMemoryProgressStore
+import codehax.data.ProgressStore
+import codehax.data.SavedChallenge
 import codehax.judge.ReviewOutcome
 import codehax.judge.check
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,28 +57,32 @@ sealed interface ReviewEvent {
     data object EffectShown : ReviewEvent
 }
 
-private const val LINES_KEY = "lines"
-private const val MISSES_KEY = "misses"
-private const val HINTS_KEY = "hints"
-private const val SOLVED_KEY = "solved"
+/** The marked lines are kept like a file of the player's, as `4,6`. */
+private const val LINES = "lines"
 
 class ReviewViewModel(
     private val challenge: Challenge,
-    private val saved: SavedStateHandle = SavedStateHandle(),
+    private val store: ProgressStore = InMemoryProgressStore(),
+    restored: SavedChallenge = SavedChallenge(),
 ) : ViewModel() {
-    private val mutableState = MutableStateFlow(restored())
+    private val mutableState = MutableStateFlow(restore(restored))
     val state: StateFlow<ReviewUiState> = mutableState.asStateFlow()
 
-    // Misses and hints are kept, or a restart would hand back the stars they cost.
-    private fun restored(): ReviewUiState {
-        val solved = saved[SOLVED_KEY] ?: false
+    private fun restore(saved: SavedChallenge): ReviewUiState {
+        val solved = saved.progress.solved
         return ReviewUiState(
             challenge,
-            selected = saved.get<IntArray>(LINES_KEY)?.toSet().orEmpty(),
+            selected =
+                saved.files[LINES]
+                    ?.split(',')
+                    ?.mapNotNull { it.toIntOrNull() }
+                    ?.toSet()
+                    .orEmpty(),
+            principle = challenge.review?.principle?.takeIf { solved },
             note = if (solved) ReviewNote.OUTCOME else ReviewNote.NONE,
             outcome = ReviewOutcome.Correct.takeIf { solved },
-            misses = saved[MISSES_KEY] ?: 0,
-            hintsShown = saved[HINTS_KEY] ?: 0,
+            misses = saved.progress.misses,
+            hintsShown = minOf(saved.progress.hintsShown, challenge.hints.size),
         )
     }
 
@@ -105,7 +111,7 @@ class ReviewViewModel(
                 it
             } else {
                 val selected = if (line in it.selected) it.selected - line else it.selected + line
-                saved[LINES_KEY] = selected.toIntArray()
+                saveLines(selected)
                 // What was said about the last answer no longer applies.
                 it.copy(selected = selected, note = ReviewNote.NONE, outcome = null)
             }
@@ -122,9 +128,12 @@ class ReviewViewModel(
         val misses = current.misses + if (missed) 1 else 0
         // Show the answer itself, even if "nothing is wrong" was said with lines marked.
         val selected = if (correct) current.review.answerLines.toSet() else current.selected
-        saved[LINES_KEY] = selected.toIntArray()
-        saved[MISSES_KEY] = misses
-        saved[SOLVED_KEY] = correct
+        saveLines(selected)
+        store.update(challenge.id) {
+            // The same three stars the screen shows: solved, at the first try, without hints.
+            val stars = if (correct) 1 + listOf(misses, current.hintsShown).count { n -> n == 0 } else 0
+            it.copy(misses = misses, bestStars = maxOf(it.bestStars, stars))
+        }
         mutableState.update {
             it.copy(
                 selected = selected,
@@ -142,12 +151,14 @@ class ReviewViewModel(
         }
     }
 
+    private fun saveLines(lines: Set<Int>) = store.saveFile(challenge.id, LINES, lines.joinToString(","))
+
     /** Each press shows the next hint; once all are out, it keeps showing the last one. */
     private fun hint() {
         mutableState.update {
             if (it.solved) return@update it
             val shown = minOf(it.hintsShown + 1, challenge.hints.size)
-            saved[HINTS_KEY] = shown
+            store.update(challenge.id) { progress -> progress.copy(hintsShown = shown) }
             it.copy(hintsShown = shown, note = ReviewNote.HINT, outcome = null)
         }
     }

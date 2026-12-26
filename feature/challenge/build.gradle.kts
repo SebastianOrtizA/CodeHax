@@ -24,6 +24,7 @@ kotlin {
 dependencies {
     api(project(":core:designsystem"))
     api(project(":core:editor"))
+    api(project(":core:data"))
     api(project(":core:judge"))
     implementation(project(":core:i18n"))
     implementation(libs.androidx.activity.compose)

@@ -9,10 +9,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -21,6 +21,8 @@ import codehax.challenge.ChallengeWorkspaceScreen
 import codehax.challenge.ReviewScreen
 import codehax.challenge.ReviewViewModel
 import codehax.content.ChallengeLoader
+import codehax.data.RoomProgressStore
+import codehax.data.SavedChallenge
 import codehax.design.CodeHaxTheme
 import codehax.design.LocalStyle
 import codehax.design.ThemeId
@@ -35,7 +37,9 @@ class MainActivity : ComponentActivity() {
 
         fun asset(name: String) = assets.open("challenge/$name").bufferedReader().use { it.readText() }
         val challenge = ChallengeLoader.parse(asset("challenge.json"))
-        val factory =
+        val store = RoomProgressStore.get(this)
+
+        fun factory(saved: SavedChallenge) =
             viewModelFactory {
                 initializer {
                     // Only there, and only needed, when the challenge generates tests or is about them.
@@ -48,12 +52,13 @@ class MainActivity : ComponentActivity() {
                     ChallengeViewModel(
                         challenge,
                         asset("starter.hax"),
-                        createSavedStateHandle(),
+                        store,
+                        saved,
                         reference = reference,
                         mutants = challenge.mutants.map { SourceFile(it.file, asset(it.file)) },
                     )
                 }
-                initializer { ReviewViewModel(challenge, createSavedStateHandle()) }
+                initializer { ReviewViewModel(challenge, store, saved) }
             }
         setContent {
             var theme by remember {
@@ -78,6 +83,9 @@ class MainActivity : ComponentActivity() {
                     theme = picked
                     preferences.edit().putString(THEME_KEY, picked.name).apply()
                 }
+                // A view model starts from what was saved, so it waits for that to be read.
+                val saved by produceState<SavedChallenge?>(null) { value = store.load(challenge.id) }
+                val factory = factory(saved ?: return@CodeHaxTheme)
                 if (challenge.review != null) {
                     val model = viewModel<ReviewViewModel>(factory = factory)
                     val state by model.state.collectAsStateWithLifecycle()

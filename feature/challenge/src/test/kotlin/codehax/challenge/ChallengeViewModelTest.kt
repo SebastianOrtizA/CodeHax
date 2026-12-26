@@ -1,8 +1,9 @@
 package codehax.challenge
 
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.lifecycle.SavedStateHandle
 import codehax.content.ChallengeLoader
+import codehax.data.InMemoryProgressStore
 import codehax.lang.ErrorCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -29,10 +30,14 @@ class ChallengeViewModelTest {
 
     @After fun tearDown() = Dispatchers.resetMain()
 
+    private val store = InMemoryProgressStore()
+
     private fun model() =
         ChallengeViewModel(
             sumTo.challenge,
             sumTo.starter.single().source,
+            store,
+            store.saved(sumTo.challenge.id),
             dispatcher = Dispatchers.Unconfined,
             reference = sumTo.reference,
         )
@@ -169,8 +174,36 @@ class ChallengeViewModelTest {
 
     @Test
     fun hintsSurviveARestart() {
-        val saved = SavedStateHandle()
-        ChallengeViewModel(sumTo.challenge, "", saved).onEvent(ChallengeEvent.Hint)
-        assertEquals(1, ChallengeViewModel(sumTo.challenge, "", saved).state.value.hintsShown)
+        model().onEvent(ChallengeEvent.Hint)
+        assertEquals(1, model().state.value.hintsShown)
+    }
+
+    @Test
+    fun theCodeSurvivesARestart() {
+        model().onEvent(ChallengeEvent.KeyPressed("x"))
+        assertEquals(
+            sumTo.starter.single().source + "x",
+            model()
+                .state.value.code.text,
+        )
+    }
+
+    @Test
+    fun anUntouchedChallengeSavesNoDraft() {
+        val model = model()
+        model.onEvent(
+            ChallengeEvent.CodeChanged(
+                model.state.value.code
+                    .copy(selection = TextRange.Zero),
+            ),
+        )
+        assertTrue(store.saved(sumTo.challenge.id).files.isEmpty())
+    }
+
+    @Test
+    fun replayingKeepsTheBestStars() {
+        submit(sumTo.reference.single().source)
+        submit(sumTo.reference.single().source, hints = 1)
+        assertEquals(3, store.saved(sumTo.challenge.id).progress.bestStars)
     }
 }

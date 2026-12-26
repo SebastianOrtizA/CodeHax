@@ -2,10 +2,12 @@ package codehax.challenge
 
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import codehax.content.Challenge
+import codehax.data.InMemoryProgressStore
+import codehax.data.ProgressStore
+import codehax.data.SavedChallenge
 import codehax.editor.EditorHistory
 import codehax.editor.insert
 import codehax.judge.Judge
@@ -78,13 +80,13 @@ sealed interface ChallengeEvent {
     data object EffectShown : ChallengeEvent
 }
 
-private const val CODE_KEY = "code"
-private const val HINTS_KEY = "hints"
+private const val FILE = "main.hax"
 
 class ChallengeViewModel(
     private val challenge: Challenge,
     starter: String,
-    private val saved: SavedStateHandle = SavedStateHandle(),
+    private val store: ProgressStore = InMemoryProgressStore(),
+    restored: SavedChallenge = SavedChallenge(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
     reference: List<SourceFile> = emptyList(),
     mutants: List<SourceFile> = emptyList(),
@@ -95,12 +97,11 @@ class ChallengeViewModel(
 
     private val mutableState =
         MutableStateFlow(
-            (saved.get<String>(CODE_KEY) ?: starter).let {
+            (restored.files[FILE] ?: starter).let {
                 ChallengeUiState(
                     challenge,
                     TextFieldValue(it, TextRange(it.length)),
-                    // Kept, or a restart would hand back the star for solving without hints.
-                    hintsShown = saved[HINTS_KEY] ?: 0,
+                    hintsShown = minOf(restored.progress.hintsShown, challenge.hints.size),
                 )
             },
         )
@@ -140,7 +141,8 @@ class ChallengeViewModel(
 
     private fun show(value: TextFieldValue) {
         val changed = value.text != state.value.code.text
-        saved[CODE_KEY] = value.text
+        // Moving the cursor saves nothing, so an untouched challenge keeps following its starter.
+        if (changed) store.saveFile(challenge.id, FILE, value.text)
         mutableState.update {
             it.copy(
                 code = value,
@@ -154,6 +156,12 @@ class ChallengeViewModel(
         }
     }
 
+    private fun keepBest(stars: Stars) {
+        if (stars.solved) {
+            store.update(challenge.id) { it.copy(bestStars = maxOf(it.bestStars, stars.count)) }
+        }
+    }
+
     /** Each press shows the next hint; once all are out, it reopens the last one. */
     private fun hint() =
         mutableState.update {
@@ -161,7 +169,7 @@ class ChallengeViewModel(
                 it.copy(hintOpen = false)
             } else {
                 val shown = minOf(it.hintsShown + 1, challenge.hints.size)
-                saved[HINTS_KEY] = shown
+                store.update(challenge.id) { progress -> progress.copy(hintsShown = shown) }
                 it.copy(hintOpen = true, hintsShown = shown)
             }
         }
@@ -183,9 +191,11 @@ class ChallengeViewModel(
         }
         job =
             viewModelScope.launch {
-                val files = listOf(SourceFile("main.hax", source))
+                val files = listOf(SourceFile(FILE, source))
                 // Interrupting lets Stop return at once; the run itself also ends at its own time limit.
                 val verdict = runInterruptible(dispatcher) { if (submit) judge.submit(files) else judge.run(files) }
+                // Saved even if the code has changed since: what was submitted did solve it.
+                if (submit) keepBest(judge.stars(verdict, state.value.hintsShown))
                 mutableState.update {
                     // The player may have typed while it ran: then the result is out of date.
                     if (it.code.text != source) {
