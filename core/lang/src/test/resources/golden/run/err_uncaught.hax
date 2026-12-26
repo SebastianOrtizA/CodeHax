@@ -1,0 +1,9 @@
+func check(age)
+  if age < 0 then
+    throw Error("age cannot be negative")
+  end
+  return age
+end
+
+print(check(5))
+print(check(-1))

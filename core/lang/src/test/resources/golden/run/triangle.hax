@@ -1,0 +1,13 @@
+func triangle(n)
+  let rows = []
+  for i from 1 to n do
+    let row = ""
+    repeat i times
+      row += "*"
+    end
+    push(rows, row)
+  end
+  return join(rows, "\n")
+end
+
+print(triangle(3))

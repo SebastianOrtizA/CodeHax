@@ -1,0 +1,16 @@
+func count_words(words)
+  let counts = {}
+  let i = 0
+  while i < len(words) do
+    let w = words[i]
+    if has(counts, w) then
+      counts[w] += 1
+    else
+      counts[w] = 1
+    end
+    i += 1
+  end
+  return counts
+end
+
+print(count_words(["a", "b", "a"]))

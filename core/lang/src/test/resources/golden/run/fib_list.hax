@@ -1,0 +1,14 @@
+func fib(n)
+  if n < 2 then return n end
+  return fib(n - 1) + fib(n - 2)
+end
+
+func solve(nums)
+  let out = []
+  for x in nums do
+    push(out, fib(x))
+  end
+  return out
+end
+
+print(solve([0, 1, 2, 3, 4, 5, 6, 7]))

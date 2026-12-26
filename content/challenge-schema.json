@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "codehax/challenge-schema.json",
+  "title": "CodeHax challenge",
+  "type": "object",
+  "required": ["id", "act", "chapter", "order", "version", "type", "title", "description", "hints"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "act": { "type": "integer", "minimum": 1, "maximum": 5 },
+    "chapter": { "type": "string" },
+    "order": { "type": "integer", "minimum": 1 },
+    "version": { "type": "integer", "minimum": 1 },
+    "type": { "enum": ["io", "api", "refactor", "tdd", "review"] },
+    "title": { "$ref": "#/$defs/i18n" },
+    "description": { "$ref": "#/$defs/i18n" },
+    "topics": { "type": "array", "items": { "type": "string" } },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "starter"],
+        "properties": {
+          "name": { "type": "string" },
+          "starter": { "type": "string" },
+          "readonly": { "type": "boolean", "default": false }
+        }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "required": ["name", "params"],
+      "properties": {
+        "name": { "type": "string" },
+        "params": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "check": { "enum": ["return", "stdout"], "default": "return" },
+    "compare": {
+      "type": "object",
+      "properties": {
+        "mode": { "enum": ["exact", "float", "stdout"], "default": "exact" },
+        "floatTolerance": { "type": "number" },
+        "unordered": { "type": "boolean", "default": false }
+      }
+    },
+    "bannedBuiltins": { "type": "array", "items": { "type": "string" } },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "steps": { "type": "integer" },
+        "timeoutMs": { "type": "integer" }
+      }
+    },
+    "visibleTests": { "type": "array", "items": { "$ref": "#/$defs/test" } },
+    "hiddenTests": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          { "$ref": "#/$defs/test" },
+          { "properties": { "category": { "type": "string" } } }
+        ]
+      }
+    },
+    "generator": {
+      "type": "object",
+      "required": ["count", "args"],
+      "properties": {
+        "count": { "type": "integer", "minimum": 1 },
+        "args": { "type": "array", "items": { "$ref": "#/$defs/genSpec" } }
+      }
+    },
+    "referenceSolution": { "type": "string" },
+    "contractSuites": { "type": "array", "items": { "type": "string" } },
+    "extensionTests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "inject", "script"],
+        "properties": {
+          "name": { "type": "string" },
+          "inject": { "type": "string", "description": "Hax source added to the player's program before the script runs." },
+          "script": { "type": "string" }
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule", "message"],
+        "properties": {
+          "rule": { "type": "string" },
+          "params": { "type": "object" },
+          "message": { "type": "string", "description": "i18n key" }
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "maxMethodLines": { "type": "integer" },
+        "maxMethodsPerClass": { "type": "integer" },
+        "maxCyclomatic": { "type": "integer" },
+        "parTokens": { "type": "integer" }
+      }
+    },
+    "mutants": {
+      "type": "array",
+      "description": "tdd challenges: buggy versions of the reference that the player's tests must catch.",
+      "items": { "type": "string" }
+    },
+    "review": {
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "answerLines": { "type": "array", "items": { "type": "integer" } },
+        "principle": { "enum": ["SRP", "OCP", "LSP", "ISP", "DIP", "DRY", "none"] }
+      }
+    },
+    "hints": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": { "$ref": "#/$defs/i18n" }
+    },
+    "stars": {
+      "type": "object",
+      "properties": {
+        "efficiency": { "type": "object", "properties": { "maxSteps": { "type": "integer" } } },
+        "quality": { "type": "object", "description": "Act II+: rule and metric targets for the second star." }
+      }
+    }
+  },
+  "$defs": {
+    "i18n": {
+      "type": "object",
+      "required": ["en", "es"],
+      "properties": { "en": { "type": "string" }, "es": { "type": "string" } }
+    },
+    "test": {
+      "type": "object",
+      "required": ["expected"],
+      "properties": {
+        "args": { "type": "array" },
+        "expected": {},
+        "script": { "type": "string", "description": "api tests: Hax script run against the player's classes." }
+      }
+    },
+    "genSpec": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["int", "float", "text", "bool", "list"] },
+        "range": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "len": { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 },
+        "of": { "$ref": "#/$defs/genSpec" }
+      }
+    }
+  }
+}

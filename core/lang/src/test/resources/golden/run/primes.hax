@@ -1,0 +1,14 @@
+func is_prime(n)
+  if n < 2 then return false end
+  for d from 2 to n - 1 do
+    if d * d > n then break end
+    if n % d == 0 then return false end
+  end
+  return true
+end
+
+let found = []
+for n from 1 to 20 do
+  if is_prime(n) then push(found, n) end
+end
+print(found)

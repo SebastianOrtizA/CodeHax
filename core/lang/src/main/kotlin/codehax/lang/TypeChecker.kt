@@ -1,0 +1,641 @@
+package codehax.lang
+
+import codehax.lang.Type.Companion.ANY
+import codehax.lang.Type.Companion.BOOL
+import codehax.lang.Type.Companion.ERROR
+import codehax.lang.Type.Companion.FUNCTION
+import codehax.lang.Type.Companion.NIL
+import codehax.lang.Type.Companion.NUMBER
+import codehax.lang.Type.Companion.TEXT
+
+/**
+ * The gradual type checker. It runs after the [Resolver] has accepted the program and reports only
+ * what is certain to disagree with an annotation: types come from annotations, literals and object
+ * creation, and everything else is "any", which fits everywhere. `nil` fits every type.
+ *
+ * A value typed as an interface can only be used through the interface's methods, which is what
+ * lets a challenge require that a class depends on an abstraction.
+ */
+internal class TypeChecker(private val program: Program) {
+    /**
+     * @property declared true when the player annotated it, so assignments must respect [type].
+     * An inferred type (a loop variable) is forgotten on assignment instead.
+     */
+    private class Variable(var type: Type, val declared: Boolean)
+
+    /** What a mismatch is about; [reason] picks the message. */
+    private class Slot(val reason: String, val name: String, val position: Int = 0)
+
+    private val errors = mutableListOf<HaxError>()
+    private val classes = ClassTable(program) { _, _, _ -> }
+    private val interfaces = program.body.filterIsInstance<InterfaceDecl>().associateBy { it.name }
+    private val functions = program.body.filterIsInstance<FuncDecl>().associateBy { it.name }
+
+    private val globals = HashMap<String, Variable>()
+    private var scopes = arrayListOf(HashMap<String, Variable>())
+    private var currentClass: ClassDecl? = null
+
+    /** The annotated return type of the function being checked, with its name. */
+    private var returns: Pair<String, Type>? = null
+
+    fun check(): List<HaxError> {
+        // Function bodies can use any top-level variable, so annotated ones are collected first.
+        for (stmt in program.body) {
+            if (stmt is Let) globals[stmt.name] = variable(stmt.type?.let(::typeOf))
+        }
+        for (stmt in program.body) declaration(stmt)
+        for (stmt in program.body) statement(stmt)
+        return errors.distinct().sortedWith(compareBy({ it.span.line }, { it.span.col }))
+    }
+
+    private fun error(
+        code: ErrorCode,
+        span: Span,
+        vararg details: Pair<String, String>,
+    ) {
+        errors += HaxError(code, span, details.toMap())
+    }
+
+    // ---- annotations -------------------------------------------------------------------------
+
+    /** The type an annotation names. Problems with it are reported by [validate]. */
+    private fun typeOf(ref: TypeRef): Type {
+        val args = ref.args.map(::typeOf)
+        return when (ref.name) {
+            "number" -> NUMBER
+            "text" -> TEXT
+            "bool" -> BOOL
+            "function" -> FUNCTION
+            "list" -> Type.ListOf(args.getOrElse(0) { ANY })
+            "map" -> Type.MapOf(args.getOrElse(0) { ANY }, args.getOrElse(1) { ANY })
+            ERROR_CLASS -> ERROR
+            in interfaces -> Type.Interface(ref.name)
+            else -> if (classes.find(ref.name) != null) Type.Instance(ref.name) else ANY
+        }
+    }
+
+    private fun validate(ref: TypeRef?) {
+        if (ref == null) return
+        val known =
+            ref.name in BUILT_IN_TYPES || ref.name in interfaces || classes.find(ref.name) != null
+        if (!known) {
+            error(ErrorCode.E_UNKNOWN_TYPE, ref.span, "name" to ref.name)
+            return
+        }
+        val allowed =
+            when (ref.name) {
+                "list" -> 1
+                "map" -> 2
+                else -> 0
+            }
+        // `list` and `map` may also be written bare.
+        if (ref.args.isNotEmpty() && ref.args.size != allowed) {
+            error(ErrorCode.E_TYPE_ARGUMENTS, ref.span, "name" to ref.name, "expected" to "$allowed")
+        }
+        ref.args.forEach(::validate)
+    }
+
+    private fun paramType(
+        types: List<TypeRef?>,
+        i: Int,
+    ): Type = types.getOrNull(i)?.let(::typeOf) ?: ANY
+
+    private fun variable(annotated: Type?) = Variable(annotated ?: ANY, annotated != null)
+
+    // ---- declarations ------------------------------------------------------------------------
+
+    /** Checks the annotations of functions, classes and interfaces, and that overrides agree. */
+    private fun declaration(stmt: Stmt) {
+        when (stmt) {
+            is FuncDecl -> validate(stmt)
+            is InterfaceDecl ->
+                stmt.methods.forEach { m ->
+                    m.paramTypes.forEach(::validate)
+                    validate(m.returnType)
+                }
+            is ClassDecl -> {
+                stmt.fields.forEach { validate(it.type) }
+                stmt.init?.let(::validate)
+                stmt.methods.forEach { validate(it.function) }
+                checkOverrides(stmt)
+                checkContracts(stmt)
+            }
+            else -> Unit
+        }
+    }
+
+    private fun validate(decl: FuncDecl) {
+        decl.paramTypes.forEach(::validate)
+        validate(decl.returnType)
+    }
+
+    private fun checkOverrides(decl: ClassDecl) {
+        val ancestors = classes.lineage(decl).drop(1)
+        for (method in decl.methods) {
+            val f = method.function
+            val (owner, parent) =
+                ancestors.firstNotNullOfOrNull { c ->
+                    c.methods.firstOrNull { it.function.name == f.name && !it.isPrivate }?.let { c to it.function }
+                } ?: continue
+            compatible(decl, f, owner.name, f.span, parent.paramTypes, parent.returnType)
+        }
+    }
+
+    private fun checkContracts(decl: ClassDecl) {
+        for (ref in decl.interfaces) {
+            val contract = interfaces[ref.name] ?: continue
+            for (required in contract.methods) {
+                val f =
+                    classes
+                        .lineage(decl)
+                        .firstNotNullOfOrNull { c ->
+                            c.methods.firstOrNull { it.function.name == required.name }
+                        }?.function ?: continue
+                val span = if (decl.methods.any { it.function === f }) f.span else ref.span
+                compatible(decl, f, ref.name, span, required.paramTypes, required.returnType)
+            }
+        }
+    }
+
+    /**
+     * [method] stands in for one declared by [other], so it must accept everything that one
+     * accepts, and return nothing that one would not.
+     */
+    private fun compatible(
+        decl: ClassDecl,
+        method: FuncDecl,
+        other: String,
+        span: Span,
+        paramTypes: List<TypeRef?>,
+        returnType: TypeRef?,
+    ) {
+        val paramsFit = method.params.indices.all { fits(paramType(paramTypes, it), paramType(method.paramTypes, it)) }
+        val resultFits = fits(method.returnType?.let(::typeOf) ?: ANY, returnType?.let(::typeOf) ?: ANY)
+        if (!paramsFit || !resultFits) {
+            error(
+                ErrorCode.E_SIGNATURE_MISMATCH,
+                span,
+                "class" to decl.name,
+                "name" to method.name,
+                "other" to other,
+            )
+        }
+    }
+
+    // ---- compatibility -----------------------------------------------------------------------
+
+    /** True when a value of type [from] may be used where [to] is expected. */
+    private fun fits(
+        from: Type,
+        to: Type,
+    ): Boolean =
+        when {
+            from == ANY || to == ANY || from == NIL || from == to -> true
+            from is Type.ListOf && to is Type.ListOf -> fits(from.item, to.item)
+            from is Type.MapOf && to is Type.MapOf -> fits(from.key, to.key) && fits(from.value, to.value)
+            from is Type.Instance -> instanceFits(from.name, to)
+            else -> false
+        }
+
+    private fun instanceFits(
+        name: String,
+        to: Type,
+    ): Boolean {
+        val lineage = classes.find(name)?.let(classes::lineage) ?: return false
+        return when (to) {
+            is Type.Interface -> lineage.any { c -> c.interfaces.any { it.name == to.name } }
+            ERROR -> lineage.last().superclass?.name == ERROR_CLASS
+            is Type.Instance -> lineage.any { it.name == to.name }
+            else -> false
+        }
+    }
+
+    private fun report(
+        expected: Type,
+        actual: Type,
+        span: Span,
+        slot: Slot,
+    ) {
+        if (fits(actual, expected)) return
+        error(
+            ErrorCode.E_WRONG_TYPE,
+            span,
+            "reason" to slot.reason,
+            "name" to slot.name,
+            "position" to "${slot.position}",
+            "expected" to "$expected",
+            "got" to "$actual",
+        )
+    }
+
+    /** Checks [expr] where [expected] is required. Literals are checked item by item. */
+    private fun expect(
+        expr: Expr,
+        expected: Type,
+        slot: Slot,
+    ) {
+        when {
+            expr is ListLit && expected is Type.ListOf -> expr.items.forEach { expect(it, expected.item, slot) }
+            expr is MapLit && expected is Type.MapOf ->
+                expr.entries.forEach { (k, v) ->
+                    expect(k, expected.key, slot)
+                    expect(v, expected.value, slot)
+                }
+            else -> report(expected, infer(expr), expr.span, slot)
+        }
+    }
+
+    // ---- scopes ------------------------------------------------------------------------------
+
+    private fun lookup(name: String): Variable? = scopes.asReversed().firstNotNullOfOrNull { it[name] } ?: globals[name]
+
+    private inline fun inScope(body: () -> Unit) {
+        scopes.add(HashMap())
+        body()
+        scopes.removeAt(scopes.size - 1)
+    }
+
+    private fun block(body: List<Stmt>) = inScope { body.forEach(::statement) }
+
+    private fun loop(
+        variable: String,
+        type: Type,
+        body: List<Stmt>,
+    ) = inScope {
+        scopes.last()[variable] = Variable(type, declared = false)
+        body.forEach(::statement)
+    }
+
+    // ---- statements --------------------------------------------------------------------------
+
+    private fun statement(stmt: Stmt) {
+        when (stmt) {
+            is Let -> let(stmt)
+            is Assign -> assign(stmt)
+            is ExprStmt -> infer(stmt.expr)
+            is If -> {
+                stmt.branches.forEach {
+                    infer(it.condition)
+                    block(it.body)
+                }
+                stmt.elseBody?.let(::block)
+            }
+            is While -> {
+                infer(stmt.condition)
+                block(stmt.body)
+            }
+            is ForIn -> {
+                val item =
+                    when (val source = infer(stmt.iterable)) {
+                        is Type.ListOf -> source.item
+                        is Type.MapOf -> source.key
+                        TEXT -> TEXT
+                        else -> ANY
+                    }
+                loop(stmt.variable, item, stmt.body)
+            }
+            is ForRange -> {
+                infer(stmt.from)
+                infer(stmt.to)
+                stmt.step?.let(::infer)
+                loop(stmt.variable, NUMBER, stmt.body)
+            }
+            is Repeat -> {
+                infer(stmt.count)
+                block(stmt.body)
+            }
+            is Return -> returnStatement(stmt)
+            is Throw -> infer(stmt.value)
+            is Try -> {
+                block(stmt.body)
+                stmt.catchBody?.let { loop(stmt.catchVar ?: "_", ANY, it) }
+                stmt.finallyBody?.let(::block)
+            }
+            is FuncDecl -> function(stmt, stmt.name)
+            is TestBlock -> function(FuncDecl(stmt.name, emptyList(), stmt.body, stmt.span), stmt.name)
+            is ClassDecl -> classDecl(stmt)
+            is Break, is Continue, is InterfaceDecl -> Unit
+        }
+    }
+
+    private fun let(stmt: Let) {
+        validate(stmt.type)
+        val annotated = stmt.type?.let(::typeOf)
+        if (annotated != null) {
+            expect(stmt.value, annotated, Slot("variable", stmt.name))
+        } else {
+            infer(stmt.value)
+        }
+        scopes.last()[stmt.name] = variable(annotated)
+    }
+
+    private fun assign(stmt: Assign) {
+        val target = stmt.target
+        val (expected, name) =
+            when (target) {
+                is Ident -> {
+                    val variable = lookup(target.name)
+                    if (variable != null && !variable.declared) variable.type = ANY
+                    (variable?.type ?: ANY) to target.name
+                }
+                is Member -> infer(target) to target.name
+                is Index -> infer(target) to "[...]"
+                else -> ANY to ""
+            }
+        val slot = Slot("variable", name)
+        if (stmt.op == AssignOp.SET) {
+            expect(stmt.value, expected, slot)
+        } else {
+            // `+=` and `-=` need a value of the same type as the target.
+            report(expected, infer(stmt.value), stmt.value.span, slot)
+        }
+    }
+
+    private fun returnStatement(stmt: Return) {
+        val value = stmt.value ?: return
+        val declared = returns
+        if (declared == null) infer(value) else expect(value, declared.second, Slot("return", declared.first))
+    }
+
+    /** A function, method or constructor body. It starts from the top-level variables. */
+    private fun function(
+        decl: FuncDecl,
+        name: String,
+    ) {
+        val savedScopes = scopes
+        val savedReturns = returns
+        scopes = arrayListOf(HashMap())
+        returns = decl.returnType?.let { name to typeOf(it) }
+        decl.params.forEachIndexed { i, param ->
+            scopes.last()[param] = variable(decl.paramTypes.getOrNull(i)?.let(::typeOf))
+        }
+        decl.body.forEach(::statement)
+        scopes = savedScopes
+        returns = savedReturns
+    }
+
+    private fun classDecl(decl: ClassDecl) {
+        val savedClass = currentClass
+        currentClass = decl
+        for (field in decl.fields) {
+            val default = field.default ?: continue
+            val savedScopes = scopes
+            scopes = arrayListOf(HashMap())
+            expect(default, field.type?.let(::typeOf) ?: ANY, Slot("variable", field.name))
+            scopes = savedScopes
+        }
+        decl.init?.let { function(it, "init") }
+        decl.methods.forEach { function(it.function, it.function.name) }
+        currentClass = savedClass
+    }
+
+    // ---- expressions -------------------------------------------------------------------------
+
+    /** Checks an expression and returns what is known about its value. */
+    private fun infer(expr: Expr): Type =
+        when (expr) {
+            is IntLit, is FloatLit -> NUMBER
+            is StrLit -> TEXT
+            is BoolLit -> BOOL
+            is NilLit -> NIL
+            is Ident -> identifier(expr.name)
+            is Binary -> result(expr.op, infer(expr.left), infer(expr.right))
+            is Unary -> {
+                infer(expr.operand)
+                if (expr.op == UnaryOp.NOT) BOOL else NUMBER
+            }
+            is Call -> call(expr)
+            is Index -> index(expr)
+            is ListLit -> Type.ListOf(common(expr.items.map(::infer)))
+            is MapLit -> {
+                val entries = expr.entries.map { (k, v) -> infer(k) to infer(v) }
+                Type.MapOf(common(entries.map { it.first }), common(entries.map { it.second }))
+            }
+            is Lambda -> lambda(expr)
+            is Member -> member(infer(expr.target), expr.name, expr.span, expr.target is SelfRef)
+            is SelfRef -> currentClass?.let { Type.Instance(it.name) } ?: ANY
+            is SuperRef -> FUNCTION
+        }
+
+    /** The type all of [types] share exactly, or "any". */
+    private fun common(types: List<Type>): Type = types.distinct().singleOrNull() ?: ANY
+
+    private fun identifier(name: String): Type {
+        val variable = lookup(name)
+        return when {
+            variable != null -> variable.type
+            name in functions || classes.find(name) != null -> FUNCTION
+            else -> ANY
+        }
+    }
+
+    private fun result(
+        op: BinaryOp,
+        left: Type,
+        right: Type,
+    ): Type =
+        when (op) {
+            BinaryOp.EQ, BinaryOp.NEQ, BinaryOp.LT, BinaryOp.LE, BinaryOp.GT, BinaryOp.GE -> BOOL
+            BinaryOp.AND, BinaryOp.OR -> BOOL
+            BinaryOp.ADD -> if (left == right && (left == NUMBER || left == TEXT)) left else ANY
+            else -> if (left == NUMBER && right == NUMBER) NUMBER else ANY
+        }
+
+    private fun index(expr: Index): Type {
+        val container = infer(expr.target)
+        val at = infer(expr.index)
+        return when (container) {
+            is Type.ListOf -> container.item
+            is Type.MapOf -> {
+                report(container.key, at, expr.index.span, Slot("key", ""))
+                container.value
+            }
+            TEXT -> TEXT
+            else -> ANY
+        }
+    }
+
+    private fun lambda(expr: Lambda): Type {
+        expr.paramTypes.forEach(::validate)
+        val savedReturns = returns
+        returns = null
+        inScope {
+            expr.params.forEachIndexed { i, param ->
+                scopes.last()[param] = variable(expr.paramTypes.getOrNull(i)?.let(::typeOf))
+            }
+            expr.body.forEach(::statement)
+        }
+        returns = savedReturns
+        return FUNCTION
+    }
+
+    /** The nearest method [name] of [decl] or an ancestor. */
+    private fun method(
+        decl: ClassDecl,
+        name: String,
+    ): FuncDecl? =
+        classes
+            .lineage(decl)
+            .firstNotNullOfOrNull { c ->
+                c.methods.firstOrNull { it.function.name == name }
+            }?.function
+
+    /** The type of `owner.name`, reporting names that the type certainly does not have. */
+    private fun member(
+        owner: Type,
+        name: String,
+        span: Span,
+        onSelf: Boolean,
+    ): Type {
+        fun missing(): Type {
+            error(ErrorCode.E_NO_SUCH_MEMBER, span, "type" to "$owner", "name" to name)
+            return ANY
+        }
+        return when (owner) {
+            is Type.Interface ->
+                if (interfaces.getValue(owner.name).methods.any { it.name == name }) FUNCTION else missing()
+            ERROR -> if (name == "message" || name == "kind") TEXT else ANY
+            is Type.Instance -> {
+                val decl = classes.find(owner.name) ?: return ANY
+                val field =
+                    classes.lineage(decl).firstNotNullOfOrNull { c -> c.fields.firstOrNull { it.name == name } }
+                val isError =
+                    classes
+                        .lineage(decl)
+                        .last()
+                        .superclass
+                        ?.name == ERROR_CLASS
+                when {
+                    field != null -> field.type?.let(::typeOf) ?: ANY
+                    method(decl, name) != null -> FUNCTION
+                    isError && (name == "message" || name == "kind") -> TEXT
+                    // A method may rely on `self` having something only a subclass provides.
+                    onSelf -> ANY
+                    else -> missing()
+                }
+            }
+            else -> ANY
+        }
+    }
+
+    // ---- calls -------------------------------------------------------------------------------
+
+    private fun call(call: Call): Type =
+        when (val callee = call.callee) {
+            is Ident -> namedCall(callee.name, call)
+            is Member -> methodCall(callee, call)
+            is SuperRef -> superCall(callee, call)
+            else -> {
+                infer(callee)
+                arguments(call)
+            }
+        }
+
+    /** Arguments nothing is known about. */
+    private fun arguments(call: Call): Type {
+        call.args.forEach(::infer)
+        return ANY
+    }
+
+    private fun arguments(
+        call: Call,
+        name: String,
+        params: List<String>,
+        types: List<TypeRef?>,
+    ) {
+        if (call.args.size != params.size) {
+            error(
+                ErrorCode.E_WRONG_ARG_COUNT,
+                call.span,
+                "name" to name,
+                "expected" to "${params.size}",
+                "got" to "${call.args.size}",
+            )
+            arguments(call)
+            return
+        }
+        call.args.forEachIndexed { i, arg -> expect(arg, paramType(types, i), Slot("argument", name, i + 1)) }
+    }
+
+    private fun namedCall(
+        name: String,
+        call: Call,
+    ): Type {
+        if (lookup(name) != null) return arguments(call)
+        functions[name]?.let {
+            arguments(call, name, it.params, it.paramTypes)
+            return it.returnType?.let(::typeOf) ?: ANY
+        }
+        classes.find(name)?.let { return construction(it, call) }
+        return builtinCall(name, call)
+    }
+
+    private fun construction(
+        decl: ClassDecl,
+        call: Call,
+    ): Type {
+        val init = classes.lineage(decl).firstNotNullOfOrNull { it.init }
+        // Without an `init` the arity was already checked by the resolver.
+        if (init == null) arguments(call) else arguments(call, decl.name, init.params, init.paramTypes)
+        return Type.Instance(decl.name)
+    }
+
+    private fun builtinCall(
+        name: String,
+        call: Call,
+    ): Type {
+        val args = call.args.map(::infer)
+        val first = args.firstOrNull()
+        // Adding to an annotated list must respect what it holds.
+        if (first is Type.ListOf && (name == "push" && args.size == 2 || name == "insert" && args.size == 3)) {
+            report(first.item, args.last(), call.args.last().span, Slot("argument", name, args.size))
+        }
+        return when (name) {
+            "len", "num", "int", "abs", "round", "floor", "ceil", "sqrt", "sum", "index_of" -> NUMBER
+            "str", "upper", "lower", "trim", "join", "replace", "substr", "type" -> TEXT
+            "contains", "has" -> BOOL
+            "split", "chars" -> Type.ListOf(TEXT)
+            "range" -> Type.ListOf(NUMBER)
+            "filter", "sort", "copy" -> first ?: ANY
+            ERROR_CLASS -> ERROR
+            else -> ANY
+        }
+    }
+
+    private fun methodCall(
+        callee: Member,
+        call: Call,
+    ): Type {
+        val owner = infer(callee.target)
+        member(owner, callee.name, callee.span, callee.target is SelfRef)
+        if (owner is Type.Interface) {
+            val sig = interfaces.getValue(owner.name).methods.firstOrNull { it.name == callee.name }
+            if (sig == null) return arguments(call)
+            arguments(call, sig.name, sig.params, sig.paramTypes)
+            return sig.returnType?.let(::typeOf) ?: ANY
+        }
+        val decl = (owner as? Type.Instance)?.let { classes.find(it.name) } ?: return arguments(call)
+        val method = method(decl, callee.name) ?: return arguments(call)
+        arguments(call, method.name, method.params, method.paramTypes)
+        return method.returnType?.let(::typeOf) ?: ANY
+    }
+
+    private fun superCall(
+        callee: SuperRef,
+        call: Call,
+    ): Type {
+        val parent = currentClass?.superclass?.let { classes.find(it.name) } ?: return arguments(call)
+        val target =
+            if (callee.name == "init") {
+                classes.lineage(parent).firstNotNullOfOrNull { it.init }
+            } else {
+                method(parent, callee.name)
+            } ?: return arguments(call)
+        arguments(call, callee.name, target.params, target.paramTypes)
+        return target.returnType?.let(::typeOf) ?: ANY
+    }
+
+    private companion object {
+        val BUILT_IN_TYPES = setOf("number", "text", "bool", "function", "list", "map", "any", ERROR_CLASS)
+    }
+}

@@ -1,0 +1,5 @@
+func solve(n)
+  if n = 1 then
+    return 1
+  end
+end

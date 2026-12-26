@@ -1,0 +1,18 @@
+func bubble(xs)
+  let a = copy(xs)
+  let n = len(a)
+  for i from 0 to n - 2 do
+    for j from 0 to n - 2 - i do
+      if a[j] > a[j + 1] then
+        let tmp = a[j]
+        a[j] = a[j + 1]
+        a[j + 1] = tmp
+      end
+    end
+  end
+  return a
+end
+
+let original = [5, 2, 9, 1, 5, 6]
+print(bubble(original))
+print(original)

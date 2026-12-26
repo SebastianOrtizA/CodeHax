@@ -1,0 +1,5 @@
+let nums = range(1, 11)
+let evens = filter(nums, fn(n) -> n % 2 == 0)
+let squares = map(evens, fn(n) -> n * n)
+print(squares)
+print(reduce(squares, fn(a, b) -> a + b, 0))

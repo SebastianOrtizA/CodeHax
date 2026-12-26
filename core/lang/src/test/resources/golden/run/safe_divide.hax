@@ -1,0 +1,14 @@
+func safe_divide(a, b)
+  try
+    if b == 0 then throw Error("cannot divide by zero") end
+    return a / b
+  catch e
+    print("error:", e.message)
+    return nil
+  finally
+    print("done", a, b)
+  end
+end
+
+print(safe_divide(10, 4))
+print(safe_divide(1, 0))

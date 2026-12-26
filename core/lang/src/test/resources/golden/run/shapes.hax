@@ -1,0 +1,32 @@
+# Open/Closed: total_area works for any Shape, including ones added later.
+interface Shape
+  func area(): number
+end
+
+class Circle implements Shape
+  private r: number
+  init(r: number)
+    self.r = r
+  end
+  func area(): number
+    return 3 * self.r ** 2
+  end
+end
+
+class Rect implements Shape
+  private w: number
+  private h: number
+  init(w: number, h: number)
+    self.w = w
+    self.h = h
+  end
+  func area(): number
+    return self.w * self.h
+  end
+end
+
+func total_area(shapes: list<Shape>): number
+  return reduce(shapes, fn(sum, s) -> sum + s.area(), 0)
+end
+
+print(total_area([Circle(2), Rect(3, 4)]))

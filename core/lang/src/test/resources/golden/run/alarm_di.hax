@@ -1,0 +1,43 @@
+# Dependency Inversion: Alarm depends on the Sensor interface and receives it.
+interface Sensor
+  func read(): number
+end
+
+class FakeSensor implements Sensor
+  private values: list<number>
+  init(values: list<number>)
+    self.values = values
+  end
+  func read(): number
+    if len(self.values) == 0 then
+      throw SensorError("no more readings")
+    end
+    return remove_at(self.values, 0)
+  end
+end
+
+class SensorError extends Error end
+
+class Alarm
+  private sensor: Sensor
+  private limit: number
+  init(sensor: Sensor, limit: number)
+    self.sensor = sensor
+    self.limit = limit
+  end
+  func check(): text
+    if self.sensor.read() > self.limit then
+      return "ALARM"
+    end
+    return "ok"
+  end
+end
+
+let alarm = Alarm(FakeSensor([10, 99]), 50)
+try
+  while true do
+    print(alarm.check())
+  end
+catch e
+  print(e)
+end
