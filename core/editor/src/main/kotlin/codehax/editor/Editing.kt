@@ -1,0 +1,75 @@
+package codehax.editor
+
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
+import codehax.lang.Keywords
+
+enum class SpanKind { KEYWORD, NUMBER, TEXT, COMMENT }
+
+data class CodeSpan(
+    val start: Int,
+    val end: Int,
+    val kind: SpanKind,
+)
+
+// Comments and texts come first so that keywords inside them are left alone. A text may still be open.
+private val TOKEN = Regex("""(#[^\n]*)|("(?:\\.|[^"\\\n])*"?)|([\p{L}_][\p{L}\p{N}_]*)|(\d+(?:\.\d+)?)""")
+
+/**
+ * What to colour in [code]. This is deliberately not the real lexer: it has to cope with half-typed
+ * programs and keep comments, which the lexer throws away.
+ */
+fun highlight(code: String): List<CodeSpan> =
+    TOKEN
+        .findAll(code)
+        .mapNotNull { match ->
+            val kind =
+                when {
+                    match.groups[1] != null -> SpanKind.COMMENT
+                    match.groups[2] != null -> SpanKind.TEXT
+                    match.groups[4] != null -> SpanKind.NUMBER
+                    match.value in Keywords.english -> SpanKind.KEYWORD
+                    else -> return@mapNotNull null
+                }
+            CodeSpan(match.range.first, match.range.last + 1, kind)
+        }.toList()
+
+/** Replaces the selection with [text] and puts the cursor after it. */
+fun TextFieldValue.insert(text: String): TextFieldValue =
+    TextFieldValue(
+        this.text.replaceRange(selection.min, selection.max, text),
+        TextRange(selection.min + text.length),
+    )
+
+/** Undo and redo. Only changes to the text are remembered, not cursor moves. */
+class EditorHistory(
+    private val capacity: Int = 100,
+) {
+    private val past = ArrayDeque<TextFieldValue>()
+    private val future = ArrayDeque<TextFieldValue>()
+
+    val canUndo: Boolean get() = past.isNotEmpty()
+    val canRedo: Boolean get() = future.isNotEmpty()
+
+    fun record(
+        before: TextFieldValue,
+        after: TextFieldValue,
+    ) {
+        if (before.text == after.text) return
+        past.addLast(before)
+        if (past.size > capacity) past.removeAt(0)
+        future.clear()
+    }
+
+    fun undo(current: TextFieldValue): TextFieldValue {
+        val previous = past.removeLastOrNull() ?: return current
+        future.addLast(current)
+        return previous
+    }
+
+    fun redo(current: TextFieldValue): TextFieldValue {
+        val next = future.removeLastOrNull() ?: return current
+        past.addLast(current)
+        return next
+    }
+}

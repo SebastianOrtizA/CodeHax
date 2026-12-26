@@ -1,0 +1,145 @@
+package codehax.editor
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import codehax.design.CodeFont
+import codehax.design.CodeHaxColors
+import codehax.design.LocalStyle
+
+private fun colored(
+    code: String,
+    colors: CodeHaxColors,
+): AnnotatedString =
+    buildAnnotatedString {
+        append(code)
+        highlight(code).forEach {
+            val style =
+                when (it.kind) {
+                    SpanKind.KEYWORD -> SpanStyle(color = colors.keyword)
+                    SpanKind.NUMBER -> SpanStyle(color = colors.number)
+                    SpanKind.TEXT -> SpanStyle(color = colors.hint)
+                    SpanKind.COMMENT -> SpanStyle(color = colors.muted, fontStyle = FontStyle.Italic)
+                }
+            addStyle(style, it.start, it.end)
+        }
+    }
+
+/**
+ * @param errorLine 1-based line to mark with a cross and a wavy underline
+ * @param label what a screen reader calls the field
+ */
+@Composable
+fun CodeEditor(
+    value: TextFieldValue,
+    onValueChange: (TextFieldValue) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    errorLine: Int? = null,
+) {
+    val colors = LocalStyle.current.colors
+    val textStyle = TextStyle(fontFamily = CodeFont, fontSize = 14.sp, lineHeight = 24.sp, color = colors.text)
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val lines = value.text.count { it == '\n' } + 1
+    val gutter =
+        buildAnnotatedString {
+            for (line in 1..lines) {
+                if (line > 1) append('\n')
+                if (line == errorLine) {
+                    pushStyle(SpanStyle(color = colors.fail))
+                    append("✘")
+                    pop()
+                } else {
+                    append(line.toString())
+                }
+            }
+        }
+
+    BoxWithConstraints(modifier.background(colors.editor)) {
+        val height = maxHeight
+        val width = maxWidth
+        Row(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            Text(
+                gutter,
+                style = textStyle.copy(color = colors.muted, textAlign = TextAlign.End),
+                modifier = Modifier.widthIn(min = 40.dp).padding(start = 8.dp, top = 10.dp, end = 4.dp),
+            )
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                textStyle = textStyle,
+                cursorBrush = SolidColor(colors.accent),
+                visualTransformation = { TransformedText(colored(it.text, colors), OffsetMapping.Identity) },
+                keyboardOptions =
+                    KeyboardOptions(
+                        capitalization = KeyboardCapitalization.None,
+                        autoCorrectEnabled = false,
+                        // The password keyboard is the reliable way to stop capitals and corrections. Nothing is masked.
+                        keyboardType = KeyboardType.Password,
+                    ),
+                onTextLayout = { layout = it },
+                // Inside a horizontal scroll the field has no width limit, so lines do not wrap.
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .horizontalScroll(rememberScrollState())
+                        .widthIn(min = width - 40.dp)
+                        .heightIn(min = height)
+                        .padding(horizontal = 12.dp, vertical = 10.dp)
+                        .semantics { contentDescription = label }
+                        .drawBehind {
+                            val text = layout ?: return@drawBehind
+                            val line = (errorLine ?: return@drawBehind) - 1
+                            if (line !in 0 until text.lineCount) return@drawBehind
+                            val y = text.getLineBottom(line) - 2.dp.toPx()
+                            val wave = 3.dp.toPx()
+                            val path = Path().apply { moveTo(text.getLineLeft(line), y) }
+                            var x = text.getLineLeft(line)
+                            var up = true
+                            while (x < text.getLineRight(line)) {
+                                x += wave
+                                path.lineTo(x, if (up) y - wave / 2 else y + wave / 2)
+                                up = !up
+                            }
+                            drawPath(path, colors.fail, style = Stroke(1.5.dp.toPx()))
+                        },
+            )
+        }
+    }
+}

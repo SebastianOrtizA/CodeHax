@@ -1,0 +1,37 @@
+<resources>
+    <string name="back">Atrás</string>
+    <string name="theme_settings">Ajustes de tema</string>
+    <string name="theme">Tema</string>
+    <string name="theme_terminal">Terminal hacker</string>
+    <string name="theme_relay">Relé cubierto de musgo</string>
+    <string name="theme_studio">Estudio limpio</string>
+    <string name="subtitle_loops">Acto %1$d · Bucles</string>
+    <string name="tab_problem">Reto</string>
+    <string name="tab_code">Código</string>
+    <string name="tab_tests">Pruebas</string>
+    <string name="tab_output">Salida</string>
+    <string name="code_field">Código</string>
+    <string name="line">Línea %1$d</string>
+    <string name="undo">Deshacer</string>
+    <string name="redo">Rehacer</string>
+    <string name="hint">Pista</string>
+    <string name="hint_of">Pista %1$d de %2$d</string>
+    <string name="run">Ejecutar</string>
+    <string name="stop">Detener</string>
+    <string name="your_task">Tu tarea</string>
+    <string name="examples">Ejemplos</string>
+    <string name="sprig_says">El nodo no tiene energía. Vamos a despertarlo.</string>
+    <string name="running">Ejecutando las pruebas…</string>
+    <string name="not_run">Pulsa Ejecutar para probar tu código.</string>
+    <string name="not_compiled">Corrige el error del código y vuelve a ejecutar.</string>
+    <string name="all_passed">Las %1$d pruebas pasaron</string>
+    <string name="some_failed">Fallaron %1$d de %2$d pruebas</string>
+    <string name="pass">BIEN</string>
+    <string name="fail">MAL</string>
+    <string name="expected">esperado %1$s</string>
+    <string name="got">obtenido %1$s</string>
+    <string name="output_empty">Todavía no se ha impreso nada.</string>
+    <string name="output_none">Tu programa se ejecutó. No imprimió nada.</string>
+    <string name="win_terminal">ACCESO CONCEDIDO</string>
+    <string name="win_relay">El nodo florece</string>
+</resources>

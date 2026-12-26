@@ -16,8 +16,11 @@ core/i18n       en/es messages for errors and rules (pure Kotlin/JVM)
 tools/content-compiler   validates and packs challenges
 tools/hax-cli   `hax run file.hax` command-line runner
 content/        challenge sources (JSON + .hax)
+app             Android app: opens one challenge
+core/designsystem   themes, fonts and colours generated from design/tokens/tokens.json
+core/editor     the code editor
+feature/challenge   the challenge workspace screen
 ```
-Android modules (`app`, `core/data`, `core/designsystem`, `core/editor`, `feature/*`) are added in Stage 4, once the Android SDK is available.
 
 ## Build (JVM modules)
 ```
@@ -36,3 +39,12 @@ Run the `test` blocks of a file with `hax test`:
 ./gradlew -q :tools:hax-cli:run --args="test path/to/program.hax"
 ```
 Errors are printed with a position and a caret, in English or Spanish (`--lang es`), and the exit code is 1.
+
+## Android app
+Needs the Android SDK; put its path in `local.properties` (`sdk.dir=...`).
+```
+./gradlew :app:assembleDebug
+./gradlew verifyRoborazziDebug     # compare screens with the saved screenshots
+./gradlew recordRoborazziDebug     # save new screenshots after a deliberate change
+```
+Screen design starts as a mockup in `docs/design/mockups/`. In Claude Code, `/ui-builder <what you want>` runs that workflow.

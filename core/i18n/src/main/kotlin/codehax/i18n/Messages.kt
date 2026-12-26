@@ -33,7 +33,8 @@ object Messages {
     /** Placeholder names a template uses, e.g. `{name}` -> "name". Used to keep languages in sync. */
     fun placeholders(template: String): Set<String> = PLACEHOLDER.findAll(template).map { it.groupValues[1] }.toSet()
 
-    private val PLACEHOLDER = Regex("\\{(\\w+)}")
+    // Both braces are escaped: Android rejects a lone "}", although desktop Java accepts it.
+    private val PLACEHOLDER = Regex("\\{(\\w+)\\}")
 
     private fun localizeValue(
         value: String,

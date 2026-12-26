@@ -21,3 +21,7 @@ jobs:
         run: ./gradlew test
       - name: Validate content
         run: ./gradlew :tools:content-compiler:validateContent
+      - name: Screenshot tests
+        run: ./gradlew verifyRoborazziDebug
+      - name: Build the app
+        run: ./gradlew :app:assembleDebug

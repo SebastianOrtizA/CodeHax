@@ -1,0 +1,37 @@
+<resources>
+    <string name="back">Back</string>
+    <string name="theme_settings">Theme settings</string>
+    <string name="theme">Theme</string>
+    <string name="theme_terminal">Hacker terminal</string>
+    <string name="theme_relay">Overgrown Relay</string>
+    <string name="theme_studio">Clean studio</string>
+    <string name="subtitle_loops">Act %1$d · Loops</string>
+    <string name="tab_problem">Problem</string>
+    <string name="tab_code">Code</string>
+    <string name="tab_tests">Tests</string>
+    <string name="tab_output">Output</string>
+    <string name="code_field">Code</string>
+    <string name="line">Line %1$d</string>
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
+    <string name="hint">Hint</string>
+    <string name="hint_of">Hint %1$d of %2$d</string>
+    <string name="run">Run</string>
+    <string name="stop">Stop</string>
+    <string name="your_task">Your task</string>
+    <string name="examples">Examples</string>
+    <string name="sprig_says">The node is out of power. Let\'s wake it up.</string>
+    <string name="running">Running your tests…</string>
+    <string name="not_run">Press Run to test your code.</string>
+    <string name="not_compiled">Fix the error in your code, then run again.</string>
+    <string name="all_passed">All %1$d tests passed</string>
+    <string name="some_failed">%1$d of %2$d tests failed</string>
+    <string name="pass">PASS</string>
+    <string name="fail">FAIL</string>
+    <string name="expected">expected %1$s</string>
+    <string name="got">got %1$s</string>
+    <string name="output_empty">Nothing printed yet.</string>
+    <string name="output_none">Your program ran. It printed nothing.</string>
+    <string name="win_terminal">ACCESS GRANTED</string>
+    <string name="win_relay">The node blooms</string>
+</resources>

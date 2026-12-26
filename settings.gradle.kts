@@ -16,8 +16,7 @@ dependencyResolutionManagement {
     }
 }
 
-// Pure Kotlin/JVM modules. Android modules (app, core:data, core:designsystem,
-// core:editor, feature:*) are added in Stage 4 when the Android SDK is available.
+// Pure Kotlin/JVM modules first, then the Android ones.
 include(
     ":core:lang",
     ":core:analysis",
@@ -26,4 +25,8 @@ include(
     ":core:i18n",
     ":tools:content-compiler",
     ":tools:hax-cli",
+    ":core:designsystem",
+    ":core:editor",
+    ":feature:challenge",
+    ":app",
 )

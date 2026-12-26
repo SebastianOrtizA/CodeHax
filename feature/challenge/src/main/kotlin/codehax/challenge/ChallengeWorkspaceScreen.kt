@@ -1,0 +1,498 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package codehax.challenge
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import codehax.content.Localized
+import codehax.design.CodeFont
+import codehax.design.DurationTokens
+import codehax.design.LocalReducedMotion
+import codehax.design.LocalStyle
+import codehax.design.ThemeId
+import codehax.design.scanlines
+import codehax.editor.CodeEditor
+import codehax.i18n.Messages
+import codehax.design.R as DesignR
+
+private val KEYS =
+    listOf("for", "if", "end", "then", "do", "(", ")", "[", "]", "+=", "+", "-", "=", ">", "<", "return", "let")
+
+@Composable
+internal fun language(): String = if (LocalConfiguration.current.locales[0].language == "es") "es" else "en"
+
+@Composable
+internal fun Localized.text(): String = if (language() == "es") es else en
+
+@Composable
+fun ChallengeWorkspaceScreen(
+    state: ChallengeUiState,
+    onEvent: (ChallengeEvent) -> Unit,
+    theme: ThemeId,
+    onThemeChange: (ThemeId) -> Unit,
+    onBack: () -> Unit,
+) {
+    val style = LocalStyle.current
+    var picking by rememberSaveable { mutableStateOf(false) }
+    val shake = rememberShake(state.effect, onEvent)
+
+    Surface(Modifier.fillMaxSize().scanlines(style), color = style.colors.bg) {
+        BoxWithConstraints(Modifier.safeDrawingPadding().imePadding()) {
+            // In landscape or with little room left by the keyboard, the code needs the height:
+            // the title goes, and Run moves up beside the tabs.
+            val short = maxHeight < 480.dp
+            // A landscape keyboard leaves room for the code and nothing else.
+            val tiny = maxHeight < 200.dp
+            Column(Modifier.fillMaxSize().offset(x = shake.value.dp)) {
+                if (tiny) {
+                    Unit
+                } else if (short) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { Tabs(state.tab) { onEvent(ChallengeEvent.TabSelected(it)) } }
+                        ThemeButton { picking = true }
+                        RunButton(state, onEvent, Modifier.padding(horizontal = 8.dp).width(140.dp))
+                    }
+                } else {
+                    Header(state, onBack, onTheme = { picking = true })
+                    Tabs(state.tab) { onEvent(ChallengeEvent.TabSelected(it)) }
+                }
+                Panes(state, onEvent, showTools = !tiny, Modifier.weight(1f))
+                if (state.hintOpen) HintCard(state) { onEvent(ChallengeEvent.HintClosed) }
+                if (!short) BottomBar(state, onEvent)
+            }
+            if (state.effect == Effect.PASSED) Celebration { onEvent(ChallengeEvent.EffectShown) }
+        }
+    }
+    if (picking) {
+        ModalBottomSheet(onDismissRequest = { picking = false }, containerColor = style.colors.surface) {
+            ThemePicker(theme) {
+                onThemeChange(it)
+                picking = false
+            }
+        }
+    }
+}
+
+/** One soft shake when a run fails. The passed effect is ended by [Celebration] instead. */
+@Composable
+private fun rememberShake(
+    effect: Effect?,
+    onEvent: (ChallengeEvent) -> Unit,
+): Animatable<Float, *> {
+    val offset = remember { Animatable(0f) }
+    val still = LocalReducedMotion.current
+    LaunchedEffect(effect) {
+        if (effect != Effect.FAILED) return@LaunchedEffect
+        if (!still) {
+            offset.animateTo(
+                0f,
+                keyframes {
+                    durationMillis = DurationTokens.shakeMs
+                    -9f at 60
+                    8f at 120
+                    -5f at 180
+                    3f at 240
+                },
+            )
+        }
+        onEvent(ChallengeEvent.EffectShown)
+    }
+    return offset
+}
+
+@Composable
+private fun Header(
+    state: ChallengeUiState,
+    onBack: () -> Unit,
+    onTheme: () -> Unit,
+) {
+    val style = LocalStyle.current
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onBack) { Icon(painterResource(DesignR.drawable.ic_back), stringResource(R.string.back)) }
+        Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
+            val title = state.challenge.title.text()
+            Text(
+                if (style.id == ThemeId.TERMINAL) "> $title" else title,
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                stringResource(R.string.subtitle_loops, state.challenge.act),
+                style = MaterialTheme.typography.bodySmall,
+                color = style.colors.muted,
+            )
+        }
+        ThemeButton(onTheme)
+    }
+}
+
+@Composable
+private fun ThemeButton(onClick: () -> Unit) {
+    IconButton(onClick) { Icon(painterResource(DesignR.drawable.ic_settings), stringResource(R.string.theme_settings)) }
+}
+
+@Composable
+private fun Tabs(
+    selected: Tab,
+    onSelect: (Tab) -> Unit,
+) {
+    val colors = LocalStyle.current.colors
+    val items: @Composable () -> Unit = {
+        Tab.entries.forEach {
+            val label =
+                when (it) {
+                    Tab.PROBLEM -> R.string.tab_problem
+                    Tab.CODE -> R.string.tab_code
+                    Tab.TESTS -> R.string.tab_tests
+                    Tab.OUTPUT -> R.string.tab_output
+                }
+            Tab(
+                selected = it == selected,
+                onClick = { onSelect(it) },
+                selectedContentColor = colors.accent,
+                unselectedContentColor = colors.muted,
+                text = {
+                    Text(
+                        stringResource(label),
+                        maxLines = 1,
+                        softWrap = false,
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                },
+            )
+        }
+    }
+    // With large text the four names no longer fit side by side, so the row scrolls.
+    if (LocalDensity.current.fontScale > 1.3f) {
+        PrimaryScrollableTabRow(selected.ordinal, containerColor = colors.bg, edgePadding = 0.dp) { items() }
+    } else {
+        PrimaryTabRow(selected.ordinal, containerColor = colors.bg) { items() }
+    }
+}
+
+@Composable
+private fun Panes(
+    state: ChallengeUiState,
+    onEvent: (ChallengeEvent) -> Unit,
+    showTools: Boolean,
+    modifier: Modifier,
+) {
+    val still = LocalReducedMotion.current
+    AnimatedContent(
+        targetState = state.tab,
+        transitionSpec = {
+            val time = if (still) 0 else DurationTokens.tabMs
+            val direction = if (targetState.ordinal > initialState.ordinal) 1 else -1
+            (fadeIn(tween(time)) + slideInHorizontally(tween(time)) { direction * it / 8 }) togetherWith
+                (fadeOut(tween(time)) + slideOutHorizontally(tween(time)) { -direction * it / 8 })
+        },
+        modifier = modifier,
+        label = "tab",
+    ) { tab ->
+        when (tab) {
+            Tab.PROBLEM -> ProblemPane(state.challenge)
+            Tab.CODE -> CodePane(state, onEvent, showTools)
+            Tab.TESTS -> TestsPane(state)
+            Tab.OUTPUT -> OutputPane(state)
+        }
+    }
+}
+
+@Composable
+private fun CodePane(
+    state: ChallengeUiState,
+    onEvent: (ChallengeEvent) -> Unit,
+    showTools: Boolean,
+) {
+    val colors = LocalStyle.current.colors
+    val error = state.verdict?.compileErrors?.firstOrNull()
+    Column(Modifier.fillMaxSize()) {
+        CodeEditor(
+            value = state.code,
+            onValueChange = { onEvent(ChallengeEvent.CodeChanged(it)) },
+            label = stringResource(R.string.code_field),
+            errorLine = error?.span?.line,
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+        )
+        if (!showTools) return@Column
+        if (error != null) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .background(colors.surface)
+                    .padding(horizontal = 16.dp, vertical = 10.dp)
+                    .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+            ) {
+                Text(
+                    "✘ " + stringResource(R.string.line, error.span.line),
+                    color = colors.fail,
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    inlineCode(Messages.format(error, LocalConfiguration.current.locales[0])),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .background(colors.surface)
+                .horizontalScroll(rememberScrollState())
+                .padding(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            IconKey(
+                DesignR.drawable.ic_undo,
+                stringResource(R.string.undo),
+                state.canUndo,
+            ) { onEvent(ChallengeEvent.Undo) }
+            IconKey(
+                DesignR.drawable.ic_redo,
+                stringResource(R.string.redo),
+                state.canRedo,
+            ) { onEvent(ChallengeEvent.Redo) }
+            KEYS.forEach { key ->
+                // Words get a space after them so the next one can be typed straight away.
+                Key(key) { onEvent(ChallengeEvent.KeyPressed(if (key.first().isLetter()) "$key " else key)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Key(
+    label: String,
+    onClick: () -> Unit,
+) = KeyFrame(true, onClick) { Text(label, fontFamily = CodeFont) }
+
+@Composable
+private fun IconKey(
+    icon: Int,
+    description: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) = KeyFrame(enabled, onClick) { Icon(painterResource(icon), description, Modifier.size(20.dp)) }
+
+@Composable
+private fun KeyFrame(
+    enabled: Boolean,
+    onClick: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val style = LocalStyle.current
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        shape = style.cardShape,
+        border = BorderStroke(1.dp, style.colors.line),
+        colors =
+            ButtonDefaults.outlinedButtonColors(
+                containerColor = style.colors.bg,
+                contentColor = style.colors.text,
+                disabledContentColor = style.colors.muted.copy(alpha = 0.6f),
+            ),
+        contentPadding = ButtonDefaults.TextButtonContentPadding,
+        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+    ) { content() }
+}
+
+@Composable
+private fun HintCard(
+    state: ChallengeUiState,
+    onClose: () -> Unit,
+) {
+    val style = LocalStyle.current
+    val hint = state.challenge.hints[state.hintsShown - 1]
+    Card(
+        onClick = onClose,
+        shape = style.cardShape,
+        border = BorderStroke(1.dp, style.colors.hint),
+        colors = CardDefaults.cardColors(containerColor = style.colors.surface),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        Column(Modifier.padding(14.dp).verticalScroll(rememberScrollState())) {
+            Text(
+                stringResource(R.string.hint_of, state.hintsShown, state.challenge.hints.size),
+                style = MaterialTheme.typography.titleSmall,
+                color = style.colors.hint,
+            )
+            Text(inlineCode(hint.text()), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+@Composable
+private fun RunButton(
+    state: ChallengeUiState,
+    onEvent: (ChallengeEvent) -> Unit,
+    modifier: Modifier,
+) {
+    val style = LocalStyle.current
+    val time = if (LocalReducedMotion.current) 0 else DurationTokens.runButtonMs
+    val container by animateColorAsState(
+        if (state.running) style.colors.surface else style.colors.accent,
+        tween(time),
+        label = "run",
+    )
+    Column(modifier) {
+        Button(
+            onClick = { onEvent(if (state.running) ChallengeEvent.Stop else ChallengeEvent.Run) },
+            shape = style.buttonShape,
+            border = if (state.running) BorderStroke(1.dp, style.colors.accent) else null,
+            colors =
+                ButtonDefaults.buttonColors(
+                    containerColor = container,
+                    contentColor = if (state.running) style.colors.text else style.colors.onAccent,
+                ),
+            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp),
+        ) {
+            Icon(
+                painterResource(if (state.running) DesignR.drawable.ic_stop else DesignR.drawable.ic_play),
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+            Text(stringResource(if (state.running) R.string.stop else R.string.run), Modifier.padding(start = 6.dp))
+        }
+        if (state.running) Progress()
+    }
+}
+
+@Composable
+private fun BottomBar(
+    state: ChallengeUiState,
+    onEvent: (ChallengeEvent) -> Unit,
+) {
+    val style = LocalStyle.current
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OutlinedButton(
+            onClick = { onEvent(ChallengeEvent.Hint) },
+            shape = style.buttonShape,
+            border = BorderStroke(1.dp, style.colors.line),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = style.colors.hint),
+            modifier = Modifier.defaultMinSize(minWidth = 92.dp, minHeight = 52.dp),
+        ) { Text(stringResource(R.string.hint)) }
+        RunButton(state, onEvent, Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun ColumnScope.Progress() {
+    val colors = LocalStyle.current.colors
+    val modifier = Modifier.fillMaxWidth().height(3.dp).align(Alignment.CenterHorizontally)
+    if (LocalReducedMotion.current) {
+        Box(modifier.background(colors.accent))
+    } else {
+        LinearProgressIndicator(modifier = modifier, color = colors.accent, trackColor = Color.Transparent)
+    }
+}
+
+@Composable
+internal fun ThemePicker(
+    selected: ThemeId,
+    onSelect: (ThemeId) -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .padding(bottom = 24.dp)
+            .selectableGroup(),
+    ) {
+        Text(stringResource(R.string.theme), style = MaterialTheme.typography.titleMedium)
+        ThemeId.entries.forEach {
+            val name =
+                when (it) {
+                    ThemeId.TERMINAL -> R.string.theme_terminal
+                    ThemeId.RELAY -> R.string.theme_relay
+                    ThemeId.STUDIO -> R.string.theme_studio
+                }
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 56.dp)
+                    .selectable(selected = it == selected, role = Role.RadioButton) { onSelect(it) },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = it == selected, onClick = null)
+                Text(stringResource(name), Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+    }
+}
