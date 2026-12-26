@@ -1,0 +1,4 @@
+# Count the seconds from 1 to n that divide by 3 or by 5
+func count_pulses(n)
+  return 0
+end

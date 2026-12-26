@@ -1,0 +1,35 @@
+{
+  "id": "act1_trickle_charge",
+  "act": 1,
+  "chapter": "loops",
+  "order": 3,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Morning charge", "es": "La carga de la mañana" },
+  "description": {
+    "en": "As the sun climbs, a panel gives 1 unit in the first hour, 2 in the second, 3 in the third, and so on. Write `hours_to_full(size)`, which returns how many hours it takes to store at least `size` units.\n\nAn empty battery of size 0 needs no time.",
+    "es": "Mientras sube el sol, un panel da 1 unidad la primera hora, 2 la segunda, 3 la tercera, y así. Escribe `hours_to_full(size)`, que devuelve cuántas horas tarda en guardar al menos `size` unidades.\n\nUna batería de tamaño 0 no necesita tiempo."
+  },
+  "story": { "en": "The panel wakes slowly. How long until the battery is full?", "es": "El panel despierta despacio. ¿Cuánto falta para llenar la batería?" },
+  "topics": ["loops", "while"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "hours_to_full", "params": ["size"] },
+  "visibleTests": [
+    { "args": [3], "expected": 2 },
+    { "args": [10], "expected": 4 }
+  ],
+  "hiddenTests": [
+    { "args": [0], "expected": 0, "category": { "en": "nothing to fill", "es": "nada que llenar" } },
+    { "args": [1], "expected": 1, "category": { "en": "full after one hour", "es": "llena en una hora" } },
+    { "args": [11], "expected": 5, "category": { "en": "one unit more than a round hour", "es": "una unidad más que una hora justa" } },
+    { "args": [5050], "expected": 100, "category": { "en": "a very big battery", "es": "una batería muy grande" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "int", "range": [2, 2000] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 1000 } },
+  "hints": [
+    { "en": "You do not know how many hours it takes, so repeat while the battery is not full.", "es": "No sabes cuántas horas hacen falta, así que repite mientras la batería no esté llena." },
+    { "en": "Keep two numbers: the hours gone by and the units stored. Each hour stores as much as its number.", "es": "Lleva dos números: las horas que pasan y las unidades guardadas. Cada hora guarda tanto como su número." },
+    { "en": "let hours = 0\nlet stored = 0\nwhile stored < size do\n  ...\nend\nreturn hours", "es": "let hours = 0\nlet stored = 0\nwhile stored < size do\n  ...\nend\nreturn hours" }
+  ]
+}

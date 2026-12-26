@@ -1,0 +1,4 @@
+# Add cells 1 to n, skip every fourth one, and never go over limit
+func safe_charge(n, limit)
+  return 0
+end

@@ -13,7 +13,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -50,6 +51,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import codehax.content.MapNode
@@ -62,6 +64,8 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import codehax.design.R as DesignR
+
+private const val FEW_TICKS = 12
 
 internal val ACT_NUMBERS = listOf("I", "II", "III", "IV", "V")
 
@@ -82,6 +86,7 @@ internal fun Playback(
 }
 
 /** An act is done: power runs into a big padlock, which bursts open on the next one. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ActUnlockedScreen(
     cleared: Int,
@@ -104,18 +109,20 @@ internal fun ActUnlockedScreen(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Kicker(stringResource(R.string.act_cleared, number), rise(time, 150f))
             Heading(names[cleared - 1], rise(time, 250f))
-            Row(
+            // A whole act can have dozens: they get smaller, wrap, and light up faster.
+            val many = nodes.size > FEW_TICKS
+            val step = minOf(180f, 1800f / nodes.size)
+            val gap = if (many) 6.dp else 12.dp
+            FlowRow(
                 Modifier.padding(top = 12.dp).clearAndSetSemantics {},
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(gap),
             ) {
                 nodes.forEachIndexed { index, node ->
                     Tick(
                         node.solved,
-                        part(
-                            time,
-                            350f + index * 180f,
-                            750f + index * 180f,
-                        ),
+                        part(time, 350f + index * step, 750f + index * step),
+                        if (many) 22.dp else 30.dp,
                     )
                 }
             }
@@ -271,12 +278,13 @@ private fun Heading(
 private fun Tick(
     solved: Boolean,
     time: Float,
+    side: Dp,
 ) {
     val style = LocalStyle.current
     val colors = style.colors
     Box(
         Modifier
-            .size(30.dp)
+            .size(side)
             .graphicsLayer {
                 scaleX = 0.4f + 0.6f * time + 0.3f * sin(time * PI.toFloat())
                 scaleY = scaleX
@@ -287,7 +295,7 @@ private fun Tick(
         contentAlignment = Alignment.Center,
     ) {
         if (solved && time > 0.5f) {
-            Icon(painterResource(DesignR.drawable.ic_check), null, Modifier.size(20.dp), tint = colors.onAccent)
+            Icon(painterResource(DesignR.drawable.ic_check), null, Modifier.size(side * 2 / 3), tint = colors.onAccent)
         }
     }
 }

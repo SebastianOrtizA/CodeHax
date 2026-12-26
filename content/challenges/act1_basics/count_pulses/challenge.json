@@ -1,0 +1,35 @@
+{
+  "id": "act1_count_pulses",
+  "act": 1,
+  "chapter": "loops",
+  "order": 2,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Count the pulses", "es": "Cuenta los pulsos" },
+  "description": {
+    "en": "Seconds are numbered from 1 to `n`. A pulse goes out on every second that divides by 3 or by 5. Write `count_pulses(n)`, which returns how many pulses there are.\n\nA second that divides by both sends only one pulse.",
+    "es": "Los segundos se numeran del 1 al `n`. Sale un pulso en cada segundo divisible entre 3 o entre 5. Escribe `count_pulses(n)`, que devuelve cuántos pulsos hay.\n\nUn segundo divisible entre los dos envía un solo pulso."
+  },
+  "story": { "en": "The beacon still ticks under the moss. Listen and count.", "es": "La baliza aún late bajo el musgo. Escucha y cuenta." },
+  "topics": ["loops", "conditions", "counting"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "count_pulses", "params": ["n"] },
+  "visibleTests": [
+    { "args": [5], "expected": 2 },
+    { "args": [10], "expected": 5 }
+  ],
+  "hiddenTests": [
+    { "args": [0], "expected": 0, "category": { "en": "no seconds at all", "es": "ningún segundo" } },
+    { "args": [2], "expected": 0, "category": { "en": "too short for a pulse", "es": "muy poco tiempo para un pulso" } },
+    { "args": [15], "expected": 7, "category": { "en": "a second that divides by both", "es": "un segundo divisible entre los dos" } },
+    { "args": [1000], "expected": 467, "category": { "en": "a long wait", "es": "una espera larga" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "int", "range": [3, 500] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 5000 } },
+  "hints": [
+    { "en": "Look at each second in turn, and count the ones that send a pulse.", "es": "Mira cada segundo por turno y cuenta los que envían un pulso." },
+    { "en": "`i % 3 == 0` is true when `i` divides by 3. Join two questions with `or`.", "es": "`i % 3 == 0` es verdadero cuando `i` es divisible entre 3. Une dos preguntas con `or`." },
+    { "en": "let count = 0\nfor i from 1 to n do\n  if ... then\n    count += 1\n  end\nend\nreturn count", "es": "let count = 0\nfor i from 1 to n do\n  if ... then\n    count += 1\n  end\nend\nreturn count" }
+  ]
+}

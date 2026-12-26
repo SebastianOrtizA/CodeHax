@@ -1,0 +1,9 @@
+func count_pulses(n)
+  let count = 0
+  for i from 1 to n do
+    if i % 3 == 0 or i % 5 == 0 then
+      count += 1
+    end
+  end
+  return count
+end

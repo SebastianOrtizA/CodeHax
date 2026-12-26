@@ -43,6 +43,17 @@ class MapScreenshotTest {
 
     @Test fun allSolved() = screen("map_done", MapUiState(done), ThemeId.RELAY)
 
+    @Test fun newPlayerLargeSpanish() = screen("map_new_large_es", MapUiState(fresh), spanish = true, fontScale = 2f)
+
+    @Test fun padlockOpening() =
+        capture("map_chapter_opening", ThemeId.TERMINAL, false, 1f) { ShutChapterRow("Strings", 0.5f, onClick = {}) }
+
+    @Test fun wholeActCleared() =
+        capture("act_unlocked_whole_act", ThemeId.TERMINAL, false, 1f) {
+            val nodes = List(37) { partway.nodes.first().copy(number = it + 1, stars = 3) }
+            ActUnlockedScreen(1, nodes, ACT_UNLOCK_MS.toFloat(), onSkip = {}, onEnter = {})
+        }
+
     @Test fun loading() = screen("map_loading", MapUiState())
 
     @Test fun failed() = screen("map_failed", MapUiState(failed = true))

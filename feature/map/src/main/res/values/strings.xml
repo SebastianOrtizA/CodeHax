@@ -1,8 +1,13 @@
 <resources>
     <string name="relay_map">Relay Map</string>
     <string name="total_stars">%1$d of %2$d stars</string>
+    <plurals name="stars_won">
+        <item quantity="one">%1$d star</item>
+        <item quantity="other">%1$d stars</item>
+    </plurals>
     <string name="act_header">Act %1$s · %2$s</string>
     <string name="powered">%1$d of %2$d powered</string>
+    <string name="powered_so_far">%1$d powered</string>
     <string-array name="act_names">
         <item>Fundamentals</item>
         <item>Objects</item>

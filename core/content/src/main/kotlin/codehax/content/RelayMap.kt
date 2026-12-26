@@ -59,6 +59,9 @@ data class MapChapter(
 ) {
     val solved: Int get() = nodes.count { it.solved }
 
+    /** Nothing in it can be played, so the map shows it as one row. */
+    val shut: Boolean get() = nodes.none { it.open }
+
     /** How many challenges are still to be solved before the next chapter opens. */
     val missing: Int get() = maxOf(0, (nodes.size * PERCENT_TO_PASS + 99) / 100 - solved)
 }
@@ -88,6 +91,15 @@ data class RelayMap(val chapters: List<MapChapter>) {
     val next: MapNode? get() = nodes.firstOrNull { it.open && !it.solved }
 
     fun node(id: String): MapNode? = nodes.firstOrNull { it.id == id }
+
+    /**
+     * The chapters that were shut until the nodes [unlocked] opened, so their own padlock has yet to
+     * be seen opening.
+     */
+    fun opening(unlocked: List<String>): Set<String> =
+        chapters
+            .filter { chapter -> !chapter.shut && chapter.nodes.all { !it.open || it.id in unlocked } }
+            .mapTo(mutableSetOf()) { it.id }
 
     /**
      * The chapter whose lesson comes before the challenge [id]: one with a lesson that has not been

@@ -1,0 +1,36 @@
+{
+  "id": "act1_stop_overload",
+  "act": 1,
+  "chapter": "loops",
+  "order": 4,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Stop before overload", "es": "Para antes de la sobrecarga" },
+  "description": {
+    "en": "Cells numbered 1 to `n` are added to a node in order, and each gives as many units as its number. Every fourth cell (4, 8, 12...) is broken: skip it. Stop before the total would go over `limit`.\n\nWrite `safe_charge(n, limit)`, which returns the total in the node. Reaching `limit` exactly is safe.",
+    "es": "Las celdas del 1 al `n` se suman a un nodo en orden, y cada una da tantas unidades como su número. Cada cuarta celda (4, 8, 12...) está rota: sáltala. Para antes de que el total pase de `limit`.\n\nEscribe `safe_charge(n, limit)`, que devuelve el total del nodo. Llegar justo a `limit` es seguro."
+  },
+  "story": { "en": "This node is old. Too much power at once would burn it out.", "es": "Este nodo es viejo. Demasiada energía de golpe lo quemaría." },
+  "topics": ["loops", "break", "continue"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "safe_charge", "params": ["n", "limit"] },
+  "visibleTests": [
+    { "args": [5, 100], "expected": 11 },
+    { "args": [10, 10], "expected": 6 }
+  ],
+  "hiddenTests": [
+    { "args": [0, 50], "expected": 0, "category": { "en": "no cells", "es": "ninguna celda" } },
+    { "args": [5, 0], "expected": 0, "category": { "en": "a node that takes nothing", "es": "un nodo que no admite nada" } },
+    { "args": [3, 6], "expected": 6, "category": { "en": "reaching the limit exactly", "es": "llegar justo al límite" } },
+    { "args": [8, 100], "expected": 24, "category": { "en": "more than one broken cell", "es": "más de una celda rota" } },
+    { "args": [10000, 50], "expected": 43, "category": { "en": "many cells and a small limit", "es": "muchas celdas y un límite pequeño" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "int", "range": [1, 60] }, { "type": "int", "range": [1, 1500] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 1000 } },
+  "hints": [
+    { "en": "Add the cells one at a time. Before adding one, ask whether it is broken, and whether it still fits.", "es": "Suma las celdas de una en una. Antes de sumar, pregunta si está rota y si todavía cabe." },
+    { "en": "`continue` skips a broken cell. `break` stops the loop when the next one does not fit.", "es": "`continue` salta una celda rota. `break` para el bucle cuando la siguiente no cabe." },
+    { "en": "let total = 0\nfor i from 1 to n do\n  if i % 4 == 0 then\n    continue\n  end\n  ...\nend\nreturn total", "es": "let total = 0\nfor i from 1 to n do\n  if i % 4 == 0 then\n    continue\n  end\n  ...\nend\nreturn total" }
+  ]
+}

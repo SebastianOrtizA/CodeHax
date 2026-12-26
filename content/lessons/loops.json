@@ -57,11 +57,42 @@
           { "label": { "en": "Forget to charge", "es": "Olvidar la carga" }, "code": "let charge = 0\nwhile charge < 100 do\nend\nprint(\"Charged to\", charge)", "fails": "E_STEP_LIMIT" }
         ]
       }
+    },
+    {
+      "title": { "en": "Just repeat", "es": "Solo repetir" },
+      "body": {
+        "en": "When you do not need a counter, `repeat` is enough. Tell it how many times.",
+        "es": "Cuando no necesitas un contador, basta con `repeat`. Dile cuántas veces."
+      },
+      "tryIt": {
+        "code": "repeat 3 times\n  print(\"Pulse\")\nend",
+        "changes": [
+          { "label": { "en": "Repeat 5 times", "es": "Repetir 5 veces" }, "code": "repeat 5 times\n  print(\"Pulse\")\nend" },
+          { "label": { "en": "Grow a line", "es": "Alargar una línea" }, "code": "let line = \"\"\nrepeat 8 times\n  line += \"#\"\nend\nprint(line)" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Stop early, or skip", "es": "Parar antes o saltar" },
+      "body": {
+        "en": "`break` leaves the loop at once. `continue` skips the rest of this turn and goes to the next one.",
+        "es": "`break` sale del bucle al momento. `continue` se salta lo que queda de esta vuelta y pasa a la siguiente."
+      },
+      "tryIt": {
+        "code": "for i from 1 to 6 do\n  if i == 4 then\n    break\n  end\n  print(\"Pulse\", i)\nend",
+        "changes": [
+          { "label": { "en": "Skip 4 instead", "es": "Saltar solo el 4" }, "code": "for i from 1 to 6 do\n  if i == 4 then\n    continue\n  end\n  print(\"Pulse\", i)\nend" },
+          { "label": { "en": "Skip the even ones", "es": "Saltar los pares" }, "code": "for i from 1 to 6 do\n  if i % 2 == 0 then\n    continue\n  end\n  print(\"Pulse\", i)\nend" }
+        ]
+      }
     }
+
   ],
   "summary": [
     { "en": "Repeat lines with `for`", "es": "Repetir líneas con `for`" },
     { "en": "Add things up in a total", "es": "Ir sumando en un total" },
-    { "en": "Repeat with `while`, and make it stop", "es": "Repetir con `while` y hacer que pare" }
+    { "en": "Repeat with `while`, and make it stop", "es": "Repetir con `while` y hacer que pare" },
+    { "en": "Use `repeat` when you need no counter", "es": "Usar `repeat` cuando no hace falta contador" },
+    { "en": "Leave a loop with `break`, skip a turn with `continue`", "es": "Salir de un bucle con `break` y saltar una vuelta con `continue`" }
   ]
 }

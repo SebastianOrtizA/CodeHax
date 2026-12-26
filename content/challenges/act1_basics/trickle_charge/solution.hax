@@ -1,0 +1,9 @@
+func hours_to_full(size)
+  let hours = 0
+  let stored = 0
+  while stored < size do
+    hours += 1
+    stored += hours
+  end
+  return hours
+end

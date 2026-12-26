@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -40,11 +40,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import codehax.content.MapChapter
@@ -67,38 +69,80 @@ import kotlinx.coroutines.launch
 
 /** One line of the list. */
 private sealed interface Item {
-    data object Guide : Item
+    val key: String
+
+    data object Guide : Item {
+        override val key = "guide"
+    }
 
     data class Act(
         val number: Int,
         val nodes: List<MapNode>,
-    ) : Item
+        /** Every chapter has been passed, so how much there was in it is no secret any more. */
+        val cleared: Boolean,
+    ) : Item {
+        override val key = "act $number"
+    }
+
+    /** An act with nothing to play yet. */
+    data class ShutAct(
+        val number: Int,
+        val nodes: List<MapNode>,
+    ) : Item {
+        override val key = "shut act $number"
+    }
 
     data class Chapter(
         val chapter: MapChapter,
         val poweredIn: Boolean,
-    ) : Item
+    ) : Item {
+        override val key = "chapter ${chapter.id}"
+    }
+
+    /** A chapter with nothing to play yet. */
+    data class Shut(
+        val chapter: MapChapter,
+    ) : Item {
+        override val key = "shut ${chapter.id}"
+    }
 
     data class Node(
         val node: MapNode,
         val poweredIn: Boolean,
-    ) : Item
+    ) : Item {
+        override val key = node.id
+    }
 }
 
 private fun items(
     map: RelayMap,
     guide: Boolean,
+    /** Chapters still drawn shut, until their padlock has opened. */
+    opening: Set<String>,
 ): List<Item> =
     buildList {
         if (guide) add(Item.Guide)
         var powered = false
         map.chapters.groupBy { it.act }.forEach { (act, chapters) ->
-            add(Item.Act(act, chapters.flatMap { it.nodes }))
+            val nodes = chapters.flatMap { it.nodes }
+
+            fun shut(chapter: MapChapter) = chapter.shut || chapter.id in opening
+            if (chapters.all(::shut)) {
+                add(Item.ShutAct(act, nodes))
+                powered = false
+                return@forEach
+            }
+            add(Item.Act(act, nodes, chapters.all { it.missing == 0 }))
             chapters.forEach { chapter ->
-                add(Item.Chapter(chapter, powered))
-                chapter.nodes.forEach {
-                    add(Item.Node(it, powered))
-                    powered = it.solved
+                if (shut(chapter)) {
+                    add(Item.Shut(chapter))
+                    powered = false
+                } else {
+                    add(Item.Chapter(chapter, powered))
+                    chapter.nodes.forEach {
+                        add(Item.Node(it, powered))
+                        powered = it.solved
+                    }
                 }
             }
         }
@@ -131,9 +175,21 @@ fun RelayMapScreen(
     // The full-screen moment waits for the bloom, and the padlock waits for the moment.
     val momentShown = moment != null && clock.value >= bloomEnd
     val list = rememberLazyListState()
-    val items = map?.let { items(it, style.id == ThemeId.RELAY) }.orEmpty()
+    // A new act has already been shown opening, full screen.
+    val opening =
+        map?.takeIf { changes.clearedAct == null && clock.value < end }?.opening(changes.unlocked).orEmpty()
+    val items = map?.let { items(it, style.id == ThemeId.RELAY, opening) }.orEmpty()
 
-    fun indexOf(id: String) = items.indexOfFirst { it is Item.Node && it.node.id == id }
+    /** Where the node is, or the locked row that stands for it. */
+    fun indexOf(id: String) =
+        items.indexOfFirst { item ->
+            when (item) {
+                is Item.Node -> item.node.id == id
+                is Item.Shut -> item.chapter.nodes.any { it.id == id }
+                is Item.ShutAct -> item.nodes.any { it.id == id }
+                else -> false
+            }
+        }
 
     LaunchedEffect(map != null) {
         // A new player starts at the top, where the story is.
@@ -180,6 +236,7 @@ fun RelayMapScreen(
                             clock.value,
                             lessons,
                             onLesson,
+                            { lockedOpen = true },
                         ) { node ->
                             if (node.open) {
                                 onOpen(node.id)
@@ -247,13 +304,8 @@ private fun Header(
             style = MaterialTheme.typography.titleLarge,
         )
         if (map != null) {
-            val spoken = stringResource(R.string.total_stars, map.stars, map.maxStars)
-            Text(
-                "★ ${map.stars}/${map.maxStars}",
-                Modifier.semantics { contentDescription = spoken },
-                style = MaterialTheme.typography.titleSmall,
-                color = style.colors.hint,
-            )
+            // Only what has been won: a total would tell how many challenges there are.
+            Stars(map.nodes, MaterialTheme.typography.titleSmall, total = false)
         }
         ThemeButton(onTheme)
     }
@@ -269,6 +321,7 @@ private fun MapList(
     time: Float,
     lessons: Map<String, Boolean>,
     onLesson: (String) -> Unit,
+    onShut: () -> Unit,
     onNode: (MapNode) -> Unit,
 ) {
     val colors = LocalStyle.current.colors
@@ -279,34 +332,53 @@ private fun MapList(
             DurationTokens.nodeBloomMs.toFloat(),
             (DurationTokens.nodeBloomMs + DurationTokens.lockOpenMs).toFloat(),
         )
+    val still = LocalReducedMotion.current
     LazyColumn(
         state = list,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 20.dp),
     ) {
-        itemsIndexed(items) { _, item ->
-            when (item) {
-                Item.Guide -> Guide(map)
-                is Item.Act -> ActHeader(item, solved, bloom)
-                is Item.Chapter -> {
-                    val name = chapterNameResource(item.chapter.id)?.let { stringResource(it) } ?: item.chapter.id
-                    val new = lessons[item.chapter.id].takeIf { item.chapter.open }
-                    ChapterRow(name, item.poweredIn, new) { onLesson(item.chapter.id) }
+        items(items, key = { it.key }) { item ->
+            // What a padlock opens fades in, and the rows below make room for it.
+            val moving =
+                Modifier.animateItem(
+                    fadeInSpec = if (still) null else tween(DurationTokens.tabMs),
+                    placementSpec = if (still) null else tween(DurationTokens.tabMs),
+                    fadeOutSpec = null,
+                )
+            Box(moving) {
+                when (item) {
+                    Item.Guide -> Guide(map)
+                    is Item.Act -> ActHeader(item, solved, bloom)
+                    is Item.ShutAct -> ShutActRow(item.number, onShut)
+                    is Item.Shut ->
+                        ShutChapterRow(
+                            chapterName(item.chapter.id),
+                            unlock = if (item.chapter.shut) 0f else unlock,
+                            onShut,
+                        )
+                    is Item.Chapter -> {
+                        val new = lessons[item.chapter.id].takeIf { item.chapter.open }
+                        ChapterRow(item.chapter, item.poweredIn, new) { onLesson(item.chapter.id) }
+                    }
+                    is Item.Node ->
+                        NodeRow(
+                            item.node,
+                            NodeMotion(
+                                bloom = if (item.node.id in solved) bloom else 1f,
+                                unlock = if (item.node.id in unlocked) unlock else 1f,
+                            ),
+                            next = item.node.id == map.next?.id,
+                            poweredIn = item.poweredIn,
+                        ) { onNode(item.node) }
                 }
-                is Item.Node ->
-                    NodeRow(
-                        item.node,
-                        NodeMotion(
-                            bloom = if (item.node.id in solved) bloom else 1f,
-                            unlock = if (item.node.id in unlocked) unlock else 1f,
-                        ),
-                        next = item.node.id == map.next?.id,
-                        poweredIn = item.poweredIn,
-                    ) { onNode(item.node) }
             }
         }
     }
 }
+
+@Composable
+private fun chapterName(id: String): String = chapterNameResource(id)?.let { stringResource(it) } ?: id
 
 /**
  * The name of a chapter, with the way into its lesson.
@@ -316,7 +388,7 @@ private fun MapList(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ChapterRow(
-    name: String,
+    chapter: MapChapter,
     powered: Boolean,
     new: Boolean?,
     onLesson: () -> Unit,
@@ -330,12 +402,17 @@ private fun ChapterRow(
             .padding(start = DOT + 16.dp, top = if (new == null) 14.dp else 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(
-            name.uppercase(),
+        FlowRow(
             Modifier.align(Alignment.CenterVertically),
-            style = MaterialTheme.typography.labelMedium,
-            color = colors.muted,
-        )
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                chapterName(chapter.id).uppercase(),
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.muted,
+            )
+            Stars(chapter.nodes, MaterialTheme.typography.labelMedium, total = true)
+        }
         if (new != null) {
             val color = if (new) colors.hint else colors.text
             OutlinedButton(
@@ -386,10 +463,7 @@ private fun ActHeader(
     val before = act.nodes.count { it.solved && it.id !in fresh }
     val filled = (before + (done - before) * bloom) / act.nodes.size
     Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
-        FlowRow(
-            Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
+        Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
             Text(
                 stringResource(
                     R.string.act_header,
@@ -398,11 +472,18 @@ private fun ActHeader(
                 ),
                 style = MaterialTheme.typography.titleMedium,
             )
-            Text(
-                stringResource(R.string.powered, done, act.nodes.size),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.muted,
-            )
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Stars(act.nodes, MaterialTheme.typography.titleSmall, total = act.cleared)
+                Text(
+                    if (act.cleared) {
+                        stringResource(R.string.powered, done, act.nodes.size)
+                    } else {
+                        stringResource(R.string.powered_so_far, done)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.muted,
+                )
+            }
         }
         Box(
             Modifier
@@ -414,6 +495,29 @@ private fun ActHeader(
             Box(Modifier.fillMaxWidth(filled).height(6.dp).background(colors.accent, style.cardShape))
         }
     }
+}
+
+/** The stars won among [nodes], and with [total] how many there are to win. */
+@Composable
+private fun Stars(
+    nodes: List<MapNode>,
+    textStyle: TextStyle,
+    total: Boolean,
+) {
+    val won = nodes.sumOf { it.stars }
+    val max = nodes.size * 3
+    val spoken =
+        if (total) {
+            stringResource(R.string.total_stars, won, max)
+        } else {
+            pluralStringResource(R.plurals.stars_won, won, won)
+        }
+    Text(
+        if (total) "★ $won/$max" else "★ $won",
+        Modifier.semantics { contentDescription = spoken },
+        style = textStyle,
+        color = LocalStyle.current.colors.hint,
+    )
 }
 
 @Composable

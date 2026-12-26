@@ -72,6 +72,19 @@ class RelayMapTest {
     }
 
     @Test
+    fun `a chapter with nothing to play is shut until a challenge before it opens it`() {
+        map().chapters.map { it.shut }.take(2) shouldContainExactly listOf(false, true)
+        val unlocked = first(1).changesSince(map()).unlocked
+        first(1).opening(unlocked) shouldBe setOf("strings")
+        first(1).opening(emptyList()) shouldBe emptySet()
+    }
+
+    @Test
+    fun `a chapter already playable is not opening`() {
+        map("act3_lsp_square_trap").opening(listOf("act1_count_vowels")) shouldBe emptySet()
+    }
+
+    @Test
     fun `a challenge solved out of order stays playable`() {
         val node = map("act3_lsp_square_trap").node("act3_lsp_square_trap")
         node?.open shouldBe true

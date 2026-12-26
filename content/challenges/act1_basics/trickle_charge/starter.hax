@@ -1,0 +1,4 @@
+# Return the hours needed to store at least size units
+func hours_to_full(size)
+  return 0
+end
