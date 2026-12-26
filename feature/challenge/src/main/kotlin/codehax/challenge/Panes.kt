@@ -66,7 +66,7 @@ internal fun inlineCode(text: String): AnnotatedString =
     }
 
 @Composable
-private fun Panel(
+internal fun Panel(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
@@ -120,12 +120,17 @@ internal fun ProblemPane(challenge: Challenge) {
                 }
             }
         }
-        Panel {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.examples), style = MaterialTheme.typography.titleSmall)
-                val name = challenge.signature?.name.orEmpty()
-                challenge.visibleTests.forEach {
-                    ScriptBlock(it.script ?: "$name(${it.args.joinToString()}) → ${it.expected}")
+        if (challenge.type == "tdd") HowToWin(challenge)
+        SizeGoal(challenge)
+        // A tdd challenge has none: writing them is the challenge.
+        if (challenge.visibleTests.isNotEmpty()) {
+            Panel {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.examples), style = MaterialTheme.typography.titleSmall)
+                    val name = challenge.signature?.name.orEmpty()
+                    challenge.visibleTests.forEach {
+                        ScriptBlock(it.script ?: "$name(${it.args.joinToString()}) → ${it.expected}")
+                    }
                 }
             }
         }
@@ -165,16 +170,28 @@ internal fun TestsPane(
         val rules = state.verdict?.rules.orEmpty()
         val broken = rules.count { !it.passed }
         val brokenText = pluralStringResource(R.plurals.rules_broken, broken, broken)
+        val tdd = state.challenge.type == "tdd"
+        val contracts = cases.filter { it.kind == TestKind.CONTRACT }
+        val escaped = cases.count { it.kind == TestKind.MUTANT && !it.passed }
+        val brokenContracts = contracts.count { !it.passed }
         val summary =
             when {
                 state.running && state.submitting -> stringResource(R.string.checking_hidden)
                 state.running -> stringResource(R.string.running)
-                state.verdict == null -> stringResource(R.string.not_run)
+                state.verdict == null -> stringResource(if (tdd) R.string.tdd_not_run else R.string.not_run)
                 cases.isEmpty() -> stringResource(R.string.not_compiled)
+                escaped > 0 -> "✘ " + pluralStringResource(R.plurals.copies_escaped, escaped, escaped)
+                brokenContracts > 0 && brokenContracts == failed && broken == 0 ->
+                    "✘ " + pluralStringResource(R.plurals.contracts_broken, failed, failed)
                 failed > 0 ->
                     "✘ " + stringResource(R.string.some_failed, failed, cases.size) +
                         if (broken > 0) " · $brokenText" else ""
                 broken > 0 -> "✘ " + stringResource(R.string.tests_passed_but, brokenText)
+                tdd && state.submitted -> "✔ " + stringResource(R.string.copies_all_caught)
+                tdd -> "✔ " + pluralStringResource(R.plurals.own_tests_pass, cases.size, cases.size)
+                contracts.isNotEmpty() -> "✔ " + stringResource(R.string.all_met_contracts)
+                state.challenge.contracts.isNotEmpty() ->
+                    "✔ " + stringResource(R.string.examples_passed, cases.size)
                 rules.isNotEmpty() -> "✔ " + stringResource(R.string.all_met)
                 state.submitted -> "✔ " + stringResource(R.string.all_passed, cases.size)
                 else -> "✔ " + stringResource(R.string.examples_passed, cases.size)
@@ -185,37 +202,26 @@ internal fun TestsPane(
             color = colors.text,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
-        val function = state.challenge.signature?.name
-        val visible = cases.filter { it.kind == TestKind.VISIBLE }
-        if (state.submitted && visible.isNotEmpty()) GroupTitle(R.string.examples)
-        visible.forEachIndexed { i, case ->
-            if (function != null) {
-                TestRow(function, case, i)
-            } else {
-                Appearing(case, i) { ScriptTest(case) }
-            }
-        }
-        var shown = visible.size
-        for ((kind, title) in listOf(
-            TestKind.HIDDEN to R.string.hidden_tests,
-            TestKind.EXTENSION to R.string.extension_tests,
-            TestKind.GENERATED to R.string.random_tests,
-            TestKind.CONTRACT to R.string.contract_tests,
-            TestKind.MUTANT to R.string.mutant_tests,
-        )) {
-            val group = cases.filter { it.kind == kind }
-            if (group.isEmpty()) continue
-            GroupTitle(title)
-            Appearing(group, shown++) { HiddenSummary(group) }
-        }
+        if (tdd && state.verdict == null && !state.running) Note(R.string.tdd_how_to_run)
+        if (tdd) OwnTestResults(cases, state.submitted) else ChallengeResults(state, cases)
         if (rules.isNotEmpty()) {
             GroupTitle(R.string.design_rules)
             rules.forEachIndexed { i, rule ->
-                Appearing(rule, shown + i) { RuleRow(rule) }
+                Appearing(rule, cases.size + i) { RuleRow(rule) }
             }
         }
+        state.verdict?.takeIf { it.compileErrors.isEmpty() }?.let { verdict ->
+            // For tdd the size only matters once the tests have caught every broken copy.
+            if (!tdd || (state.submitted && verdict.passed)) SizeResult(state.challenge, verdict.tokens)
+        }
         if (!state.submitted && state.verdict?.passed == true) {
-            Panel { Text(stringResource(R.string.ready_submit), style = MaterialTheme.typography.bodyMedium) }
+            Note(
+                when {
+                    tdd -> R.string.tdd_ready_submit
+                    state.challenge.contracts.isNotEmpty() -> R.string.ready_submit_contracts
+                    else -> R.string.ready_submit
+                },
+            )
         }
         if (state.stars != null && state.submitted) {
             val style = LocalStyle.current
@@ -230,13 +236,57 @@ internal fun TestsPane(
     }
 }
 
+/** The results of a challenge solved by writing code, as opposed to writing tests. */
 @Composable
-private fun GroupTitle(title: Int) =
-    Text(stringResource(title), style = MaterialTheme.typography.titleSmall, color = LocalStyle.current.colors.muted)
+private fun ChallengeResults(
+    state: ChallengeUiState,
+    cases: List<CaseResult>,
+) {
+    val contracts = cases.filter { it.kind == TestKind.CONTRACT }
+    ContractResults(contracts)
+    val function = state.challenge.signature?.name
+    val visible = cases.filter { it.kind == TestKind.VISIBLE }
+    if (state.submitted && visible.isNotEmpty()) GroupTitle(R.string.examples)
+    // After a submit a refactor or contract challenge has much to show, so passed examples take one card.
+    val compact = state.challenge.type == "refactor" || state.challenge.contracts.isNotEmpty()
+    if (state.submitted && compact && visible.isNotEmpty() && visible.all { it.passed }) {
+        Appearing(visible, contracts.size) { HiddenSummary(visible) }
+    } else {
+        visible.forEachIndexed { i, case ->
+            if (function != null) {
+                TestRow(function, case, i)
+            } else {
+                Appearing(case, i) { ScriptTest(case) }
+            }
+        }
+    }
+    var shown = contracts.size + visible.size
+    for ((kind, title) in listOf(
+        TestKind.HIDDEN to R.string.hidden_tests,
+        TestKind.EXTENSION to R.string.extension_tests,
+        TestKind.GENERATED to R.string.random_tests,
+    )) {
+        val group = cases.filter { it.kind == kind }
+        if (group.isEmpty()) continue
+        GroupTitle(title)
+        Appearing(group, shown++) { HiddenSummary(group) }
+    }
+}
+
+@Composable
+internal fun Note(text: Int) =
+    Panel { Text(inlineCode(stringResource(text)), style = MaterialTheme.typography.bodyMedium) }
+
+@Composable
+internal fun GroupTitle(title: Int) = GroupTitle(AnnotatedString(stringResource(title)))
+
+@Composable
+internal fun GroupTitle(title: AnnotatedString) =
+    Text(title, style = MaterialTheme.typography.titleSmall, color = LocalStyle.current.colors.muted)
 
 /** A result card that slides in after the ones above it. */
 @Composable
-private fun Appearing(
+internal fun Appearing(
     key: Any,
     index: Int,
     content: @Composable () -> Unit,

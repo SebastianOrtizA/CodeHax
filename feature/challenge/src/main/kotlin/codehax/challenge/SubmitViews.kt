@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import codehax.content.Challenge
 import codehax.design.DurationTokens
 import codehax.design.LocalReducedMotion
 import codehax.design.LocalStyle
@@ -158,32 +159,35 @@ internal fun StarsPanel(
 @Composable
 internal fun CodeStars(
     stars: Stars,
-    stepTarget: Long?,
-    tokenTarget: Int?,
+    challenge: Challenge,
     hintsUsed: Int,
     onClose: () -> Unit,
     onImprove: () -> Unit,
 ) {
     val numbers = NumberFormat.getIntegerInstance(LocalConfiguration.current.locales[0])
     val improve = stringResource(R.string.improve)
+    val stepTarget = challenge.stars.efficiency?.maxSteps
+    val par = challenge.stars.quality?.maxTokens
+    val tdd = challenge.type == "tdd"
     StarsPanel(
         lines =
             listOf(
                 StarLine(
                     stars.solved,
-                    stringResource(R.string.star_tests),
-                    stringResource(R.string.star_tests_detail),
+                    stringResource(if (tdd) R.string.star_copies else R.string.star_tests),
+                    stringResource(
+                        when {
+                            tdd -> R.string.star_copies_detail
+                            challenge.contracts.isNotEmpty() -> R.string.star_contracts_detail
+                            else -> R.string.star_tests_detail
+                        },
+                    ),
                 ),
                 StarLine(
                     stars.efficient,
-                    stringResource(R.string.star_efficient),
+                    stringResource(if (par == null) R.string.star_efficient else R.string.star_size),
                     when {
-                        tokenTarget != null ->
-                            stringResource(
-                                if (stars.efficient) R.string.star_small else R.string.star_big,
-                                numbers.format(stars.tokens),
-                                numbers.format(tokenTarget),
-                            )
+                        par != null -> pluralStringResource(R.plurals.star_size_detail, par, stars.tokens, par)
                         stepTarget == null -> stringResource(R.string.star_no_limit)
                         stars.efficient -> stringResource(R.string.star_under, numbers.format(stepTarget))
                         else ->

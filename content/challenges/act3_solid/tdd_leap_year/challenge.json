@@ -13,6 +13,8 @@
   "story": { "en": "Some calendars out there are lying. Your tests will catch them.", "es": "Algunos calendarios mienten. Tus pruebas los descubrirán." },
   "topics": ["testing", "tdd"],
   "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "isLeapYear", "params": ["year"] },
+  "stars": { "quality": { "maxTokens": 70 } },
   "referenceSolution": "solution.hax",
   "referenceTests": "reference_tests.hax",
   "mutants": [

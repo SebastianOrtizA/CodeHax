@@ -34,6 +34,8 @@ data class CaseResult(
     val category: Localized? = null,
     val errorCode: ErrorCode? = null,
     val details: Details? = null,
+    /** Contract cases only: the base type whose promise the class named by [category] was checked against. */
+    val base: String? = null,
 )
 
 /**

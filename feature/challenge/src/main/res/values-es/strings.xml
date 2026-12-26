@@ -57,8 +57,6 @@
     <string name="hidden_tests">Pruebas ocultas</string>
     <string name="extension_tests">Pruebas con código nuevo</string>
     <string name="random_tests">Pruebas al azar</string>
-    <string name="contract_tests">Pruebas de contrato</string>
-    <string name="mutant_tests">Copias estropeadas detectadas</string>
     <string name="passed_of">%1$d de %2$d superadas</string>
     <string name="failed_case">Caso fallido: %1$s</string>
     <string name="random_case">una entrada al azar</string>
@@ -71,8 +69,6 @@
     <string name="star_efficient">Eficiente</string>
     <string name="star_under">Menos de %1$s pasos</string>
     <string name="star_over">Usó %1$s pasos. El objetivo es %2$s.</string>
-    <string name="star_small">%1$s piezas. El par es %2$s.</string>
-    <string name="star_big">Tiene %1$s piezas. El par es %2$s.</string>
     <string name="star_no_limit">Este reto no tiene límite de pasos</string>
     <string name="star_unaided">Sin pistas</string>
     <string name="star_unaided_detail">Lo resolviste por tu cuenta</string>
@@ -126,4 +122,71 @@
     <string name="principle_dry_name">DRY</string>
     <string name="principle_none">No hay nada malo</string>
     <string name="principle_none_name">El código está bien</string>
+    <string name="chapter_testing">Pruebas</string>
+    <string name="chapter_liskov">Sustitución de Liskov</string>
+    <string name="chapter_refactoring">Refactorización</string>
+    <string name="how_to_win">Cómo se gana</string>
+    <string name="size">Tamaño</string>
+    <string name="size_for_star">Tamaño para ★ 2</string>
+    <string name="piece_explained">Una pieza es una palabra, un número o un símbolo. Los espacios, los saltos de línea y los comentarios no cuentan.</string>
+    <string name="size_within">DENTRO DEL LÍMITE</string>
+    <string name="size_over">SOBRE EL LÍMITE</string>
+    <string name="size_still_solved">Tu solución sigue contando. Hazla más pequeña para ganar la segunda estrella.</string>
+    <string name="star_size">Breve</string>
+    <string name="star_copies">Todas las copias detectadas</string>
+    <string name="star_copies_detail">Tus pruebas son correctas y certeras</string>
+    <string name="star_contracts_detail">También las ocultas y los contratos</string>
+    <string name="contract_question">Contrato: ¿puede cada clase ocupar el lugar de `%1$s`?</string>
+    <string name="contract_kept">Se comporta como un `%1$s`</string>
+    <string name="contract_broken">Usada como `%1$s`, no se comporta como tal.</string>
+    <string name="contract_hidden">La comprobación es oculta.</string>
+    <string name="all_met_contracts">Pruebas, contratos y reglas superados</string>
+    <string name="ready_submit_contracts">¿Listo? Entregar ejecuta las pruebas ocultas y de contrato, y te da estrellas.</string>
+    <string name="your_tests">Tus pruebas</string>
+    <string name="passes_on_real">Pasa con el código real</string>
+    <string name="tdd_not_run">Aún no has ejecutado tus pruebas.</string>
+    <string name="tdd_how_to_run">Ejecutar prueba tus pruebas con el código real. Entregar las prueba después con las copias estropeadas.</string>
+    <string name="tdd_ready_submit">¿Listo? Entregar prueba tus pruebas con las copias estropeadas.</string>
+    <string name="tdd_fix_first">Primero arregla tus pruebas. Deben pasar con el código real antes de probar las copias estropeadas.</string>
+    <string name="broken_copies">Copias estropeadas</string>
+    <string name="copies_all_caught">Todas las copias detectadas</string>
+    <string name="all_caught">TODAS · detectadas %1$d de %2$d</string>
+    <string name="some_escaped">ALGUNA ESCAPÓ · detectadas %1$d de %2$d</string>
+    <string name="all_copies_failed">Cada copia estropeada hizo fallar al menos una de tus pruebas.</string>
+    <string name="copies_still_pass">Aún pasan tus pruebas. Se equivocan en:</string>
+    <string name="copy_caught">cazada</string>
+    <string name="copy_missed">escapó</string>
+    <string name="copy_spoken">Copia %1$d %2$s</string>
+    <plurals name="copies_escaped">
+        <item quantity="one">Escapó %1$d copia estropeada</item>
+        <item quantity="other">Escaparon %1$d copias estropeadas</item>
+    </plurals>
+    <plurals name="contracts_broken">
+        <item quantity="one">%1$d contrato roto</item>
+        <item quantity="other">%1$d contratos rotos</item>
+    </plurals>
+    <plurals name="own_tests_pass">
+        <item quantity="one">Tu %1$d prueba pasa</item>
+        <item quantity="other">Tus %1$d pruebas pasan</item>
+    </plurals>
+    <plurals name="win_copies">
+        <item quantity="one">Tus pruebas pasan con el código real y detectan %1$d copia estropeada.</item>
+        <item quantity="other">Tus pruebas pasan con el código real y detectan las %1$d copias estropeadas.</item>
+    </plurals>
+    <plurals name="win_size">
+        <item quantity="one">Tus pruebas usan %1$d pieza o menos.</item>
+        <item quantity="other">Tus pruebas usan %1$d piezas o menos.</item>
+    </plurals>
+    <plurals name="size_goal">
+        <item quantity="one">%1$d pieza o menos.</item>
+        <item quantity="other">%1$d piezas o menos.</item>
+    </plurals>
+    <plurals name="size_of">
+        <item quantity="one">%1$d de %2$d pieza</item>
+        <item quantity="other">%1$d de %2$d piezas</item>
+    </plurals>
+    <plurals name="star_size_detail">
+        <item quantity="one">%1$d piezas. El límite es %2$d pieza.</item>
+        <item quantity="other">%1$d piezas. El límite es %2$d.</item>
+    </plurals>
 </resources>

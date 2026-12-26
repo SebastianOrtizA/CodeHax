@@ -100,7 +100,7 @@ class ApiJudge(challenge: Challenge) : Judge(challenge) {
             // The class's name is the player's own, so it can be shown where test data cannot.
             val category = Localized(cls.name, cls.name)
             Test(TestKind.CONTRACT, i + 1, category) {
-                runContract(player, i + 1, contract, cls, classes, category)
+                runContract(player, i + 1, contract, cls, classes, category).copy(base = contract.of)
             }
         }
     }

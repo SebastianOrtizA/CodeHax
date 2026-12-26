@@ -57,8 +57,6 @@
     <string name="hidden_tests">Hidden tests</string>
     <string name="extension_tests">New code tests</string>
     <string name="random_tests">Random tests</string>
-    <string name="contract_tests">Contract tests</string>
-    <string name="mutant_tests">Broken copies caught</string>
     <string name="passed_of">%1$d of %2$d passed</string>
     <string name="failed_case">Failed case: %1$s</string>
     <string name="random_case">a random input</string>
@@ -71,8 +69,6 @@
     <string name="star_efficient">Efficient</string>
     <string name="star_under">Under %1$s steps</string>
     <string name="star_over">It took %1$s steps. The target is %2$s.</string>
-    <string name="star_small">%1$s tokens. The par is %2$s.</string>
-    <string name="star_big">It has %1$s tokens. The par is %2$s.</string>
     <string name="star_no_limit">This challenge has no step limit</string>
     <string name="star_unaided">No hints</string>
     <string name="star_unaided_detail">You solved it on your own</string>
@@ -126,4 +122,71 @@
     <string name="principle_dry_name">DRY</string>
     <string name="principle_none">Nothing is wrong</string>
     <string name="principle_none_name">The code is fine</string>
+    <string name="chapter_testing">Testing</string>
+    <string name="chapter_liskov">Liskov Substitution</string>
+    <string name="chapter_refactoring">Refactoring</string>
+    <string name="how_to_win">How you win</string>
+    <string name="size">Size</string>
+    <string name="size_for_star">Size for ★ 2</string>
+    <string name="piece_explained">A piece is a word, a number or a symbol. Spaces, new lines and comments are free.</string>
+    <string name="size_within">WITHIN THE LIMIT</string>
+    <string name="size_over">OVER THE LIMIT</string>
+    <string name="size_still_solved">Your solution still counts. Make it smaller to earn the second star.</string>
+    <string name="star_size">Small</string>
+    <string name="star_copies">All broken copies caught</string>
+    <string name="star_copies_detail">Your tests are right and they are sharp</string>
+    <string name="star_contracts_detail">Hidden tests and contracts too</string>
+    <string name="contract_question">Contract: can each class stand in for `%1$s`?</string>
+    <string name="contract_kept">Behaves as a `%1$s` should</string>
+    <string name="contract_broken">Used as a `%1$s`, it does not behave like one.</string>
+    <string name="contract_hidden">The check itself is hidden.</string>
+    <string name="all_met_contracts">All tests, contracts and rules passed</string>
+    <string name="ready_submit_contracts">Ready? Submit runs hidden tests and contract tests, and gives you stars.</string>
+    <string name="your_tests">Your tests</string>
+    <string name="passes_on_real">Passes on the real code</string>
+    <string name="tdd_not_run">Your tests have not run yet.</string>
+    <string name="tdd_how_to_run">Run tries your tests on the real code. Submit then tries them on the broken copies.</string>
+    <string name="tdd_ready_submit">Ready? Submit tries your tests on the broken copies.</string>
+    <string name="tdd_fix_first">Fix your tests first. They must pass on the real code before we try the broken copies.</string>
+    <string name="broken_copies">Broken copies</string>
+    <string name="copies_all_caught">All broken copies caught</string>
+    <string name="all_caught">ALL CAUGHT · caught %1$d of %2$d</string>
+    <string name="some_escaped">SOME ESCAPED · caught %1$d of %2$d</string>
+    <string name="all_copies_failed">Every broken copy made at least one of your tests fail.</string>
+    <string name="copies_still_pass">Still passing your tests. They get these wrong:</string>
+    <string name="copy_caught">caught</string>
+    <string name="copy_missed">missed</string>
+    <string name="copy_spoken">Copy %1$d %2$s</string>
+    <plurals name="copies_escaped">
+        <item quantity="one">%1$d broken copy escaped</item>
+        <item quantity="other">%1$d broken copies escaped</item>
+    </plurals>
+    <plurals name="contracts_broken">
+        <item quantity="one">%1$d contract broken</item>
+        <item quantity="other">%1$d contracts broken</item>
+    </plurals>
+    <plurals name="own_tests_pass">
+        <item quantity="one">Your %1$d test passes</item>
+        <item quantity="other">Your %1$d tests pass</item>
+    </plurals>
+    <plurals name="win_copies">
+        <item quantity="one">Your tests pass on the real code and catch %1$d broken copy.</item>
+        <item quantity="other">Your tests pass on the real code and catch all %1$d broken copies.</item>
+    </plurals>
+    <plurals name="win_size">
+        <item quantity="one">Your tests take %1$d piece or fewer.</item>
+        <item quantity="other">Your tests take %1$d pieces or fewer.</item>
+    </plurals>
+    <plurals name="size_goal">
+        <item quantity="one">%1$d piece or fewer.</item>
+        <item quantity="other">%1$d pieces or fewer.</item>
+    </plurals>
+    <plurals name="size_of">
+        <item quantity="one">%1$d of %2$d piece</item>
+        <item quantity="other">%1$d of %2$d pieces</item>
+    </plurals>
+    <plurals name="star_size_detail">
+        <item quantity="one">%1$d pieces. The limit is %2$d piece.</item>
+        <item quantity="other">%1$d pieces. The limit is %2$d.</item>
+    </plurals>
 </resources>

@@ -74,6 +74,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import codehax.analysis.Metrics
 import codehax.content.Challenge
 import codehax.content.Localized
 import codehax.design.CodeFont
@@ -84,6 +85,7 @@ import codehax.design.ThemeId
 import codehax.design.scanlines
 import codehax.editor.CodeEditor
 import codehax.i18n.Messages
+import codehax.lang.SourceFile
 import codehax.design.R as DesignR
 
 private val LOOP_KEYS =
@@ -108,8 +110,19 @@ private val CLASS_KEYS =
         "then",
     )
 
+private val REFACTOR_KEYS =
+    listOf("func", "return", "end", "let", "sum(", "max(", "filter(", "fn(", "->", "(", ")", ",", "+", ">")
+
 /** The symbol bar offers what the challenge is likely to need. */
-private fun keys(challenge: Challenge) = if (challenge.type == "api") CLASS_KEYS else LOOP_KEYS
+private fun keys(challenge: Challenge): List<String> =
+    when (challenge.type) {
+        "api" -> CLASS_KEYS
+        "refactor" -> REFACTOR_KEYS
+        "tdd" ->
+            listOfNotNull("test", "expect(", challenge.signature?.let { "${it.name}(" }) +
+                listOf(".toBe(", "true", "false", "end", "\"", "(", ")")
+        else -> LOOP_KEYS
+    }
 
 private val ACTS = listOf("I", "II", "III", "IV", "V")
 
@@ -119,6 +132,9 @@ private val CHAPTERS =
         "strings" to R.string.chapter_strings,
         "encapsulation" to R.string.chapter_encapsulation,
         "open_closed" to R.string.chapter_open_closed,
+        "testing" to R.string.chapter_testing,
+        "liskov" to R.string.chapter_liskov,
+        "refactoring" to R.string.chapter_refactoring,
     )
 
 /** For example "Act II · Encapsulation". */
@@ -192,12 +208,7 @@ fun ChallengeWorkspaceScreen(
             if (state.starsOpen && stars != null) {
                 CodeStars(
                     stars = stars,
-                    stepTarget =
-                        state.challenge.stars.efficiency
-                            ?.maxSteps,
-                    tokenTarget =
-                        state.challenge.stars.quality
-                            ?.maxTokens,
+                    challenge = state.challenge,
                     hintsUsed = state.hintsShown,
                     onClose = { onEvent(ChallengeEvent.StarsClosed) },
                     onImprove = { onEvent(ChallengeEvent.Improve) },
@@ -386,6 +397,10 @@ private fun CodePane(
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
+        }
+        state.challenge.stars.quality?.maxTokens?.let { par ->
+            val size = remember(state.code.text) { Metrics.tokens(listOf(SourceFile("main.hax", state.code.text))) }
+            SizeBar(size, par)
         }
         Row(
             Modifier

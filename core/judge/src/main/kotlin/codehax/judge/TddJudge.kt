@@ -58,7 +58,7 @@ class TddJudge(
                     val error = result.error
                     val details =
                         Details(
-                            args = "test \"${block.name}\"",
+                            args = block.name,
                             expected = error?.args?.get("expected").orEmpty(),
                             actual = error?.args?.get("actual"),
                             output = result.output,
