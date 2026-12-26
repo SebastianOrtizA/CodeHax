@@ -13,6 +13,9 @@
     <string name="chapter_strings">Textos</string>
     <string name="chapter_lists">Listas</string>
     <string name="chapter_functions">Funciones</string>
+    <string name="chapter_grids">Cuadrículas</string>
+    <string name="chapter_maps">Mapas y búsqueda</string>
+    <string name="chapter_recursion">Recursión</string>
     <string name="chapter_encapsulation">Encapsulamiento</string>
     <string name="chapter_open_closed">Abierto/Cerrado</string>
     <string name="chapter_testing">Pruebas</string>

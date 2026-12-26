@@ -1,0 +1,6 @@
+func copies(depth)
+  if depth == 0 then
+    return 1
+  end
+  return 3 * copies(depth - 1)
+end

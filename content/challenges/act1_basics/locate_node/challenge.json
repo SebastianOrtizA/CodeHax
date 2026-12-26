@@ -1,0 +1,35 @@
+{
+  "id": "act1_locate_node",
+  "act": 1,
+  "chapter": "maps",
+  "order": 3,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Search the line", "es": "Busca en la línea" },
+  "description": {
+    "en": "Write `locate(nodes, wanted)`, which returns the position of `wanted` in the list, counting from 0, or `-1` if it isn't there. Search for it yourself: `index_of` and `contains` are switched off.",
+    "es": "Escribe `locate(nodes, wanted)`, que devuelve la posición de `wanted` en la lista, contando desde 0, o `-1` si no está. Búscalo tú: `index_of` y `contains` están desactivadas."
+  },
+  "story": { "en": "Walk down the line until you find it.", "es": "Recorre la línea hasta dar con él." },
+  "topics": ["search", "positions"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "locate", "params": ["nodes", "wanted"] },
+  "bannedBuiltins": ["index_of", "contains"],
+  "visibleTests": [
+    { "args": [["east", "core", "west"], "core"], "expected": 1 },
+    { "args": [["east"], "north"], "expected": -1 }
+  ],
+  "hiddenTests": [
+    { "args": [[], "core"], "expected": -1, "category": { "en": "an empty line", "es": "una línea vacía" } },
+    { "args": [["a", "b", "a"], "a"], "expected": 0, "category": { "en": "the name appears twice", "es": "el nombre aparece dos veces" } },
+    { "args": [["a", "b", "c"], "c"], "expected": 2, "category": { "en": "the last one", "es": "el último" } }
+  ],
+  "generator": { "count": 6, "args": [{ "type": "list", "of": { "type": "int", "range": [0, 15] }, "len": [1, 20] }, { "type": "int", "range": [0, 15] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 500 } },
+  "hints": [
+    { "en": "Look at the positions one by one, and stop when you find it.", "es": "Mira las posiciones una a una y para cuando lo encuentres." },
+    { "en": "A `return` inside a loop ends the whole function.", "es": "Un `return` dentro de un bucle termina toda la función." },
+    { "en": "for i from 0 to len(nodes) - 1 do\n  if ... then\n    return i\n  end\nend\nreturn -1", "es": "for i from 0 to len(nodes) - 1 do\n  if ... then\n    return i\n  end\nend\nreturn -1" }
+  ]
+}

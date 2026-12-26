@@ -1,0 +1,11 @@
+func wall(width, height)
+  let rows = []
+  repeat height times
+    let row = ""
+    repeat width times
+      row += "#"
+    end
+    push(rows, row)
+  end
+  return rows
+end

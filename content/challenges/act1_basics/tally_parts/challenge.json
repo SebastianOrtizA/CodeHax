@@ -1,0 +1,33 @@
+{
+  "id": "act1_tally_parts",
+  "act": 1,
+  "chapter": "maps",
+  "order": 2,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Take stock", "es": "Haz inventario" },
+  "description": {
+    "en": "Write `tally(parts)`, which returns a map saying how many times each name is in the list.",
+    "es": "Escribe `tally(parts)`, que devuelve un mapa con las veces que aparece cada nombre en la lista."
+  },
+  "story": { "en": "A crate of salvaged parts, all mixed up.", "es": "Una caja de piezas rescatadas, todas revueltas." },
+  "topics": ["maps", "counting"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "tally", "params": ["parts"] },
+  "visibleTests": [
+    { "args": [["fuse", "coil", "fuse"]], "expected": { "fuse": 2, "coil": 1 } },
+    { "args": [["lens"]], "expected": { "lens": 1 } }
+  ],
+  "hiddenTests": [
+    { "args": [[]], "expected": {}, "category": { "en": "an empty crate", "es": "una caja vacía" } },
+    { "args": [["a", "a", "a", "a"]], "expected": { "a": 4 }, "category": { "en": "all the same part", "es": "todas la misma pieza" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "list", "of": { "type": "text", "len": [1, 1] }, "len": [10, 40] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 2000 } },
+  "hints": [
+    { "en": "Start with an empty map and go through the parts.", "es": "Empieza con un mapa vacío y recorre las piezas." },
+    { "en": "A part is either new, so its count is 1, or already there, so its count goes up.", "es": "Una pieza es nueva, y su cuenta es 1, o ya está, y su cuenta sube." },
+    { "en": "let counts = {}\nfor part in parts do\n  if has(counts, part) then\n    ...\n  else\n    ...\n  end\nend\nreturn counts", "es": "let counts = {}\nfor part in parts do\n  if has(counts, part) then\n    ...\n  else\n    ...\n  end\nend\nreturn counts" }
+  ]
+}

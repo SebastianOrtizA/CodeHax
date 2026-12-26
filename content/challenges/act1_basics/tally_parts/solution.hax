@@ -1,0 +1,11 @@
+func tally(parts)
+  let counts = {}
+  for part in parts do
+    if has(counts, part) then
+      counts[part] += 1
+    else
+      counts[part] = 1
+    end
+  end
+  return counts
+end

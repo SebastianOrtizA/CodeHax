@@ -1,0 +1,34 @@
+{
+  "id": "act1_first_echo",
+  "act": 1,
+  "chapter": "maps",
+  "order": 4,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "First echo", "es": "El primer eco" },
+  "description": {
+    "en": "Write `first_echo(signals)`, which returns the first number that shows up a second time as you read the list. If none repeats, return `-1`. The numbers are never below 0.\n\nA map can remember what you have already seen.",
+    "es": "Escribe `first_echo(signals)`, que devuelve el primer número que aparece por segunda vez al leer la lista. Si ninguno se repite, devuelve `-1`. Los números nunca son menores que 0.\n\nUn mapa puede recordar lo que ya has visto."
+  },
+  "story": { "en": "Somewhere in the noise, a signal comes back.", "es": "En algún lugar del ruido, una señal regresa." },
+  "topics": ["maps", "search"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "first_echo", "params": ["signals"] },
+  "visibleTests": [
+    { "args": [[4, 7, 4, 9]], "expected": 4 },
+    { "args": [[1, 2, 3]], "expected": -1 }
+  ],
+  "hiddenTests": [
+    { "args": [[]], "expected": -1, "category": { "en": "silence", "es": "silencio" } },
+    { "args": [[1, 2, 2, 1]], "expected": 2, "category": { "en": "the second echo to start comes back first", "es": "la segunda señal en empezar regresa antes" } },
+    { "args": [[0, 0]], "expected": 0, "category": { "en": "a signal of zero", "es": "una señal de cero" } }
+  ],
+  "generator": { "count": 6, "args": [{ "type": "list", "of": { "type": "int", "range": [0, 25] }, "len": [1, 20] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 500 } },
+  "hints": [
+    { "en": "While reading, ask of each number: have I seen it before?", "es": "Mientras lees, pregunta de cada número: ¿ya lo he visto?" },
+    { "en": "Keep a map with each number you have seen as a key. `has` answers the question.", "es": "Guarda un mapa con cada número visto como clave. `has` responde la pregunta." },
+    { "en": "let seen = {}\nfor s in signals do\n  if has(seen, s) then\n    return s\n  end\n  seen[s] = true\nend\nreturn -1", "es": "let seen = {}\nfor s in signals do\n  if has(seen, s) then\n    return s\n  end\n  seen[s] = true\nend\nreturn -1" }
+  ]
+}

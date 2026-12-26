@@ -1,0 +1,11 @@
+func column_totals(grid)
+  let totals = []
+  for c from 0 to len(grid[0]) - 1 do
+    let total = 0
+    for row in grid do
+      total += row[c]
+    end
+    push(totals, total)
+  end
+  return totals
+end

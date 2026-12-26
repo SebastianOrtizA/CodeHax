@@ -1,0 +1,4 @@
+# Return the node's power, or 0 if it isn't there
+func level_of(levels, name)
+  return 0
+end

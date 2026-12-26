@@ -1,0 +1,8 @@
+func countdown(n)
+  if n == 0 then
+    return []
+  end
+  let rest = countdown(n - 1)
+  insert(rest, 0, n)
+  return rest
+end

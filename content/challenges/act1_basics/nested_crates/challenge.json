@@ -1,0 +1,35 @@
+{
+  "id": "act1_nested_crates",
+  "act": 1,
+  "chapter": "recursion",
+  "order": 4,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Crates inside crates", "es": "Cajas dentro de cajas" },
+  "description": {
+    "en": "A crate holds numbers and other crates, to any depth: `[1, [2, [3]]]`. Write `deep_total(crate)`, which returns all the numbers added together.\n\n`type(item)` gives `\"list\"` for a crate.",
+    "es": "Una caja contiene números y otras cajas, a cualquier profundidad: `[1, [2, [3]]]`. Escribe `deep_total(crate)`, que devuelve la suma de todos los números.\n\n`type(item)` da `\"list\"` para una caja."
+  },
+  "story": { "en": "Whoever packed these liked boxes a lot.", "es": "A quien empacó esto le gustaban mucho las cajas." },
+  "topics": ["recursion", "nested lists", "type"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "deep_total", "params": ["crate"] },
+  "visibleTests": [
+    { "args": [[1, 2, 3]], "expected": 6 },
+    { "args": [[1, [2, [3]]]], "expected": 6 }
+  ],
+  "hiddenTests": [
+    { "args": [[]], "expected": 0, "category": { "en": "an empty crate", "es": "una caja vacía" } },
+    { "args": [[[], [[]]]], "expected": 0, "category": { "en": "crates with nothing inside", "es": "cajas sin nada dentro" } },
+    { "args": [[[[[[9]]]]]], "expected": 9, "category": { "en": "a number very deep down", "es": "un número muy al fondo" } },
+    { "args": [[[4, 5], 6, [[7]]]], "expected": 22, "category": { "en": "crates side by side", "es": "cajas una junto a otra" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "list", "of": { "type": "list", "of": { "type": "int", "range": [0, 20] }, "len": [0, 5] }, "len": [1, 6] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 2000 } },
+  "hints": [
+    { "en": "A crate inside a crate is the same problem again, only smaller.", "es": "Una caja dentro de otra es el mismo problema, solo que más pequeño." },
+    { "en": "For each item: if it is a list, ask `deep_total` for its total; if not, add it.", "es": "Para cada elemento: si es una lista, pide su total a `deep_total`; si no, súmalo." },
+    { "en": "for item in crate do\n  if type(item) == \"list\" then\n    total += deep_total(item)\n  else\n    ...\n  end\nend", "es": "for item in crate do\n  if type(item) == \"list\" then\n    total += deep_total(item)\n  else\n    ...\n  end\nend" }
+  ]
+}

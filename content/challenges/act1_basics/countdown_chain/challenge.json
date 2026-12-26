@@ -1,0 +1,33 @@
+{
+  "id": "act1_countdown_chain",
+  "act": 1,
+  "chapter": "recursion",
+  "order": 1,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Countdown", "es": "Cuenta atrás" },
+  "description": {
+    "en": "Write `countdown(n)`, which returns `[n, n-1, ..., 1]`. For `0` it returns an empty list.\n\nTry it without a loop: let `countdown` call itself.",
+    "es": "Escribe `countdown(n)`, que devuelve `[n, n-1, ..., 1]`. Para `0` devuelve una lista vacía.\n\nPrueba sin bucles: haz que `countdown` se llame a sí misma."
+  },
+  "story": { "en": "The relay restarts one step at a time.", "es": "El relé se reinicia paso a paso." },
+  "topics": ["recursion", "lists"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "countdown", "params": ["n"] },
+  "visibleTests": [
+    { "args": [3], "expected": [3, 2, 1] },
+    { "args": [1], "expected": [1] }
+  ],
+  "hiddenTests": [
+    { "args": [0], "expected": [], "category": { "en": "nothing to count", "es": "nada que contar" } },
+    { "args": [8], "expected": [8, 7, 6, 5, 4, 3, 2, 1], "category": { "en": "a longer count", "es": "una cuenta más larga" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "int", "range": [2, 60] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 2000 } },
+  "hints": [
+    { "en": "A countdown from `n` is `n`, followed by a countdown from one less.", "es": "Una cuenta atrás desde `n` es `n`, seguido de una cuenta atrás desde uno menos." },
+    { "en": "Say first when to stop: at 0 the answer is `[]`.", "es": "Di primero cuándo parar: en 0 la respuesta es `[]`." },
+    { "en": "if n == 0 then\n  return []\nend\nlet rest = countdown(n - 1)\ninsert(rest, 0, n)\nreturn rest", "es": "if n == 0 then\n  return []\nend\nlet rest = countdown(n - 1)\ninsert(rest, 0, n)\nreturn rest" }
+  ]
+}

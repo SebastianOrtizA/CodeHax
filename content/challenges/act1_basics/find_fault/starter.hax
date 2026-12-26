@@ -1,0 +1,4 @@
+# Return [row, column] of the first 0
+func find_fault(grid)
+  return [-1, -1]
+end

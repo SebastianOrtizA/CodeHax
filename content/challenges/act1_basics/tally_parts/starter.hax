@@ -1,0 +1,4 @@
+# Count how many times each name appears
+func tally(parts)
+  return {}
+end

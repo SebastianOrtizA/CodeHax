@@ -1,0 +1,4 @@
+# Add up every number, however deep it is
+func deep_total(crate)
+  return 0
+end

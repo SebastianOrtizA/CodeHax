@@ -1,0 +1,4 @@
+# Return [n, n-1, ..., 1]
+func countdown(n)
+  return [n]
+end

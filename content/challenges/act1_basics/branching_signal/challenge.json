@@ -1,0 +1,33 @@
+{
+  "id": "act1_branching_signal",
+  "act": 1,
+  "chapter": "recursion",
+  "order": 2,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Branching signal", "es": "Señal ramificada" },
+  "description": {
+    "en": "A signal splits in three at every relay. Write `copies(depth)`, which returns how many copies there are after `depth` relays: 1 with no relays, then 3, 9, 27…\n\nTry it by having `copies` call itself.",
+    "es": "Una señal se divide en tres en cada relé. Escribe `copies(depth)`, que devuelve cuántas copias hay tras `depth` relés: 1 sin relés, luego 3, 9, 27…\n\nPrueba haciendo que `copies` se llame a sí misma."
+  },
+  "story": { "en": "One voice in, a whole choir out.", "es": "Entra una voz y sale un coro entero." },
+  "topics": ["recursion", "multiplication"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "copies", "params": ["depth"] },
+  "visibleTests": [
+    { "args": [1], "expected": 3 },
+    { "args": [3], "expected": 27 }
+  ],
+  "hiddenTests": [
+    { "args": [0], "expected": 1, "category": { "en": "no relays", "es": "ningún relé" } },
+    { "args": [10], "expected": 59049, "category": { "en": "a deep tree", "es": "un árbol profundo" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "int", "range": [2, 20] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 500 } },
+  "hints": [
+    { "en": "After `depth` relays there are three times as many as after one relay fewer.", "es": "Tras `depth` relés hay el triple que tras un relé menos." },
+    { "en": "With no relays the answer is 1. That is where it stops.", "es": "Sin relés la respuesta es 1. Ahí se detiene." },
+    { "en": "if depth == 0 then\n  return 1\nend\nreturn 3 * copies(...)", "es": "if depth == 0 then\n  return 1\nend\nreturn 3 * copies(...)" }
+  ]
+}

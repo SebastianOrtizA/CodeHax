@@ -1,0 +1,4 @@
+# Add up every number in every row
+func grid_total(grid)
+  return 0
+end

@@ -1,0 +1,38 @@
+{
+  "chapter": "recursion",
+  "cards": [
+    {
+      "title": { "en": "A function that calls itself", "es": "Una función que se llama a sí misma" },
+      "body": {
+        "en": "That is **recursion**. Each call works on a smaller piece, until one is small enough to answer straight away.",
+        "es": "Eso es la **recursión**. Cada llamada trabaja con un trozo más pequeño, hasta que uno se puede responder directamente."
+      },
+      "tryIt": {
+        "code": "func count(n)\n  if n == 0 then\n    print(\"go\")\n    return nil\n  end\n  print(n)\n  count(n - 1)\nend\n\ncount(3)",
+        "changes": [
+          { "label": { "en": "Start from 5", "es": "Empezar en 5" }, "code": "func count(n)\n  if n == 0 then\n    print(\"go\")\n    return nil\n  end\n  print(n)\n  count(n - 1)\nend\n\ncount(5)" },
+          { "label": { "en": "Take away the stop", "es": "Quitar la parada" }, "code": "func count(n)\n  print(n)\n  count(n - 1)\nend\n\ncount(3)", "fails": "E_RECURSION_DEPTH" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Build the answer", "es": "Construye la respuesta" },
+      "body": {
+        "en": "Every recursion needs two things: a **stop**, and a step that gets closer to it. Each call can use what the next one returns.",
+        "es": "Toda recursión necesita dos cosas: una **parada** y un paso que se acerque a ella. Cada llamada usa lo que devuelve la siguiente."
+      },
+      "tryIt": {
+        "code": "func total(n)\n  if n == 0 then\n    return 0\n  end\n  return n + total(n - 1)\nend\n\nprint(total(4))",
+        "changes": [
+          { "label": { "en": "Add up to 10", "es": "Sumar hasta 10" }, "code": "func total(n)\n  if n == 0 then\n    return 0\n  end\n  return n + total(n - 1)\nend\n\nprint(total(10))" },
+          { "label": { "en": "Multiply instead", "es": "Multiplicar en su lugar" }, "code": "func product(n)\n  if n == 1 then\n    return 1\n  end\n  return n * product(n - 1)\nend\n\nprint(product(4))" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Let a function call itself on a smaller piece", "es": "Hacer que una función se llame con un trozo más pequeño" },
+    { "en": "Always say when to stop", "es": "Decir siempre cuándo parar" },
+    { "en": "Use what the smaller call returns", "es": "Usar lo que devuelve la llamada más pequeña" }
+  ]
+}

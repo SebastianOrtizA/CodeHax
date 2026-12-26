@@ -1,0 +1,35 @@
+{
+  "id": "act1_find_fault",
+  "act": 1,
+  "chapter": "grids",
+  "order": 3,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Find the dead panel", "es": "Encuentra el panel muerto" },
+  "description": {
+    "en": "A dead panel reads `0`. Write `find_fault(grid)`, which returns `[row, column]` of the first `0`, reading row by row from the top. Both count from 0. With no dead panel, return `[-1, -1]`.",
+    "es": "Un panel muerto marca `0`. Escribe `find_fault(grid)`, que devuelve `[fila, columna]` del primer `0`, leyendo fila a fila desde arriba. Ambas se cuentan desde 0. Si no hay ningún panel muerto, devuelve `[-1, -1]`."
+  },
+  "story": { "en": "One panel is dark, and it is dragging the rest down.", "es": "Un panel está apagado y arrastra a los demás." },
+  "topics": ["grids", "positions", "return"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "find_fault", "params": ["grid"] },
+  "visibleTests": [
+    { "args": [[[5, 5], [5, 0]]], "expected": [1, 1] },
+    { "args": [[[9, 0, 9]]], "expected": [0, 1] },
+    { "args": [[[1, 2], [3, 4]]], "expected": [-1, -1] }
+  ],
+  "hiddenTests": [
+    { "args": [[]], "expected": [-1, -1], "category": { "en": "no panels", "es": "ningún panel" } },
+    { "args": [[[0]]], "expected": [0, 0], "category": { "en": "the very first panel", "es": "el primer panel" } },
+    { "args": [[[1, 1, 0], [0, 1, 1]]], "expected": [0, 2], "category": { "en": "more than one dead panel", "es": "más de un panel muerto" } }
+  ],
+  "generator": { "count": 6, "args": [{ "type": "list", "of": { "type": "list", "of": { "type": "int", "range": [0, 9] }, "len": [4, 4] }, "len": [1, 6] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 1000 } },
+  "hints": [
+    { "en": "You need the positions, not only the values.", "es": "Necesitas las posiciones, no solo los valores." },
+    { "en": "Count with `for r from 0 to len(grid) - 1`, and read a panel with `grid[r][c]`.", "es": "Cuenta con `for r from 0 to len(grid) - 1` y lee un panel con `grid[r][c]`." },
+    { "en": "for r from 0 to len(grid) - 1 do\n  for c from 0 to len(grid[r]) - 1 do\n    ...\n  end\nend\nreturn [-1, -1]", "es": "for r from 0 to len(grid) - 1 do\n  for c from 0 to len(grid[r]) - 1 do\n    ...\n  end\nend\nreturn [-1, -1]" }
+  ]
+}

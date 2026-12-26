@@ -1,0 +1,33 @@
+{
+  "id": "act1_column_load",
+  "act": 1,
+  "chapter": "grids",
+  "order": 4,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Load per column", "es": "Carga por columna" },
+  "description": {
+    "en": "Write `column_totals(grid)`, which returns a list with the total of each column. Every row has the same length, and there is at least one row.",
+    "es": "Escribe `column_totals(grid)`, que devuelve una lista con el total de cada columna. Todas las filas tienen la misma longitud y hay al menos una."
+  },
+  "story": { "en": "The cables run down, not across.", "es": "Los cables van hacia abajo, no de lado." },
+  "topics": ["grids", "nested loops", "columns"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "column_totals", "params": ["grid"] },
+  "visibleTests": [
+    { "args": [[[1, 2], [3, 4]]], "expected": [4, 6] },
+    { "args": [[[5, 6, 7]]], "expected": [5, 6, 7] }
+  ],
+  "hiddenTests": [
+    { "args": [[[1], [2], [3]]], "expected": [6], "category": { "en": "a single column", "es": "una sola columna" } },
+    { "args": [[[], []]], "expected": [], "category": { "en": "rows with nothing in them", "es": "filas sin nada" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "list", "of": { "type": "list", "of": { "type": "int", "range": [0, 50] }, "len": [5, 5] }, "len": [1, 6] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 2000 } },
+  "hints": [
+    { "en": "Go through the columns on the outside and the rows on the inside.", "es": "Recorre las columnas por fuera y las filas por dentro." },
+    { "en": "The number of columns is `len(grid[0])`.", "es": "El número de columnas es `len(grid[0])`." },
+    { "en": "for c from 0 to len(grid[0]) - 1 do\n  let total = 0\n  for row in grid do\n    ...\n  end\n  push(totals, total)\nend", "es": "for c from 0 to len(grid[0]) - 1 do\n  let total = 0\n  for row in grid do\n    ...\n  end\n  push(totals, total)\nend" }
+  ]
+}

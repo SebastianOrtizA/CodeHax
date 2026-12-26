@@ -1,0 +1,34 @@
+{
+  "id": "act1_build_wall",
+  "act": 1,
+  "chapter": "grids",
+  "order": 2,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Build the wall", "es": "Levanta el muro" },
+  "description": {
+    "en": "Write `wall(width, height)`, which returns a list with `height` rows. Each row is a text of `#` that is `width` long.",
+    "es": "Escribe `wall(width, height)`, que devuelve una lista con `height` filas. Cada fila es un texto de `#` de longitud `width`."
+  },
+  "story": { "en": "The storm wall fell long ago. Draw a new one.", "es": "El muro contra tormentas cayó hace mucho. Dibuja uno nuevo." },
+  "topics": ["nested loops", "strings", "lists"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "wall", "params": ["width", "height"] },
+  "visibleTests": [
+    { "args": [3, 2], "expected": ["###", "###"] },
+    { "args": [1, 3], "expected": ["#", "#", "#"] }
+  ],
+  "hiddenTests": [
+    { "args": [4, 0], "expected": [], "category": { "en": "no rows", "es": "ninguna fila" } },
+    { "args": [0, 2], "expected": ["", ""], "category": { "en": "rows with no width", "es": "filas sin anchura" } },
+    { "args": [6, 1], "expected": ["######"], "category": { "en": "a single row", "es": "una sola fila" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "int", "range": [1, 12] }, { "type": "int", "range": [1, 12] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 2000 } },
+  "hints": [
+    { "en": "Build one row, then add it to the list. Do that for every row.", "es": "Construye una fila y añádela a la lista. Hazlo para cada fila." },
+    { "en": "Each row starts again as empty text.", "es": "Cada fila vuelve a empezar como un texto vacío." },
+    { "en": "repeat height times\n  let row = \"\"\n  repeat width times\n    ...\n  end\n  push(rows, row)\nend", "es": "repeat height times\n  let row = \"\"\n  repeat width times\n    ...\n  end\n  push(rows, row)\nend" }
+  ]
+}

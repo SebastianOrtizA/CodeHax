@@ -1,0 +1,33 @@
+{
+  "id": "act1_read_gauge",
+  "act": 1,
+  "chapter": "maps",
+  "order": 1,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Read the gauge", "es": "Lee el medidor" },
+  "description": {
+    "en": "`levels` is a map from a node's name to its power. Write `level_of(levels, name)`, which returns that node's power, or `0` if the map has no such name.",
+    "es": "`levels` es un mapa que va del nombre de un nodo a su energía. Escribe `level_of(levels, name)`, que devuelve la energía de ese nodo, o `0` si el mapa no tiene ese nombre."
+  },
+  "story": { "en": "The control board lists every node by name.", "es": "El panel de control lista cada nodo por su nombre." },
+  "topics": ["maps", "has"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "level_of", "params": ["levels", "name"] },
+  "visibleTests": [
+    { "args": [{ "core": 90, "east": 15 }, "core"], "expected": 90 },
+    { "args": [{ "core": 90 }, "west"], "expected": 0 }
+  ],
+  "hiddenTests": [
+    { "args": [{}, "core"], "expected": 0, "category": { "en": "an empty map", "es": "un mapa vacío" } },
+    { "args": [{ "a": 1, "b": 2, "c": 3 }, "c"], "expected": 3, "category": { "en": "a name further down", "es": "un nombre más abajo" } },
+    { "args": [{ "Core": 50 }, "core"], "expected": 0, "category": { "en": "upper case is a different name", "es": "las mayúsculas hacen otro nombre" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 50 } },
+  "hints": [
+    { "en": "Asking for a name that isn't there stops the program. Check first.", "es": "Pedir un nombre que no existe detiene el programa. Comprueba antes." },
+    { "en": "`has(levels, name)` says whether the name is there, and `levels[name]` reads it.", "es": "`has(levels, name)` dice si el nombre está, y `levels[name]` lo lee." },
+    { "en": "if has(levels, name) then\n  return ...\nend\nreturn 0", "es": "if has(levels, name) then\n  return ...\nend\nreturn 0" }
+  ]
+}

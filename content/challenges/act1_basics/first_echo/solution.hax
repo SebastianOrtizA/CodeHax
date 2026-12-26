@@ -1,0 +1,10 @@
+func first_echo(signals)
+  let seen = {}
+  for signal in signals do
+    if has(seen, signal) then
+      return signal
+    end
+    seen[signal] = true
+  end
+  return -1
+end

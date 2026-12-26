@@ -1,0 +1,8 @@
+func locate(nodes, wanted)
+  for i from 0 to len(nodes) - 1 do
+    if nodes[i] == wanted then
+      return i
+    end
+  end
+  return -1
+end

@@ -1,0 +1,35 @@
+{
+  "id": "act1_grid_total",
+  "act": 1,
+  "chapter": "grids",
+  "order": 1,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "The whole panel field", "es": "Todo el campo de paneles" },
+  "description": {
+    "en": "The panels stand in rows. `grid` is a list of rows, and each row is a list of numbers. Write `grid_total(grid)`, which returns all of them added together. `sum` is switched off here.",
+    "es": "Los paneles están en filas. `grid` es una lista de filas, y cada fila es una lista de números. Escribe `grid_total(grid)`, que devuelve la suma de todos. Aquí `sum` está desactivada."
+  },
+  "story": { "en": "A whole field of panels under the vines.", "es": "Un campo entero de paneles bajo las enredaderas." },
+  "topics": ["grids", "nested loops"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "grid_total", "params": ["grid"] },
+  "bannedBuiltins": ["sum", "reduce"],
+  "visibleTests": [
+    { "args": [[[1, 2], [3, 4]]], "expected": 10 },
+    { "args": [[[5, 0, 5]]], "expected": 10 }
+  ],
+  "hiddenTests": [
+    { "args": [[]], "expected": 0, "category": { "en": "no rows", "es": "ninguna fila" } },
+    { "args": [[[], []]], "expected": 0, "category": { "en": "empty rows", "es": "filas vacías" } },
+    { "args": [[[1], [2, 3, 4]]], "expected": 10, "category": { "en": "rows of different lengths", "es": "filas de distinta longitud" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "list", "of": { "type": "list", "of": { "type": "int", "range": [0, 50] }, "len": [1, 8] }, "len": [1, 8] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 2000 } },
+  "hints": [
+    { "en": "Go through the rows. Each row is a list you can go through too.", "es": "Recorre las filas. Cada fila es una lista que también puedes recorrer." },
+    { "en": "Put one `for` loop inside another, and keep one total outside both.", "es": "Mete un bucle `for` dentro de otro y guarda un solo total fuera de los dos." },
+    { "en": "for row in grid do\n  for value in row do\n    ...\n  end\nend", "es": "for row in grid do\n  for value in row do\n    ...\n  end\nend" }
+  ]
+}

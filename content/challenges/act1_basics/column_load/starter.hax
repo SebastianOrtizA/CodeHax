@@ -1,0 +1,4 @@
+# Return the total of each column
+func column_totals(grid)
+  return []
+end

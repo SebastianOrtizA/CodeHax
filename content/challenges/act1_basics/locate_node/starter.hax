@@ -1,0 +1,4 @@
+# Return the position of wanted, or -1
+func locate(nodes, wanted)
+  return -1
+end

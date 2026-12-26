@@ -1,0 +1,4 @@
+# Add up the digits of n
+func digit_sum(n)
+  return n
+end

@@ -1,0 +1,6 @@
+func level_of(levels, name)
+  if has(levels, name) then
+    return levels[name]
+  end
+  return 0
+end

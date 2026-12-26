@@ -1,0 +1,4 @@
+# How many copies after depth relays?
+func copies(depth)
+  return 3
+end

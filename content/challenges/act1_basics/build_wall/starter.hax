@@ -1,0 +1,4 @@
+# Return height rows of width "#"
+func wall(width, height)
+  return ["#"]
+end

@@ -1,0 +1,52 @@
+{
+  "chapter": "grids",
+  "cards": [
+    {
+      "title": { "en": "A loop inside a loop", "es": "Un bucle dentro de otro" },
+      "body": {
+        "en": "The **inside** loop runs all the way through for every single turn of the outside one.",
+        "es": "El bucle de **dentro** se recorre entero en cada vuelta del de fuera."
+      },
+      "tryIt": {
+        "code": "for row from 1 to 2 do\n  for seat from 1 to 3 do\n    print(row, seat)\n  end\nend",
+        "changes": [
+          { "label": { "en": "Add a row", "es": "Añadir una fila" }, "code": "for row from 1 to 3 do\n  for seat from 1 to 3 do\n    print(row, seat)\n  end\nend" },
+          { "label": { "en": "Make a triangle", "es": "Hacer un triángulo" }, "code": "for row from 1 to 4 do\n  let line = \"\"\n  repeat row times\n    line += \"#\"\n  end\n  print(line)\nend" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Lists of lists", "es": "Listas de listas" },
+      "body": {
+        "en": "A **grid** is a list of rows. `grid[1][0]` means row 1, then item 0 of that row. Both count from 0.",
+        "es": "Una **cuadrícula** es una lista de filas. `grid[1][0]` es la fila 1 y, en ella, el elemento 0. Ambos cuentan desde 0."
+      },
+      "tryIt": {
+        "code": "let grid = [[1, 2, 3], [4, 5, 6]]\nprint(grid[1][0])\nprint(len(grid), len(grid[0]))",
+        "changes": [
+          { "label": { "en": "Change a square", "es": "Cambiar una casilla" }, "code": "let grid = [[1, 2, 3], [4, 5, 6]]\ngrid[1][0] = 9\nprint(grid)" },
+          { "label": { "en": "Ask for a third row", "es": "Pedir una tercera fila" }, "code": "let grid = [[1, 2, 3], [4, 5, 6]]\nprint(grid[2][0])", "fails": "E_INDEX_OUT_OF_RANGE" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Walk the whole grid", "es": "Recorre toda la cuadrícula" },
+      "body": {
+        "en": "The outside loop takes a row, and the inside loop takes each value in that row.",
+        "es": "El bucle de fuera toma una fila y el de dentro toma cada valor de esa fila."
+      },
+      "tryIt": {
+        "code": "let grid = [[8, 0], [5, 7]]\nlet dead = 0\nfor row in grid do\n  for panel in row do\n    if panel == 0 then\n      dead += 1\n    end\n  end\nend\nprint(dead)",
+        "changes": [
+          { "label": { "en": "Break two more", "es": "Romper dos más" }, "code": "let grid = [[8, 0], [0, 0]]\nlet dead = 0\nfor row in grid do\n  for panel in row do\n    if panel == 0 then\n      dead += 1\n    end\n  end\nend\nprint(dead)" },
+          { "label": { "en": "Total the grid", "es": "Sumar la cuadrícula" }, "code": "let grid = [[8, 0], [5, 7]]\nlet total = 0\nfor row in grid do\n  for panel in row do\n    total += panel\n  end\nend\nprint(total)" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Put one loop inside another", "es": "Poner un bucle dentro de otro" },
+    { "en": "Read a grid with `grid[row][column]`", "es": "Leer una cuadrícula con `grid[fila][columna]`" },
+    { "en": "Visit every square", "es": "Visitar todas las casillas" }
+  ]
+}

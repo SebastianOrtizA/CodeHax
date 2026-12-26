@@ -1,0 +1,35 @@
+{
+  "id": "act1_digit_beacon",
+  "act": 1,
+  "chapter": "recursion",
+  "order": 3,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Beacon checksum", "es": "Suma de control" },
+  "description": {
+    "en": "Write `digit_sum(n)`, which returns the digits of `n` added together: 4072 gives 4 + 0 + 7 + 2 = 13. `n` is a whole number, 0 or more.",
+    "es": "Escribe `digit_sum(n)`, que devuelve la suma de las cifras de `n`: 4072 da 4 + 0 + 7 + 2 = 13. `n` es un número entero, 0 o mayor."
+  },
+  "story": { "en": "The beacon proves itself with a checksum.", "es": "La baliza se identifica con una suma de control." },
+  "topics": ["recursion", "digits"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "digit_sum", "params": ["n"] },
+  "bannedBuiltins": ["str", "chars"],
+  "visibleTests": [
+    { "args": [4072], "expected": 13 },
+    { "args": [58], "expected": 13 }
+  ],
+  "hiddenTests": [
+    { "args": [0], "expected": 0, "category": { "en": "zero", "es": "cero" } },
+    { "args": [7], "expected": 7, "category": { "en": "a single digit", "es": "una sola cifra" } },
+    { "args": [1000000], "expected": 1, "category": { "en": "lots of zeros", "es": "muchos ceros" } }
+  ],
+  "generator": { "count": 6, "args": [{ "type": "int", "range": [10, 999999] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 500 } },
+  "hints": [
+    { "en": "Take the last digit off, and do the same with what is left.", "es": "Quita la última cifra y haz lo mismo con lo que queda." },
+    { "en": "`n % 10` is the last digit, and `floor(n / 10)` is the rest.", "es": "`n % 10` es la última cifra y `floor(n / 10)` es el resto." },
+    { "en": "if n < 10 then\n  return n\nend\nreturn n % 10 + digit_sum(...)", "es": "if n < 10 then\n  return n\nend\nreturn n % 10 + digit_sum(...)" }
+  ]
+}

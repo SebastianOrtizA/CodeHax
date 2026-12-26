@@ -1,0 +1,52 @@
+{
+  "chapter": "maps",
+  "cards": [
+    {
+      "title": { "en": "Look up by name", "es": "Busca por nombre" },
+      "body": {
+        "en": "A **map** pairs keys with values, between `{` and `}`. Give it a key and it hands you the value.",
+        "es": "Un **mapa** empareja claves con valores, entre `{` y `}`. Le das una clave y te entrega el valor."
+      },
+      "tryIt": {
+        "code": "let power = {\"core\": 90, \"east\": 15}\nprint(power[\"east\"])",
+        "changes": [
+          { "label": { "en": "Ask for the core", "es": "Preguntar por el núcleo" }, "code": "let power = {\"core\": 90, \"east\": 15}\nprint(power[\"core\"])" },
+          { "label": { "en": "Ask for a missing key", "es": "Pedir una clave que falta" }, "code": "let power = {\"core\": 90, \"east\": 15}\nprint(power[\"west\"])", "fails": "E_KEY_NOT_FOUND" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Add and check", "es": "Añade y comprueba" },
+      "body": {
+        "en": "Assigning to a new key adds it. `has` tells you whether a key is there, so you can check **before** reading.",
+        "es": "Asignar a una clave nueva la añade. `has` dice si una clave está, para comprobar **antes** de leer."
+      },
+      "tryIt": {
+        "code": "let seen = {}\nseen[\"moss\"] = 1\nprint(has(seen, \"moss\"))\nprint(has(seen, \"fern\"))",
+        "changes": [
+          { "label": { "en": "Add the fern", "es": "Añadir el helecho" }, "code": "let seen = {}\nseen[\"moss\"] = 1\nseen[\"fern\"] = 1\nprint(has(seen, \"moss\"))\nprint(has(seen, \"fern\"))" },
+          { "label": { "en": "Count a second sighting", "es": "Contar otra aparición" }, "code": "let seen = {}\nseen[\"moss\"] = 1\nseen[\"moss\"] += 1\nprint(seen)" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Search a list", "es": "Busca en una lista" },
+      "body": {
+        "en": "To **search**, look at one item after another. A `return` inside the loop stops as soon as you find it.",
+        "es": "Para **buscar**, mira un elemento tras otro. Un `return` dentro del bucle para en cuanto lo encuentras."
+      },
+      "tryIt": {
+        "code": "func is_there(list, wanted)\n  for item in list do\n    if item == wanted then\n      return true\n    end\n  end\n  return false\nend\n\nprint(is_there([3, 8, 5], 8))",
+        "changes": [
+          { "label": { "en": "Look for 9", "es": "Buscar el 9" }, "code": "func is_there(list, wanted)\n  for item in list do\n    if item == wanted then\n      return true\n    end\n  end\n  return false\nend\n\nprint(is_there([3, 8, 5], 9))" },
+          { "label": { "en": "Go through a map", "es": "Recorrer un mapa" }, "code": "let power = {\"core\": 90, \"east\": 15}\nfor name in power do\n  print(name, power[name])\nend" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Store values under names in a map", "es": "Guardar valores bajo nombres en un mapa" },
+    { "en": "Check a key with `has` before reading it", "es": "Comprobar una clave con `has` antes de leerla" },
+    { "en": "Search a list and stop when you find it", "es": "Buscar en una lista y parar al encontrarlo" }
+  ]
+}

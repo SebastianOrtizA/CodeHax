@@ -1,0 +1,4 @@
+# Return the first number that repeats, or -1
+func first_echo(signals)
+  return -1
+end

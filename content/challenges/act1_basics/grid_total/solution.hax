@@ -1,0 +1,9 @@
+func grid_total(grid)
+  let total = 0
+  for row in grid do
+    for value in row do
+      total += value
+    end
+  end
+  return total
+end

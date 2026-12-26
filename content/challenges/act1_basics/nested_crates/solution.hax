@@ -1,0 +1,11 @@
+func deep_total(crate)
+  let total = 0
+  for item in crate do
+    if type(item) == "list" then
+      total += deep_total(item)
+    else
+      total += item
+    end
+  end
+  return total
+end

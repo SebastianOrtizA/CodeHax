@@ -1,0 +1,10 @@
+func find_fault(grid)
+  for r from 0 to len(grid) - 1 do
+    for c from 0 to len(grid[r]) - 1 do
+      if grid[r][c] == 0 then
+        return [r, c]
+      end
+    end
+  end
+  return [-1, -1]
+end
