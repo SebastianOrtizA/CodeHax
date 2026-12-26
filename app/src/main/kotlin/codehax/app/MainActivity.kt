@@ -18,6 +18,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import codehax.challenge.ChallengeViewModel
 import codehax.challenge.ChallengeWorkspaceScreen
+import codehax.challenge.ReviewScreen
+import codehax.challenge.ReviewViewModel
 import codehax.content.ChallengeLoader
 import codehax.design.CodeHaxTheme
 import codehax.design.LocalStyle
@@ -30,11 +32,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val preferences = getSharedPreferences("settings", MODE_PRIVATE)
+
+        fun asset(name: String) = assets.open("challenge/$name").bufferedReader().use { it.readText() }
+        val challenge = ChallengeLoader.parse(asset("challenge.json"))
         val factory =
             viewModelFactory {
                 initializer {
-                    fun asset(name: String) = assets.open("challenge/$name").bufferedReader().use { it.readText() }
-                    val challenge = ChallengeLoader.parse(asset("challenge.json"))
                     // Only there, and only needed, when the challenge generates tests.
                     val reference =
                         if (challenge.generator == null) {
@@ -49,6 +52,7 @@ class MainActivity : ComponentActivity() {
                         reference = reference,
                     )
                 }
+                initializer { ReviewViewModel(challenge, createSavedStateHandle()) }
             }
         setContent {
             var theme by remember {
@@ -69,18 +73,19 @@ class MainActivity : ComponentActivity() {
                         }
                     enableEdgeToEdge(bars, bars)
                 }
-                val model = viewModel<ChallengeViewModel>(factory = factory)
-                val state by model.state.collectAsStateWithLifecycle()
-                ChallengeWorkspaceScreen(
-                    state = state,
-                    onEvent = model::onEvent,
-                    theme = theme,
-                    onThemeChange = {
-                        theme = it
-                        preferences.edit().putString(THEME_KEY, it.name).apply()
-                    },
-                    onBack = ::finish,
-                )
+                val changeTheme = { picked: ThemeId ->
+                    theme = picked
+                    preferences.edit().putString(THEME_KEY, picked.name).apply()
+                }
+                if (challenge.review != null) {
+                    val model = viewModel<ReviewViewModel>(factory = factory)
+                    val state by model.state.collectAsStateWithLifecycle()
+                    ReviewScreen(state, model::onEvent, theme, changeTheme, onBack = ::finish)
+                } else {
+                    val model = viewModel<ChallengeViewModel>(factory = factory)
+                    val state by model.state.collectAsStateWithLifecycle()
+                    ChallengeWorkspaceScreen(state, model::onEvent, theme, changeTheme, onBack = ::finish)
+                }
             }
         }
     }

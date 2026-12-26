@@ -1,0 +1,30 @@
+{
+  "id": "act3_review_shape_smell",
+  "act": 3,
+  "chapter": "open_closed",
+  "order": 2,
+  "version": 1,
+  "type": "review",
+  "title": { "en": "Spot the smell", "es": "Detecta el fallo" },
+  "description": {
+    "en": "This works today. Tap the lines that will cause trouble when a new shape arrives.",
+    "es": "Hoy funciona. Toca las líneas que darán problemas cuando llegue una figura nueva."
+  },
+  "story": { "en": "A new shape is on its way…", "es": "Viene una figura nueva…" },
+  "topics": ["open_closed", "polymorphism"],
+  "review": {
+    "code": "func totalArea(shapes)\n  let total = 0\n  for s in shapes do\n    if type(s) == \"Circle\" then\n      total += 3.14159 * s.radius ** 2\n    elif type(s) == \"Rect\" then\n      total += s.width * s.height\n    end\n  end\n  return total\nend",
+    "answerLines": [4, 6],
+    "principle": "OCP",
+    "nudge": { "en": "Think about what has to change to add a triangle.", "es": "Piensa qué hay que cambiar para añadir un triángulo." },
+    "explanation": {
+      "en": "Every new shape means editing this function. If each shape had its own `area()`, it would never change.",
+      "es": "Cada figura nueva obliga a editar esta función. Si cada figura tuviera su `area()`, nunca cambiaría."
+    }
+  },
+  "hints": [
+    { "en": "Imagine adding a `Triangle`. Which lines would you have to edit?", "es": "Imagina que añades un `Triangle`. ¿Qué líneas tendrías que editar?" },
+    { "en": "Look for the places where the function asks what it is holding.", "es": "Busca dónde la función pregunta qué tiene en la mano." },
+    { "en": "The principle: open to new shapes, closed to changes.", "es": "El principio: abierto a figuras nuevas, cerrado a cambios." }
+  ]
+}

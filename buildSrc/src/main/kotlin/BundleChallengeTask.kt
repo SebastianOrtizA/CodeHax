@@ -27,7 +27,12 @@ abstract class BundleChallengeTask : DefaultTask() {
         target.mkdirs()
         val source = challengeDir.get().asFile
         val generates = "\"generator\"" in source.resolve("challenge.json").readText()
-        listOfNotNull("challenge.json", "starter.hax", "solution.hax".takeIf { generates }).forEach {
+        listOfNotNull(
+            "challenge.json",
+            // Review challenges have nothing to start from.
+            "starter.hax".takeIf { source.resolve(it).exists() },
+            "solution.hax".takeIf { generates },
+        ).forEach {
             source.resolve(it).copyTo(target.resolve(it), overwrite = true)
         }
     }

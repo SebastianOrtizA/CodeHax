@@ -1,10 +1,13 @@
 package codehax.tools
 
+import codehax.content.Challenge
 import codehax.content.ChallengeLoader
 import codehax.content.LoadedChallenge
 import codehax.content.Localized
+import codehax.content.Principle
 import codehax.i18n.RuleMessages
 import codehax.judge.Judge
+import codehax.lang.Hax
 import java.io.File
 import kotlin.system.exitProcess
 
@@ -12,7 +15,7 @@ import kotlin.system.exitProcess
 private val SEEDS = 1L..5L
 
 /**
- * Checks every challenge under a content folder. Only io and api challenges can be judged so far,
+ * Checks every challenge under a content folder. Only io, api and review challenges can be judged so far,
  * so other types are reported as problems. Encryption into content.bin comes later.
  */
 fun main(args: Array<String>) {
@@ -54,6 +57,7 @@ fun main(args: Array<String>) {
 /** Everything wrong with one challenge; empty when it is good. */
 internal fun validate(loaded: LoadedChallenge): List<String> {
     val challenge = loaded.challenge
+    if (challenge.type == "review") return validateReview(challenge)
     if (challenge.type !in
         setOf("io", "api")
     ) {
@@ -110,4 +114,33 @@ internal fun validate(loaded: LoadedChallenge): List<String> {
     }
     require(!judge.submit(loaded.starter, SEEDS.first).passed, "the starter code already solves the challenge")
     return problems.distinct()
+}
+
+private fun validateReview(challenge: Challenge): List<String> {
+    val review = challenge.review ?: return listOf("the `review` section is missing")
+    val problems = mutableListOf<String>()
+
+    fun require(
+        condition: Boolean,
+        problem: String,
+    ) {
+        if (!condition) problems += problem
+    }
+
+    val texts =
+        listOf(challenge.title, challenge.description, review.nudge, review.explanation) + challenge.hints
+    require(texts.all { it.en.isNotBlank() && it.es.isNotBlank() }, "every text needs en and es")
+    require(challenge.hints.size == 3, "there must be 3 hints")
+    require(Hax.compile(review.code).ok, "the code to review does not compile")
+    val lines = review.code.lines()
+    require(
+        review.answerLines.all { lines.getOrNull(it - 1)?.isNotBlank() == true },
+        "every answer line must be a line of the code that is not blank",
+    )
+    require(review.answerLines.distinct() == review.answerLines, "an answer line is repeated")
+    require(
+        review.answerLines.isEmpty() == (review.principle == Principle.NONE),
+        "there are answer lines exactly when a principle is broken",
+    )
+    return problems
 }

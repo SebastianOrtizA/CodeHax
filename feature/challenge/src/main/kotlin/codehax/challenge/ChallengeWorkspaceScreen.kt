@@ -118,6 +118,7 @@ private val CHAPTERS =
         "loops" to R.string.chapter_loops,
         "strings" to R.string.chapter_strings,
         "encapsulation" to R.string.chapter_encapsulation,
+        "open_closed" to R.string.chapter_open_closed,
     )
 
 /** For example "Act II · Encapsulation". */
@@ -144,7 +145,7 @@ fun ChallengeWorkspaceScreen(
 ) {
     val style = LocalStyle.current
     var picking by rememberSaveable { mutableStateOf(false) }
-    val shake = rememberShake(state.effect, onEvent)
+    val shake = rememberShake(state.effect == Effect.FAILED) { onEvent(ChallengeEvent.EffectShown) }
 
     Surface(Modifier.fillMaxSize().scanlines(style), color = style.colors.bg) {
         BoxWithConstraints(Modifier.safeDrawingPadding().imePadding()) {
@@ -178,7 +179,7 @@ fun ChallengeWorkspaceScreen(
                             )
                         }
                     else -> {
-                        Header(state, onBack, onTheme = { picking = true })
+                        Header(state.challenge, onBack, onTheme = { picking = true })
                         Tabs(state.tab) { onEvent(ChallengeEvent.TabSelected(it)) }
                     }
                 }
@@ -189,7 +190,7 @@ fun ChallengeWorkspaceScreen(
             if (state.effect == Effect.PASSED) Celebration { onEvent(ChallengeEvent.EffectShown) }
             val stars = state.stars
             if (state.starsOpen && stars != null) {
-                StarsPanel(
+                CodeStars(
                     stars = stars,
                     stepTarget =
                         state.challenge.stars.efficiency
@@ -201,26 +202,19 @@ fun ChallengeWorkspaceScreen(
             }
         }
     }
-    if (picking) {
-        ModalBottomSheet(onDismissRequest = { picking = false }, containerColor = style.colors.surface) {
-            ThemePicker(theme) {
-                onThemeChange(it)
-                picking = false
-            }
-        }
-    }
+    if (picking) ThemeSheet(theme, onThemeChange) { picking = false }
 }
 
-/** One soft shake when a run fails. The passed effect is ended by [Celebration] instead. */
+/** One soft shake when an attempt fails. [onShown] is called once it is over. */
 @Composable
-private fun rememberShake(
-    effect: Effect?,
-    onEvent: (ChallengeEvent) -> Unit,
+internal fun rememberShake(
+    failed: Boolean,
+    onShown: () -> Unit,
 ): Animatable<Float, *> {
     val offset = remember { Animatable(0f) }
     val still = LocalReducedMotion.current
-    LaunchedEffect(effect) {
-        if (effect != Effect.FAILED) return@LaunchedEffect
+    LaunchedEffect(failed) {
+        if (!failed) return@LaunchedEffect
         if (!still) {
             offset.animateTo(
                 0f,
@@ -233,14 +227,28 @@ private fun rememberShake(
                 },
             )
         }
-        onEvent(ChallengeEvent.EffectShown)
+        onShown()
     }
     return offset
 }
 
 @Composable
-private fun Header(
-    state: ChallengeUiState,
+internal fun ThemeSheet(
+    theme: ThemeId,
+    onThemeChange: (ThemeId) -> Unit,
+    onClose: () -> Unit,
+) {
+    ModalBottomSheet(onDismissRequest = onClose, containerColor = LocalStyle.current.colors.surface) {
+        ThemePicker(theme) {
+            onThemeChange(it)
+            onClose()
+        }
+    }
+}
+
+@Composable
+internal fun Header(
+    challenge: Challenge,
     onBack: () -> Unit,
     onTheme: () -> Unit,
 ) {
@@ -251,7 +259,7 @@ private fun Header(
     ) {
         IconButton(onBack) { Icon(painterResource(DesignR.drawable.ic_back), stringResource(R.string.back)) }
         Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
-            val title = state.challenge.title.text()
+            val title = challenge.title.text()
             Text(
                 if (style.id == ThemeId.TERMINAL) "> $title" else title,
                 style = MaterialTheme.typography.titleLarge,
@@ -259,7 +267,7 @@ private fun Header(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                subtitle(state.challenge),
+                subtitle(challenge),
                 style = MaterialTheme.typography.bodySmall,
                 color = style.colors.muted,
             )

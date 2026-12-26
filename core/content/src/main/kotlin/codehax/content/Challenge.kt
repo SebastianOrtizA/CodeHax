@@ -1,5 +1,6 @@
 package codehax.content
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -56,6 +57,37 @@ data class ExtensionTest(
     val category: Localized? = null,
 )
 
+/** The design principle a review challenge's code breaks, or [NONE] when the code is fine. */
+@Serializable
+enum class Principle {
+    SRP,
+    OCP,
+    LSP,
+    ISP,
+    DIP,
+    DRY,
+
+    @SerialName("none")
+    NONE,
+}
+
+/**
+ * Code to read instead of code to write: the player marks the lines that are a problem and names
+ * the principle they break.
+ *
+ * @property answerLines 1-based; empty when [principle] is [Principle.NONE]
+ * @property nudge shown when the lines are right and the principle is not
+ * @property explanation shown once the answer is right
+ */
+@Serializable
+data class Review(
+    val code: String,
+    val answerLines: List<Int> = emptyList(),
+    val principle: Principle,
+    val nudge: Localized,
+    val explanation: Localized,
+)
+
 /** A design rule the code must follow; [message] is the key of its text in core/i18n. */
 @Serializable
 data class Rule(val rule: String, val message: String)
@@ -81,7 +113,7 @@ data class StarTargets(val efficiency: Efficiency? = null)
 
 /**
  * A challenge as written in `challenge.json` (see content/challenge-schema.json). Only the fields
- * of io and api challenges are read so far.
+ * of io, api and review challenges are read so far.
  */
 @Serializable
 data class Challenge(
@@ -110,6 +142,8 @@ data class Challenge(
     val generator: Generator? = null,
     val referenceSolution: String? = null,
     val rules: List<Rule> = emptyList(),
+    /** review challenges only. */
+    val review: Review? = null,
     val hints: List<Localized>,
     val stars: StarTargets = StarTargets(),
 )

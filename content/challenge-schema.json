@@ -112,10 +112,13 @@
     },
     "review": {
       "type": "object",
+      "required": ["code", "principle", "nudge", "explanation"],
       "properties": {
         "code": { "type": "string" },
         "answerLines": { "type": "array", "items": { "type": "integer" } },
-        "principle": { "enum": ["SRP", "OCP", "LSP", "ISP", "DIP", "DRY", "none"] }
+        "principle": { "enum": ["SRP", "OCP", "LSP", "ISP", "DIP", "DRY", "none"] },
+        "nudge": { "$ref": "#/$defs/i18n" },
+        "explanation": { "$ref": "#/$defs/i18n" }
       }
     },
     "hints": {

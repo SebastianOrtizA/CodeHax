@@ -12,6 +12,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
@@ -86,27 +87,25 @@ internal fun HiddenSummary(cases: List<CaseResult>) {
     }
 }
 
-/**
- * The stars of a solved challenge, sliding up over the workspace.
- *
- * @param stepTarget the most steps the efficiency star allows, or null when there is no limit
- */
+/** One of the three stars: what it is for and how it was, or was not, earned. */
+internal data class StarLine(
+    val earned: Boolean,
+    val name: String,
+    val detail: String,
+)
+
+/** A panel that slides up over the screen; a tap outside it closes it. */
 @Composable
-internal fun StarsPanel(
-    stars: Stars,
-    stepTarget: Long?,
-    hintsUsed: Int,
+internal fun BottomPanel(
+    title: String,
     onClose: () -> Unit,
-    onImprove: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     val style = LocalStyle.current
-    val colors = style.colors
     val still = LocalReducedMotion.current
     val slide = remember { Animatable(if (still) 0f else 1f) }
     LaunchedEffect(Unit) { slide.animateTo(0f, tween(DurationTokens.tabMs)) }
     BackHandler(onBack = onClose)
-    val numbers = NumberFormat.getIntegerInstance(LocalConfiguration.current.locales[0])
-    val title = stringResource(R.string.solved_title)
 
     Box(Modifier.fillMaxSize()) {
         // Takes the taps meant for what is behind.
@@ -123,7 +122,7 @@ internal fun StarsPanel(
                 .fillMaxWidth()
                 .heightIn(max = 640.dp)
                 .graphicsLayer { translationY = slide.value * size.height }
-                .background(colors.surface, style.cardShape)
+                .background(style.colors.surface, style.cardShape)
                 .clickable(remember { MutableInteractionSource() }, indication = null) {}
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
@@ -131,42 +130,90 @@ internal fun StarsPanel(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(title, style = MaterialTheme.typography.titleMedium)
-            StarRow(stars)
-            StarReason(
-                stars.solved,
-                stringResource(R.string.star_tests),
-                stringResource(R.string.star_tests_detail),
-            )
-            StarReason(
-                stars.efficient,
-                stringResource(R.string.star_efficient),
-                when {
-                    stepTarget == null -> stringResource(R.string.star_no_limit)
-                    stars.efficient -> stringResource(R.string.star_under, numbers.format(stepTarget))
-                    else ->
-                        stringResource(R.string.star_over, numbers.format(stars.steps), numbers.format(stepTarget))
-                },
-            )
-            StarReason(
-                stars.unaided,
-                stringResource(R.string.star_unaided),
-                if (stars.unaided) {
-                    stringResource(R.string.star_unaided_detail)
-                } else {
-                    pluralStringResource(R.plurals.star_hints_used, hintsUsed, hintsUsed)
-                },
-            )
-            PanelButtons(canImprove = stars.count < 3, onClose, onImprove)
+            content()
         }
     }
 }
 
-/** Side by side, or one above the other once large text no longer fits. */
+/**
+ * The stars of a solved challenge, sliding up over the screen.
+ *
+ * @param action what the filled button does next, or null when there is only [closeLabel]
+ */
 @Composable
-private fun PanelButtons(
-    canImprove: Boolean,
+internal fun StarsPanel(
+    lines: List<StarLine>,
+    closeLabel: String,
+    onClose: () -> Unit,
+    action: Pair<String, () -> Unit>?,
+) {
+    BottomPanel(stringResource(R.string.solved_title), onClose) {
+        StarRow(lines.map { it.earned })
+        lines.forEach { StarReason(it) }
+        PanelButtons(closeLabel, onClose, action)
+    }
+}
+
+/** The stars of a challenge solved by writing code. */
+@Composable
+internal fun CodeStars(
+    stars: Stars,
+    stepTarget: Long?,
+    hintsUsed: Int,
     onClose: () -> Unit,
     onImprove: () -> Unit,
+) {
+    val numbers = NumberFormat.getIntegerInstance(LocalConfiguration.current.locales[0])
+    val improve = stringResource(R.string.improve)
+    StarsPanel(
+        lines =
+            listOf(
+                StarLine(
+                    stars.solved,
+                    stringResource(R.string.star_tests),
+                    stringResource(R.string.star_tests_detail),
+                ),
+                StarLine(
+                    stars.efficient,
+                    stringResource(R.string.star_efficient),
+                    when {
+                        stepTarget == null -> stringResource(R.string.star_no_limit)
+                        stars.efficient -> stringResource(R.string.star_under, numbers.format(stepTarget))
+                        else ->
+                            stringResource(
+                                R.string.star_over,
+                                numbers.format(stars.steps),
+                                numbers.format(stepTarget),
+                            )
+                    },
+                ),
+                unaidedStar(hintsUsed),
+            ),
+        closeLabel = stringResource(R.string.see_tests),
+        onClose = onClose,
+        action = (improve to onImprove).takeIf { stars.count < 3 },
+    )
+}
+
+@Composable
+internal fun unaidedStar(hintsUsed: Int) =
+    StarLine(
+        hintsUsed == 0,
+        stringResource(R.string.star_unaided),
+        if (hintsUsed == 0) {
+            stringResource(R.string.star_unaided_detail)
+        } else {
+            pluralStringResource(R.plurals.star_hints_used, hintsUsed, hintsUsed)
+        },
+    )
+
+/** Side by side, or one above the other once large text no longer fits. */
+@Composable
+internal fun PanelButtons(
+    closeLabel: String,
+    onClose: () -> Unit,
+    action: Pair<String, () -> Unit>?,
+    actionEnabled: Boolean = true,
 ) {
     val style = LocalStyle.current
     val close: @Composable (Modifier) -> Unit = { modifier ->
@@ -176,40 +223,43 @@ private fun PanelButtons(
             border = BorderStroke(1.dp, style.colors.line),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = style.colors.text),
             modifier = modifier.defaultMinSize(minHeight = 52.dp),
-        ) { Text(stringResource(R.string.see_tests), textAlign = TextAlign.Center) }
+        ) { Text(closeLabel, textAlign = TextAlign.Center) }
     }
-    val improve: @Composable (Modifier) -> Unit = { modifier ->
-        Button(
-            onClick = onImprove,
-            shape = style.buttonShape,
-            modifier = modifier.defaultMinSize(minHeight = 52.dp),
-        ) { Text(stringResource(R.string.improve), textAlign = TextAlign.Center) }
+    val main: @Composable (Modifier) -> Unit = { modifier ->
+        if (action != null) {
+            Button(
+                onClick = action.second,
+                enabled = actionEnabled,
+                shape = style.buttonShape,
+                modifier = modifier.defaultMinSize(minHeight = 52.dp),
+            ) { Text(action.first, textAlign = TextAlign.Center) }
+        }
     }
     if (LocalDensity.current.fontScale > 1.3f) {
         Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (canImprove) improve(Modifier.fillMaxWidth())
+            main(Modifier.fillMaxWidth())
             close(Modifier.fillMaxWidth())
         }
     } else {
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             close(Modifier.weight(1f))
-            if (canImprove) improve(Modifier.weight(1f))
+            if (action != null) main(Modifier.weight(1f))
         }
     }
 }
 
 /** Three stars; the earned ones pop in one after another. */
 @Composable
-private fun StarRow(stars: Stars) {
+private fun StarRow(earnedStars: List<Boolean>) {
     val colors = LocalStyle.current.colors
     val still = LocalReducedMotion.current
-    val description = stringResource(R.string.stars_of, stars.count)
+    val description = stringResource(R.string.stars_of, earnedStars.count { it })
     Row(
         Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description },
         horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
     ) {
         var order = 0
-        listOf(stars.solved, stars.efficient, stars.unaided).forEach { earned ->
+        earnedStars.forEach { earned ->
             val delay = if (earned) order++ * DurationTokens.testStaggerMs else 0
             val scale = remember { Animatable(if (still || !earned) 1f else 0f) }
             LaunchedEffect(Unit) {
@@ -231,11 +281,8 @@ private fun StarRow(stars: Stars) {
 }
 
 @Composable
-private fun StarReason(
-    earned: Boolean,
-    name: String,
-    detail: String,
-) {
+private fun StarReason(line: StarLine) {
+    val (earned, name, detail) = line
     val colors = LocalStyle.current.colors
     HorizontalDivider(color = colors.line)
     Row(Modifier.semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
