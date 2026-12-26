@@ -28,6 +28,7 @@ kotlin {
 val bundleChallenges =
     tasks.register<BundleChallengesTask>("bundleChallenges") {
         contentDir.set(rootProject.layout.projectDirectory.dir("content/challenges"))
+        lessonDir.set(rootProject.layout.projectDirectory.dir("content/lessons"))
         outputDir.set(layout.buildDirectory.dir("generated/challengeAssets"))
     }
 
@@ -39,6 +40,7 @@ androidComponents {
 
 dependencies {
     implementation(project(":feature:map"))
+    implementation(project(":feature:lesson"))
     implementation(project(":feature:challenge"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

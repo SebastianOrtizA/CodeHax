@@ -1,0 +1,67 @@
+{
+  "chapter": "loops",
+  "cards": [
+    {
+      "title": { "en": "Do it again", "es": "Hazlo otra vez" },
+      "body": {
+        "en": "A node needs three pulses. You could write the same line three times…",
+        "es": "Un nodo necesita tres pulsos. Podrías escribir la misma línea tres veces…"
+      },
+      "example": {
+        "code": "print(\"Pulse\")\nprint(\"Pulse\")\nprint(\"Pulse\")",
+        "then": {
+          "en": "…but what about 300? A `for` loop repeats lines for you.",
+          "es": "…¿y si fueran 300? Un bucle `for` repite líneas por ti."
+        },
+        "thenCode": "for i from 1 to 3 do\n  print(\"Pulse\")\nend"
+      }
+    },
+    {
+      "title": { "en": "Count with for", "es": "Cuenta con for" },
+      "body": {
+        "en": "`i` is the loop's counter. It starts at 1 and goes up to the last number, **including it**. Everything up to `end` repeats.",
+        "es": "`i` es el contador del bucle. Empieza en 1 y sube hasta el último número, **incluido**. Todo lo que hay hasta `end` se repite."
+      },
+      "tryIt": {
+        "code": "for i from 1 to 3 do\n  print(\"Pulse\", i)\nend",
+        "changes": [
+          { "label": { "en": "Count to 5", "es": "Contar hasta 5" }, "code": "for i from 1 to 5 do\n  print(\"Pulse\", i)\nend" },
+          { "label": { "en": "Count by 2", "es": "Contar de 2 en 2" }, "code": "for i from 1 to 5 step 2 do\n  print(\"Pulse\", i)\nend" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Keep a running total", "es": "Lleva un total" },
+      "body": {
+        "en": "Make a variable **before** the loop and add to it inside. `+=` means “add to what is there”.",
+        "es": "Crea una variable **antes** del bucle y súmale dentro. `+=` significa «suma a lo que ya hay»."
+      },
+      "tryIt": {
+        "code": "let total = 0\nfor i from 1 to 4 do\n  total += 10\nend\nprint(total)",
+        "changes": [
+          { "label": { "en": "Repeat 100 times", "es": "Repetir 100 veces" }, "code": "let total = 0\nfor i from 1 to 100 do\n  total += 10\nend\nprint(total)" },
+          { "label": { "en": "Make a typo", "es": "Escribir una errata" }, "code": "let total = 0\nfor i from 1 to 4 do\n  total += 10\nend\nprint(totl)", "fails": "E_UNDEFINED_VAR" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Repeat until it is true", "es": "Repite mientras se cumpla" },
+      "body": {
+        "en": "`while` repeats as long as its question answers yes. Something inside has to change, or it never stops.",
+        "es": "`while` se repite mientras la respuesta sea sí. Algo de dentro tiene que cambiar, o no para nunca."
+      },
+      "tryIt": {
+        "code": "let charge = 0\nwhile charge < 100 do\n  charge += 25\nend\nprint(\"Charged to\", charge)",
+        "changes": [
+          { "label": { "en": "Charge faster", "es": "Cargar más rápido" }, "code": "let charge = 0\nwhile charge < 100 do\n  charge += 40\nend\nprint(\"Charged to\", charge)" },
+          { "label": { "en": "Forget to charge", "es": "Olvidar la carga" }, "code": "let charge = 0\nwhile charge < 100 do\nend\nprint(\"Charged to\", charge)", "fails": "E_STEP_LIMIT" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Repeat lines with `for`", "es": "Repetir líneas con `for`" },
+    { "en": "Add things up in a total", "es": "Ir sumando en un total" },
+    { "en": "Repeat with `while`, and make it stop", "es": "Repetir con `while` y hacer que pare" }
+  ]
+}

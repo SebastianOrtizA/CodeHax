@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeHax: Lesson</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #22252b; color: #eef0f4; font: 14px/1.45 'CH Inter', system-ui, sans-serif; padding: 20px; }
+h1 { font: 700 22px 'CH SpaceGrotesk', sans-serif; }
+.lead { color: #aab0bd; margin: 4px 0 14px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 20px; }
+.controls button { font: inherit; color: inherit; background: #333844; border: 1px solid #4a5061; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+.controls button.on { background: #eef0f4; color: #16181d; }
+.controls label { display: flex; gap: 6px; align-items: center; margin-left: 10px; cursor: pointer; }
+.row { display: flex; justify-content: center; }
+
+.phone { width: 390px; height: 844px; border: 10px solid #0b0b0d; border-radius: 46px; overflow: hidden; position: relative; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--text); font-family: var(--body); box-shadow: 0 20px 60px #0008; }
+.status { display: flex; justify-content: space-between; padding: 8px 24px 0; font-size: 12px; color: var(--muted); }
+header { display: flex; align-items: center; gap: 4px; padding: 6px 8px; }
+header h2 { font: 700 17px var(--head); flex: 1; min-width: 0; }
+.icon { width: 48px; height: 48px; flex: none; background: none; border: 0; color: var(--muted); font-size: 22px; cursor: pointer; }
+.steps { display: flex; gap: 6px; padding: 0 16px 10px; border-bottom: 1px solid var(--line); }
+.steps i { flex: 1; height: 6px; background: var(--line); border-radius: var(--radius); overflow: hidden; }
+.steps i::after { content: ''; display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .25s ease-out; }
+.steps i.on::after { transform: scaleX(1); }
+main { flex: 1; overflow: auto; padding: 16px 16px 20px; touch-action: pan-y; }
+.card.fwd { animation: fromright .22s ease-out; }
+.card.back { animation: fromleft .22s ease-out; }
+.kicker { font: 700 12px var(--head); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.card h3 { font: 700 21px var(--head); margin: 4px 0 10px; }
+.card p { margin-bottom: 12px; }
+.card code, .bubble code { font-family: 'CH JetBrainsMono', monospace; color: var(--kw); }
+
+.code { background: var(--editor); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 0; font: 13px/1.7 'CH JetBrainsMono', monospace; }
+.code div { display: flex; white-space: pre-wrap; padding-right: 8px; }
+.code div i { width: 30px; flex: none; text-align: right; padding-right: 8px; color: var(--muted); font-style: normal; }
+.code div span { min-width: 0; overflow-wrap: anywhere; }
+.code div.bad { background: #ff5c5c22; }
+.code div.bad i { color: var(--fail); }
+.code div.changed { animation: flashline .8s ease-out; }
+.code b { font-weight: 400; color: var(--kw); }
+.code em { font-style: normal; color: var(--num); }
+.code s { text-decoration: none; color: var(--muted); }
+
+.trybar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.tag { font: 700 13px var(--head); color: var(--accent); }
+.link { min-height: 48px; background: none; border: 0; color: var(--muted); font: 600 13px var(--head); cursor: pointer; padding: 0 4px; }
+.link:disabled { opacity: .4; cursor: default; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.chips button { min-height: 48px; padding: 6px 14px; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: var(--btn); font: 600 13px var(--head); cursor: pointer; }
+.chips button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.run { width: 100%; min-height: 48px; border-radius: var(--btn); font: 700 15px var(--head); border: 1px solid var(--accent); background: none; color: var(--accent); cursor: pointer; transition: transform .25s cubic-bezier(.3,1.8,.5,1); }
+.run:active { transform: scale(.96); }
+.out { margin-top: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; min-height: 58px; }
+.out .label { font: 700 12px var(--head); color: var(--muted); margin-bottom: 4px; display: block; }
+.out pre { font: 13px/1.6 'CH JetBrainsMono', monospace; white-space: pre-wrap; }
+.out pre span { display: block; animation: up .22s both; }
+.out.fail { border-color: var(--fail); animation: shake .3s; }
+.out.fail .label { color: var(--fail); }
+.out button { margin-top: 4px; }
+.dots::after { content: '…'; animation: breathe 1s infinite; }
+
+.seg { display: flex; border: 1px solid var(--line); border-radius: var(--btn); overflow: hidden; margin-bottom: 10px; }
+.seg button { flex: 1; min-height: 48px; background: none; border: 0; color: var(--muted); font: 700 14px var(--head); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on); }
+.note { border-left: 3px solid var(--hint); padding: 2px 0 2px 12px; margin-top: 12px; }
+
+.check { list-style: none; margin: 14px 0; }
+.check li { display: flex; gap: 10px; padding: 8px 0; animation: up .22s both; }
+.check li::before { content: '✔'; color: var(--accent); font-weight: 700; }
+.next { background: var(--surface); border: 1px solid var(--accent); border-radius: var(--radius); padding: 12px; }
+.next b { display: block; font: 700 15px var(--head); }
+
+footer { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px 18px; border-top: 1px solid var(--line); }
+.main, .ghostbtn { min-height: 52px; padding: 6px 14px; border-radius: var(--btn); font: 700 15px var(--head); cursor: pointer; border: 0; background: var(--accent); color: var(--on); flex: 2; }
+.relay .main { box-shadow: 0 0 22px #7cf29a66; }
+.ghostbtn { background: none; border: 1px solid var(--line); color: var(--text); flex: 1; }
+
+.ghost { height: 24px; margin-bottom: 14px; background: var(--surface); border-radius: var(--radius); animation: breathe 1.2s ease-in-out infinite; }
+.ghost.tall { height: 160px; }
+.message { text-align: center; padding: 90px 20px 0; }
+.message .big { font-size: 40px; color: var(--fail); }
+.message h3 { font: 700 17px var(--head); margin: 8px 0; }
+.message p { color: var(--muted); }
+
+/* the small piece of the map that shows how a lesson is reached */
+.chapter { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font: 700 12px var(--head); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.lessonbtn { min-height: 48px; padding: 4px 12px; background: none; border: 1px solid var(--line); border-radius: var(--btn); color: var(--text); font: 600 13px var(--head); cursor: pointer; }
+.lessonbtn.new { border-color: var(--hint); color: var(--hint); }
+.node { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; margin-top: 6px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.node.open { border-color: var(--accent); }
+.node b { display: block; font: 700 14px var(--head); }
+.node small { color: var(--muted); }
+.node > i { width: 36px; font-style: normal; text-align: center; font-weight: 700; color: var(--accent); }
+
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; background: var(--surface); border-top: 1px solid var(--accent); border-radius: var(--radius) var(--radius) 0 0; padding: 16px 16px 24px; box-shadow: 0 -20px 60px #0008; display: none; }
+.sheet.on { display: block; animation: up .22s ease-out; }
+.sheet button { display: block; width: 100%; min-height: 56px; margin-top: 8px; padding: 8px 12px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); font: 600 14px var(--head); text-align: left; cursor: pointer; }
+.sheet button[aria-checked="true"] { border: 2px solid var(--accent); }
+
+.terminal::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, #00000040 2px 3px); z-index: 9; }
+.terminal header h2::before { content: '> '; color: var(--accent); }
+.terminal header h2 { text-shadow: 0 0 8px #33ff6688; }
+.terminal .card h3::after { content: '▌'; color: var(--accent); animation: blink 1s steps(1) infinite; }
+.sprig { display: none; gap: 10px; align-items: center; margin-bottom: 14px; }
+.relay .sprig { display: flex; }
+.sprig svg { flex: none; animation: hover 2.6s ease-in-out infinite; }
+.bubble { background: var(--surface); border: 1px solid var(--line); border-radius: 16px 16px 16px 4px; padding: 8px 12px; font-size: 13px; }
+
+.phone.big200 { font-size: 26px; }
+.big200 .tag, .big200 .kicker, .big200 .out .label { font-size: 22px; }
+.big200 .code, .big200 .out pre { font-size: 24px; }
+.big200 .card h3 { font-size: 34px; }
+.big200 header h2 { font-size: 28px; }
+.big200 .main, .big200 .ghostbtn, .big200 .run, .big200 .chips button, .big200 .link, .big200 .bubble { font-size: 24px; }
+
+.relay { --bg:#0E1412; --surface:#16201C; --editor:#0A0F0D; --text:#E6F2EC; --muted:#8FA39A; --line:#26362F; --accent:#7CF29A; --on:#06210F; --hint:#FFB347; --kw:#B79CFF; --num:#FFB347; --fail:#FF6B8B; --radius:16px; --btn:26px; --head:'CH SpaceGrotesk', sans-serif; --body:'CH Inter', sans-serif; }
+.terminal { --bg:#030603; --surface:#08100A; --editor:#000; --text:#C8FFD0; --muted:#5FA36C; --line:#17401F; --accent:#33FF66; --on:#001A06; --hint:#FFD23F; --kw:#6BE4FF; --num:#FFD23F; --fail:#FF5C5C; --radius:2px; --btn:2px; --head:'CH JetBrainsMono', monospace; --body:'CH JetBrainsMono', monospace; font-size: 13px; }
+.studio { --bg:#FAFAFC; --surface:#FFF; --editor:#FFF; --text:#171A22; --muted:#666D7E; --line:#E3E5EC; --accent:#4B45E5; --on:#FFF; --hint:#9A5B00; --kw:#7B2FBE; --num:#0B6E69; --fail:#C02646; --radius:12px; --btn:12px; --head:'CH Inter', sans-serif; --body:'CH Inter', sans-serif; }
+.studio.dark { --bg:#121319; --surface:#1B1D26; --editor:#161820; --text:#ECEEF4; --muted:#9298AA; --line:#2D303D; --accent:#9B96FF; --on:#12104A; --hint:#FFC266; --kw:#D7A6FF; --num:#6FD8D0; --fail:#FF7D93; }
+
+@keyframes up { from { opacity: 0; transform: translateY(12px); } }
+@keyframes fromright { from { opacity: 0; transform: translateX(28px); } }
+@keyframes fromleft { from { opacity: 0; transform: translateX(-28px); } }
+@keyframes shake { 25% { transform: translateX(-8px); } 60% { transform: translateX(6px); } }
+@keyframes flashline { from { background: #ffd23f44; } }
+@keyframes breathe { 50% { opacity: .4; } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes hover { 50% { transform: translateY(-5px); } }
+.still *, .still *::before, .still *::after { animation: none !important; transition: none !important; }
+</style>
+</head>
+<body>
+<h1>Lesson</h1>
+<p class="lead">Four short cards, then the first challenge. On a “Try it” card, tap a change and press Run. Swipe or use Next and Back.</p>
+<div class="controls">
+  <button data-go="map">From the map</button>
+  <button data-go="loading">Loading</button>
+  <button data-go="c1">Card 1</button>
+  <button data-go="try">Try it</button>
+  <button data-go="running">Running</button>
+  <button data-go="output">Output</button>
+  <button data-go="error">Error in code</button>
+  <button data-go="long">Infinite loop</button>
+  <button data-go="end">Finished</button>
+  <button data-go="compare">Before / after</button>
+  <button data-go="fail">Cannot load</button>
+  <label><input type="checkbox" id="es"> Spanish</label>
+  <label><input type="checkbox" id="dark"> Phone in dark mode</label>
+  <label><input type="checkbox" id="large"> Large text</label>
+  <label><input type="checkbox" id="still"> Reduce motion</label>
+</div>
+<div class="row">
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+    <header><button class="icon back">✕</button><h2></h2><button class="icon gear">⚙</button></header>
+    <div class="steps" role="progressbar"></div>
+    <main></main>
+    <footer></footer>
+    <div class="sheet" role="radiogroup" aria-label="Theme"></div>
+  </div>
+</div>
+
+<script>
+const L = {
+en: { loops:'Loops', map:'Relay Map', card:(a,b)=>`Card ${a} of ${b}`, next:'Next', back:'Back', close:'Close lesson', tryit:'▶ Try it', reset:'Reset', run:'▶ Run', stop:'■ Stop', output:'Output', idle:'Press Run to see what it prints.', running:'Running', err:'✘ Error', jump:'Jump to line', line:n=>`Line ${n}`,
+  start:'▶ Start: Charge the node', toMap:'Back to the map', lesson:'📖 Lesson', lessonNew:'📖 Lesson · new', ready:'Ready', locked:'Code', strings:'Strings', before:'Before', after:'After',
+  failT:'Cannot open this lesson', failP:'Your progress is safe. You can try again, or go straight to the challenge.', retry:'Try again', skip:'Go to the challenge', loading:'Loading the lesson…',
+  sprig:'Take your time. Nothing here is graded.', node1:'Charge the node', node2:'Decode the hum',
+  e_typo:'I don\'t know `totl`. Did you mean `total`?', e_long:'Your program ran too long. Is there an infinite loop?' },
+es: { loops:'Bucles', map:'Mapa del repetidor', card:(a,b)=>`Tarjeta ${a} de ${b}`, next:'Siguiente', back:'Atrás', close:'Cerrar la lección', tryit:'▶ Pruébalo', reset:'Restablecer', run:'▶ Ejecutar', stop:'■ Parar', output:'Salida', idle:'Pulsa Ejecutar para ver lo que imprime.', running:'Ejecutando', err:'✘ Error', jump:'Ir a la línea', line:n=>`Línea ${n}`,
+  start:'▶ Empezar: Carga el nodo', toMap:'Volver al mapa', lesson:'📖 Lección', lessonNew:'📖 Lección · nueva', ready:'Listo', locked:'Código', strings:'Textos', before:'Antes', after:'Después',
+  failT:'No se puede abrir esta lección', failP:'Tu progreso está a salvo. Puedes reintentar o ir directamente al reto.', retry:'Reintentar', skip:'Ir al reto', loading:'Cargando la lección…',
+  sprig:'Sin prisa. Aquí nada se puntúa.', node1:'Carga el nodo', node2:'Descifra el zumbido',
+  e_typo:'No conozco `totl`. ¿Quisiste decir `total`?', e_long:'Tu programa tardó demasiado. ¿Hay un bucle infinito?' },
+};
+
+const FOR = (to, step) => `for i from 1 to ${to}${step?' step '+step:''} do\n  print("Pulse", i)\nend`;
+const SUM = (to, last) => `let total = 0\nfor i from 1 to ${to} do\n  total += 10\nend\nprint(${last})`;
+const WHILE = body => `let charge = 0\nwhile charge < 100 do\n${body}end\nprint("Charged to", charge)`;
+
+const CARDS = [
+  { en:['Do it again','<p>A node needs three pulses. You could write the same line three times…</p>','…but what about 300? A <code>for</code> loop repeats lines for you.'],
+    es:['Hazlo otra vez','<p>Un nodo necesita tres pulsos. Podrías escribir la misma línea tres veces…</p>','…¿y si fueran 300? Un bucle <code>for</code> repite líneas por ti.'],
+    code:'print("Pulse")\nprint("Pulse")\nprint("Pulse")', code2:'for i from 1 to 3 do\n  print("Pulse")\nend' },
+  { en:['Count with for','<p><code>i</code> is the loop\'s counter. It starts at 1 and goes up to the last number, <b>including it</b>. Everything up to <code>end</code> repeats.</p>'],
+    es:['Cuenta con for','<p><code>i</code> es el contador del bucle. Empieza en 1 y sube hasta el último número, <b>incluido</b>. Todo lo que hay hasta <code>end</code> se repite.</p>'],
+    try:[ { code:FOR(3), out:['Pulse 1','Pulse 2','Pulse 3'] },
+      { en:'Count to 5', es:'Contar hasta 5', line:1, code:FOR(5), out:['Pulse 1','Pulse 2','Pulse 3','Pulse 4','Pulse 5'] },
+      { en:'Count by 2', es:'Contar de 2 en 2', line:1, code:FOR(5,2), out:['Pulse 1','Pulse 3','Pulse 5'] } ] },
+  { en:['Keep a running total','<p>Make a variable <b>before</b> the loop and add to it inside. <code>+=</code> means “add to what is there”.</p>'],
+    es:['Lleva un total','<p>Crea una variable <b>antes</b> del bucle y súmale dentro. <code>+=</code> significa «suma a lo que ya hay».</p>'],
+    try:[ { code:SUM(4,'total'), out:['40'] },
+      { en:'Repeat 100 times', es:'Repetir 100 veces', line:2, code:SUM(100,'total'), out:['1000'] },
+      { en:'Make a typo', es:'Escribir una errata', line:5, code:SUM(4,'totl'), error:'e_typo', at:5 } ] },
+  { en:['Repeat until it is true','<p><code>while</code> repeats as long as its question answers yes. Something inside has to change, or it never stops.</p>'],
+    es:['Repite mientras se cumpla','<p><code>while</code> se repite mientras la respuesta sea sí. Algo de dentro tiene que cambiar, o no para nunca.</p>'],
+    try:[ { code:WHILE('  charge += 25\n'), out:['Charged to 100'] },
+      { en:'Charge faster', es:'Cargar más rápido', line:3, code:WHILE('  charge += 40\n'), out:['Charged to 120'] },
+      { en:'Forget to charge', es:'Olvidar la carga', line:2, code:WHILE(''), error:'e_long', at:2, slow:true } ] },
+  { end:true,
+    en:['You can now','Repeat lines with for','Add things up in a total','Repeat with while, and make it stop'],
+    es:['Ya sabes','Repetir líneas con for','Ir sumando en un total','Repetir con while y hacer que pare'] },
+];
+
+const COMPARE = {
+  en:['Open for more, closed for edits','<p>A new shape should not force you to change <code>totalArea</code>.</p>','Every new shape means editing this function again.','A new shape is a new class. <code>totalArea</code> never changes.'],
+  es:['Abierto a crecer, cerrado a cambios','<p>Una figura nueva no debería obligarte a cambiar <code>totalArea</code>.</p>','Cada figura nueva obliga a volver a tocar esta función.','Una figura nueva es una clase nueva. <code>totalArea</code> no cambia nunca.'],
+  code:['func totalArea(shapes)\n  let total = 0\n  for s in shapes do\n    if type(s) == "Circle" then\n      total += 3.14159 * s.r ** 2\n    elif type(s) == "Rect" then\n      total += s.w * s.h\n    end\n  end\n  return total\nend',
+        'func totalArea(shapes: list<Shape>)\n  let total = 0\n  for s in shapes do\n    total += s.area()\n  end\n  return total\nend'],
+};
+
+const THEMES = { terminal:'Hacker terminal', relay:'Overgrown Relay', studio:'Clean studio' };
+const $ = s => document.querySelector(s);
+const phone = $('.phone'), body = $('main'), foot = $('footer'), steps = $('.steps');
+let lang='en', view='c1', at=0, variant=0, result=null, after=false, read=false, timer=null;
+
+const paint = line => line.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/("[^"]*")|\b(let|func|return|if|then|elif|end|while|do|for|in|from|to|step)\b|\b(\d+(?:\.\d+)?)\b/g,
+  (m,str,kw,num) => str ? `<em>${m}</em>` : kw ? `<b>${m}</b>` : `<em>${m}</em>`);
+const codeBox = (src, bad, changed) => `<div class="code">${src.split('\n').map((l,i)=>`<div class="${i+1===bad?'bad':''} ${i+1===changed?'changed':''}"><i>${i+1===bad?'✘':i+1}</i><span>${paint(l)}</span></div>`).join('')}</div>`;
+const fmt = s => s.replace(/`([^`]+)`/g,'<code>$1</code>');
+const sprig = t => `<div class="sprig"><svg width="40" height="40" viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="24" rx="14" ry="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/><circle cx="22" cy="24" r="5" fill="var(--accent)"/><path d="M22 12V5M22 6c6-4 9 0 9 0s-4 4-9 0" fill="none" stroke="var(--accent)" stroke-width="2"/></svg><div class="bubble">${t.sprig}</div></div>`;
+
+function chrome(title, bars, on) {
+  $('header h2').textContent = title;
+  steps.style.visibility = bars ? '' : 'hidden';
+  steps.setAttribute('aria-label', bars ? L[lang].card(on+1, bars) : '');
+  if (steps.children.length !== bars) steps.innerHTML = '<i></i>'.repeat(bars);
+  void steps.offsetWidth;
+  [...steps.children].forEach((b,i)=>b.classList.toggle('on', i<=on));
+  $('.back').setAttribute('aria-label', L[lang].close);
+  $('.back').style.visibility = view==='map' ? 'hidden' : '';
+}
+function buttons(list) {
+  foot.innerHTML = list.map(([label,cls],i)=>`<button class="${cls}">${label}</button>`).join('');
+  foot.style.display = list.length ? '' : 'none';
+  [...foot.children].forEach((b,i)=>b.onclick = list[i][2]);
+}
+
+function outHtml() {
+  const t = L[lang], v = CARDS[at].try[variant];
+  if (result==='running') return `<div class="out" role="status"><span class="label">${t.output}</span><span class="dots">${t.running}</span></div>`;
+  if (result===null) return `<div class="out"><span class="label">${t.output}</span><span style="color:var(--muted)">${t.idle}</span></div>`;
+  if (v.error) return `<div class="out fail" role="alert"><span class="label">${t.err} · ${t.line(v.at)}</span><p style="margin:0">${fmt(t[v.error])}</p></div>`;
+  return `<div class="out" role="status"><span class="label">✔ ${t.output}</span><pre>${v.out.map((l,i)=>`<span style="animation-delay:${i*.09}s">${l}</span>`).join('')}</pre></div>`;
+}
+
+function card(dir, changed) {
+  clearTimeout(timer);
+  const t = L[lang], c = CARDS[at], text = c[lang];
+  view = 'card';
+  chrome(t.loops, CARDS.length, at);
+  let html = `<div class="card ${dir||''}">`;
+  if (c.end) {
+    html += `<h3>${text[0]}</h3><ul class="check">${text.slice(1).map((s,i)=>`<li style="animation-delay:${.15+i*.09}s">${s}</li>`).join('')}</ul><div class="next"><b>${t.node1}</b>☆☆☆</div>`;
+  } else {
+    html += (at===0 ? sprig(t) : '') + `<p class="kicker">${t.card(at+1, CARDS.length)}</p><h3>${text[0]}</h3>${text[1]}`;
+    if (c.try) {
+      const v = c.try[variant];
+      html += `<div class="trybar"><span class="tag">${t.tryit}</span><button class="link reset" ${variant?'':'disabled'}>↺ ${t.reset}</button></div>`
+        + codeBox(v.code, result==='done' && v.error ? v.at : 0, changed)
+        + `<div class="chips">${c.try.slice(1).map((x,i)=>`<button data-v="${i+1}" aria-pressed="${variant===i+1}">${x[lang]}</button>`).join('')}</div>`
+        + `<button class="run">${result==='running' ? t.stop : t.run}</button>${outHtml()}`;
+    } else {
+      html += codeBox(c.code) + `<p style="margin-top:12px">${text[2]}</p>` + codeBox(c.code2);
+    }
+  }
+  const keep = body.scrollTop;
+  body.innerHTML = html + '</div>';
+  body.scrollTop = dir ? 0 : keep;
+  body.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { variant = +b.dataset.v; result = null; card('', c.try[variant].line); });
+  const reset = body.querySelector('.reset'); if (reset) reset.onclick = () => { variant = 0; result = null; card(); };
+  const run = body.querySelector('.run'); if (run) run.onclick = () => result==='running' ? (result=null, card()) : start();
+  if (c.end) buttons([[t.toMap,'ghostbtn',()=>{read=true; map();}], [t.start,'main',()=>{read=true; map();}]]);
+  else buttons([...(at ? [[t.back,'ghostbtn',()=>move(-1)]] : []), [t.next,'main',()=>move(1)]]);
+}
+function move(d) {
+  const to = at + d;
+  if (to<0 || to>=CARDS.length) return;
+  at = to; variant = 0; result = null;
+  card(d>0 ? 'fwd' : 'back');
+}
+function start() {
+  result = 'running'; card();
+  const slow = CARDS[at].try[variant].slow;
+  timer = setTimeout(() => { result='done'; card(); body.querySelector('.out').scrollIntoView({block:'nearest'}); }, slow ? 2000 : 350);
+  body.querySelector('.out').scrollIntoView({block:'nearest'});
+}
+
+function compare() {
+  const t = L[lang], c = COMPARE[lang];
+  view = 'compare';
+  chrome('Open/Closed', 4, 1);
+  body.innerHTML = `<div class="card"><p class="kicker">${t.card(2,4)}</p><h3>${c[0]}</h3>${c[1]}<div class="seg">${[t.before,t.after].map((n,i)=>`<button aria-pressed="${+after===i}">${n}</button>`).join('')}</div>${codeBox(COMPARE.code[+after])}<p class="note">${c[2+ +after]}</p></div>`;
+  body.querySelectorAll('.seg button').forEach((b,i)=>b.onclick = () => { after = !!i; compare(); });
+  buttons([[t.back,'ghostbtn',()=>{}], [t.next,'main',()=>{}]]);
+}
+function map() {
+  const t = L[lang];
+  view = 'map';
+  chrome(t.map, 0, 0);
+  body.innerHTML = `<div class="chapter"><span>${t.loops}</span><button class="lessonbtn ${read?'':'new'}">${read?t.lesson:t.lessonNew}</button></div>
+    <button class="node open"><i>1</i><span><b>${t.node1}</b><small>${t.locked} · ${t.ready}</small></span></button>
+    <div class="chapter"><span>${t.strings}</span><button class="lessonbtn">${t.lesson}</button></div>
+    <button class="node"><i>2</i><span><b>${t.node2}</b><small>${t.locked}</small></span></button>`;
+  const open = () => { at=0; variant=0; result=null; card('fwd'); };
+  body.querySelector('.lessonbtn').onclick = body.querySelector('.node').onclick = open;
+  buttons([]);
+}
+function loading() {
+  view = 'loading';
+  chrome(L[lang].loops, 0, 0);
+  body.innerHTML = `<div role="status" aria-label="${L[lang].loading}"><div class="ghost" style="width:60%"></div><div class="ghost"></div><div class="ghost tall"></div><div class="ghost" style="width:80%"></div></div>`;
+  buttons([]);
+}
+function fail() {
+  const t = L[lang];
+  view = 'fail';
+  chrome(t.loops, 0, 0);
+  body.innerHTML = `<div class="message" role="alert"><div class="big">✘</div><h3>${t.failT}</h3><p>${t.failP}</p></div>`;
+  buttons([[t.skip,'ghostbtn',()=>go('map')], [t.retry,'main',()=>go('c1')]]);
+}
+
+function go(s) {
+  clearTimeout(timer);
+  document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('on', b.dataset.go===s));
+  $('.sheet').classList.remove('on');
+  at=0; variant=0; result=null; after=false; read=false; body.scrollTop=0;
+  if (s==='map') return map();
+  if (s==='loading') return loading();
+  if (s==='fail') return fail();
+  if (s==='compare') return compare();
+  if (s==='try') at=1;
+  if (s==='running' || s==='output') at=1;
+  if (s==='error') { at=2; variant=2; result='done'; }
+  if (s==='long') { at=3; variant=2; result='done'; }
+  if (s==='output') { variant=1; result='done'; }
+  if (s==='running') result='running';
+  if (s==='end') at=CARDS.length-1;
+  card('fwd');
+  if (s==='output' || s==='error' || s==='long' || s==='running') body.querySelector('.out').scrollIntoView({block:'nearest'});
+}
+const redraw = () => ({ map, compare, loading, fail, card:()=>card() })[view]();
+
+function setTheme(id) { Object.keys(THEMES).forEach(k=>phone.classList.toggle(k, k===id)); document.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-checked', b.dataset.theme===id)); }
+$('.sheet').innerHTML = Object.entries(THEMES).map(([id,name])=>`<button role="radio" data-theme="${id}">${name}</button>`).join('');
+$('.gear').setAttribute('aria-label','Theme settings');
+$('.gear').onclick = () => $('.sheet').classList.toggle('on');
+$('.back').onclick = () => go('map');
+document.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { setTheme(b.dataset.theme); $('.sheet').classList.remove('on'); });
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+
+let downX = null;
+body.onpointerdown = e => downX = e.clientX;
+body.onpointerup = e => { if (view==='card' && downX!==null && Math.abs(e.clientX-downX)>60) move(e.clientX<downX ? 1 : -1); downX = null; };
+
+const params = new URLSearchParams(location.search), box = id => document.getElementById(id);
+box('es').onchange = () => { lang = box('es').checked?'es':'en'; redraw(); };
+box('dark').onchange = () => phone.classList.toggle('dark', box('dark').checked);
+box('large').onchange = () => phone.classList.toggle('big200', box('large').checked);
+box('still').onchange = () => document.body.classList.toggle('still', box('still').checked);
+['es','dark','large','still'].forEach(id => box(id).checked = params.has(id));
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) box('still').checked = true;
+lang = box('es').checked?'es':'en'; box('dark').onchange(); box('large').onchange(); box('still').onchange();
+setTheme(THEMES[params.get('theme')] ? params.get('theme') : 'terminal');
+document.fonts.ready.then(() => go(params.get('state') || 'c1'));
+</script>
+</body>
+</html>

@@ -2,6 +2,8 @@ package codehax.tools
 
 import codehax.content.Challenge
 import codehax.content.ChallengeLoader
+import codehax.content.Curriculum
+import codehax.content.Lesson
 import codehax.content.LoadedChallenge
 import codehax.content.Localized
 import codehax.content.Principle
@@ -49,7 +51,23 @@ fun main(args: Array<String>) {
         found.forEach { System.err.println("${folder.name}: $it") }
         problems += found.size
     }
-    println("Validated ${folders.size} challenge(s), $problems problem(s).")
+    val lessons =
+        dir
+            .resolve("lessons")
+            .listFiles { file -> file.extension == "json" }
+            .orEmpty()
+            .sorted()
+    for (file in lessons) {
+        val found =
+            try {
+                validate(Lesson.parse(file.readText()), file.nameWithoutExtension)
+            } catch (e: IllegalArgumentException) {
+                listOf(e.message ?: "invalid lesson")
+            }
+        found.forEach { System.err.println("${file.name}: $it") }
+        problems += found.size
+    }
+    println("Validated ${folders.size} challenge(s) and ${lessons.size} lesson(s), $problems problem(s).")
     if (problems > 0) exitProcess(1)
 }
 
@@ -159,5 +177,66 @@ private fun validateReview(challenge: Challenge): List<String> {
         review.answerLines.isEmpty() == (review.principle == Principle.NONE),
         "there are answer lines exactly when a principle is broken",
     )
+    return problems
+}
+
+/** Everything wrong with one lesson; empty when it is good. Its snippets are run, so none can rot. */
+internal fun validate(
+    lesson: Lesson,
+    fileName: String,
+): List<String> {
+    val problems = mutableListOf<String>()
+
+    fun require(
+        condition: Boolean,
+        problem: String,
+    ) {
+        if (!condition) problems += problem
+    }
+
+    require(lesson.chapter == fileName, "the file must be named after its chapter, `${lesson.chapter}`")
+    require(lesson.chapter in Curriculum.chapters, "there is no chapter `${lesson.chapter}`")
+    require(lesson.cards.isNotEmpty() && lesson.summary.isNotEmpty(), "a lesson needs cards and a summary")
+    val texts =
+        lesson.summary +
+            lesson.cards.flatMap { card ->
+                listOfNotNull(
+                    card.title,
+                    card.body,
+                    card.example?.then,
+                    card.compare?.before?.note,
+                    card.compare?.after?.note,
+                ) +
+                    card.tryIt
+                        ?.changes
+                        .orEmpty()
+                        .map { it.label }
+            }
+    require(texts.all { it.en.isNotBlank() && it.es.isNotBlank() }, "every text needs en and es")
+
+    for (card in lesson.cards) {
+        val shown =
+            listOfNotNull(
+                card.example?.code,
+                card.example?.thenCode,
+                card.compare?.before?.code,
+                card.compare?.after?.code,
+            )
+        shown.forEach { require(Hax.compile(it).ok, "`${card.title.en}` shows code that does not compile") }
+        val tryIt = card.tryIt ?: continue
+        val versions = listOf(tryIt.code to null) + tryIt.changes.map { it.code to it.fails }
+        for ((code, fails) in versions) {
+            val outcome =
+                Hax
+                    .run(code)
+                    .error
+                    ?.code
+                    ?.name
+            require(
+                outcome == fails,
+                "`${card.title.en}`: expected ${fails ?: "no error"}, got ${outcome ?: "no error"}",
+            )
+        }
+    }
     return problems
 }

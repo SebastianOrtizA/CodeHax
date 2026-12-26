@@ -1,0 +1,28 @@
+<resources>
+    <string name="lesson_close">Close lesson</string>
+    <string name="lesson_card">Card %1$d of %2$d</string>
+    <string name="lesson_back">Back</string>
+    <string name="lesson_next">Next</string>
+    <string name="lesson_try_it">▶ Try it</string>
+    <string name="lesson_reset">↺ Reset</string>
+    <string name="lesson_run">▶ Run</string>
+    <string name="lesson_stop">■ Stop</string>
+    <string name="lesson_output">Output</string>
+    <string name="lesson_idle">Press Run to see what it prints.</string>
+    <string name="lesson_running">Running…</string>
+    <string name="lesson_printed_nothing">Your program ran. It printed nothing.</string>
+    <string name="lesson_error_line">✘ Error · Line %1$d</string>
+    <string name="lesson_code_field">Code you can change</string>
+    <string name="lesson_before">Before</string>
+    <string name="lesson_after">After</string>
+    <string name="lesson_you_can">You can now</string>
+    <string name="lesson_start">▶ Start: %1$s</string>
+    <string name="lesson_to_map">Back to the map</string>
+    <string name="lesson_sprig">Take your time. Nothing here is graded.</string>
+    <string name="lesson_loading">Loading the lesson…</string>
+    <string name="lesson_failed">Cannot open this lesson</string>
+    <string name="lesson_failed_text">Your progress is safe. You can try again, or go straight to the challenge.</string>
+    <string name="lesson_retry">Try again</string>
+    <string name="lesson_skip">Go to the challenge</string>
+    <string name="lesson_stars">%1$d of 3 stars</string>
+</resources>

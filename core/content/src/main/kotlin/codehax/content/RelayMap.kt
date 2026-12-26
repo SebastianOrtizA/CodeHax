@@ -90,6 +90,21 @@ data class RelayMap(val chapters: List<MapChapter>) {
     fun node(id: String): MapNode? = nodes.firstOrNull { it.id == id }
 
     /**
+     * The chapter whose lesson comes before the challenge [id]: one with a lesson that has not been
+     * read, and nothing solved yet. Null to go straight to the challenge.
+     *
+     * @param unread the chapters with a lesson the player has not opened
+     */
+    fun lessonBefore(
+        id: String,
+        unread: Set<String>,
+    ): String? =
+        chapters
+            .firstOrNull { chapter -> chapter.nodes.any { it.id == id } }
+            ?.takeIf { it.solved == 0 && it.id in unread }
+            ?.id
+
+    /**
      * Why a locked chapter is locked: the last open chapter, which needs more solved, and the chapter
      * that opens after it. Null when everything is open.
      */

@@ -8,7 +8,7 @@ import org.gradle.api.tasks.TaskAction
 import java.io.File
 
 /**
- * Puts every challenge into the app's assets, with a list of their folders in `challenges/index.txt`.
+ * Puts every challenge and lesson into the app's assets, with a list of their folders in `challenges/index.txt`.
  * A reference solution goes in only when the judge needs it: to work out generated tests, or as the
  * code a tdd challenge tests, along with its mutants. It is readable there until the content is
  * encrypted, which has to happen before the app is published.
@@ -17,6 +17,10 @@ abstract class BundleChallengesTask : DefaultTask() {
     @get:InputDirectory
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val contentDir: DirectoryProperty
+
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val lessonDir: DirectoryProperty
 
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
@@ -36,6 +40,9 @@ abstract class BundleChallengesTask : DefaultTask() {
                 .toList()
         folders.forEach { copy(it, target.resolve(it.relativeTo(root))) }
         target.resolve("index.txt").writeText(folders.joinToString("\n") { it.relativeTo(root).invariantSeparatorsPath })
+        val lessons = outputDir.get().asFile.resolve("lessons")
+        lessons.deleteRecursively()
+        lessonDir.get().asFile.copyRecursively(lessons)
     }
 
     private fun copy(

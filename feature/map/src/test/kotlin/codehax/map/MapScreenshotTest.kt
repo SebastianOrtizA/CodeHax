@@ -26,6 +26,13 @@ class MapScreenshotTest {
 
     @Test fun newPlayer() = screen("map_new", MapUiState(fresh))
 
+    @Test fun lessons() =
+        screen(
+            "map_lessons",
+            MapUiState(partway),
+            lessons = mapOf("loops" to false, "strings" to true),
+        )
+
     @Test fun partway() = screen("map_partway", MapUiState(partway))
 
     @Test fun partwayRelaySpanish() = screen("map_partway_es", MapUiState(partway), ThemeId.RELAY, spanish = true)
@@ -69,8 +76,9 @@ class MapScreenshotTest {
         theme: ThemeId = ThemeId.TERMINAL,
         spanish: Boolean = false,
         fontScale: Float = 1f,
+        lessons: Map<String, Boolean> = emptyMap(),
     ) = capture(name, theme, spanish, fontScale) {
-        RelayMapScreen(state, onEvent = {}, onOpen = {}, theme, onThemeChange = {})
+        RelayMapScreen(state, onEvent = {}, onOpen = {}, theme, onThemeChange = {}, lessons = lessons)
     }
 
     private fun act(

@@ -1,0 +1,47 @@
+{
+  "chapter": "open_closed",
+  "cards": [
+    {
+      "title": { "en": "Code that keeps changing", "es": "Código que no para de cambiar" },
+      "body": {
+        "en": "Some functions have to be edited every time something new arrives. Each edit can break what already worked.",
+        "es": "Algunas funciones hay que editarlas cada vez que llega algo nuevo. Cada cambio puede romper lo que ya funcionaba."
+      }
+    },
+    {
+      "title": { "en": "Open for more, closed for edits", "es": "Abierto a crecer, cerrado a cambios" },
+      "body": {
+        "en": "A new shape should not force you to change `totalArea`.",
+        "es": "Una figura nueva no debería obligarte a cambiar `totalArea`."
+      },
+      "compare": {
+        "before": {
+          "code": "func totalArea(shapes)\n  let total = 0\n  for s in shapes do\n    if type(s) == \"Circle\" then\n      total += 3.14159 * s.r ** 2\n    elif type(s) == \"Rect\" then\n      total += s.w * s.h\n    end\n  end\n  return total\nend",
+          "note": { "en": "Every new shape means editing this function again.", "es": "Cada figura nueva obliga a volver a tocar esta función." }
+        },
+        "after": {
+          "code": "interface Shape\n  func area(): number\nend\n\nfunc totalArea(shapes: list<Shape>)\n  let total = 0\n  for s in shapes do\n    total += s.area()\n  end\n  return total\nend",
+          "note": { "en": "A new shape is a new class. `totalArea` never changes.", "es": "Una figura nueva es una clase nueva. `totalArea` no cambia nunca." }
+        }
+      }
+    },
+    {
+      "title": { "en": "Add, don't edit", "es": "Añade, no edites" },
+      "body": {
+        "en": "A class that `implements Shape` promises an `area()`. Add one more and run it: `totalArea` stays as it is.",
+        "es": "Una clase que `implements Shape` promete un `area()`. Añade otra y ejecútalo: `totalArea` se queda como está."
+      },
+      "tryIt": {
+        "code": "interface Shape\n  func area(): number\nend\n\nclass Square implements Shape\n  func area(): number\n    return 4\n  end\nend\n\nfunc totalArea(shapes: list<Shape>)\n  let total = 0\n  for s in shapes do\n    total += s.area()\n  end\n  return total\nend\n\nprint(totalArea([Square()]))",
+        "changes": [
+          { "label": { "en": "Add a triangle", "es": "Añadir un triángulo" }, "code": "interface Shape\n  func area(): number\nend\n\nclass Square implements Shape\n  func area(): number\n    return 4\n  end\nend\n\nclass Triangle implements Shape\n  func area(): number\n    return 6\n  end\nend\n\nfunc totalArea(shapes: list<Shape>)\n  let total = 0\n  for s in shapes do\n    total += s.area()\n  end\n  return total\nend\n\nprint(totalArea([Square(), Triangle()]))" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Spot a chain of type checks", "es": "Reconocer una cadena de comprobaciones de tipo" },
+    { "en": "Give each kind its own method", "es": "Dar a cada tipo su propio método" },
+    { "en": "Add new kinds without editing old code", "es": "Añadir tipos nuevos sin editar el código anterior" }
+  ]
+}

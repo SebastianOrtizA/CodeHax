@@ -1,0 +1,28 @@
+<resources>
+    <string name="lesson_close">Cerrar la lección</string>
+    <string name="lesson_card">Tarjeta %1$d de %2$d</string>
+    <string name="lesson_back">Atrás</string>
+    <string name="lesson_next">Siguiente</string>
+    <string name="lesson_try_it">▶ Pruébalo</string>
+    <string name="lesson_reset">↺ Restablecer</string>
+    <string name="lesson_run">▶ Ejecutar</string>
+    <string name="lesson_stop">■ Parar</string>
+    <string name="lesson_output">Salida</string>
+    <string name="lesson_idle">Pulsa Ejecutar para ver lo que imprime.</string>
+    <string name="lesson_running">Ejecutando…</string>
+    <string name="lesson_printed_nothing">Tu programa se ejecutó. No imprimió nada.</string>
+    <string name="lesson_error_line">✘ Error · Línea %1$d</string>
+    <string name="lesson_code_field">Código que puedes cambiar</string>
+    <string name="lesson_before">Antes</string>
+    <string name="lesson_after">Después</string>
+    <string name="lesson_you_can">Ya sabes</string>
+    <string name="lesson_start">▶ Empezar: %1$s</string>
+    <string name="lesson_to_map">Volver al mapa</string>
+    <string name="lesson_sprig">Sin prisa. Aquí nada se puntúa.</string>
+    <string name="lesson_loading">Cargando la lección…</string>
+    <string name="lesson_failed">No se puede abrir esta lección</string>
+    <string name="lesson_failed_text">Tu progreso está a salvo. Puedes reintentar o ir directamente al reto.</string>
+    <string name="lesson_retry">Reintentar</string>
+    <string name="lesson_skip">Ir al reto</string>
+    <string name="lesson_stars">%1$d de 3 estrellas</string>
+</resources>

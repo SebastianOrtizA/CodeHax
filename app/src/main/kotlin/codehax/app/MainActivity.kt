@@ -16,6 +16,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -26,19 +27,27 @@ import codehax.challenge.ReviewScreen
 import codehax.challenge.ReviewViewModel
 import codehax.content.Challenge
 import codehax.content.ChallengeLoader
+import codehax.content.Lesson
 import codehax.data.ProgressStore
 import codehax.data.RoomProgressStore
 import codehax.data.SavedChallenge
 import codehax.design.CodeHaxTheme
 import codehax.design.LocalStyle
 import codehax.design.ThemeId
+import codehax.design.chapterNameResource
 import codehax.lang.SourceFile
+import codehax.lesson.LeadsTo
+import codehax.lesson.LessonEvent
+import codehax.lesson.LessonScreen
+import codehax.lesson.LessonViewModel
 import codehax.map.MapEvent
 import codehax.map.MapViewModel
 import codehax.map.RelayMapScreen
 
 private const val THEME_KEY = "theme"
 private const val CONTENT = "challenges"
+private const val LESSONS = "lessons"
+private const val SEEN_KEY = "lessons_seen"
 
 /** A challenge and the folder of the assets it came from. */
 private class Bundled(
@@ -57,6 +66,7 @@ class MainActivity : ComponentActivity() {
                 .map { Bundled(ChallengeLoader.parse(read("$it/challenge.json")), it) }
                 .associateBy { it.challenge.id }
         val store = RoomProgressStore.get(this)
+        val chaptersWithLesson = assets.list(LESSONS).orEmpty().map { it.removeSuffix(".json") }
 
         setContent {
             var theme by remember {
@@ -90,18 +100,106 @@ class MainActivity : ComponentActivity() {
                                 initializer { MapViewModel(bundled.values.map { it.challenge }, store) }
                             },
                     )
+                var seen by remember { mutableStateOf(preferences.getStringSet(SEEN_KEY, null).orEmpty().toSet()) }
+                // The chapter whose lesson is being read, and the challenge it leads into.
+                var reading by rememberSaveable { mutableStateOf<String?>(null) }
+                var target by rememberSaveable { mutableStateOf<String?>(null) }
+                val read = { chapter: String, challenge: String ->
+                    seen = seen + chapter
+                    preferences.edit().putStringSet(SEEN_KEY, seen).apply()
+                    target = challenge
+                    reading = chapter
+                }
+                val chapters = {
+                    mapModel.state.value.map
+                        ?.chapters
+                        .orEmpty()
+                }
+                // The first visit to a chapter goes through its lesson.
+                val open = { id: String ->
+                    val unread = chaptersWithLesson.toSet() - seen
+                    val chapter =
+                        mapModel.state.value.map
+                            ?.lessonBefore(id, unread)
+                    if (chapter != null) read(chapter, id) else playing = id
+                }
+
                 val current = playing?.let { bundled[it] }
-                if (current == null) {
-                    val state by mapModel.state.collectAsStateWithLifecycle()
-                    LaunchedEffect(Unit) { mapModel.onEvent(MapEvent.Shown) }
-                    RelayMapScreen(state, mapModel::onEvent, { playing = it }, theme, changeTheme)
-                } else {
+                val lesson = reading
+                if (current != null) {
                     val leave = { playing = null }
                     BackHandler(onBack = leave)
                     Play(current, store, theme, changeTheme, leave)
+                } else if (lesson != null) {
+                    val leadsTo = target?.let { bundled[it]?.challenge } ?: return@CodeHaxTheme
+                    val stars =
+                        mapModel.state.value.map
+                            ?.node(leadsTo.id)
+                            ?.stars ?: 0
+                    Read(lesson, LeadsTo(leadsTo.title, stars), theme, changeTheme, {
+                        reading = null
+                        playing = leadsTo.id
+                    }) { reading = null }
+                } else {
+                    val state by mapModel.state.collectAsStateWithLifecycle()
+                    LaunchedEffect(Unit) { mapModel.onEvent(MapEvent.Shown) }
+                    RelayMapScreen(
+                        state,
+                        mapModel::onEvent,
+                        open,
+                        theme,
+                        changeTheme,
+                        lessons = chaptersWithLesson.associateWith { it !in seen },
+                    ) { id ->
+                        val chapter = state.map?.chapters?.find { it.id == id } ?: return@RelayMapScreen
+                        val node = chapter.nodes.firstOrNull { !it.solved } ?: chapter.nodes.first()
+                        read(id, node.id)
+                    }
                 }
             }
         }
+    }
+
+    @Composable
+    private fun Read(
+        chapter: String,
+        leadsTo: LeadsTo,
+        theme: ThemeId,
+        changeTheme: (ThemeId) -> Unit,
+        onStart: () -> Unit,
+        onClose: () -> Unit,
+    ) {
+        val model =
+            viewModel<LessonViewModel>(
+                key = "lesson-$chapter",
+                factory =
+                    viewModelFactory {
+                        initializer {
+                            LessonViewModel({
+                                Lesson.parse(
+                                    assets.open("$LESSONS/$chapter.json").bufferedReader().use { it.readText() },
+                                )
+                            })
+                        }
+                    },
+            )
+        val state by model.state.collectAsStateWithLifecycle()
+        val title = chapterNameResource(chapter)?.let { stringResource(it) } ?: chapter
+        // Whichever way the lesson is left, it starts from the beginning next time.
+        val leave = { then: () -> Unit ->
+            model.onEvent(LessonEvent.Closed)
+            then()
+        }
+        LessonScreen(
+            title,
+            state,
+            leadsTo,
+            model::onEvent,
+            { leave(onStart) },
+            { leave(onClose) },
+            theme,
+            changeTheme,
+        )
     }
 
     private fun read(path: String) = assets.open("$CONTENT/$path").bufferedReader().use { it.readText() }

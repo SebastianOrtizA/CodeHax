@@ -111,6 +111,9 @@ fun RelayMapScreen(
     onOpen: (String) -> Unit,
     theme: ThemeId,
     onThemeChange: (ThemeId) -> Unit,
+    /** The chapters that have a lesson, and whether it has yet to be read. */
+    lessons: Map<String, Boolean> = emptyMap(),
+    onLesson: (String) -> Unit = {},
 ) {
     val style = LocalStyle.current
     var picking by rememberSaveable { mutableStateOf(false) }
@@ -168,7 +171,16 @@ fun RelayMapScreen(
                     state.failed -> Failed()
                     map == null -> Loading()
                     else ->
-                        MapList(map, items, list, changes.solved, changes.unlocked, clock.value) { node ->
+                        MapList(
+                            map,
+                            items,
+                            list,
+                            changes.solved,
+                            changes.unlocked,
+                            clock.value,
+                            lessons,
+                            onLesson,
+                        ) { node ->
                             if (node.open) {
                                 onOpen(node.id)
                             } else {
@@ -255,6 +267,8 @@ private fun MapList(
     solved: List<String>,
     unlocked: List<String>,
     time: Float,
+    lessons: Map<String, Boolean>,
+    onLesson: (String) -> Unit,
     onNode: (MapNode) -> Unit,
 ) {
     val colors = LocalStyle.current.colors
@@ -276,15 +290,8 @@ private fun MapList(
                 is Item.Act -> ActHeader(item, solved, bloom)
                 is Item.Chapter -> {
                     val name = chapterNameResource(item.chapter.id)?.let { stringResource(it) } ?: item.chapter.id
-                    Text(
-                        name.uppercase(),
-                        Modifier
-                            .fillMaxWidth()
-                            .cable(colors.line, colors.accent, item.poweredIn, item.poweredIn, 0.dp)
-                            .padding(start = DOT + 16.dp, top = 14.dp),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = colors.muted,
-                    )
+                    val new = lessons[item.chapter.id].takeIf { item.chapter.open }
+                    ChapterRow(name, item.poweredIn, new) { onLesson(item.chapter.id) }
                 }
                 is Item.Node ->
                     NodeRow(
@@ -297,6 +304,47 @@ private fun MapList(
                         poweredIn = item.poweredIn,
                     ) { onNode(item.node) }
             }
+        }
+    }
+}
+
+/**
+ * The name of a chapter, with the way into its lesson.
+ *
+ * @param new whether the lesson has yet to be read; null when there is none to open
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ChapterRow(
+    name: String,
+    powered: Boolean,
+    new: Boolean?,
+    onLesson: () -> Unit,
+) {
+    val style = LocalStyle.current
+    val colors = style.colors
+    FlowRow(
+        Modifier
+            .fillMaxWidth()
+            .cable(colors.line, colors.accent, powered, powered, 0.dp)
+            .padding(start = DOT + 16.dp, top = if (new == null) 14.dp else 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            name.uppercase(),
+            Modifier.align(Alignment.CenterVertically),
+            style = MaterialTheme.typography.labelMedium,
+            color = colors.muted,
+        )
+        if (new != null) {
+            val color = if (new) colors.hint else colors.text
+            OutlinedButton(
+                onClick = onLesson,
+                shape = style.buttonShape,
+                border = BorderStroke(1.dp, if (new) colors.hint else colors.line),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = color),
+                modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+            ) { Text(stringResource(if (new) R.string.lesson_new else R.string.lesson)) }
         }
     }
 }

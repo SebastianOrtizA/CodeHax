@@ -37,6 +37,15 @@ class RelayMapTest {
     }
 
     @Test
+    fun `a lesson comes first only until it is opened or something in its chapter is solved`() {
+        val id = inOrder.first()
+        val chapter = map().chapters.first().id
+        map().lessonBefore(id, setOf(chapter)) shouldBe chapter
+        map().lessonBefore(id, emptySet()) shouldBe null
+        map(id).lessonBefore(id, setOf(chapter)) shouldBe null
+    }
+
+    @Test
     fun `a new player can only play the first chapter`() {
         map().nodes.filter { it.open }.map { it.id } shouldContainExactly listOf("act1_sum_to")
         map().blocker()?.second?.id shouldBe "strings"
