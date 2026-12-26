@@ -1,0 +1,3 @@
+func check(temp)
+  return "ok"
+end

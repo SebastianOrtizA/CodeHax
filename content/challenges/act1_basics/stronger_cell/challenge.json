@@ -1,0 +1,34 @@
+{
+  "id": "act1_stronger_cell",
+  "act": 1,
+  "chapter": "conditionals",
+  "order": 2,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "The stronger cell", "es": "La celda más fuerte" },
+  "description": {
+    "en": "Only one of two cells fits in the node, so take the one with more charge. Write `stronger(a, b)`, which returns the larger number. Do it with `if`, without `max`.",
+    "es": "En el nodo solo cabe una de las dos celdas, así que elige la que tiene más carga. Escribe `stronger(a, b)`, que devuelve el número mayor. Hazlo con `if`, sin `max`."
+  },
+  "story": { "en": "Choose well. The weaker one will not last the night.", "es": "Elige bien. La más débil no aguantará la noche." },
+  "topics": ["if", "comparison"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "stronger", "params": ["a", "b"] },
+  "bannedBuiltins": ["max"],
+  "visibleTests": [
+    { "args": [3, 9], "expected": 9 },
+    { "args": [12, 4], "expected": 12 }
+  ],
+  "hiddenTests": [
+    { "args": [7, 7], "expected": 7, "category": { "en": "two equal cells", "es": "dos celdas iguales" } },
+    { "args": [0, 1], "expected": 1, "category": { "en": "an empty cell", "es": "una celda vacía" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "int", "range": [0, 1000] }, { "type": "int", "range": [0, 1000] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 50 } },
+  "hints": [
+    { "en": "Compare the two and return whichever wins.", "es": "Compara las dos y devuelve la que gane." },
+    { "en": "If `a > b`, the answer is `a`. In every other case `b` will do.", "es": "Si `a > b`, la respuesta es `a`. En cualquier otro caso vale `b`." },
+    { "en": "if a > b then\n  return ...\nend\nreturn ...", "es": "if a > b then\n  return ...\nend\nreturn ..." }
+  ]
+}

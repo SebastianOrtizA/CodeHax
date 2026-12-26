@@ -1,0 +1,6 @@
+func can_enter(level, has_key, lockdown)
+  if lockdown then
+    return false
+  end
+  return has_key or level >= 5
+end

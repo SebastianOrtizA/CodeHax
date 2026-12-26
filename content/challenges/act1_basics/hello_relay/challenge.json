@@ -1,0 +1,35 @@
+{
+  "id": "act1_hello_relay",
+  "act": 1,
+  "chapter": "output",
+  "order": 1,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "First signal", "es": "Primera señal" },
+  "description": {
+    "en": "Sprig wants to be greeted. Inside `hello(name)`, print `Hello,` followed by the name. For `\"Sprig\"` the screen must show `Hello, Sprig`.",
+    "es": "Sprig quiere que lo saluden. Dentro de `hello(name)`, muestra `Hello,` seguido del nombre. Para `\"Sprig\"` la pantalla debe mostrar `Hello, Sprig`."
+  },
+  "story": { "en": "The relay is silent. Say something to it.", "es": "El relé está en silencio. Dile algo." },
+  "topics": ["print"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "hello", "params": ["name"] },
+  "check": "stdout",
+  "compare": { "mode": "stdout" },
+  "visibleTests": [
+    { "args": ["Sprig"], "expected": "Hello, Sprig" },
+    { "args": ["relay"], "expected": "Hello, relay" }
+  ],
+  "hiddenTests": [
+    { "args": ["Node Seven"], "expected": "Hello, Node Seven", "category": { "en": "a name of two words", "es": "un nombre de dos palabras" } },
+    { "args": ["X"], "expected": "Hello, X", "category": { "en": "a very short name", "es": "un nombre muy corto" } }
+  ],
+  "generator": { "count": 3, "args": [{ "type": "text", "len": [1, 8] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 50 } },
+  "hints": [
+    { "en": "`print` shows things on the screen. It can show several, separated by commas.", "es": "`print` muestra cosas en la pantalla. Puede mostrar varias, separadas por comas." },
+    { "en": "Give `print` two things: the text `\"Hello,\"` and `name`. It puts the space between them for you.", "es": "Dale a `print` dos cosas: el texto `\"Hello,\"` y `name`. Él pone el espacio entre ambas." },
+    { "en": "print(\"Hello,\", ...)", "es": "print(\"Hello,\", ...)" }
+  ]
+}

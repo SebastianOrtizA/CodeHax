@@ -7,14 +7,15 @@ import java.io.File
 import kotlin.test.Test
 
 class RelayMapTest {
-    private val challenges =
+    private val all =
         File("../../content/challenges")
             .walkTopDown()
             .filter { it.name == ChallengeLoader.FILE_NAME }
             .map { ChallengeLoader.parse(it.readText()) }
             .toList()
 
-    private fun map(vararg solved: String) = RelayMap.of(challenges, solved.associateWith { 3 })
+    // The unlock rules are checked on a fixed set, so that new content does not move them.
+    private fun map(vararg solved: String) = RelayMap.of(all.filter { it.id in inOrder }, solved.associateWith { 3 })
 
     private val inOrder =
         listOf(
@@ -31,9 +32,20 @@ class RelayMapTest {
     private fun first(count: Int) = map(*inOrder.take(count).toTypedArray())
 
     @Test
-    fun `every challenge is on the map, in curriculum order`() {
+    fun `challenges are on the map in curriculum order`() {
         map().nodes.map { it.id } shouldContainExactly inOrder
-        challenges.all { it.chapter in Curriculum.chapters }.shouldBeTrue()
+        all.all { it.chapter in Curriculum.chapters }.shouldBeTrue()
+    }
+
+    @Test
+    fun `the game starts with output, variables and conditionals`() {
+        val chapters = RelayMap.of(all, emptyMap()).chapters
+        val opening = listOf("output", "variables", "conditionals", "loops")
+        chapters
+            .take(opening.size)
+            .map { it.id } shouldContainExactly opening
+        val first = chapters.first().nodes
+        first[0].id shouldBe "act1_hello_relay"
     }
 
     @Test

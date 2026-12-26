@@ -1,0 +1,33 @@
+{
+  "id": "act1_total_power",
+  "act": 1,
+  "chapter": "variables",
+  "order": 1,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Three panels", "es": "Tres paneles" },
+  "description": {
+    "en": "Three solar panels feed one node. Write `total_power(a, b, c)`, which returns what they give together.\n\nTry keeping the sum in a variable before you return it.",
+    "es": "Tres paneles solares alimentan un nodo. Escribe `total_power(a, b, c)`, que devuelve lo que dan entre los tres.\n\nPrueba a guardar la suma en una variable antes de devolverla."
+  },
+  "story": { "en": "The panels still work under the moss. Count what they bring.", "es": "Los paneles siguen funcionando bajo el musgo. Cuenta lo que aportan." },
+  "topics": ["variables", "addition"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "total_power", "params": ["a", "b", "c"] },
+  "visibleTests": [
+    { "args": [1, 2, 3], "expected": 6 },
+    { "args": [10, 20, 5], "expected": 35 }
+  ],
+  "hiddenTests": [
+    { "args": [0, 0, 0], "expected": 0, "category": { "en": "all panels dark", "es": "todos los paneles apagados" } },
+    { "args": [0, 7, 0], "expected": 7, "category": { "en": "only one panel working", "es": "un solo panel funcionando" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "int", "range": [0, 500] }, { "type": "int", "range": [0, 500] }, { "type": "int", "range": [0, 500] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 50 } },
+  "hints": [
+    { "en": "A variable is a name for a value, so you can use it later.", "es": "Una variable es un nombre para un valor, para usarlo después." },
+    { "en": "Make `total` with `let`, then `return` it.", "es": "Crea `total` con `let` y devuélvela con `return`." },
+    { "en": "let total = a + ...\nreturn total", "es": "let total = a + ...\nreturn total" }
+  ]
+}

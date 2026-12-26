@@ -1,0 +1,52 @@
+{
+  "chapter": "conditionals",
+  "cards": [
+    {
+      "title": { "en": "Only if", "es": "Solo si" },
+      "body": {
+        "en": "`if` asks a yes-or-no question. The lines up to `end` run **only when the answer is yes**.",
+        "es": "`if` hace una pregunta de sí o no. Las líneas hasta `end` se ejecutan **solo cuando la respuesta es sí**."
+      },
+      "tryIt": {
+        "code": "let power = 80\nif power >= 50 then\n  print(\"Gate open\")\nend\nprint(\"Done\")",
+        "changes": [
+          { "label": { "en": "Lower the power", "es": "Bajar la energía" }, "code": "let power = 20\nif power >= 50 then\n  print(\"Gate open\")\nend\nprint(\"Done\")" },
+          { "label": { "en": "Ask with one =", "es": "Preguntar con un solo =" }, "code": "let power = 80\nif power = 50 then\n  print(\"Gate open\")\nend", "fails": "E_ASSIGN_IN_CONDITION" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Otherwise", "es": "Y si no" },
+      "body": {
+        "en": "`else` says what to do when the answer is no. `elif` asks another question first. Only **one** of the branches runs.",
+        "es": "`else` dice qué hacer cuando la respuesta es no. `elif` hace antes otra pregunta. Solo se ejecuta **una** de las ramas."
+      },
+      "tryIt": {
+        "code": "let temp = 22\nif temp < 10 then\n  print(\"cold\")\nelif temp > 30 then\n  print(\"hot\")\nelse\n  print(\"ok\")\nend",
+        "changes": [
+          { "label": { "en": "Make it freeze", "es": "Congelarlo" }, "code": "let temp = 2\nif temp < 10 then\n  print(\"cold\")\nelif temp > 30 then\n  print(\"hot\")\nelse\n  print(\"ok\")\nend" },
+          { "label": { "en": "Turn up the heat", "es": "Subir el calor" }, "code": "let temp = 45\nif temp < 10 then\n  print(\"cold\")\nelif temp > 30 then\n  print(\"hot\")\nelse\n  print(\"ok\")\nend" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Two questions at once", "es": "Dos preguntas a la vez" },
+      "body": {
+        "en": "`and` needs both to be true. `or` needs at least one. `not` turns the answer around.",
+        "es": "`and` necesita que se cumplan las dos. `or` necesita al menos una. `not` le da la vuelta a la respuesta."
+      },
+      "tryIt": {
+        "code": "let has_key = false\nlet level = 7\nprint(has_key or level >= 5)\nprint(has_key and level >= 5)\nprint(not has_key)",
+        "changes": [
+          { "label": { "en": "Hand over the key", "es": "Entregar la llave" }, "code": "let has_key = true\nlet level = 7\nprint(has_key or level >= 5)\nprint(has_key and level >= 5)\nprint(not has_key)" },
+          { "label": { "en": "Use a number as a question", "es": "Usar un número como pregunta" }, "code": "let level = 7\nif level then\n  print(\"open\")\nend", "fails": "E_EXPECTED_BOOL" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Run lines only when something is true", "es": "Ejecutar líneas solo cuando algo se cumple" },
+    { "en": "Choose between paths with `elif` and `else`", "es": "Elegir entre caminos con `elif` y `else`" },
+    { "en": "Combine questions with `and`, `or` and `not`", "es": "Combinar preguntas con `and`, `or` y `not`" }
+  ]
+}

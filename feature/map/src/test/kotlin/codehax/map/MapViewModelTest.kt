@@ -18,11 +18,25 @@ import org.junit.Before
 import org.junit.Test
 import java.io.File
 
+// A fixed set of the real challenges, so that new content does not move the map under these tests.
+private val FIXTURES =
+    setOf(
+        "act1_sum_to",
+        "act1_count_vowels",
+        "act2_battery_cell",
+        "act3_refactor_relay_report",
+        "act3_tdd_leap_year",
+        "act3_ocp_shape_relay",
+        "act3_review_shape_smell",
+        "act3_lsp_square_trap",
+    )
+
 internal val CHALLENGES =
     File("../../content/challenges")
         .walkTopDown()
         .filter { it.name == ChallengeLoader.FILE_NAME }
         .map { ChallengeLoader.parse(it.readText()) }
+        .filter { it.id in FIXTURES }
         .toList()
 
 @OptIn(ExperimentalCoroutinesApi::class)

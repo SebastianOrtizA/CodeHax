@@ -1,0 +1,35 @@
+{
+  "id": "act1_average_signal",
+  "act": 1,
+  "chapter": "variables",
+  "order": 3,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Middle of the signal", "es": "El punto medio" },
+  "description": {
+    "en": "Two antennas read the same signal a little differently. Write `average(a, b)`, which returns the number halfway between them.",
+    "es": "Dos antenas leen la misma señal de forma un poco distinta. Escribe `average(a, b)`, que devuelve el número que está a mitad de camino."
+  },
+  "story": { "en": "Neither antenna is quite right. Meet in the middle.", "es": "Ninguna antena acierta del todo. Quédate en el medio." },
+  "topics": ["variables", "division", "parentheses"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "average", "params": ["a", "b"] },
+  "compare": { "mode": "float" },
+  "visibleTests": [
+    { "args": [2, 4], "expected": 3 },
+    { "args": [3, 4], "expected": 3.5 }
+  ],
+  "hiddenTests": [
+    { "args": [9, 9], "expected": 9, "category": { "en": "both antennas agree", "es": "las dos antenas coinciden" } },
+    { "args": [0, 1], "expected": 0.5, "category": { "en": "a result between two whole numbers", "es": "un resultado entre dos números enteros" } },
+    { "args": [-10, 10], "expected": 0, "category": { "en": "a signal below zero", "es": "una señal bajo cero" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "int", "range": [-100, 100] }, { "type": "int", "range": [-100, 100] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 50 } },
+  "hints": [
+    { "en": "Add the two readings and split the sum in two.", "es": "Suma las dos lecturas y parte la suma entre dos." },
+    { "en": "Division happens before addition, so put the sum inside parentheses. Use `/`.", "es": "La división va antes que la suma, así que pon la suma entre paréntesis. Usa `/`." },
+    { "en": "return (... + ...) / 2", "es": "return (... + ...) / 2" }
+  ]
+}

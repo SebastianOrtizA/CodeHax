@@ -1,0 +1,33 @@
+{
+  "id": "act1_node_label",
+  "act": 1,
+  "chapter": "output",
+  "order": 3,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Name tag", "es": "Etiqueta" },
+  "description": {
+    "en": "Nodes are tagged with their name in square brackets. Write `label(name)` so it **returns** the tag: for `\"core\"` that is `[core]`.\n\nReturning hands the text back instead of showing it.",
+    "es": "Los nodos se etiquetan con su nombre entre corchetes. Escribe `label(name)` para que **devuelva** la etiqueta: para `\"core\"` es `[core]`.\n\nDevolver entrega el texto en lugar de mostrarlo."
+  },
+  "story": { "en": "The tags fell off years ago. Make new ones.", "es": "Las etiquetas se cayeron hace años. Haz unas nuevas." },
+  "topics": ["return", "joining text"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "label", "params": ["name"] },
+  "visibleTests": [
+    { "args": ["core"], "expected": "[core]" },
+    { "args": ["pump"], "expected": "[pump]" }
+  ],
+  "hiddenTests": [
+    { "args": [""], "expected": "[]", "category": { "en": "an empty name", "es": "un nombre vacío" } },
+    { "args": ["north gate"], "expected": "[north gate]", "category": { "en": "a name of two words", "es": "un nombre de dos palabras" } }
+  ],
+  "generator": { "count": 4, "args": [{ "type": "text", "len": [1, 8] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 50 } },
+  "hints": [
+    { "en": "`+` joins two texts into one.", "es": "`+` une dos textos en uno." },
+    { "en": "Join three pieces: `\"[\"`, the name and `\"]\"`. Then `return` the result.", "es": "Une tres partes: `\"[\"`, el nombre y `\"]\"`. Después devuelve el resultado con `return`." },
+    { "en": "return \"[\" + ... + \"]\"", "es": "return \"[\" + ... + \"]\"" }
+  ]
+}

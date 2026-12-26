@@ -1,0 +1,35 @@
+{
+  "id": "act1_relay_sign",
+  "act": 1,
+  "chapter": "output",
+  "order": 4,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Light the sign", "es": "Enciende el cartel" },
+  "description": {
+    "en": "The entrance sign shows a name between two lines of five `=`. Write `sign(name)`.\n\nFor `\"DOCK\"`:\n`=====`\n`DOCK`\n`=====`",
+    "es": "El cartel de la entrada muestra un nombre entre dos líneas de cinco `=`. Escribe `sign(name)`.\n\nPara `\"DOCK\"`:\n`=====`\n`DOCK`\n`=====`"
+  },
+  "story": { "en": "Visitors should know where they are.", "es": "Quien llegue debería saber dónde está." },
+  "topics": ["print", "order"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "sign", "params": ["name"] },
+  "check": "stdout",
+  "compare": { "mode": "stdout" },
+  "visibleTests": [
+    { "args": ["DOCK"], "expected": "=====\nDOCK\n=====" },
+    { "args": ["LAB"], "expected": "=====\nLAB\n=====" }
+  ],
+  "hiddenTests": [
+    { "args": ["GREENHOUSE"], "expected": "=====\nGREENHOUSE\n=====", "category": { "en": "a name longer than the line", "es": "un nombre más largo que la línea" } },
+    { "args": ["B 2"], "expected": "=====\nB 2\n=====", "category": { "en": "a name with a space", "es": "un nombre con un espacio" } }
+  ],
+  "generator": { "count": 3, "args": [{ "type": "text", "len": [1, 8] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 50 } },
+  "hints": [
+    { "en": "Lines run from top to bottom, so write them in the order they should appear.", "es": "Las líneas se ejecutan de arriba abajo: escríbelas en el orden en que deben aparecer." },
+    { "en": "You need three `print` lines. The middle one shows `name`, without quotes.", "es": "Necesitas tres líneas con `print`. La del medio muestra `name`, sin comillas." },
+    { "en": "print(\"=====\")\nprint(...)\nprint(\"=====\")", "es": "print(\"=====\")\nprint(...)\nprint(\"=====\")" }
+  ]
+}

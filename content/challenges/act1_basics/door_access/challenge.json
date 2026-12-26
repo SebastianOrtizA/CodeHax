@@ -1,0 +1,35 @@
+{
+  "id": "act1_door_access",
+  "act": 1,
+  "chapter": "conditionals",
+  "order": 4,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Who gets in", "es": "Quién puede pasar" },
+  "description": {
+    "en": "Write `can_enter(level, has_key, lockdown)`, which returns `true` or `false`. The door opens for anyone who has a key **or** is level 5 or higher. During a lockdown it opens for nobody.",
+    "es": "Escribe `can_enter(level, has_key, lockdown)`, que devuelve `true` o `false`. La puerta se abre a quien tenga llave **o** sea de nivel 5 o más. Durante un cierre de emergencia (`lockdown`) no se abre a nadie."
+  },
+  "story": { "en": "The control room has been sealed a long time.", "es": "La sala de control lleva mucho tiempo sellada." },
+  "topics": ["and", "or", "not", "bool"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "can_enter", "params": ["level", "has_key", "lockdown"] },
+  "visibleTests": [
+    { "args": [1, true, false], "expected": true },
+    { "args": [2, false, false], "expected": false },
+    { "args": [7, false, false], "expected": true }
+  ],
+  "hiddenTests": [
+    { "args": [5, false, false], "expected": true, "category": { "en": "exactly the level needed", "es": "justo el nivel necesario" } },
+    { "args": [9, true, true], "expected": false, "category": { "en": "a lockdown", "es": "un cierre de emergencia" } },
+    { "args": [1, true, true], "expected": false, "category": { "en": "a key during a lockdown", "es": "una llave durante el cierre" } }
+  ],
+  "generator": { "count": 6, "args": [{ "type": "int", "range": [1, 9] }, { "type": "bool" }, { "type": "bool" }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 50 } },
+  "hints": [
+    { "en": "Deal with the lockdown first. It beats everything else.", "es": "Ocúpate primero del cierre. Pesa más que todo lo demás." },
+    { "en": "`or` is true when either side is. `has_key` is already `true` or `false`, so there is nothing to compare it with.", "es": "`or` se cumple cuando se cumple cualquiera de los dos lados. `has_key` ya es `true` o `false`, así que no hace falta compararlo." },
+    { "en": "if lockdown then\n  return false\nend\nreturn has_key or ...", "es": "if lockdown then\n  return false\nend\nreturn has_key or ..." }
+  ]
+}

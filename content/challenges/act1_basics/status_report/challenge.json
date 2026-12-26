@@ -1,0 +1,35 @@
+{
+  "id": "act1_status_report",
+  "act": 1,
+  "chapter": "output",
+  "order": 2,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Status report", "es": "Informe de estado" },
+  "description": {
+    "en": "Each node reports on two lines. Write `report(node, power)` so it prints `Node` and the node's number, then `Power` and its power.\n\nFor `report(4, 80)`:\n`Node 4`\n`Power 80`",
+    "es": "Cada nodo informa en dos líneas. Escribe `report(node, power)` para que muestre `Node` y el número del nodo, y después `Power` y su energía.\n\nPara `report(4, 80)`:\n`Node 4`\n`Power 80`"
+  },
+  "story": { "en": "A node is awake. Let it tell us how it is.", "es": "Un nodo ha despertado. Deja que nos diga cómo está." },
+  "topics": ["print", "lines"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "report", "params": ["node", "power"] },
+  "check": "stdout",
+  "compare": { "mode": "stdout" },
+  "visibleTests": [
+    { "args": [4, 80], "expected": "Node 4\nPower 80" },
+    { "args": [12, 5], "expected": "Node 12\nPower 5" }
+  ],
+  "hiddenTests": [
+    { "args": [1, 0], "expected": "Node 1\nPower 0", "category": { "en": "a node with no power", "es": "un nodo sin energía" } },
+    { "args": [300, 100], "expected": "Node 300\nPower 100", "category": { "en": "large numbers", "es": "números grandes" } }
+  ],
+  "generator": { "count": 3, "args": [{ "type": "int", "range": [1, 99] }, { "type": "int", "range": [0, 100] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 50 } },
+  "hints": [
+    { "en": "Every `print` starts a new line.", "es": "Cada `print` empieza una línea nueva." },
+    { "en": "Use two `print` lines, the one for the node first.", "es": "Usa dos líneas con `print`, primero la del nodo." },
+    { "en": "print(\"Node\", node)\nprint(...)", "es": "print(\"Node\", node)\nprint(...)" }
+  ]
+}

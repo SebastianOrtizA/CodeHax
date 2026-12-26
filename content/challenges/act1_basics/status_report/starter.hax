@@ -1,0 +1,3 @@
+func report(node, power)
+  # Print two lines
+end

@@ -1,0 +1,35 @@
+{
+  "id": "act1_pack_crates",
+  "act": 1,
+  "chapter": "variables",
+  "order": 4,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Pack the cells", "es": "Empaca las celdas" },
+  "description": {
+    "en": "Power cells travel in crates of `size`. Write `pack(cells, size)`, which prints how many crates are full and how many cells are left over.\n\nFor `pack(17, 5)`:\n`Crates 3`\n`Left 2`",
+    "es": "Las celdas de energía viajan en cajas de `size`. Escribe `pack(cells, size)`, que muestra cuántas cajas se llenan y cuántas celdas sobran.\n\nPara `pack(17, 5)`:\n`Crates 3`\n`Left 2`"
+  },
+  "story": { "en": "The drone can only carry full crates.", "es": "El dron solo puede llevar cajas llenas." },
+  "topics": ["variables", "whole division", "remainder"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "pack", "params": ["cells", "size"] },
+  "check": "stdout",
+  "compare": { "mode": "stdout" },
+  "visibleTests": [
+    { "args": [17, 5], "expected": "Crates 3\nLeft 2" },
+    { "args": [12, 4], "expected": "Crates 3\nLeft 0" }
+  ],
+  "hiddenTests": [
+    { "args": [3, 8], "expected": "Crates 0\nLeft 3", "category": { "en": "not enough for one crate", "es": "no llega para una caja" } },
+    { "args": [0, 6], "expected": "Crates 0\nLeft 0", "category": { "en": "no cells at all", "es": "ninguna celda" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "int", "range": [0, 500] }, { "type": "int", "range": [2, 12] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 50 } },
+  "hints": [
+    { "en": "`//` says how many times a number fits, and `%` says what is left over.", "es": "`//` dice cuántas veces cabe un número y `%` dice lo que sobra." },
+    { "en": "Make one variable for the crates and one for the rest, then print each.", "es": "Crea una variable para las cajas y otra para el resto, y muestra cada una." },
+    { "en": "let crates = cells // size\nlet left = ...\nprint(\"Crates\", crates)\nprint(...)", "es": "let crates = cells // size\nlet left = ...\nprint(\"Crates\", crates)\nprint(...)" }
+  ]
+}

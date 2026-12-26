@@ -1,0 +1,7 @@
+func gate(power)
+  if power >= 50 then
+    return "open"
+  else
+    return "closed"
+  end
+end

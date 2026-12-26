@@ -1,0 +1,9 @@
+func check(temp)
+  if temp < 10 then
+    return "cold"
+  elif temp > 30 then
+    return "hot"
+  else
+    return "ok"
+  end
+end

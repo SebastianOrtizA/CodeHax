@@ -1,0 +1,52 @@
+{
+  "chapter": "variables",
+  "cards": [
+    {
+      "title": { "en": "Give it a name", "es": "Ponle nombre" },
+      "body": {
+        "en": "`let` makes a **variable**: a name that keeps a value. Write the name without quotes to use what it holds.",
+        "es": "`let` crea una **variable**: un nombre que guarda un valor. Escribe el nombre sin comillas para usar lo que guarda."
+      },
+      "tryIt": {
+        "code": "let power = 40\nprint(\"Power\", power)",
+        "changes": [
+          { "label": { "en": "Store another number", "es": "Guardar otro número" }, "code": "let power = 95\nprint(\"Power\", power)" },
+          { "label": { "en": "Misspell the name", "es": "Escribir mal el nombre" }, "code": "let power = 40\nprint(\"Power\", powr)", "fails": "E_UNDEFINED_VAR" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Change what it holds", "es": "Cambia lo que guarda" },
+      "body": {
+        "en": "Use `let` **once**, to make the variable. After that, `=` gives it a new value, `+=` adds to it and `-=` takes away.",
+        "es": "Usa `let` **una vez**, para crear la variable. Después, `=` le da un valor nuevo, `+=` le suma y `-=` le resta."
+      },
+      "tryIt": {
+        "code": "let power = 40\npower += 25\npower -= 5\nprint(power)",
+        "changes": [
+          { "label": { "en": "Start again from 0", "es": "Volver a empezar en 0" }, "code": "let power = 40\npower = 0\npower += 25\nprint(power)" },
+          { "label": { "en": "Use let twice", "es": "Usar let dos veces" }, "code": "let power = 40\nlet power = 65\nprint(power)", "fails": "E_ALREADY_DECLARED" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Do the sums", "es": "Haz las cuentas" },
+      "body": {
+        "en": "`+ - * /` work as in maths, and **parentheses** go first. `//` says how many times a number fits, and `%` what is left over.",
+        "es": "`+ - * /` funcionan como en matemáticas, y los **paréntesis** van primero. `//` dice cuántas veces cabe un número, y `%` lo que sobra."
+      },
+      "tryIt": {
+        "code": "let cells = 17\nprint(cells // 5)\nprint(cells % 5)\nprint(cells / 5)",
+        "changes": [
+          { "label": { "en": "Try 20 cells", "es": "Probar con 20 celdas" }, "code": "let cells = 20\nprint(cells // 5)\nprint(cells % 5)\nprint(cells / 5)" },
+          { "label": { "en": "Divide by zero", "es": "Dividir entre cero" }, "code": "let cells = 17\nprint(cells / 0)", "fails": "E_DIV_ZERO" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Keep a value in a variable with `let`", "es": "Guardar un valor en una variable con `let`" },
+    { "en": "Change it with `=`, `+=` and `-=`", "es": "Cambiarlo con `=`, `+=` y `-=`" },
+    { "en": "Calculate with `/`, `//` and `%`", "es": "Calcular con `/`, `//` y `%`" }
+  ]
+}

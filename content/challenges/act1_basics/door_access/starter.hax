@@ -1,0 +1,3 @@
+func can_enter(level, has_key, lockdown)
+  return has_key
+end

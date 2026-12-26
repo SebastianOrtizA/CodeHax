@@ -1,0 +1,3 @@
+func gate(power)
+  return "closed"
+end

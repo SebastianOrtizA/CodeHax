@@ -1,0 +1,4 @@
+func report(node, power)
+  print("Node", node)
+  print("Power", power)
+end

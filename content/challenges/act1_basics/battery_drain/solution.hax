@@ -1,0 +1,6 @@
+func battery(start, used, gained)
+  let charge = start
+  charge -= used
+  charge += gained
+  return charge
+end

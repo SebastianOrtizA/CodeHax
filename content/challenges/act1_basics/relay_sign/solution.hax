@@ -1,0 +1,5 @@
+func sign(name)
+  print("=====")
+  print(name)
+  print("=====")
+end

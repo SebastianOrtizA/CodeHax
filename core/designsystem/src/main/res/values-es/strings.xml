@@ -6,6 +6,9 @@
     <string name="theme_terminal">Terminal hacker</string>
     <string name="theme_relay">Relé cubierto de musgo</string>
     <string name="theme_studio">Estudio limpio</string>
+    <string name="chapter_output">Salida</string>
+    <string name="chapter_variables">Variables</string>
+    <string name="chapter_conditionals">Condicionales</string>
     <string name="chapter_loops">Bucles</string>
     <string name="chapter_strings">Textos</string>
     <string name="chapter_encapsulation">Encapsulamiento</string>

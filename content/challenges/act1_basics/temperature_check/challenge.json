@@ -1,0 +1,35 @@
+{
+  "id": "act1_temperature_check",
+  "act": 1,
+  "chapter": "conditionals",
+  "order": 3,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Too hot, too cold", "es": "Ni frío ni calor" },
+  "description": {
+    "en": "The core must not freeze or overheat. Write `check(temp)`, which returns:\n`\"cold\"` below 10\n`\"hot\"` above 30\n`\"ok\"` for anything from 10 to 30",
+    "es": "El núcleo no debe congelarse ni sobrecalentarse. Escribe `check(temp)`, que devuelve:\n`\"cold\"` por debajo de 10\n`\"hot\"` por encima de 30\n`\"ok\"` entre 10 y 30, ambos incluidos"
+  },
+  "story": { "en": "The core's sensor woke up. Teach it what to say.", "es": "El sensor del núcleo ha despertado. Enséñale qué decir." },
+  "topics": ["if", "elif", "boundaries"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "check", "params": ["temp"] },
+  "visibleTests": [
+    { "args": [5], "expected": "cold" },
+    { "args": [22], "expected": "ok" },
+    { "args": [41], "expected": "hot" }
+  ],
+  "hiddenTests": [
+    { "args": [10], "expected": "ok", "category": { "en": "the lowest safe temperature", "es": "la temperatura segura más baja" } },
+    { "args": [30], "expected": "ok", "category": { "en": "the highest safe temperature", "es": "la temperatura segura más alta" } },
+    { "args": [-15], "expected": "cold", "category": { "en": "below zero", "es": "bajo cero" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "int", "range": [-20, 60] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 50 } },
+  "hints": [
+    { "en": "There are three answers, so you need more than one question.", "es": "Hay tres respuestas, así que necesitas más de una pregunta." },
+    { "en": "Ask `temp < 10` first, then `temp > 30` with `elif`. What is left is `\"ok\"`.", "es": "Pregunta primero `temp < 10` y luego `temp > 30` con `elif`. Lo que queda es `\"ok\"`." },
+    { "en": "if temp < 10 then\n  return ...\nelif ... then\n  return ...\nelse\n  return ...\nend", "es": "if temp < 10 then\n  return ...\nelif ... then\n  return ...\nelse\n  return ...\nend" }
+  ]
+}

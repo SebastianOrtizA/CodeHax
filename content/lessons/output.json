@@ -1,0 +1,66 @@
+{
+  "chapter": "output",
+  "cards": [
+    {
+      "title": { "en": "Say something", "es": "Di algo" },
+      "body": {
+        "en": "A program is a list of orders. `print` shows something on the screen. Text goes between **quotes**.",
+        "es": "Un programa es una lista de órdenes. `print` muestra algo en la pantalla. El texto va entre **comillas**."
+      },
+      "tryIt": {
+        "code": "print(\"Relay online\")",
+        "changes": [
+          { "label": { "en": "Change the message", "es": "Cambiar el mensaje" }, "code": "print(\"Sprig is here\")" },
+          { "label": { "en": "Forget the quotes", "es": "Olvidar las comillas" }, "code": "print(Sprig)", "fails": "E_UNDEFINED_VAR" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "One line after another", "es": "Una línea tras otra" },
+      "body": {
+        "en": "Orders run from **top to bottom**. Each `print` starts a new line, and commas show several things on one line.",
+        "es": "Las órdenes se ejecutan de **arriba abajo**. Cada `print` empieza una línea nueva, y las comas muestran varias cosas en la misma."
+      },
+      "tryIt": {
+        "code": "print(\"Waking up\")\nprint(\"Node\", 7)",
+        "changes": [
+          { "label": { "en": "Swap the lines", "es": "Intercambiar las líneas" }, "code": "print(\"Node\", 7)\nprint(\"Waking up\")" },
+          { "label": { "en": "Show more things", "es": "Mostrar más cosas" }, "code": "print(\"Waking up\")\nprint(\"Node\", 7, \"is ready\")" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Your first function", "es": "Tu primera función" },
+      "body": {
+        "en": "In a challenge, the line starting with `func` is written for you. Your orders go between it and `end`. The word in parentheses, here `name`, stands for whatever the test sends.",
+        "es": "En un reto, la línea que empieza por `func` ya está escrita. Tus órdenes van entre ella y `end`. La palabra entre paréntesis, aquí `name`, representa lo que envíe la prueba."
+      },
+      "tryIt": {
+        "code": "func hello(name)\n  print(\"Hello,\", name)\nend\n\nhello(\"Sprig\")",
+        "changes": [
+          { "label": { "en": "Greet someone else", "es": "Saludar a otro" }, "code": "func hello(name)\n  print(\"Hello,\", name)\nend\n\nhello(\"Node 7\")" },
+          { "label": { "en": "Greet twice", "es": "Saludar dos veces" }, "code": "func hello(name)\n  print(\"Hello,\", name)\nend\n\nhello(\"Sprig\")\nhello(\"Moss\")" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Hand it back", "es": "Devuélvelo" },
+      "body": {
+        "en": "`return` hands a value back to whoever asked, **without showing it**. `+` joins two texts.",
+        "es": "`return` entrega un valor a quien lo pidió, **sin mostrarlo**. `+` une dos textos."
+      },
+      "tryIt": {
+        "code": "func tag(name)\n  return \"[\" + name + \"]\"\nend\n\nprint(tag(\"core\"))",
+        "changes": [
+          { "label": { "en": "Use other brackets", "es": "Usar otros signos" }, "code": "func tag(name)\n  return \"<\" + name + \">\"\nend\n\nprint(tag(\"core\"))" },
+          { "label": { "en": "Return without printing", "es": "Devolver sin mostrar" }, "code": "func tag(name)\n  return \"[\" + name + \"]\"\nend\n\ntag(\"core\")" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Show text and numbers with `print`", "es": "Mostrar textos y números con `print`" },
+    { "en": "Write orders in the order they should happen", "es": "Escribir las órdenes en el orden en que deben pasar" },
+    { "en": "Hand a result back with `return`", "es": "Devolver un resultado con `return`" }
+  ]
+}

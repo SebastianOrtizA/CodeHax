@@ -1,0 +1,33 @@
+{
+  "id": "act1_battery_drain",
+  "act": 1,
+  "chapter": "variables",
+  "order": 2,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "A day of charge", "es": "Un día de carga" },
+  "description": {
+    "en": "A battery starts the day with `start` units. By night it has spent `used`, and at dawn the panel gives back `gained`. Write `battery(start, used, gained)`, which returns what is left.",
+    "es": "Una batería empieza el día con `start` unidades. Por la noche ha gastado `used` y al amanecer el panel le devuelve `gained`. Escribe `battery(start, used, gained)`, que devuelve lo que queda."
+  },
+  "story": { "en": "We need to know if it will last until morning.", "es": "Necesitamos saber si aguantará hasta la mañana." },
+  "topics": ["variables", "changing a value"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "battery", "params": ["start", "used", "gained"] },
+  "visibleTests": [
+    { "args": [100, 30, 10], "expected": 80 },
+    { "args": [50, 50, 25], "expected": 25 }
+  ],
+  "hiddenTests": [
+    { "args": [40, 0, 0], "expected": 40, "category": { "en": "a day with no changes", "es": "un día sin cambios" } },
+    { "args": [20, 20, 0], "expected": 0, "category": { "en": "the battery runs out", "es": "la batería se agota" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "int", "range": [200, 900] }, { "type": "int", "range": [0, 200] }, { "type": "int", "range": [0, 90] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 50 } },
+  "hints": [
+    { "en": "Keep one variable for the charge and change it as the day goes by.", "es": "Guarda la carga en una variable y cámbiala según pasa el día." },
+    { "en": "Start it at `start`, take away `used` with `-=` and add `gained` with `+=`.", "es": "Empiézala en `start`, resta `used` con `-=` y suma `gained` con `+=`." },
+    { "en": "let charge = start\ncharge -= ...\ncharge += ...\nreturn charge", "es": "let charge = start\ncharge -= ...\ncharge += ...\nreturn charge" }
+  ]
+}

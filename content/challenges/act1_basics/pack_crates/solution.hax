@@ -1,0 +1,6 @@
+func pack(cells, size)
+  let crates = cells // size
+  let left = cells % size
+  print("Crates", crates)
+  print("Left", left)
+end

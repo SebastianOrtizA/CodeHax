@@ -1,0 +1,3 @@
+func total_power(a, b, c)
+  return 0
+end

@@ -1,0 +1,3 @@
+func stronger(a, b)
+  return a
+end

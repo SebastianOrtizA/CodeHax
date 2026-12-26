@@ -1,0 +1,4 @@
+func pack(cells, size)
+  let crates = 0
+  print("Crates", crates)
+end

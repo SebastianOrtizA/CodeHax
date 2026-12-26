@@ -2,6 +2,9 @@ package codehax.design
 
 private val CHAPTER_NAMES =
     mapOf(
+        "output" to R.string.chapter_output,
+        "variables" to R.string.chapter_variables,
+        "conditionals" to R.string.chapter_conditionals,
         "loops" to R.string.chapter_loops,
         "strings" to R.string.chapter_strings,
         "encapsulation" to R.string.chapter_encapsulation,
