@@ -3,6 +3,7 @@ package codehax.tools
 import codehax.content.ChallengeLoader
 import codehax.content.LoadedChallenge
 import codehax.content.Localized
+import codehax.i18n.RuleMessages
 import codehax.judge.Judge
 import java.io.File
 import kotlin.system.exitProcess
@@ -80,6 +81,7 @@ internal fun validate(loaded: LoadedChallenge): List<String> {
     }
     require(loaded.starter.isNotEmpty(), "starter files are missing")
     require(loaded.reference.isNotEmpty(), "a reference solution is missing")
+    require(challenge.rules.all { RuleMessages.has(it.message) }, "every rule needs its messages in en and es")
     require(challenge.visibleTests.isNotEmpty(), "there are no visible tests")
     require(challenge.hiddenTests.isNotEmpty(), "there are no hidden tests")
     if (problems.isNotEmpty()) return problems
@@ -91,6 +93,7 @@ internal fun validate(loaded: LoadedChallenge): List<String> {
         verdict.cases.filterNot { it.passed }.forEach {
             problems += "the reference solution fails ${it.kind.name.lowercase()} test ${it.number}"
         }
+        verdict.rules.filterNot { it.passed }.forEach { problems += "the reference solution breaks ${it.message}" }
         if (problems.isNotEmpty()) return problems
         require(judge.stars(verdict, hintsUsed = 0).efficient, "the reference solution misses the efficiency target")
     }

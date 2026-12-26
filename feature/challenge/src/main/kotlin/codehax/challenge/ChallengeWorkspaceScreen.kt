@@ -112,17 +112,18 @@ fun ChallengeWorkspaceScreen(
             // A landscape keyboard leaves room for the code and nothing else.
             val tiny = maxHeight < 200.dp
             Column(Modifier.fillMaxSize().offset(x = shake.value.dp)) {
-                if (tiny) {
-                    Unit
-                } else if (short) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.weight(1f)) { Tabs(state.tab) { onEvent(ChallengeEvent.TabSelected(it)) } }
-                        ThemeButton { picking = true }
-                        RunButton(state, onEvent, Modifier.padding(horizontal = 8.dp).width(140.dp))
+                when {
+                    tiny -> Unit
+                    short ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.weight(1f)) { Tabs(state.tab) { onEvent(ChallengeEvent.TabSelected(it)) } }
+                            ThemeButton { picking = true }
+                            RunButton(state, onEvent, Modifier.padding(horizontal = 8.dp).width(140.dp))
+                        }
+                    else -> {
+                        Header(state, onBack, onTheme = { picking = true })
+                        Tabs(state.tab) { onEvent(ChallengeEvent.TabSelected(it)) }
                     }
-                } else {
-                    Header(state, onBack, onTheme = { picking = true })
-                    Tabs(state.tab) { onEvent(ChallengeEvent.TabSelected(it)) }
                 }
                 Panes(state, onEvent, showTools = !tiny, Modifier.weight(1f))
                 if (state.hintOpen) HintCard(state) { onEvent(ChallengeEvent.HintClosed) }

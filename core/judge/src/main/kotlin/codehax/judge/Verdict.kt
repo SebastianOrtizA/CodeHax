@@ -29,12 +29,27 @@ data class CaseResult(
     val details: Details? = null,
 )
 
+/**
+ * How the program did on one design rule. Rules are requirements, so violations are shown openly.
+ *
+ * @property message the key of the rule's text in core/i18n
+ * @property violations the arguments of each place that breaks it
+ */
+data class RuleResult(
+    val message: String,
+    val violations: List<Map<String, String>>,
+) {
+    val passed: Boolean get() = violations.isEmpty()
+}
+
 /** @property compileErrors why nothing was run */
 data class Verdict(
     val cases: List<CaseResult>,
     val compileErrors: List<HaxError> = emptyList(),
+    val rules: List<RuleResult> = emptyList(),
 ) {
-    val passed: Boolean get() = compileErrors.isEmpty() && cases.isNotEmpty() && cases.all { it.passed }
+    val passed: Boolean
+        get() = compileErrors.isEmpty() && cases.isNotEmpty() && cases.all { it.passed } && rules.all { it.passed }
 }
 
 /** ★1 solved, ★2 within the efficiency target, ★3 without hints. Nothing without ★1. */

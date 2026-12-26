@@ -1,5 +1,6 @@
 package codehax.judge
 
+import codehax.analysis.RuleEngine
 import codehax.content.Challenge
 import codehax.lang.CompileOptions
 import codehax.lang.ErrorCode
@@ -12,6 +13,11 @@ import kotlin.random.Random
 
 /** Compiles the player's program, runs a challenge's tests against it and scores the result. */
 abstract class Judge(protected val challenge: Challenge) {
+    init {
+        val unknown = challenge.rules.map { it.rule }.filterNot { it in RuleEngine.names }
+        require(unknown.isEmpty()) { "unknown rules: $unknown" }
+    }
+
     /** One test that is ready to run. */
     protected class Test(
         val kind: TestKind,
@@ -79,8 +85,17 @@ abstract class Judge(protected val challenge: Challenge) {
         val errors = compiled.errors.ifEmpty { reject(compiled.program) }
         if (errors.isNotEmpty()) return Verdict(emptyList(), errors)
 
+        val rules =
+            challenge.rules.map {
+                RuleResult(
+                    it.message,
+                    RuleEngine.check(compiled.program, it.rule).map { v ->
+                        v.args
+                    },
+                )
+            }
         var timedOut = false
-        return Verdict(
+        val cases =
             tests(player, compiled.program, submit, seed).map { test ->
                 // One timeout is enough: running the rest could keep the player waiting for minutes.
                 val result =
@@ -91,8 +106,8 @@ abstract class Judge(protected val challenge: Challenge) {
                     }
                 timedOut = timedOut || result.errorCode == ErrorCode.E_TIMEOUT
                 result
-            },
-        )
+            }
+        return Verdict(cases, rules = rules)
     }
 
     companion object {

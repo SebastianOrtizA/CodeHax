@@ -21,7 +21,8 @@ The plan comes from three planning agents (Product Owner, UX/UI, Software Engine
 
 ## Unified decisions
 - **Language:** **Hax**. Blocks look like `if … then … end`. Keywords are in English; lessons, errors and hints are in both languages. Keyword lookup is table-driven, so Spanish keyword aliases can come later.
-- **Theme:** **"Overgrown Relay"**. A data relay has gone quiet in the year 2140, and glowing moss now covers it. Every challenge you solve sends power back to a node, and the node blooms. **Sprig** is a small drone that guides you. Dark theme by default.
+- **Setting:** **"Overgrown Relay"**. A data relay has gone quiet in the year 2140, and glowing moss now covers it. Every challenge you solve sends power back to a node, and the node blooms. **Sprig** is a small drone that guides you.
+- **Themes:** the player picks Hacker terminal (the default), Overgrown Relay or Clean studio. Themes change the look, not layout or wording. See `.claude/skills/ui-builder/references/design-direction.md`.
   - Later acts give the story more depth: you go from fixing single nodes to *redesigning* the relay's architecture.
 - **Stars:**
   - ★1: all tests pass.

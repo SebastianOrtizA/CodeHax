@@ -41,6 +41,10 @@ data class TestCase(
     val script: String? = null,
 )
 
+/** A design rule the code must follow; [message] is the key of its text in core/i18n. */
+@Serializable
+data class Rule(val rule: String, val message: String)
+
 /** How to make up one argument of a generated test. */
 @Serializable
 data class GenSpec(
@@ -86,6 +90,7 @@ data class Challenge(
     val hiddenTests: List<TestCase> = emptyList(),
     val generator: Generator? = null,
     val referenceSolution: String? = null,
+    val rules: List<Rule> = emptyList(),
     val hints: List<Localized>,
     val stars: StarTargets = StarTargets(),
 )

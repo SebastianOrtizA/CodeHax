@@ -23,6 +23,7 @@
     { "script": "let b = Battery(50)\nb.charge(5)\nexpect(b.use(5)).toBe(true)\nexpect(b.level()).toBe(0)", "category": "all of it" },
     { "script": "let a = Battery(10)\nlet b = Battery(20)\na.charge(3)\nb.charge(15)\nexpect(a.level()).toBe(3)\nexpect(b.level()).toBe(15)", "category": "two batteries" }
   ],
+  "rules": [{ "rule": "noPublicFields", "message": "rule.noPublicFields" }],
   "referenceSolution": "solution.hax",
   "hints": [
     { "en": "The object must remember both its capacity and its energy.", "es": "El objeto debe recordar su capacidad y su energía." },

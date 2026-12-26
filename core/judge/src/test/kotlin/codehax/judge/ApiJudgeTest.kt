@@ -100,4 +100,29 @@ class ApiJudgeTest {
         val verdict = judge.run(code(good.replace("self.n = self.n + x", "while true do end")))
         assertEquals(ErrorCode.E_STEP_LIMIT, verdict.cases.single().errorCode)
     }
+
+    @Test
+    fun aBrokenRuleFailsEvenWhenTheTestsPass() {
+        val ruled =
+            Judge.of(
+                ChallengeLoader.parse(
+                    """
+                    {"id": "t", "act": 2, "chapter": "c", "order": 1, "version": 1, "type": "api",
+                     "title": {"en": "t", "es": "t"}, "description": {"en": "d", "es": "d"}, "hints": [],
+                     "rules": [{"rule": "noPublicFields", "message": "rule.noPublicFields"}],
+                     "visibleTests": [{"script": "expect(Counter().n).toBe(0)"}]}
+                    """,
+                ),
+            )
+        val verdict = ruled.run(code("class Counter\n  n = 0\nend"))
+        assertTrue(verdict.cases.all { it.passed })
+        assertEquals(
+            mapOf("class" to "Counter", "field" to "n"),
+            verdict.rules
+                .single()
+                .violations
+                .single(),
+        )
+        assertFalse(verdict.passed)
+    }
 }
