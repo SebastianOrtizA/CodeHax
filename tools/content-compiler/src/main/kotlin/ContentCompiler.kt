@@ -1,12 +1,18 @@
 package codehax.tools
 
+import codehax.content.ChallengeLoader
+import codehax.content.LoadedChallenge
+import codehax.content.Localized
+import codehax.judge.IoJudge
 import java.io.File
 import kotlin.system.exitProcess
 
+/** Generated tests are checked with several seeds, so a rare bad input is more likely to be caught. */
+private val SEEDS = 1L..5L
+
 /**
- * Stage 0 stub. Stage 3 replaces this with real validation:
- * schema check, reference solution passes, starter fails, hardcoded fake fails,
- * i18n keys complete, then encrypt into content.bin.
+ * Checks every challenge under a content folder. Only input/output challenges can be judged so
+ * far, so other types are reported as problems. Encryption into content.bin comes later.
  */
 fun main(args: Array<String>) {
     val command = args.firstOrNull()
@@ -15,6 +21,69 @@ fun main(args: Array<String>) {
         System.err.println("usage: content-compiler validate <content-dir>")
         exitProcess(2)
     }
-    val challenges = dir.walkTopDown().count { it.name == "challenge.json" }
-    println("Validated $challenges challenge(s) (stub: no checks implemented yet).")
+    val folders =
+        dir
+            .walkTopDown()
+            .filter { it.name == ChallengeLoader.FILE_NAME }
+            .map { it.parentFile }
+            .sorted()
+            .toList()
+    val ids = HashMap<String, File>()
+    var problems = 0
+    for (folder in folders) {
+        val found =
+            try {
+                val loaded = ChallengeLoader.load(folder)
+                val id = loaded.challenge.id
+                val duplicate = ids.put(id, folder)?.let { "the id `$id` is also used by ${it.name}" }
+                listOfNotNull(duplicate) + validate(loaded)
+            } catch (e: IllegalArgumentException) {
+                // Also covers invalid JSON.
+                listOf(e.message ?: "invalid challenge")
+            } catch (e: IllegalStateException) {
+                listOf(e.message ?: "invalid challenge")
+            }
+        found.forEach { System.err.println("${folder.name}: $it") }
+        problems += found.size
+    }
+    println("Validated ${folders.size} challenge(s), $problems problem(s).")
+    if (problems > 0) exitProcess(1)
+}
+
+/** Everything wrong with one challenge; empty when it is good. */
+internal fun validate(loaded: LoadedChallenge): List<String> {
+    val challenge = loaded.challenge
+    if (challenge.type != "io") return listOf("challenges of type `${challenge.type}` cannot be checked yet")
+    val problems = mutableListOf<String>()
+
+    fun require(
+        condition: Boolean,
+        problem: String,
+    ) {
+        if (!condition) problems += problem
+    }
+
+    fun complete(text: Localized) = text.en.isNotBlank() && text.es.isNotBlank()
+
+    require(complete(challenge.title) && complete(challenge.description), "title and description need en and es")
+    require(challenge.hints.size == 3 && challenge.hints.all(::complete), "there must be 3 hints, each in en and es")
+    require(challenge.signature != null, "a signature is missing")
+    require(loaded.starter.isNotEmpty(), "starter files are missing")
+    require(loaded.reference.isNotEmpty(), "a reference solution is missing")
+    require(challenge.visibleTests.isNotEmpty(), "there are no visible tests")
+    require(challenge.hiddenTests.isNotEmpty(), "there are no hidden tests")
+    if (problems.isNotEmpty()) return problems
+
+    val judge = IoJudge(challenge, loaded.reference)
+    for (seed in SEEDS) {
+        val verdict = judge.submit(loaded.reference, seed)
+        require(verdict.compileErrors.isEmpty(), "the reference solution does not compile: ${verdict.compileErrors}")
+        verdict.cases.filterNot { it.passed }.forEach {
+            problems += "the reference solution fails ${it.kind.name.lowercase()} test ${it.number}"
+        }
+        if (problems.isNotEmpty()) return problems
+        require(judge.stars(verdict, hintsUsed = 0).efficient, "the reference solution misses the efficiency target")
+    }
+    require(!judge.submit(loaded.starter, SEEDS.first).passed, "the starter code already solves the challenge")
+    return problems.distinct()
 }

@@ -1,0 +1,33 @@
+{
+  "id": "act1_count_vowels",
+  "act": 1,
+  "chapter": "strings",
+  "order": 1,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Decode the hum", "es": "Descifra el zumbido" },
+  "description": {
+    "en": "Write `count_vowels(word)`, which returns how many vowels (a, e, i, o, u) the text has. Upper case counts too.",
+    "es": "Escribe `count_vowels(word)`, que devuelve cuántas vocales (a, e, i, o, u) tiene el texto. Las mayúsculas también cuentan."
+  },
+  "topics": ["strings", "loops", "conditionals"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "count_vowels", "params": ["word"] },
+  "visibleTests": [
+    { "args": ["moss"], "expected": 1 },
+    { "args": ["Relay"], "expected": 2 }
+  ],
+  "hiddenTests": [
+    { "args": [""], "expected": 0, "category": "empty text" },
+    { "args": ["AEIOU"], "expected": 5, "category": "upper case" },
+    { "args": ["rhythm"], "expected": 0, "category": "no vowels" }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "text", "len": [1, 40] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 2000 } },
+  "hints": [
+    { "en": "Look at the letters one at a time.", "es": "Mira las letras de una en una." },
+    { "en": "`lower` removes the difference between cases, and `contains(\"aeiou\", letter)` tests a letter.", "es": "`lower` elimina la diferencia entre mayúsculas y minúsculas, y `contains(\"aeiou\", letter)` comprueba una letra." },
+    { "en": "for letter in lower(word) do\n  if ... then\n    ...\n  end\nend", "es": "for letter in lower(word) do\n  if ... then\n    ...\n  end\nend" }
+  ]
+}

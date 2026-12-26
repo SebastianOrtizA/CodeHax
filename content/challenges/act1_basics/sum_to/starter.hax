@@ -1,0 +1,4 @@
+# Return 1 + 2 + ... + n
+func sum_to(n)
+  return 0
+end

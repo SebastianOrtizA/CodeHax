@@ -11,7 +11,7 @@ An original mobile game that teaches programming from the basics to expert level
 core/lang       Hax lexer, parser, resolver, interpreter, built-ins, sandbox (pure Kotlin/JVM)
 core/analysis   code metrics and design-rule engine (pure Kotlin/JVM)
 core/judge      test runners and star scoring (pure Kotlin/JVM)
-core/content    challenge models and bundle loader (pure Kotlin/JVM)
+core/content    challenge models and loader (pure Kotlin/JVM)
 core/i18n       en/es messages for errors and rules (pure Kotlin/JVM)
 tools/content-compiler   validates and packs challenges
 tools/hax-cli   `hax run file.hax` command-line runner

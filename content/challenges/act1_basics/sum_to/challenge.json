@@ -1,0 +1,33 @@
+{
+  "id": "act1_sum_to",
+  "act": 1,
+  "chapter": "loops",
+  "order": 1,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Charge the node", "es": "Carga el nodo" },
+  "description": {
+    "en": "The node needs every unit of power from 1 to `n`. Write `sum_to(n)`, which returns 1 + 2 + ... + n. For `n = 0` it returns 0.",
+    "es": "El nodo necesita todas las unidades de energía del 1 al `n`. Escribe `sum_to(n)`, que devuelve 1 + 2 + ... + n. Para `n = 0` devuelve 0."
+  },
+  "topics": ["loops", "accumulator"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "sum_to", "params": ["n"] },
+  "visibleTests": [
+    { "args": [3], "expected": 6 },
+    { "args": [10], "expected": 55 }
+  ],
+  "hiddenTests": [
+    { "args": [0], "expected": 0, "category": "empty range" },
+    { "args": [1], "expected": 1, "category": "smallest" },
+    { "args": [1000], "expected": 500500, "category": "large" }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "int", "range": [2, 500] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 5000 } },
+  "hints": [
+    { "en": "Keep a running total while you count.", "es": "Lleva un total mientras cuentas." },
+    { "en": "Loop with `for i from 1 to n` and add `i` to the total.", "es": "Recorre con `for i from 1 to n` y suma `i` al total." },
+    { "en": "let total = 0\nfor i from 1 to n do\n  ...\nend\nreturn total", "es": "let total = 0\nfor i from 1 to n do\n  ...\nend\nreturn total" }
+  ]
+}

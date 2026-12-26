@@ -21,7 +21,7 @@
         "required": ["name", "starter"],
         "properties": {
           "name": { "type": "string" },
-          "starter": { "type": "string" },
+          "starter": { "type": "string", "description": "Name of a .hax file in the challenge folder." },
           "readonly": { "type": "boolean", "default": false }
         }
       }
@@ -69,7 +69,7 @@
         "args": { "type": "array", "items": { "$ref": "#/$defs/genSpec" } }
       }
     },
-    "referenceSolution": { "type": "string" },
+    "referenceSolution": { "type": "string", "description": "Name of a .hax file in the challenge folder." },
     "contractSuites": { "type": "array", "items": { "type": "string" } },
     "extensionTests": {
       "type": "array",

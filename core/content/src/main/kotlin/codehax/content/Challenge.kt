@@ -1,0 +1,87 @@
+package codehax.content
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
+
+/** A text in the two languages the game ships with. */
+@Serializable
+data class Localized(val en: String, val es: String)
+
+/** A file the player starts with; [starter] is the name of a file in the challenge folder. */
+@Serializable
+data class StarterFile(
+    val name: String,
+    val starter: String,
+    val readonly: Boolean = false,
+)
+
+/** The function the judge calls. */
+@Serializable
+data class Signature(val name: String, val params: List<String>)
+
+@Serializable
+data class Compare(
+    /** `exact`, `float` or `stdout`. */
+    val mode: String = "exact",
+    val floatTolerance: Double = 0.000001,
+    val unordered: Boolean = false,
+)
+
+@Serializable
+data class Limits(val steps: Long? = null, val timeoutMs: Long? = null)
+
+@Serializable
+data class TestCase(
+    val args: List<JsonElement> = emptyList(),
+    val expected: JsonElement,
+    val category: String? = null,
+)
+
+/** How to make up one argument of a generated test. */
+@Serializable
+data class GenSpec(
+    /** `int`, `float`, `text`, `bool` or `list`. */
+    val type: String,
+    val range: List<Double>? = null,
+    val len: List<Int>? = null,
+    val of: GenSpec? = null,
+)
+
+@Serializable
+data class Generator(val count: Int, val args: List<GenSpec>)
+
+@Serializable
+data class Efficiency(val maxSteps: Long)
+
+@Serializable
+data class StarTargets(val efficiency: Efficiency? = null)
+
+/**
+ * A challenge as written in `challenge.json` (see content/challenge-schema.json). Only the fields
+ * of input/output challenges are read so far.
+ */
+@Serializable
+data class Challenge(
+    val id: String,
+    val act: Int,
+    val chapter: String,
+    val order: Int,
+    val version: Int,
+    val type: String,
+    val title: Localized,
+    val description: Localized,
+    val topics: List<String> = emptyList(),
+    val files: List<StarterFile> = emptyList(),
+    val signature: Signature? = null,
+    /** `return` compares what the function returns, `stdout` what it prints. */
+    val check: String = "return",
+    val compare: Compare = Compare(),
+    val bannedBuiltins: List<String> = emptyList(),
+    val limits: Limits = Limits(),
+    val visibleTests: List<TestCase> = emptyList(),
+    val hiddenTests: List<TestCase> = emptyList(),
+    val generator: Generator? = null,
+    val referenceSolution: String? = null,
+    val hints: List<Localized>,
+    val stars: StarTargets = StarTargets(),
+)

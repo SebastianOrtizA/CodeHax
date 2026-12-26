@@ -1,0 +1,9 @@
+func count_vowels(word)
+  let count = 0
+  for letter in lower(word) do
+    if contains("aeiou", letter) then
+      count += 1
+    end
+  end
+  return count
+end

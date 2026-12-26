@@ -3,6 +3,7 @@ plugins {
 }
 
 dependencies {
+    implementation(project(":core:content"))
     implementation(project(":core:judge"))
     implementation(project(":core:i18n"))
 }
