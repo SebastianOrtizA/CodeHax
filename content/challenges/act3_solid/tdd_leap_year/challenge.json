@@ -1,0 +1,30 @@
+{
+  "id": "act3_tdd_leap_year",
+  "act": 3,
+  "chapter": "testing",
+  "order": 1,
+  "version": 1,
+  "type": "tdd",
+  "title": { "en": "Bug Hunter", "es": "Cazador de errores" },
+  "description": {
+    "en": "The relay's calendar uses `isLeapYear(year)`, and you cannot see its code. A year is a leap year when it divides by 4, except years that divide by 100, unless they also divide by 400. Write `test` blocks that pass on correct code and fail on any broken copy of it.",
+    "es": "El calendario del repetidor usa `isLeapYear(year)`, y no puedes ver su código. Un año es bisiesto si es divisible por 4, excepto los divisibles por 100, a menos que también lo sean por 400. Escribe bloques `test` que pasen con el código correcto y fallen con cualquier copia estropeada."
+  },
+  "story": { "en": "Some calendars out there are lying. Your tests will catch them.", "es": "Algunos calendarios mienten. Tus pruebas los descubrirán." },
+  "topics": ["testing", "tdd"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "referenceSolution": "solution.hax",
+  "referenceTests": "reference_tests.hax",
+  "mutants": [
+    { "file": "mutant_no_century.hax", "category": { "en": "years that end a century", "es": "años que cierran un siglo" } },
+    { "file": "mutant_no_400.hax", "category": { "en": "years that divide by 400", "es": "años divisibles por 400" } },
+    { "file": "mutant_always_even.hax", "category": { "en": "even years that are not leap years", "es": "años pares que no son bisiestos" } },
+    { "file": "mutant_only_400.hax", "category": { "en": "ordinary leap years", "es": "bisiestos corrientes" } },
+    { "file": "mutant_odd.hax", "category": { "en": "odd years", "es": "años impares" } }
+  ],
+  "hints": [
+    { "en": "The rule has three parts. Which year shows that each part matters?", "es": "La regla tiene tres partes. ¿Qué año demuestra que cada parte importa?" },
+    { "en": "Test an ordinary leap year, an ordinary year, a century and a year like 2000.", "es": "Prueba un bisiesto corriente, un año corriente, un fin de siglo y un año como 2000." },
+    { "en": "test \"a century\"\n  expect(isLeapYear(1900)).toBe(...)\nend", "es": "test \"un siglo\"\n  expect(isLeapYear(1900)).toBe(...)\nend" }
+  ]
+}

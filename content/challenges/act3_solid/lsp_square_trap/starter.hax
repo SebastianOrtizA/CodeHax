@@ -1,0 +1,41 @@
+interface Shape
+  func area(): number
+end
+
+class Rect implements Shape
+  private width: number
+  private height: number
+
+  init(width: number, height: number)
+    self.width = width
+    self.height = height
+  end
+
+  func setWidth(width: number)
+    self.width = width
+  end
+
+  func setHeight(height: number)
+    self.height = height
+  end
+
+  func area(): number
+    return self.width * self.height
+  end
+end
+
+class Square extends Rect
+  init(side: number)
+    super.init(side, side)
+  end
+
+  func setWidth(side: number)
+    super.setWidth(side)
+    super.setHeight(side)
+  end
+
+  func setHeight(side: number)
+    super.setWidth(side)
+    super.setHeight(side)
+  end
+end

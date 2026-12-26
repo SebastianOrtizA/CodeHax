@@ -1,0 +1,15 @@
+func report(readings)
+  let total = 0
+  let high = 0
+  let alerts = 0
+  for i from 0 to len(readings) - 1 do
+    total = total + readings[i]
+    if readings[i] > high then
+      high = readings[i]
+    end
+    if readings[i] > 10 then
+      alerts = alerts + 1
+    end
+  end
+  return "total " + str(total) + ", high " + str(high) + ", alerts " + str(alerts)
+end

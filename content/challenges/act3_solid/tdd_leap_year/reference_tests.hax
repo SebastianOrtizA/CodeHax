@@ -1,0 +1,10 @@
+test "ordinary years"
+  expect(isLeapYear(2024)).toBe(true)
+  expect(isLeapYear(2023)).toBe(false)
+  expect(isLeapYear(2022)).toBe(false)
+end
+
+test "centuries"
+  expect(isLeapYear(1900)).toBe(false)
+  expect(isLeapYear(2000)).toBe(true)
+end

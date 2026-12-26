@@ -15,8 +15,7 @@ import kotlin.system.exitProcess
 private val SEEDS = 1L..5L
 
 /**
- * Checks every challenge under a content folder. Only io, api and review challenges can be judged so far,
- * so other types are reported as problems. Encryption into content.bin comes later.
+ * Checks every challenge under a content folder. Encryption into content.bin comes later.
  */
 fun main(args: Array<String>) {
     val command = args.firstOrNull()
@@ -58,9 +57,7 @@ fun main(args: Array<String>) {
 internal fun validate(loaded: LoadedChallenge): List<String> {
     val challenge = loaded.challenge
     if (challenge.type == "review") return validateReview(challenge)
-    if (challenge.type !in
-        setOf("io", "api")
-    ) {
+    if (challenge.type !in setOf("io", "api", "refactor", "tdd")) {
         return listOf("challenges of type `${challenge.type}` cannot be checked yet")
     }
     val problems = mutableListOf<String>()
@@ -76,14 +73,15 @@ internal fun validate(loaded: LoadedChallenge): List<String> {
 
     require(complete(challenge.title) && complete(challenge.description), "title and description need en and es")
     require(challenge.hints.size == 3 && challenge.hints.all(::complete), "there must be 3 hints, each in en and es")
-    if (challenge.type == "io") {
-        require(challenge.signature != null, "a signature is missing")
-    } else {
+    val scripted = challenge.type == "api" || challenge.type == "refactor"
+    if (challenge.type == "io") require(challenge.signature != null, "a signature is missing")
+    if (scripted) {
         // A script without an expectation would pass whatever the player's code does.
         val scripts =
             (challenge.visibleTests + challenge.hiddenTests).map { it.script.orEmpty() } +
-                challenge.extensionTests.map { it.script }
-        require(scripts.all { "expect(" in it }, "every api test needs a script that uses `expect`")
+                challenge.extensionTests.map { it.script } +
+                challenge.contracts.map { it.script }
+        require(scripts.all { "expect(" in it }, "every script test needs a script that uses `expect`")
     }
     require(loaded.starter.isNotEmpty(), "starter files are missing")
     require(loaded.reference.isNotEmpty(), "a reference solution is missing")
@@ -96,14 +94,25 @@ internal fun validate(loaded: LoadedChallenge): List<String> {
         challenge.extensionTests.all { test -> test.category?.let(::complete) == true },
         "every extension test needs a category in en and es",
     )
-    require(challenge.type == "api" || challenge.extensionTests.isEmpty(), "only api tests can have extension tests")
-    require(challenge.visibleTests.isNotEmpty(), "there are no visible tests")
-    require(challenge.hiddenTests.isNotEmpty(), "there are no hidden tests")
+    require(scripted || challenge.extensionTests.isEmpty(), "only script tests can have extension tests")
+    require(scripted || challenge.contracts.isEmpty(), "only script tests can have contracts")
+    if (challenge.type == "tdd") {
+        require(loaded.mutants.isNotEmpty(), "there are no mutants")
+        require(challenge.mutants.all { complete(it.category) }, "every mutant needs a category in en and es")
+        require(loaded.referenceTests.isNotEmpty(), "reference tests are missing")
+        require(challenge.rules.isEmpty(), "tdd challenges cannot have rules")
+    } else {
+        require(challenge.visibleTests.isNotEmpty(), "there are no visible tests")
+        require(challenge.hiddenTests.isNotEmpty(), "there are no hidden tests")
+    }
+    if (challenge.type == "refactor") require(challenge.rules.isNotEmpty(), "a refactor needs rules to meet")
     if (problems.isNotEmpty()) return problems
 
-    val judge = Judge.of(challenge, loaded.reference)
+    val judge = Judge.of(challenge, loaded.reference, loaded.mutants)
+    // For tdd the code a player writes is the tests, so theirs stand in for the reference solution.
+    val answer = if (challenge.type == "tdd") loaded.referenceTests else loaded.reference
     for (seed in SEEDS) {
-        val verdict = judge.submit(loaded.reference, seed)
+        val verdict = judge.submit(answer, seed)
         require(verdict.compileErrors.isEmpty(), "the reference solution does not compile: ${verdict.compileErrors}")
         verdict.cases.filterNot { it.passed }.forEach {
             problems += "the reference solution fails ${it.kind.name.lowercase()} test ${it.number}"
@@ -112,7 +121,15 @@ internal fun validate(loaded: LoadedChallenge): List<String> {
         if (problems.isNotEmpty()) return problems
         require(judge.stars(verdict, hintsUsed = 0).efficient, "the reference solution misses the efficiency target")
     }
-    require(!judge.submit(loaded.starter, SEEDS.first).passed, "the starter code already solves the challenge")
+    val starter = judge.submit(loaded.starter, SEEDS.first)
+    require(!starter.passed, "the starter code already solves the challenge")
+    if (challenge.type == "refactor") {
+        require(
+            starter.cases.isNotEmpty() && starter.cases.all { it.passed },
+            "the starter code of a refactor must pass every test",
+        )
+        require(starter.rules.any { !it.passed }, "the starter code of a refactor must break a rule")
+    }
     return problems.distinct()
 }
 

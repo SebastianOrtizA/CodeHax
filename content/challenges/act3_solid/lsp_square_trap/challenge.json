@@ -1,0 +1,34 @@
+{
+  "id": "act3_lsp_square_trap",
+  "act": 3,
+  "chapter": "liskov",
+  "order": 1,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "The Square Trap", "es": "La trampa del cuadrado" },
+  "description": {
+    "en": "`Rect` makes a promise: setting the width leaves the height alone, and the other way round. `Square` extends it and breaks that promise, so code that trusts a `Rect` gets wrong answers. Fix the design. `Rect(width, height)` keeps `setWidth`, `setHeight` and `area`. `Square(side)` still has `area`, and both implement `Shape`.",
+    "es": "`Rect` hace una promesa: cambiar el ancho no toca el alto, y viceversa. `Square` lo extiende y rompe esa promesa, así que el código que confía en un `Rect` se equivoca. Arregla el diseño. `Rect(width, height)` conserva `setWidth`, `setHeight` y `area`. `Square(side)` sigue teniendo `area`, y ambos implementan `Shape`."
+  },
+  "story": { "en": "A square panel was fitted where a rectangle should go. The readings drift.", "es": "Se colocó un panel cuadrado donde iba un rectángulo. Las lecturas se desvían." },
+  "topics": ["liskov_substitution", "inheritance", "interfaces"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(Rect(2, 3).area()).toBe(6)\nexpect(Square(3).area()).toBe(9)" },
+    { "script": "let panel = Rect(1, 1)\npanel.setWidth(4)\nexpect(panel.area()).toBe(4)" }
+  ],
+  "hiddenTests": [
+    { "script": "let shapes: list<Shape> = [Rect(1, 2), Square(2)]\nexpect(shapes[0].area() + shapes[1].area()).toBe(6)", "category": { "en": "shapes used together", "es": "figuras usadas juntas" } },
+    { "script": "expect(Square(0).area()).toBe(0)", "category": { "en": "an empty square", "es": "un cuadrado vacío" } }
+  ],
+  "contracts": [
+    { "of": "Rect", "args": ["2", "3"], "script": "subject.setWidth(5)\nsubject.setHeight(4)\nexpect(subject.area()).toBe(20)" }
+  ],
+  "rules": [{ "rule": "noPublicFields", "message": "rule.noPublicFields" }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "A square is a rectangle in maths. Can it do everything a `Rect` promises to do?", "es": "En matemáticas un cuadrado es un rectángulo. ¿Puede hacer todo lo que promete un `Rect`?" },
+    { "en": "Stop `Square` from extending `Rect`. What both share is only `area`.", "es": "Haz que `Square` deje de extender `Rect`. Lo único que comparten es `area`." },
+    { "en": "class Square implements Shape\n  private side: number\n  ...\nend", "es": "class Square implements Shape\n  private side: number\n  ...\nend" }
+  ]
+}

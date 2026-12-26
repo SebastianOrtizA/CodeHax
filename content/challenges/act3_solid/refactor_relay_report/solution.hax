@@ -1,0 +1,11 @@
+func highest(readings)
+  return reduce(readings, fn(a, b) -> max(a, b), 0)
+end
+
+func alerts(readings)
+  return len(filter(readings, fn(r) -> r > 10))
+end
+
+func report(readings)
+  return "total " + str(sum(readings)) + ", high " + str(highest(readings)) + ", alerts " + str(alerts(readings))
+end

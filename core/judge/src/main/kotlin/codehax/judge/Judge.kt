@@ -1,5 +1,6 @@
 package codehax.judge
 
+import codehax.analysis.Metrics
 import codehax.analysis.RuleEngine
 import codehax.content.Challenge
 import codehax.content.Localized
@@ -17,6 +18,8 @@ abstract class Judge(protected val challenge: Challenge) {
     init {
         val unknown = challenge.rules.map { it.rule }.filterNot { it in RuleEngine.names }
         require(unknown.isEmpty()) { "unknown rules: $unknown" }
+        val incomplete = challenge.rules.filterNot { it.params.keys.containsAll(RuleEngine.parameters(it.rule)) }
+        require(incomplete.isEmpty()) { "rules without their parameters: ${incomplete.map { it.rule }}" }
     }
 
     /** One test that is ready to run. */
@@ -44,14 +47,22 @@ abstract class Judge(protected val challenge: Challenge) {
         val solved = verdict.passed && verdict.cases.any { it.kind != TestKind.VISIBLE }
         // Generated inputs differ from submit to submit, so they do not count towards efficiency.
         val steps = verdict.cases.filter { it.kind != TestKind.GENERATED }.maxOfOrNull { it.steps } ?: 0
-        val target = challenge.stars.efficiency?.maxSteps
+        val maxSteps = challenge.stars.efficiency?.maxSteps
+        val maxTokens = challenge.stars.quality?.maxTokens
         return Stars(
             solved = solved,
-            efficient = solved && (target == null || steps <= target),
+            efficient =
+                solved &&
+                    (maxSteps == null || steps <= maxSteps) &&
+                    (maxTokens == null || verdict.tokens <= maxTokens),
             unaided = solved && hintsUsed == 0,
             steps = steps,
+            tokens = verdict.tokens,
         )
     }
+
+    /** The files that make up the program: the player's, and any the challenge adds to them. */
+    protected open fun sources(player: List<SourceFile>): List<SourceFile> = player
 
     /** Problems a challenge type finds in a program that compiles; any of them stops the run. */
     protected open fun reject(program: Program): List<HaxError> = emptyList()
@@ -83,7 +94,7 @@ abstract class Judge(protected val challenge: Challenge) {
         submit: Boolean,
         seed: Long,
     ): Verdict {
-        val compiled = Hax.compile(player, options())
+        val compiled = Hax.compile(sources(player), options())
         val errors = compiled.errors.ifEmpty { reject(compiled.program) }
         if (errors.isNotEmpty()) return Verdict(emptyList(), errors)
 
@@ -91,9 +102,8 @@ abstract class Judge(protected val challenge: Challenge) {
             challenge.rules.map {
                 RuleResult(
                     it.message,
-                    RuleEngine.check(compiled.program, it.rule).map { v ->
-                        v.args
-                    },
+                    RuleEngine.check(compiled.program, it.rule, it.params).map { v -> v.args },
+                    it.params.mapValues { (_, value) -> "$value" },
                 )
             }
         var timedOut = false
@@ -109,22 +119,26 @@ abstract class Judge(protected val challenge: Challenge) {
                 timedOut = timedOut || result.errorCode == ErrorCode.E_TIMEOUT
                 result
             }
-        return Verdict(cases, rules = rules)
+        return Verdict(cases, rules = rules, tokens = Metrics.tokens(player))
     }
 
     companion object {
         /**
          * The judge for [challenge]'s type.
          *
-         * @param reference the reference solution, needed for generated tests
+         * @param reference the reference solution, needed for generated tests and by tdd challenges
+         * @param mutants tdd only, in the order of [Challenge.mutants]
          */
         fun of(
             challenge: Challenge,
             reference: List<SourceFile> = emptyList(),
+            mutants: List<SourceFile> = emptyList(),
         ): Judge =
             when (challenge.type) {
                 "io" -> IoJudge(challenge, reference)
-                "api" -> ApiJudge(challenge)
+                // A refactor is judged like an api challenge; its rules and par are what set it apart.
+                "api", "refactor" -> ApiJudge(challenge)
+                "tdd" -> TddJudge(challenge, reference, mutants)
                 else -> throw IllegalArgumentException("challenges of type `${challenge.type}` cannot be judged yet")
             }
     }

@@ -88,9 +88,40 @@ data class Review(
     val explanation: Localized,
 )
 
-/** A design rule the code must follow; [message] is the key of its text in core/i18n. */
+/**
+ * A design rule the code must follow; [message] is the key of its text in core/i18n.
+ *
+ * @property params the limits of the rules that have one, such as `max`
+ */
 @Serializable
-data class Rule(val rule: String, val message: String)
+data class Rule(
+    val rule: String,
+    val message: String,
+    val params: Map<String, Int> = emptyMap(),
+)
+
+/** tdd challenges: a buggy version of the reference solution that the player's tests must catch. */
+@Serializable
+data class Mutant(
+    /** Name of a .hax file in the challenge folder. */
+    val file: String,
+    /** The kind of mistake, which is all the player learns about one that was not caught. */
+    val category: Localized,
+)
+
+/**
+ * A promise of a base type that everything standing in for it must keep (Liskov substitution).
+ * On "Submit", [script] runs once for [of] and for each class that extends or implements it.
+ *
+ * @property args Hax expressions; each class is built with as many of them as its `init` takes
+ * @property script Hax code that checks the object in the variable `subject`
+ */
+@Serializable
+data class Contract(
+    val of: String,
+    val args: List<String> = emptyList(),
+    val script: String,
+)
 
 /** How to make up one argument of a generated test. */
 @Serializable
@@ -108,12 +139,19 @@ data class Generator(val count: Int, val args: List<GenSpec>)
 @Serializable
 data class Efficiency(val maxSteps: Long)
 
+/** @property maxTokens the par for the size of the code */
 @Serializable
-data class StarTargets(val efficiency: Efficiency? = null)
+data class Quality(val maxTokens: Int)
+
+@Serializable
+data class StarTargets(
+    val efficiency: Efficiency? = null,
+    val quality: Quality? = null,
+)
 
 /**
  * A challenge as written in `challenge.json` (see content/challenge-schema.json). Only the fields
- * of io, api and review challenges are read so far.
+ * the judged challenge types are read.
  */
 @Serializable
 data class Challenge(
@@ -140,6 +178,12 @@ data class Challenge(
     /** api tests only: run on "Submit". */
     val extensionTests: List<ExtensionTest> = emptyList(),
     val generator: Generator? = null,
+    /** api and refactor tests only: checked on "Submit". */
+    val contracts: List<Contract> = emptyList(),
+    /** tdd challenges only. */
+    val mutants: List<Mutant> = emptyList(),
+    /** tdd challenges only: tests that catch every mutant, to check the challenge itself. */
+    val referenceTests: String? = null,
     val referenceSolution: String? = null,
     val rules: List<Rule> = emptyList(),
     /** review challenges only. */

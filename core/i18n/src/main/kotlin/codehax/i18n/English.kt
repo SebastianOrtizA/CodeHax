@@ -31,6 +31,7 @@ internal object English {
                 "`{name}` doesn't exist yet. Did you mean `{suggestion}`? (Use `let` to create a new variable.)",
             "E_ASSIGN_UNDECLARED.plain" to "`{name}` doesn't exist yet. Use `let {name} = ...` to create it.",
             "E_ALREADY_DECLARED" to "`{name}` already exists here. Use `{name} = ...` to change it.",
+            "E_NO_TESTS" to "Write at least one `test` block.",
             "E_NAME_RESERVED" to "The tests of this challenge use the name `{name}`. Choose another name for yours.",
             "E_BREAK_OUTSIDE_LOOP" to "`break` only works inside a loop.",
             "E_CONTINUE_OUTSIDE_LOOP" to "`continue` only works inside a loop.",

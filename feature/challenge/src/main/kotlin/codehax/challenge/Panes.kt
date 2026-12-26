@@ -106,7 +106,14 @@ internal fun ProblemPane(challenge: Challenge) {
                     Text(stringResource(R.string.design_rules), style = MaterialTheme.typography.titleSmall)
                     challenge.rules.forEach {
                         Text(
-                            inlineCode("◆ " + RuleMessages.format(it.message, locale = locale)),
+                            inlineCode(
+                                "◆ " +
+                                    RuleMessages.format(
+                                        it.message,
+                                        it.params.mapValues { (_, value) -> "$value" },
+                                        locale,
+                                    ),
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
@@ -193,6 +200,8 @@ internal fun TestsPane(
             TestKind.HIDDEN to R.string.hidden_tests,
             TestKind.EXTENSION to R.string.extension_tests,
             TestKind.GENERATED to R.string.random_tests,
+            TestKind.CONTRACT to R.string.contract_tests,
+            TestKind.MUTANT to R.string.mutant_tests,
         )) {
             val group = cases.filter { it.kind == kind }
             if (group.isEmpty()) continue

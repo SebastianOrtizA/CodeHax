@@ -87,8 +87,9 @@ class ChallengeViewModel(
     private val saved: SavedStateHandle = SavedStateHandle(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
     reference: List<SourceFile> = emptyList(),
+    mutants: List<SourceFile> = emptyList(),
 ) : ViewModel() {
-    private val judge = Judge.of(challenge, reference)
+    private val judge = Judge.of(challenge, reference, mutants)
     private val history = EditorHistory()
     private var job: Job? = null
 

@@ -1,0 +1,5 @@
+# isLeapYear is already written. Test it.
+
+test "a leap year"
+  expect(isLeapYear(2024)).toBe(true)
+end

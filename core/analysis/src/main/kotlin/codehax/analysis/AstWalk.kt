@@ -39,7 +39,7 @@ import codehax.lang.While
 /** Every statement and expression of the program, each before the ones inside it, in source order. */
 internal fun Program.nodes(): Sequence<Node> = body.asSequence().flatMap { it.walk() }
 
-private fun Node.walk(): Sequence<Node> =
+internal fun Node.walk(): Sequence<Node> =
     sequence {
         yield(this@walk)
         children().forEach { yieldAll(it.walk()) }

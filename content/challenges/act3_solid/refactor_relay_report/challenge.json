@@ -1,0 +1,35 @@
+{
+  "id": "act3_refactor_relay_report",
+  "act": 3,
+  "chapter": "refactoring",
+  "order": 1,
+  "version": 1,
+  "type": "refactor",
+  "title": { "en": "Tangled Report", "es": "El informe enredado" },
+  "description": {
+    "en": "`report(readings)` works, but one function does everything: it counts, adds, finds the highest reading and writes the text. Split it into small functions without changing what `report` returns.",
+    "es": "`report(readings)` funciona, pero una sola función lo hace todo: cuenta, suma, busca la lectura más alta y escribe el texto. Divídela en funciones pequeñas sin cambiar lo que devuelve `report`."
+  },
+  "story": { "en": "Nobody dares to touch the report. Untangle it.", "es": "Nadie se atreve a tocar el informe. Desenrédalo." },
+  "topics": ["clean_code", "refactoring"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(report([3, 9, 4])).toBe(\"total 16, high 9, alerts 0\")" },
+    { "script": "expect(report([12, 5, 11])).toBe(\"total 28, high 12, alerts 2\")" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(report([])).toBe(\"total 0, high 0, alerts 0\")", "category": { "en": "no readings", "es": "ninguna lectura" } },
+    { "script": "expect(report([10])).toBe(\"total 10, high 10, alerts 0\")", "category": { "en": "a reading on the limit", "es": "una lectura en el límite" } }
+  ],
+  "rules": [
+    { "rule": "maxMethodLines", "message": "rule.maxMethodLines", "params": { "max": 6 } },
+    { "rule": "maxCyclomatic", "message": "rule.maxCyclomatic", "params": { "max": 3 } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "How many different questions does the function answer? Each one can be a function.", "es": "¿Cuántas preguntas distintas responde la función? Cada una puede ser una función." },
+    { "en": "Some built-ins already answer them: `sum`, `max` and `filter`.", "es": "Algunas funciones incorporadas ya las responden: `sum`, `max` y `filter`." },
+    { "en": "func highest(readings)\n  ...\nend\n\nfunc report(readings)\n  return \"total \" + str(sum(readings)) + ...\nend", "es": "func highest(readings)\n  ...\nend\n\nfunc report(readings)\n  return \"total \" + str(sum(readings)) + ...\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 90 } }
+}

@@ -195,6 +195,9 @@ fun ChallengeWorkspaceScreen(
                     stepTarget =
                         state.challenge.stars.efficiency
                             ?.maxSteps,
+                    tokenTarget =
+                        state.challenge.stars.quality
+                            ?.maxTokens,
                     hintsUsed = state.hintsShown,
                     onClose = { onEvent(ChallengeEvent.StarsClosed) },
                     onImprove = { onEvent(ChallengeEvent.Improve) },

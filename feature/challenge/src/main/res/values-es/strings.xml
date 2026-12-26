@@ -57,6 +57,8 @@
     <string name="hidden_tests">Pruebas ocultas</string>
     <string name="extension_tests">Pruebas con código nuevo</string>
     <string name="random_tests">Pruebas al azar</string>
+    <string name="contract_tests">Pruebas de contrato</string>
+    <string name="mutant_tests">Copias estropeadas detectadas</string>
     <string name="passed_of">%1$d de %2$d superadas</string>
     <string name="failed_case">Caso fallido: %1$s</string>
     <string name="random_case">una entrada al azar</string>
@@ -69,6 +71,8 @@
     <string name="star_efficient">Eficiente</string>
     <string name="star_under">Menos de %1$s pasos</string>
     <string name="star_over">Usó %1$s pasos. El objetivo es %2$s.</string>
+    <string name="star_small">%1$s piezas. El par es %2$s.</string>
+    <string name="star_big">Tiene %1$s piezas. El par es %2$s.</string>
     <string name="star_no_limit">Este reto no tiene límite de pasos</string>
     <string name="star_unaided">Sin pistas</string>
     <string name="star_unaided_detail">Lo resolviste por tu cuenta</string>

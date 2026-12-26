@@ -15,13 +15,52 @@ object RuleEngine {
             "noTypeSwitch" to ::noTypeSwitch,
         )
 
-    val names: Set<String> get() = rules.keys
+    /** Rules that ask for a number to stay at or under the parameter `max`. */
+    private val limits: Map<String, (Program, Int) -> List<Violation>> =
+        mapOf(
+            "maxMethodLines" to ::maxMethodLines,
+            "maxMethodsPerClass" to ::maxMethodsPerClass,
+            "maxCyclomatic" to ::maxCyclomatic,
+        )
+
+    val names: Set<String> get() = rules.keys + limits.keys
+
+    /** The parameters [rule] cannot do without. */
+    fun parameters(rule: String): Set<String> = if (rule in limits) setOf("max") else emptySet()
 
     /** Where [program] breaks [rule]; empty when it follows it. [rule] must be one of [names]. */
     fun check(
         program: Program,
         rule: String,
-    ): List<Violation> = requireNotNull(rules[rule]) { "unknown rule `$rule`" }(program)
+        params: Map<String, Int> = emptyMap(),
+    ): List<Violation> {
+        limits[rule]?.let { return it(program, requireNotNull(params["max"]) { "rule `$rule` needs `max`" }) }
+        return requireNotNull(rules[rule]) { "unknown rule `$rule`" }(program)
+    }
+
+    private fun maxMethodLines(
+        program: Program,
+        max: Int,
+    ): List<Violation> = over(Metrics.functions(program).map { (name, f) -> name to Metrics.lines(f) }, max)
+
+    private fun maxCyclomatic(
+        program: Program,
+        max: Int,
+    ): List<Violation> = over(Metrics.functions(program).map { (name, f) -> name to Metrics.complexity(f) }, max)
+
+    /** The constructor is not counted: every class is allowed one. */
+    private fun maxMethodsPerClass(
+        program: Program,
+        max: Int,
+    ): List<Violation> = over(program.body.filterIsInstance<ClassDecl>().map { it.name to it.methods.size }, max)
+
+    private fun over(
+        measured: List<Pair<String, Int>>,
+        max: Int,
+    ): List<Violation> =
+        measured
+            .filter { (_, value) -> value > max }
+            .map { (name, value) -> Violation(mapOf("name" to name, "value" to "$value", "max" to "$max")) }
 
     private fun noPublicFields(program: Program): List<Violation> =
         program.body.filterIsInstance<ClassDecl>().flatMap { cls ->

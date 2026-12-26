@@ -38,9 +38,9 @@ class MainActivity : ComponentActivity() {
         val factory =
             viewModelFactory {
                 initializer {
-                    // Only there, and only needed, when the challenge generates tests.
+                    // Only there, and only needed, when the challenge generates tests or is about them.
                     val reference =
-                        if (challenge.generator == null) {
+                        if (challenge.generator == null && challenge.mutants.isEmpty()) {
                             emptyList()
                         } else {
                             listOf(SourceFile("solution.hax", asset("solution.hax")))
@@ -50,6 +50,7 @@ class MainActivity : ComponentActivity() {
                         asset("starter.hax"),
                         createSavedStateHandle(),
                         reference = reference,
+                        mutants = challenge.mutants.map { SourceFile(it.file, asset(it.file)) },
                     )
                 }
                 initializer { ReviewViewModel(challenge, createSavedStateHandle()) }

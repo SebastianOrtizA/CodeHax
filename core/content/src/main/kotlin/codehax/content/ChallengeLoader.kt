@@ -9,6 +9,10 @@ data class LoadedChallenge(
     val challenge: Challenge,
     val starter: List<SourceFile>,
     val reference: List<SourceFile>,
+    /** tdd only, in the order of [Challenge.mutants]. */
+    val mutants: List<SourceFile> = emptyList(),
+    /** tdd only. */
+    val referenceTests: List<SourceFile> = emptyList(),
 )
 
 object ChallengeLoader {
@@ -32,6 +36,8 @@ object ChallengeLoader {
         val starter = challenge.files.map { SourceFile(it.name, read(it.starter)) }
         // The reference solution is a single file that stands in for all of the player's files.
         val reference = listOfNotNull(challenge.referenceSolution?.let { SourceFile(it, read(it)) })
-        return LoadedChallenge(challenge, starter, reference)
+        val mutants = challenge.mutants.map { SourceFile(it.file, read(it.file)) }
+        val referenceTests = listOfNotNull(challenge.referenceTests?.let { SourceFile(it, read(it)) })
+        return LoadedChallenge(challenge, starter, reference, mutants, referenceTests)
     }
 }

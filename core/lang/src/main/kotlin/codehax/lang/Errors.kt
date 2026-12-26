@@ -39,6 +39,9 @@ enum class ErrorCode {
 
     /** The challenge's tests declare or rely on the name, so the player cannot. */
     E_NAME_RESERVED,
+
+    /** A challenge asks for tests and the player wrote none. */
+    E_NO_TESTS,
     E_BREAK_OUTSIDE_LOOP,
     E_CONTINUE_OUTSIDE_LOOP,
     E_RETURN_OUTSIDE_FUNCTION,

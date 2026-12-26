@@ -148,7 +148,7 @@ internal fun RuleRow(rule: RuleResult) {
                 style = MaterialTheme.typography.labelMedium,
             )
             Text(
-                inlineCode(RuleMessages.format(rule.message, locale = locale)),
+                inlineCode(RuleMessages.format(rule.message, rule.args, locale)),
                 style = MaterialTheme.typography.bodyMedium,
             )
             rule.violations.forEach {

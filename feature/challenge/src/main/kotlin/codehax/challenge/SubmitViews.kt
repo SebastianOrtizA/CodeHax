@@ -159,6 +159,7 @@ internal fun StarsPanel(
 internal fun CodeStars(
     stars: Stars,
     stepTarget: Long?,
+    tokenTarget: Int?,
     hintsUsed: Int,
     onClose: () -> Unit,
     onImprove: () -> Unit,
@@ -177,6 +178,12 @@ internal fun CodeStars(
                     stars.efficient,
                     stringResource(R.string.star_efficient),
                     when {
+                        tokenTarget != null ->
+                            stringResource(
+                                if (stars.efficient) R.string.star_small else R.string.star_big,
+                                numbers.format(stars.tokens),
+                                numbers.format(tokenTarget),
+                            )
                         stepTarget == null -> stringResource(R.string.star_no_limit)
                         stars.efficient -> stringResource(R.string.star_under, numbers.format(stepTarget))
                         else ->

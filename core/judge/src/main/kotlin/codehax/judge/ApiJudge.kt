@@ -1,6 +1,8 @@
 package codehax.judge
 
 import codehax.content.Challenge
+import codehax.content.Contract
+import codehax.content.Localized
 import codehax.content.TestCase
 import codehax.lang.ClassDecl
 import codehax.lang.ErrorCode
@@ -22,20 +24,26 @@ private const val SCRIPT_FILE = "<test>"
 private const val INJECTED_FILE = "<extension>"
 
 /** The built-in the scripts check with. A player's own `expect` would let every test pass. */
-private const val EXPECT = "expect"
+internal const val EXPECT = "expect"
+
+/** The variable a contract script finds the object to check in. */
+private const val SUBJECT = "subject"
 
 /**
  * Judges api challenges: each test is a Hax script, written by the challenge author, that uses the
  * player's classes and functions and checks them with `expect`. The script runs as a `test` block
  * of its own, so its variables cannot clash with the player's and no test affects another.
- * Extension tests also add code of their own to the program, on "Submit" only.
+ * Extension tests also add code of their own to the program, and contracts are checked against every
+ * class of their base type, both on "Submit" only.
  */
 class ApiJudge(challenge: Challenge) : Judge(challenge) {
     /** Names the player cannot declare, because the tests declare or rely on them. */
     private val reserved: Set<String> by lazy {
         // The injected code uses the player's names, so it does not compile alone, but it parses.
         val injected = challenge.extensionTests.flatMap { Hax.compile(it.inject).program.body }
-        injected.mapNotNullTo(mutableSetOf(EXPECT)) { declaredName(it) }
+        val names = injected.mapNotNullTo(mutableSetOf(EXPECT)) { declaredName(it) }
+        if (challenge.contracts.isNotEmpty()) names += SUBJECT
+        names
     }
 
     override fun reject(program: Program): List<HaxError> =
@@ -76,7 +84,57 @@ class ApiJudge(challenge: Challenge) : Judge(challenge) {
                     runScript(player, TestKind.EXTENSION, i + 1, test, listOf(injected))
                 }
             }
-        return visible + of(TestKind.HIDDEN, challenge.hiddenTests) + extensions
+        return visible + of(TestKind.HIDDEN, challenge.hiddenTests) + extensions + contractTests(player, program)
+    }
+
+    private fun contractTests(
+        player: List<SourceFile>,
+        program: Program,
+    ): List<Test> {
+        val classes = program.body.filterIsInstance<ClassDecl>().associateBy { it.name }
+        val subjects =
+            challenge.contracts.flatMap { contract ->
+                classes.values.filter { isA(it, contract.of, classes) }.map { contract to it }
+            }
+        return subjects.mapIndexed { i, (contract, cls) ->
+            // The class's name is the player's own, so it can be shown where test data cannot.
+            val category = Localized(cls.name, cls.name)
+            Test(TestKind.CONTRACT, i + 1, category) {
+                runContract(player, i + 1, contract, cls, classes, category)
+            }
+        }
+    }
+
+    /** Whether [cls] is [base] itself, extends it or implements it, however far up. */
+    private fun isA(
+        cls: ClassDecl,
+        base: String,
+        classes: Map<String, ClassDecl>,
+    ): Boolean =
+        cls.name == base ||
+            cls.interfaces.any { it.name == base } ||
+            cls.superclass?.let { classes[it.name] }?.let { isA(it, base, classes) } == true
+
+    private fun runContract(
+        player: List<SourceFile>,
+        number: Int,
+        contract: Contract,
+        cls: ClassDecl,
+        classes: Map<String, ClassDecl>,
+        category: Localized,
+    ): CaseResult {
+        // A class without an `init` of its own is built with its parent's.
+        val init =
+            generateSequence(
+                cls,
+            ) { c -> c.superclass?.let { classes[it.name] } }.firstNotNullOfOrNull { it.init }
+        val arity = init?.params?.size ?: 0
+        if (arity > contract.args.size) {
+            return CaseResult(TestKind.CONTRACT, number, false, 0, category, ErrorCode.E_WRONG_ARG_COUNT)
+        }
+        val build = "let $SUBJECT = ${cls.name}(${contract.args.take(arity).joinToString()})"
+        val test = TestCase(script = "$build\n${contract.script}", category = category)
+        return runScript(player, TestKind.CONTRACT, number, test)
     }
 
     private fun runScript(

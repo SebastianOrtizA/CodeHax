@@ -71,7 +71,19 @@
       }
     },
     "referenceSolution": { "type": "string", "description": "Name of a .hax file in the challenge folder." },
-    "contractSuites": { "type": "array", "items": { "type": "string" } },
+    "contracts": {
+      "type": "array",
+      "description": "What a base type promises. Each script runs once for the base and for every class that extends or implements it.",
+      "items": {
+        "type": "object",
+        "required": ["of", "script"],
+        "properties": {
+          "of": { "type": "string" },
+          "args": { "type": "array", "items": { "type": "string", "description": "Hax expression; a class gets as many as its init takes." } },
+          "script": { "type": "string", "description": "Checks the object in the variable `subject`." }
+        }
+      }
+    },
     "extensionTests": {
       "type": "array",
       "items": {
@@ -91,25 +103,24 @@
         "required": ["rule", "message"],
         "properties": {
           "rule": { "type": "string" },
-          "params": { "type": "object" },
+          "params": { "type": "object", "additionalProperties": { "type": "integer" } },
           "message": { "type": "string", "description": "i18n key" }
         }
-      }
-    },
-    "metrics": {
-      "type": "object",
-      "properties": {
-        "maxMethodLines": { "type": "integer" },
-        "maxMethodsPerClass": { "type": "integer" },
-        "maxCyclomatic": { "type": "integer" },
-        "parTokens": { "type": "integer" }
       }
     },
     "mutants": {
       "type": "array",
       "description": "tdd challenges: buggy versions of the reference that the player's tests must catch.",
-      "items": { "type": "string" }
+      "items": {
+        "type": "object",
+        "required": ["file", "category"],
+        "properties": {
+          "file": { "type": "string" },
+          "category": { "$ref": "#/$defs/i18n" }
+        }
+      }
     },
+    "referenceTests": { "type": "string", "description": "tdd challenges: a .hax file of tests that catches every mutant." },
     "review": {
       "type": "object",
       "required": ["code", "principle", "nudge", "explanation"],
@@ -131,7 +142,11 @@
       "type": "object",
       "properties": {
         "efficiency": { "type": "object", "properties": { "maxSteps": { "type": "integer" } } },
-        "quality": { "type": "object", "description": "Act II+: rule and metric targets for the second star." }
+        "quality": {
+          "type": "object",
+          "description": "The par for the size of the code, in tokens.",
+          "properties": { "maxTokens": { "type": "integer" } }
+        }
       }
     }
   },

@@ -13,6 +13,12 @@ object RuleMessages {
             "rule.noPublicFields.broken" to "The field `{field}` of `{class}` is public.",
             "rule.noTypeSwitch" to "Do not ask a value what `type` it is.",
             "rule.noTypeSwitch.broken" to "Line {line} calls `type`.",
+            "rule.maxMethodLines" to "No function or method may have more than {max} lines of code.",
+            "rule.maxMethodLines.broken" to "`{name}` has {value} lines of code.",
+            "rule.maxMethodsPerClass" to "No class may have more than {max} methods.",
+            "rule.maxMethodsPerClass.broken" to "`{name}` has {value} methods.",
+            "rule.maxCyclomatic" to "No function or method may have more than {max} paths through it.",
+            "rule.maxCyclomatic.broken" to "`{name}` has {value} paths: use fewer `if`, loops, `and` and `or`.",
         )
     private val spanish =
         mapOf(
@@ -20,6 +26,12 @@ object RuleMessages {
             "rule.noPublicFields.broken" to "El campo `{field}` de `{class}` es público.",
             "rule.noTypeSwitch" to "No preguntes a un valor su tipo con `type`.",
             "rule.noTypeSwitch.broken" to "La línea {line} llama a `type`.",
+            "rule.maxMethodLines" to "Ninguna función o método puede tener más de {max} líneas de código.",
+            "rule.maxMethodLines.broken" to "`{name}` tiene {value} líneas de código.",
+            "rule.maxMethodsPerClass" to "Ninguna clase puede tener más de {max} métodos.",
+            "rule.maxMethodsPerClass.broken" to "`{name}` tiene {value} métodos.",
+            "rule.maxCyclomatic" to "Ninguna función o método puede tener más de {max} caminos.",
+            "rule.maxCyclomatic.broken" to "`{name}` tiene {value} caminos: usa menos `if`, bucles, `and` y `or`.",
         )
 
     /** Whether [key] has both of its texts in both languages. */
