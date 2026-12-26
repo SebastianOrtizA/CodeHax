@@ -26,6 +26,7 @@ dependencies {
     api(project(":core:editor"))
     api(project(":core:judge"))
     implementation(project(":core:i18n"))
+    implementation(libs.androidx.activity.compose)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

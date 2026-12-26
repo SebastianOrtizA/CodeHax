@@ -1,6 +1,7 @@
 package codehax.judge
 
 import codehax.content.Challenge
+import codehax.content.Localized
 import codehax.content.TestCase
 import codehax.lang.Hax
 import codehax.lang.Program
@@ -26,7 +27,7 @@ class IoJudge(
         val number: Int,
         val args: () -> List<Any?>,
         val expected: () -> Any?,
-        val category: String? = null,
+        val category: Localized? = null,
     )
 
     override fun tests(

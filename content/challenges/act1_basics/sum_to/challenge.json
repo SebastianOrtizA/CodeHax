@@ -19,9 +19,9 @@
     { "args": [10], "expected": 55 }
   ],
   "hiddenTests": [
-    { "args": [0], "expected": 0, "category": "empty range" },
-    { "args": [1], "expected": 1, "category": "smallest" },
-    { "args": [1000], "expected": 500500, "category": "large" }
+    { "args": [0], "expected": 0, "category": { "en": "no numbers to add", "es": "ningún número que sumar" } },
+    { "args": [1], "expected": 1, "category": { "en": "the smallest number", "es": "el número más pequeño" } },
+    { "args": [1000], "expected": 500500, "category": { "en": "a large number", "es": "un número grande" } }
   ],
   "generator": { "count": 5, "args": [{ "type": "int", "range": [2, 500] }] },
   "referenceSolution": "solution.hax",

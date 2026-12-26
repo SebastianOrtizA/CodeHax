@@ -19,9 +19,9 @@
     { "args": ["Relay"], "expected": 2 }
   ],
   "hiddenTests": [
-    { "args": [""], "expected": 0, "category": "empty text" },
-    { "args": ["AEIOU"], "expected": 5, "category": "upper case" },
-    { "args": ["rhythm"], "expected": 0, "category": "no vowels" }
+    { "args": [""], "expected": 0, "category": { "en": "empty text", "es": "texto vacío" } },
+    { "args": ["AEIOU"], "expected": 5, "category": { "en": "upper case", "es": "mayúsculas" } },
+    { "args": ["rhythm"], "expected": 0, "category": { "en": "no vowels", "es": "sin vocales" } }
   ],
   "generator": { "count": 5, "args": [{ "type": "text", "len": [1, 40] }] },
   "referenceSolution": "solution.hax",

@@ -54,6 +54,46 @@ class WorkspaceScreenshotTest {
     private val wrong get() = classState(good.replace("self.charge_level = 0", "self.charge_level = capacity"))
     private val publicField get() = classState(good.replace("private capacity", "capacity"))
 
+    private fun submitted(
+        code: String = solution,
+        hints: Int = 0,
+        open: Boolean = false,
+    ): ChallengeUiState {
+        val judge = Judge.of(sumTo.challenge, sumTo.reference)
+        val verdict = judge.submit(listOf(SourceFile("main.hax", code)), seed = 1)
+        return state(code, Tab.TESTS).copy(
+            verdict = verdict,
+            submitted = true,
+            hintsShown = hints,
+            stars = judge.stars(verdict, hints).takeIf { it.solved },
+            starsOpen = open,
+        )
+    }
+
+    private val hardcoded = "func sum_to(n)\n  if n == 3 then\n    return 6\n  end\n  return 55\nend"
+    private val slow =
+        "func sum_to(n)\n  let total = 0\n  for i from 1 to n do\n    total += i\n" +
+            "    total += 0\n".repeat(8) +
+            "  end\n  return total\nend"
+
+    @Test fun submitPassed() = capture("submit_passed", submitted())
+
+    @Test fun submitHiddenFailed() = capture("submit_hidden_failed", submitted(hardcoded))
+
+    @Test fun submitRunning() =
+        capture(
+            "submit_running",
+            state(solution, Tab.TESTS).copy(running = true, submitting = true),
+        )
+
+    @Test fun starsThree() = capture("stars_three", submitted(open = true))
+
+    @Test fun starsHint() = capture("stars_hint", submitted(hints = 1, open = true), ThemeId.STUDIO)
+
+    @Test fun starsSlowSpanish() = capture("stars_slow_es", submitted(slow, open = true), ThemeId.RELAY, spanish = true)
+
+    @Test fun starsLargeText() = capture("stars_large_text", submitted(hints = 1, open = true), fontScale = 2f)
+
     @Test fun apiProblem() = capture("api_problem", classState(good, Tab.PROBLEM).copy(verdict = null))
 
     @Test fun apiPassed() = capture("api_passed", classState(good))

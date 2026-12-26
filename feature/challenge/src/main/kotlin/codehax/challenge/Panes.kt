@@ -11,13 +11,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,6 +55,7 @@ import codehax.design.ThemeId
 import codehax.i18n.Messages
 import codehax.i18n.RuleMessages
 import codehax.judge.CaseResult
+import codehax.judge.TestKind
 
 /** Shows the parts between backticks in the code font. */
 internal fun inlineCode(text: String): AnnotatedString =
@@ -143,7 +147,10 @@ private fun Sprig(says: String) {
 }
 
 @Composable
-internal fun TestsPane(state: ChallengeUiState) {
+internal fun TestsPane(
+    state: ChallengeUiState,
+    onEvent: (ChallengeEvent) -> Unit,
+) {
     val colors = LocalStyle.current.colors
     val cases = state.verdict?.cases.orEmpty()
     Pane {
@@ -153,6 +160,7 @@ internal fun TestsPane(state: ChallengeUiState) {
         val brokenText = pluralStringResource(R.plurals.rules_broken, broken, broken)
         val summary =
             when {
+                state.running && state.submitting -> stringResource(R.string.checking_hidden)
                 state.running -> stringResource(R.string.running)
                 state.verdict == null -> stringResource(R.string.not_run)
                 cases.isEmpty() -> stringResource(R.string.not_compiled)
@@ -161,7 +169,8 @@ internal fun TestsPane(state: ChallengeUiState) {
                         if (broken > 0) " · $brokenText" else ""
                 broken > 0 -> "✘ " + stringResource(R.string.tests_passed_but, brokenText)
                 rules.isNotEmpty() -> "✔ " + stringResource(R.string.all_met)
-                else -> "✔ " + stringResource(R.string.all_passed, cases.size)
+                state.submitted -> "✔ " + stringResource(R.string.all_passed, cases.size)
+                else -> "✔ " + stringResource(R.string.examples_passed, cases.size)
             }
         Text(
             summary,
@@ -170,25 +179,50 @@ internal fun TestsPane(state: ChallengeUiState) {
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
         val function = state.challenge.signature?.name
-        cases.forEachIndexed { i, case ->
+        val visible = cases.filter { it.kind == TestKind.VISIBLE }
+        if (state.submitted && visible.isNotEmpty()) GroupTitle(R.string.examples)
+        visible.forEachIndexed { i, case ->
             if (function != null) {
                 TestRow(function, case, i)
             } else {
                 Appearing(case, i) { ScriptTest(case) }
             }
         }
+        var shown = visible.size
+        for ((kind, title) in listOf(
+            TestKind.HIDDEN to R.string.hidden_tests,
+            TestKind.GENERATED to R.string.random_tests,
+        )) {
+            val group = cases.filter { it.kind == kind }
+            if (group.isEmpty()) continue
+            GroupTitle(title)
+            Appearing(group, shown++) { HiddenSummary(group) }
+        }
         if (rules.isNotEmpty()) {
-            Text(
-                stringResource(R.string.design_rules),
-                style = MaterialTheme.typography.titleSmall,
-                color = colors.muted,
-            )
+            GroupTitle(R.string.design_rules)
             rules.forEachIndexed { i, rule ->
-                Appearing(rule, cases.size + i) { RuleRow(rule) }
+                Appearing(rule, shown + i) { RuleRow(rule) }
             }
+        }
+        if (!state.submitted && state.verdict?.passed == true) {
+            Panel { Text(stringResource(R.string.ready_submit), style = MaterialTheme.typography.bodyMedium) }
+        }
+        if (state.stars != null && state.submitted) {
+            val style = LocalStyle.current
+            OutlinedButton(
+                onClick = { onEvent(ChallengeEvent.ShowStars) },
+                shape = style.buttonShape,
+                border = BorderStroke(1.dp, colors.line),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.hint),
+                modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp),
+            ) { Text("★ " + stringResource(R.string.show_stars)) }
         }
     }
 }
+
+@Composable
+private fun GroupTitle(title: Int) =
+    Text(stringResource(title), style = MaterialTheme.typography.titleSmall, color = LocalStyle.current.colors.muted)
 
 /** A result card that slides in after the ones above it. */
 @Composable

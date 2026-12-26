@@ -21,7 +21,6 @@
     <string name="examples">Examples</string>
     <string name="sprig_says">The node is out of power. Let\'s wake it up.</string>
     <string name="running">Running your tests…</string>
-    <string name="not_run">Press Run to test your code.</string>
     <string name="not_compiled">Fix the error in your code, then run again.</string>
     <string name="all_passed">All %1$d tests passed</string>
     <string name="some_failed">%1$d of %2$d tests failed</string>
@@ -50,4 +49,32 @@
     <string name="chapter_loops">Loops</string>
     <string name="chapter_strings">Strings</string>
     <string name="chapter_encapsulation">Encapsulation</string>
+    <string name="not_run">Press Run to try the examples, or Submit to hand in.</string>
+    <string name="submit">Submit</string>
+    <string name="checking_hidden">Checking hidden tests…</string>
+    <string name="examples_passed">All %1$d examples passed</string>
+    <string name="ready_submit">Ready? Submit runs hidden tests too and gives you stars.</string>
+    <string name="hidden_tests">Hidden tests</string>
+    <string name="random_tests">Random tests</string>
+    <string name="passed_of">%1$d of %2$d passed</string>
+    <string name="failed_case">Failed case: %1$s</string>
+    <string name="random_case">a random input</string>
+    <string name="secret">Hidden test data is never shown.</string>
+    <string name="show_stars">Show stars</string>
+    <string name="solved_title">Node powered</string>
+    <string name="stars_of">%1$d of 3 stars</string>
+    <string name="star_tests">All tests pass</string>
+    <string name="star_tests_detail">Every test, including the hidden ones</string>
+    <string name="star_efficient">Efficient</string>
+    <string name="star_under">Under %1$s steps</string>
+    <string name="star_over">It took %1$s steps. The target is %2$s.</string>
+    <string name="star_no_limit">This challenge has no step limit</string>
+    <string name="star_unaided">No hints</string>
+    <string name="star_unaided_detail">You solved it on your own</string>
+    <plurals name="star_hints_used">
+        <item quantity="one">You opened %1$d hint</item>
+        <item quantity="other">You opened %1$d hints</item>
+    </plurals>
+    <string name="see_tests">See tests</string>
+    <string name="improve">Keep improving</string>
 </resources>

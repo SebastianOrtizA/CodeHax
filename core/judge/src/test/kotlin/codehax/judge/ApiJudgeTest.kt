@@ -19,7 +19,7 @@ class ApiJudgeTest {
                  "bannedBuiltins": ["sort"],
                  "visibleTests": [{"script": "let c = Counter()\nc.add(2)\nexpect(c.total()).toBe(2)"}],
                  "hiddenTests": [{"script": "let c = Counter()\nexpect(sort([c.total()])).toBe([0])",
-                                  "category": "new"}]}
+                                  "category": {"en": "new", "es": "nuevo"}}]}
                 """,
             ),
         )
@@ -65,7 +65,7 @@ class ApiJudgeTest {
         )
         assertEquals(ErrorCode.E_EXPECT_FAILED, hidden.errorCode)
         assertNull(hidden.details)
-        assertEquals("new", hidden.category)
+        assertEquals("new", hidden.category?.en)
     }
 
     @Test

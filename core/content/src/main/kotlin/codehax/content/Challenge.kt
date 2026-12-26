@@ -36,7 +36,8 @@ data class TestCase(
     val args: List<JsonElement> = emptyList(),
     /** io tests only. */
     val expected: JsonElement = JsonNull,
-    val category: String? = null,
+    /** Hidden tests only: the kind of case, which is all the player learns about a failed one. */
+    val category: Localized? = null,
     /** api tests only: Hax code that uses the player's classes and functions. */
     val script: String? = null,
 )

@@ -21,7 +21,6 @@
     <string name="examples">Ejemplos</string>
     <string name="sprig_says">El nodo no tiene energía. Vamos a despertarlo.</string>
     <string name="running">Ejecutando las pruebas…</string>
-    <string name="not_run">Pulsa Ejecutar para probar tu código.</string>
     <string name="not_compiled">Corrige el error del código y vuelve a ejecutar.</string>
     <string name="all_passed">Las %1$d pruebas pasaron</string>
     <string name="some_failed">Fallaron %1$d de %2$d pruebas</string>
@@ -50,4 +49,32 @@
     <string name="chapter_loops">Bucles</string>
     <string name="chapter_strings">Textos</string>
     <string name="chapter_encapsulation">Encapsulamiento</string>
+    <string name="not_run">Pulsa Ejecutar para probar los ejemplos, o Entregar.</string>
+    <string name="submit">Entregar</string>
+    <string name="checking_hidden">Revisando las pruebas ocultas…</string>
+    <string name="examples_passed">Los %1$d ejemplos pasaron</string>
+    <string name="ready_submit">¿Listo? Entregar también ejecuta las pruebas ocultas y te da estrellas.</string>
+    <string name="hidden_tests">Pruebas ocultas</string>
+    <string name="random_tests">Pruebas al azar</string>
+    <string name="passed_of">%1$d de %2$d superadas</string>
+    <string name="failed_case">Caso fallido: %1$s</string>
+    <string name="random_case">una entrada al azar</string>
+    <string name="secret">Los datos de las pruebas ocultas no se muestran.</string>
+    <string name="show_stars">Ver estrellas</string>
+    <string name="solved_title">Nodo con energía</string>
+    <string name="stars_of">%1$d de 3 estrellas</string>
+    <string name="star_tests">Todas las pruebas pasan</string>
+    <string name="star_tests_detail">Todas, también las ocultas</string>
+    <string name="star_efficient">Eficiente</string>
+    <string name="star_under">Menos de %1$s pasos</string>
+    <string name="star_over">Usó %1$s pasos. El objetivo es %2$s.</string>
+    <string name="star_no_limit">Este reto no tiene límite de pasos</string>
+    <string name="star_unaided">Sin pistas</string>
+    <string name="star_unaided_detail">Lo resolviste por tu cuenta</string>
+    <plurals name="star_hints_used">
+        <item quantity="one">Abriste %1$d pista</item>
+        <item quantity="other">Abriste %1$d pistas</item>
+    </plurals>
+    <string name="see_tests">Ver pruebas</string>
+    <string name="improve">Mejorar</string>
 </resources>

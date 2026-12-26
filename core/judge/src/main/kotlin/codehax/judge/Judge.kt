@@ -2,6 +2,7 @@ package codehax.judge
 
 import codehax.analysis.RuleEngine
 import codehax.content.Challenge
+import codehax.content.Localized
 import codehax.lang.CompileOptions
 import codehax.lang.ErrorCode
 import codehax.lang.Hax
@@ -22,7 +23,7 @@ abstract class Judge(protected val challenge: Challenge) {
     protected class Test(
         val kind: TestKind,
         val number: Int,
-        val category: String?,
+        val category: Localized?,
         val run: () -> CaseResult,
     )
 
@@ -48,6 +49,7 @@ abstract class Judge(protected val challenge: Challenge) {
             solved = solved,
             efficient = solved && (target == null || steps <= target),
             unaided = solved && hintsUsed == 0,
+            steps = steps,
         )
     }
 

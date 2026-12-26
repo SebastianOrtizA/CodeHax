@@ -18,11 +18,11 @@
     { "script": "let b = Battery(100)\nb.charge(30)\nexpect(b.use(10)).toBe(true)\nexpect(b.level()).toBe(20)" }
   ],
   "hiddenTests": [
-    { "script": "expect(Battery(50).level()).toBe(0)", "category": "starts empty" },
-    { "script": "let b = Battery(50)\nb.charge(40)\nb.charge(40)\nexpect(b.level()).toBe(50)", "category": "full" },
-    { "script": "let b = Battery(50)\nb.charge(5)\nexpect(b.use(6)).toBe(false)\nexpect(b.level()).toBe(5)", "category": "not enough" },
-    { "script": "let b = Battery(50)\nb.charge(5)\nexpect(b.use(5)).toBe(true)\nexpect(b.level()).toBe(0)", "category": "all of it" },
-    { "script": "let a = Battery(10)\nlet b = Battery(20)\na.charge(3)\nb.charge(15)\nexpect(a.level()).toBe(3)\nexpect(b.level()).toBe(15)", "category": "two batteries" }
+    { "script": "expect(Battery(50).level()).toBe(0)", "category": { "en": "a new battery", "es": "una batería nueva" } },
+    { "script": "let b = Battery(50)\nb.charge(40)\nb.charge(40)\nexpect(b.level()).toBe(50)", "category": { "en": "charging past full", "es": "cargar más allá del límite" } },
+    { "script": "let b = Battery(50)\nb.charge(5)\nexpect(b.use(6)).toBe(false)\nexpect(b.level()).toBe(5)", "category": { "en": "not enough energy", "es": "energía insuficiente" } },
+    { "script": "let b = Battery(50)\nb.charge(5)\nexpect(b.use(5)).toBe(true)\nexpect(b.level()).toBe(0)", "category": { "en": "using all the energy", "es": "gastar toda la energía" } },
+    { "script": "let a = Battery(10)\nlet b = Battery(20)\na.charge(3)\nb.charge(15)\nexpect(a.level()).toBe(3)\nexpect(b.level()).toBe(15)", "category": { "en": "two batteries", "es": "dos baterías" } }
   ],
   "rules": [{ "rule": "noPublicFields", "message": "rule.noPublicFields" }],
   "referenceSolution": "solution.hax",

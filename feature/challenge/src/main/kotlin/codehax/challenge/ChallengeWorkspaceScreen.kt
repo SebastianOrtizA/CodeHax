@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
@@ -68,6 +69,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -151,14 +153,29 @@ fun ChallengeWorkspaceScreen(
             val short = maxHeight < 480.dp
             // A landscape keyboard leaves room for the code and nothing else.
             val tiny = maxHeight < 200.dp
-            Column(Modifier.fillMaxSize().offset(x = shake.value.dp)) {
+            // While the stars are up, a screen reader must not reach what they cover.
+            val covered = if (state.starsOpen) Modifier.clearAndSetSemantics {} else Modifier
+            Column(Modifier.fillMaxSize().offset(x = shake.value.dp).then(covered)) {
                 when {
                     tiny -> Unit
                     short ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.weight(1f)) { Tabs(state.tab) { onEvent(ChallengeEvent.TabSelected(it)) } }
                             ThemeButton { picking = true }
-                            RunButton(state, onEvent, Modifier.padding(horizontal = 8.dp).width(140.dp))
+                            ActionButton(
+                                false,
+                                state,
+                                onEvent,
+                                Modifier.padding(end = 6.dp).width(56.dp),
+                                compact = true,
+                            )
+                            ActionButton(
+                                true,
+                                state,
+                                onEvent,
+                                Modifier.padding(end = 8.dp).width(56.dp),
+                                compact = true,
+                            )
                         }
                     else -> {
                         Header(state, onBack, onTheme = { picking = true })
@@ -170,6 +187,18 @@ fun ChallengeWorkspaceScreen(
                 if (!short) BottomBar(state, onEvent)
             }
             if (state.effect == Effect.PASSED) Celebration { onEvent(ChallengeEvent.EffectShown) }
+            val stars = state.stars
+            if (state.starsOpen && stars != null) {
+                StarsPanel(
+                    stars = stars,
+                    stepTarget =
+                        state.challenge.stars.efficiency
+                            ?.maxSteps,
+                    hintsUsed = state.hintsShown,
+                    onClose = { onEvent(ChallengeEvent.StarsClosed) },
+                    onImprove = { onEvent(ChallengeEvent.Improve) },
+                )
+            }
         }
     }
     if (picking) {
@@ -305,7 +334,7 @@ private fun Panes(
         when (tab) {
             Tab.PROBLEM -> ProblemPane(state.challenge)
             Tab.CODE -> CodePane(state, onEvent, showTools)
-            Tab.TESTS -> TestsPane(state)
+            Tab.TESTS -> TestsPane(state, onEvent)
             Tab.OUTPUT -> OutputPane(state)
         }
     }
@@ -435,39 +464,78 @@ private fun HintCard(
     }
 }
 
+/**
+ * "Run" or "Submit". The filled one is the next thing to do: Run at first, Submit once the examples
+ * pass. While it runs, the button that started it stops it.
+ *
+ * @param compact only the icon, for when there is little room
+ */
 @Composable
-private fun RunButton(
+private fun ActionButton(
+    submit: Boolean,
     state: ChallengeUiState,
     onEvent: (ChallengeEvent) -> Unit,
     modifier: Modifier,
+    compact: Boolean = false,
 ) {
     val style = LocalStyle.current
+    val busy = state.running && state.submitting == submit
+    val examplesPass = state.verdict?.passed == true
+    val filled = !state.running && submit == examplesPass
     val time = if (LocalReducedMotion.current) 0 else DurationTokens.runButtonMs
     val container by animateColorAsState(
-        if (state.running) style.colors.surface else style.colors.accent,
+        if (filled) style.colors.accent else style.colors.surface,
         tween(time),
-        label = "run",
+        label = "action",
     )
+    val label =
+        stringResource(
+            if (busy) {
+                R.string.stop
+            } else if (submit) {
+                R.string.submit
+            } else {
+                R.string.run
+            },
+        )
+    val icon =
+        when {
+            busy -> DesignR.drawable.ic_stop
+            submit -> DesignR.drawable.ic_check
+            else -> DesignR.drawable.ic_play
+        }
+    // With large text the words need the room the icons take.
+    val showIcon = compact || LocalDensity.current.fontScale <= 1.3f
     Column(modifier) {
         Button(
-            onClick = { onEvent(if (state.running) ChallengeEvent.Stop else ChallengeEvent.Run) },
+            onClick = {
+                onEvent(
+                    when {
+                        busy -> ChallengeEvent.Stop
+                        submit -> ChallengeEvent.Submit
+                        else -> ChallengeEvent.Run
+                    },
+                )
+            },
+            enabled = busy || !state.running,
             shape = style.buttonShape,
-            border = if (state.running) BorderStroke(1.dp, style.colors.accent) else null,
+            border = if (filled) null else BorderStroke(1.dp, style.colors.accent),
             colors =
                 ButtonDefaults.buttonColors(
                     containerColor = container,
-                    contentColor = if (state.running) style.colors.text else style.colors.onAccent,
+                    contentColor = if (filled) style.colors.onAccent else style.colors.accent,
+                    disabledContainerColor = style.colors.surface,
+                    disabledContentColor = style.colors.muted,
                 ),
+            contentPadding = PaddingValues(horizontal = 6.dp),
             modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp),
         ) {
-            Icon(
-                painterResource(if (state.running) DesignR.drawable.ic_stop else DesignR.drawable.ic_play),
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-            )
-            Text(stringResource(if (state.running) R.string.stop else R.string.run), Modifier.padding(start = 6.dp))
+            if (showIcon) {
+                Icon(painterResource(icon), if (compact) label else null, Modifier.size(20.dp))
+            }
+            if (!compact) Text(label, Modifier.padding(start = if (showIcon) 4.dp else 0.dp), maxLines = 1)
         }
-        if (state.running) Progress()
+        if (busy) Progress()
     }
 }
 
@@ -477,19 +545,28 @@ private fun BottomBar(
     onEvent: (ChallengeEvent) -> Unit,
 ) {
     val style = LocalStyle.current
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    val large = LocalDensity.current.fontScale > 1.3f
+    val hint: @Composable (Modifier) -> Unit = { modifier ->
         OutlinedButton(
             onClick = { onEvent(ChallengeEvent.Hint) },
             shape = style.buttonShape,
             border = BorderStroke(1.dp, style.colors.line),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = style.colors.hint),
-            modifier = Modifier.defaultMinSize(minWidth = 92.dp, minHeight = 52.dp),
-        ) { Text(stringResource(R.string.hint)) }
-        RunButton(state, onEvent, Modifier.weight(1f))
+            contentPadding = PaddingValues(horizontal = 6.dp),
+            modifier = modifier.defaultMinSize(minWidth = 76.dp, minHeight = 52.dp),
+        ) { Text(stringResource(R.string.hint), maxLines = 1) }
+    }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (!large) hint(Modifier)
+            ActionButton(false, state, onEvent, Modifier.weight(1f))
+            ActionButton(true, state, onEvent, Modifier.weight(1f))
+        }
+        // Three words do not fit side by side once the text is large.
+        if (large) hint(Modifier.fillMaxWidth().padding(top = 8.dp))
     }
 }
 

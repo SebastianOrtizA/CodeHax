@@ -22,6 +22,7 @@ import codehax.content.ChallengeLoader
 import codehax.design.CodeHaxTheme
 import codehax.design.LocalStyle
 import codehax.design.ThemeId
+import codehax.lang.SourceFile
 
 private const val THEME_KEY = "theme"
 
@@ -33,10 +34,19 @@ class MainActivity : ComponentActivity() {
             viewModelFactory {
                 initializer {
                     fun asset(name: String) = assets.open("challenge/$name").bufferedReader().use { it.readText() }
+                    val challenge = ChallengeLoader.parse(asset("challenge.json"))
+                    // Only there, and only needed, when the challenge generates tests.
+                    val reference =
+                        if (challenge.generator == null) {
+                            emptyList()
+                        } else {
+                            listOf(SourceFile("solution.hax", asset("solution.hax")))
+                        }
                     ChallengeViewModel(
-                        ChallengeLoader.parse(asset("challenge.json")),
+                        challenge,
                         asset("starter.hax"),
                         createSavedStateHandle(),
+                        reference = reference,
                     )
                 }
             }

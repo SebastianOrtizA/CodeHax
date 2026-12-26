@@ -1,5 +1,6 @@
 package codehax.judge
 
+import codehax.content.Localized
 import codehax.lang.ErrorCode
 import codehax.lang.HaxError
 
@@ -26,7 +27,7 @@ data class CaseResult(
     val number: Int,
     val passed: Boolean,
     val steps: Long,
-    val category: String? = null,
+    val category: Localized? = null,
     val errorCode: ErrorCode? = null,
     val details: Details? = null,
 )
@@ -59,6 +60,8 @@ data class Stars(
     val solved: Boolean,
     val efficient: Boolean,
     val unaided: Boolean,
+    /** The most steps a test took, leaving out generated ones: what the efficiency target limits. */
+    val steps: Long = 0,
 ) {
     val count: Int get() = listOf(solved, efficient, unaided).count { it }
 }

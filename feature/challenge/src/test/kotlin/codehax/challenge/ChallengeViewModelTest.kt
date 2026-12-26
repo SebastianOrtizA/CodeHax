@@ -1,6 +1,7 @@
 package codehax.challenge
 
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.lifecycle.SavedStateHandle
 import codehax.content.ChallengeLoader
 import codehax.lang.ErrorCode
 import kotlinx.coroutines.Dispatchers
@@ -10,6 +11,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -26,7 +28,12 @@ class ChallengeViewModelTest {
     @After fun tearDown() = Dispatchers.resetMain()
 
     private fun model() =
-        ChallengeViewModel(sumTo.challenge, sumTo.starter.single().source, dispatcher = Dispatchers.Unconfined)
+        ChallengeViewModel(
+            sumTo.challenge,
+            sumTo.starter.single().source,
+            dispatcher = Dispatchers.Unconfined,
+            reference = sumTo.reference,
+        )
 
     private fun run(code: String): ChallengeUiState {
         val model = model()
@@ -36,9 +43,10 @@ class ChallengeViewModelTest {
     }
 
     @Test
-    fun theReferenceSolutionPasses() {
+    fun passingTheExamplesIsNotCelebrated() {
         val state = run(sumTo.reference.single().source)
-        assertEquals(Effect.PASSED, state.effect)
+        assertNull(state.effect)
+        assertNull(state.stars)
         assertEquals(Tab.TESTS, state.tab)
     }
 
@@ -104,7 +112,7 @@ class ChallengeViewModelTest {
                 battery.reference.single().source,
                 dispatcher = Dispatchers.Unconfined,
             )
-        model.onEvent(ChallengeEvent.Run)
+        model.onEvent(ChallengeEvent.Submit)
         assertEquals(Effect.PASSED, model.state.value.effect)
         assertTrue(
             model.state.value.verdict!!
@@ -112,5 +120,55 @@ class ChallengeViewModelTest {
                 .single()
                 .passed,
         )
+    }
+
+    private fun submit(
+        code: String,
+        hints: Int = 0,
+    ): ChallengeViewModel {
+        val model = model()
+        repeat(hints) { model.onEvent(ChallengeEvent.Hint) }
+        model.onEvent(ChallengeEvent.CodeChanged(TextFieldValue(code)))
+        model.onEvent(ChallengeEvent.Submit)
+        return model
+    }
+
+    @Test
+    fun solvingShowsTheStarsAfterTheCelebration() {
+        val model = submit(sumTo.reference.single().source)
+        assertEquals(Effect.PASSED, model.state.value.effect)
+        assertEquals(
+            3,
+            model.state.value.stars!!
+                .count,
+        )
+        assertFalse(model.state.value.starsOpen)
+        model.onEvent(ChallengeEvent.EffectShown)
+        assertTrue(model.state.value.starsOpen)
+        model.onEvent(ChallengeEvent.Improve)
+        assertFalse(model.state.value.starsOpen)
+        assertEquals(Tab.CODE, model.state.value.tab)
+    }
+
+    @Test
+    fun aHardcodedAnswerFailsSubmit() {
+        val code = "func sum_to(n)\n  if n == 3 then\n    return 6\n  end\n  return 55\nend"
+        val state = submit(code).state.value
+        assertEquals(Effect.FAILED, state.effect)
+        assertNull(state.stars)
+    }
+
+    @Test
+    fun aHintCostsAStar() {
+        val stars = submit(sumTo.reference.single().source, hints = 1).state.value.stars!!
+        assertFalse(stars.unaided)
+        assertEquals(2, stars.count)
+    }
+
+    @Test
+    fun hintsSurviveARestart() {
+        val saved = SavedStateHandle()
+        ChallengeViewModel(sumTo.challenge, "", saved).onEvent(ChallengeEvent.Hint)
+        assertEquals(1, ChallengeViewModel(sumTo.challenge, "", saved).state.value.hintsShown)
     }
 }

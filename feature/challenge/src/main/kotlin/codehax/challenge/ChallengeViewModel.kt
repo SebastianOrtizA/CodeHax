@@ -9,6 +9,7 @@ import codehax.content.Challenge
 import codehax.editor.EditorHistory
 import codehax.editor.insert
 import codehax.judge.Judge
+import codehax.judge.Stars
 import codehax.judge.Verdict
 import codehax.lang.SourceFile
 import kotlinx.coroutines.CoroutineDispatcher
@@ -31,12 +32,19 @@ data class ChallengeUiState(
     val code: TextFieldValue,
     val tab: Tab = Tab.CODE,
     val running: Boolean = false,
+    /** The run in progress is a "Submit". */
+    val submitting: Boolean = false,
     val verdict: Verdict? = null,
     val effect: Effect? = null,
     val canUndo: Boolean = false,
     val canRedo: Boolean = false,
     val hintsShown: Int = 0,
     val hintOpen: Boolean = false,
+    /** The verdict came from "Submit". */
+    val submitted: Boolean = false,
+    /** Earned by the last submit; null when it did not solve the challenge. */
+    val stars: Stars? = null,
+    val starsOpen: Boolean = false,
 )
 
 sealed interface ChallengeEvent {
@@ -52,7 +60,16 @@ sealed interface ChallengeEvent {
 
     data object Run : ChallengeEvent
 
+    data object Submit : ChallengeEvent
+
     data object Stop : ChallengeEvent
+
+    data object ShowStars : ChallengeEvent
+
+    data object StarsClosed : ChallengeEvent
+
+    /** From the stars back to the code. */
+    data object Improve : ChallengeEvent
 
     data object Hint : ChallengeEvent
 
@@ -62,21 +79,28 @@ sealed interface ChallengeEvent {
 }
 
 private const val CODE_KEY = "code"
+private const val HINTS_KEY = "hints"
 
 class ChallengeViewModel(
     private val challenge: Challenge,
     starter: String,
     private val saved: SavedStateHandle = SavedStateHandle(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    reference: List<SourceFile> = emptyList(),
 ) : ViewModel() {
-    private val judge = Judge.of(challenge)
+    private val judge = Judge.of(challenge, reference)
     private val history = EditorHistory()
     private var job: Job? = null
 
     private val mutableState =
         MutableStateFlow(
             (saved.get<String>(CODE_KEY) ?: starter).let {
-                ChallengeUiState(challenge, TextFieldValue(it, TextRange(it.length)))
+                ChallengeUiState(
+                    challenge,
+                    TextFieldValue(it, TextRange(it.length)),
+                    // Kept, or a restart would hand back the star for solving without hints.
+                    hintsShown = saved[HINTS_KEY] ?: 0,
+                )
             },
         )
     val state: StateFlow<ChallengeUiState> = mutableState.asStateFlow()
@@ -89,14 +113,22 @@ class ChallengeViewModel(
             ChallengeEvent.Undo -> show(history.undo(current.code))
             ChallengeEvent.Redo -> show(history.redo(current.code))
             is ChallengeEvent.TabSelected -> mutableState.update { it.copy(tab = event.tab, hintOpen = false) }
-            ChallengeEvent.Run -> run()
+            ChallengeEvent.Run -> run(submit = false)
+            ChallengeEvent.Submit -> run(submit = true)
+            ChallengeEvent.ShowStars -> mutableState.update { it.copy(starsOpen = it.stars != null) }
+            ChallengeEvent.StarsClosed -> mutableState.update { it.copy(starsOpen = false) }
+            ChallengeEvent.Improve -> mutableState.update { it.copy(starsOpen = false, tab = Tab.CODE) }
             ChallengeEvent.Stop -> {
                 job?.cancel()
-                mutableState.update { it.copy(running = false) }
+                mutableState.update { it.copy(running = false, submitting = false) }
             }
             ChallengeEvent.Hint -> hint()
             ChallengeEvent.HintClosed -> mutableState.update { it.copy(hintOpen = false) }
-            ChallengeEvent.EffectShown -> mutableState.update { it.copy(effect = null) }
+            // The stars come up once the celebration is over.
+            ChallengeEvent.EffectShown ->
+                mutableState.update {
+                    it.copy(effect = null, starsOpen = it.starsOpen || (it.effect == Effect.PASSED && it.stars != null))
+                }
         }
     }
 
@@ -113,6 +145,8 @@ class ChallengeViewModel(
                 code = value,
                 // Results belong to the code that produced them.
                 verdict = if (changed) null else it.verdict,
+                stars = if (changed) null else it.stars,
+                starsOpen = it.starsOpen && !changed,
                 canUndo = history.canUndo,
                 canRedo = history.canRedo,
             )
@@ -125,28 +159,51 @@ class ChallengeViewModel(
             if (it.hintOpen) {
                 it.copy(hintOpen = false)
             } else {
-                it.copy(hintOpen = true, hintsShown = minOf(it.hintsShown + 1, challenge.hints.size))
+                val shown = minOf(it.hintsShown + 1, challenge.hints.size)
+                saved[HINTS_KEY] = shown
+                it.copy(hintOpen = true, hintsShown = shown)
             }
         }
 
-    private fun run() {
+    private fun run(submit: Boolean) {
         if (state.value.running) return
         val source = state.value.code.text
-        mutableState.update { it.copy(running = true, verdict = null, effect = null, hintOpen = false) }
+        mutableState.update {
+            it.copy(
+                running = true,
+                submitting = submit,
+                verdict = null,
+                stars = null,
+                starsOpen = false,
+                effect = null,
+                hintOpen = false,
+                tab = if (submit) Tab.TESTS else it.tab,
+            )
+        }
         job =
             viewModelScope.launch {
+                val files = listOf(SourceFile("main.hax", source))
                 // Interrupting lets Stop return at once; the run itself also ends at its own time limit.
-                val verdict = runInterruptible(dispatcher) { judge.run(listOf(SourceFile("main.hax", source))) }
+                val verdict = runInterruptible(dispatcher) { if (submit) judge.submit(files) else judge.run(files) }
                 mutableState.update {
                     // The player may have typed while it ran: then the result is out of date.
                     if (it.code.text != source) {
-                        it.copy(running = false)
+                        it.copy(running = false, submitting = false)
                     } else {
                         it.copy(
                             running = false,
+                            submitting = false,
+                            submitted = submit,
                             verdict = verdict,
+                            stars = judge.stars(verdict, it.hintsShown).takeIf { stars -> stars.solved },
                             tab = if (verdict.compileErrors.isEmpty()) Tab.TESTS else Tab.CODE,
-                            effect = if (verdict.passed) Effect.PASSED else Effect.FAILED,
+                            // Only a submit is worth celebrating: passing the examples is not solving it.
+                            effect =
+                                when {
+                                    !verdict.passed -> Effect.FAILED
+                                    submit -> Effect.PASSED
+                                    else -> null
+                                },
                         )
                     }
                 }

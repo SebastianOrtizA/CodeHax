@@ -13,7 +13,7 @@ class IoJudgeTest {
     private fun challenge(
         extra: String = "",
         visible: String = """{"args": [[3, 1, 2]], "expected": [1, 2, 3]}""",
-        hidden: String = """{"args": [[5, 4]], "expected": [4, 5], "category": "pair"}""",
+        hidden: String = """{"args": [[5, 4]], "expected": [4, 5], "category": {"en": "pair", "es": "par"}}""",
     ) = ChallengeLoader.parse(
         """
         {"id": "t", "act": 1, "chapter": "c", "order": 1, "version": 1, "type": "io",
@@ -43,7 +43,7 @@ class IoJudgeTest {
         assertEquals("[3, 1, 2]", visible.details?.actual)
         assertEquals("[[3, 1, 2]]", "[${visible.details?.args}]")
         assertNull(hidden.details)
-        assertEquals("pair", hidden.category)
+        assertEquals("pair", hidden.category?.en)
         assertFalse(verdict.passed)
     }
 
