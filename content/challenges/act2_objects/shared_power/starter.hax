@@ -1,0 +1,22 @@
+class Battery
+  private charge = 0
+
+  init(charge: number)
+    self.charge = charge
+  end
+
+  func level(): number
+    return self.charge
+  end
+
+  # Takes the power and returns true, or returns false if there is not enough.
+  func take(amount: number): bool
+    if amount > self.charge then
+      return false
+    end
+    self.charge -= amount
+    return true
+  end
+end
+
+# Add Lamp here.

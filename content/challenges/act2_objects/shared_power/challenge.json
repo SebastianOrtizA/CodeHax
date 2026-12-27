@@ -1,0 +1,42 @@
+{
+  "id": "act2_shared_power",
+  "act": 2,
+  "chapter": "composition",
+  "order": 2,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "Shared power", "es": "Energía compartida" },
+  "description": {
+    "en": "Write `Lamp(battery)`. Each `shine()` takes 10 from the battery and returns `on`, or `dark` when there is not enough. Two lamps given the **same** battery drain it together. Let the `Battery` count its own power.",
+    "es": "Escribe `Lamp(battery)`. Cada `shine()` toma 10 de la batería y devuelve `on`, o `dark` cuando no alcanza. Dos lámparas con la **misma** batería la gastan entre las dos. Deja que la `Battery` cuente su propia energía."
+  },
+  "story": { "en": "The corridor lamps all hang from one old battery.", "es": "Las lámparas del pasillo cuelgan todas de una vieja batería." },
+  "topics": ["classes", "composition"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let lamp = Lamp(Battery(15))\nexpect(lamp.shine()).toBe(\"on\")\nexpect(lamp.shine()).toBe(\"dark\")" },
+    { "script": "let b = Battery(30)\nlet a = Lamp(b)\nlet c = Lamp(b)\na.shine()\nc.shine()\nexpect(b.level()).toBe(10)" }
+  ],
+  "hiddenTests": [
+    { "script": "let lamp = Lamp(Battery(10))\nexpect(lamp.shine()).toBe(\"on\")\nexpect(lamp.shine()).toBe(\"dark\")", "category": { "en": "just enough power", "es": "la energía justa" } },
+    { "script": "let b = Battery(20)\nlet a = Lamp(b)\nlet c = Lamp(b)\nexpect(a.shine()).toBe(\"on\")\nexpect(c.shine()).toBe(\"on\")\nexpect(a.shine()).toBe(\"dark\")", "category": { "en": "one lamp empties it for the other", "es": "una lámpara la vacía para la otra" } },
+    { "script": "let a = Lamp(Battery(10))\nlet c = Lamp(Battery(10))\nexpect(a.shine()).toBe(\"on\")\nexpect(c.shine()).toBe(\"on\")", "category": { "en": "a battery each", "es": "una batería cada una" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class Reactor extends Battery\n  init()\n    super.init(0)\n  end\n  func take(amount: number): bool\n    return true\n  end\nend",
+      "script": "let lamp = Lamp(Reactor())\nexpect(lamp.shine()).toBe(\"on\")\nexpect(lamp.shine()).toBe(\"on\")",
+      "category": { "en": "a battery that never runs out", "es": "una batería que nunca se agota" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noTypeSwitch", "message": "rule.noTypeSwitch" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "The lamp keeps the battery it was given, not a copy of its number.", "es": "La lámpara guarda la batería que le dieron, no una copia de su número." },
+    { "en": "`take(10)` already answers true or false. Use that answer to choose the word.", "es": "`take(10)` ya responde verdadero o falso. Usa esa respuesta para elegir la palabra." },
+    { "en": "class Lamp\n  private cell: Battery\n\n  init(cell: Battery)\n    ...\n  end\n\n  func shine(): text\n    if self.cell.take(10) then\n      ...\n    end\n    ...\n  end\nend", "es": "class Lamp\n  private cell: Battery\n\n  init(cell: Battery)\n    ...\n  end\n\n  func shine(): text\n    if self.cell.take(10) then\n      ...\n    end\n    ...\n  end\nend" }
+  ]
+}

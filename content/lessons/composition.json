@@ -1,0 +1,53 @@
+{
+  "chapter": "composition",
+  "cards": [
+    {
+      "title": { "en": "Has a, not is a", "es": "Tiene, no es" },
+      "body": {
+        "en": "A car is not an engine: it **has** one. Keeping an object in a field and asking it to do the work is called **composition**.",
+        "es": "Un coche no es un motor: **tiene** uno. Guardar un objeto en un campo y pedirle que haga el trabajo se llama **composición**."
+      },
+      "tryIt": {
+        "code": "class Engine\n  func start()\n    return \"vroom\"\n  end\nend\n\nclass Car\n  private engine = Engine()\n\n  func go()\n    return self.engine.start()\n  end\nend\n\nprint(Car().go())",
+        "changes": [
+          { "label": { "en": "Ask the car to start", "es": "Pedir al coche que arranque" }, "code": "class Engine\n  func start()\n    return \"vroom\"\n  end\nend\n\nclass Car\n  private engine = Engine()\n\n  func go()\n    return self.engine.start()\n  end\nend\n\nprint(Car().start())", "fails": "E_NO_SUCH_MEMBER" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Hand the part in", "es": "Entrega la pieza" },
+      "body": {
+        "en": "If `init` **receives** the part, the class does not choose it. Anything that keeps the same promise can be plugged in.",
+        "es": "Si `init` **recibe** la pieza, la clase no la elige. Se puede enchufar cualquier cosa que cumpla la misma promesa."
+      },
+      "tryIt": {
+        "code": "interface Engine\n  func start()\nend\n\nclass Petrol implements Engine\n  func start()\n    return \"vroom\"\n  end\nend\n\nclass Electric implements Engine\n  func start()\n    return \"hum\"\n  end\nend\n\nclass Car\n  private engine: Engine\n\n  init(engine: Engine)\n    self.engine = engine\n  end\n\n  func go()\n    return self.engine.start()\n  end\nend\n\nprint(Car(Petrol()).go())",
+        "changes": [
+          { "label": { "en": "Plug in the electric one", "es": "Enchufar el eléctrico" }, "code": "interface Engine\n  func start()\nend\n\nclass Petrol implements Engine\n  func start()\n    return \"vroom\"\n  end\nend\n\nclass Electric implements Engine\n  func start()\n    return \"hum\"\n  end\nend\n\nclass Car\n  private engine: Engine\n\n  init(engine: Engine)\n    self.engine = engine\n  end\n\n  func go()\n    return self.engine.start()\n  end\nend\n\nprint(Car(Electric()).go())" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Swap it while it runs", "es": "Cámbiala en marcha" },
+      "body": {
+        "en": "A parent is fixed for good once you write `extends`. A part is only a field, so the same object can get a new one at any time.",
+        "es": "El padre queda fijo en cuanto escribes `extends`. Una pieza es solo un campo, así que el mismo objeto puede recibir otra cuando quiera."
+      },
+      "tryIt": {
+        "code": "class Quiet\n  func say()\n    return \"...\"\n  end\nend\n\nclass Loud\n  func say()\n    return \"HEY\"\n  end\nend\n\nclass Robot\n  private voice = Quiet()\n\n  func upgrade(voice)\n    self.voice = voice\n  end\n\n  func talk()\n    return self.voice.say()\n  end\nend\n\nlet r = Robot()\nprint(r.talk())\nr.upgrade(Loud())\nprint(r.talk())"
+      }
+    },
+    {
+      "title": { "en": "Too many children", "es": "Demasiados hijos" },
+      "body": {
+        "en": "With inheritance, 3 ways to move and 3 voices need 9 classes. With composition they need 6 parts and **one** robot. Prefer composition; extend only when the child truly **is a** parent.",
+        "es": "Con herencia, 3 formas de moverse y 3 voces piden 9 clases. Con composición piden 6 piezas y **un** solo robot. Prefiere la composición; extiende solo cuando el hijo de verdad **es** un padre."
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Build an object out of other objects", "es": "Construir un objeto con otros objetos" },
+    { "en": "Receive the parts in `init`", "es": "Recibir las piezas en `init`" },
+    { "en": "Choose composition before inheritance", "es": "Preferir la composición a la herencia" }
+  ]
+}

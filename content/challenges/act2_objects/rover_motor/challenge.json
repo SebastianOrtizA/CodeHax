@@ -1,0 +1,40 @@
+{
+  "id": "act2_rover_motor",
+  "act": 2,
+  "chapter": "composition",
+  "order": 1,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "A rover with a motor", "es": "Un rover con motor" },
+  "description": {
+    "en": "A rover is not a kind of motor: it **has** one. Write `Rover(motor)`, which keeps any `Motor` it is given. Its `drive()` returns what the motor's `start()` says, then ` and roll`: `hum and roll`.",
+    "es": "Un rover no es un tipo de motor: **tiene** uno. Escribe `Rover(motor)`, que guarda cualquier `Motor` que le den. Su `drive()` devuelve lo que dice el `start()` del motor y luego ` and roll`: `hum and roll`."
+  },
+  "story": { "en": "The old rover's frame is fine. Only its motor keeps changing.", "es": "El chasis del viejo rover está bien. Solo su motor cambia una y otra vez." },
+  "topics": ["classes", "composition"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(Rover(SolarMotor()).drive()).toBe(\"hum and roll\")" },
+    { "script": "expect(Rover(SteamMotor()).drive()).toBe(\"hiss and roll\")" }
+  ],
+  "hiddenTests": [
+    { "script": "let a = Rover(SteamMotor())\nlet b = Rover(SolarMotor())\nexpect(a.drive()).toBe(\"hiss and roll\")\nexpect(b.drive()).toBe(\"hum and roll\")", "category": { "en": "two rovers at once", "es": "dos rovers a la vez" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class WindMotor implements Motor\n  func start(): text\n    return \"whirr\"\n  end\nend",
+      "script": "expect(Rover(WindMotor()).drive()).toBe(\"whirr and roll\")",
+      "category": { "en": "a motor you have not seen", "es": "un motor que no has visto" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noTypeSwitch", "message": "rule.noTypeSwitch" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Do not extend a motor. Give `Rover` a private field and fill it in `init`.", "es": "No extiendas un motor. Dale a `Rover` un campo privado y rellénalo en `init`." },
+    { "en": "`drive` asks the motor it kept to `start()`, whichever motor that is.", "es": "`drive` le pide `start()` al motor que guardó, sea cual sea." },
+    { "en": "class Rover\n  private motor: Motor\n\n  init(motor: Motor)\n    ...\n  end\n\n  func drive(): text\n    return self.motor.start() + ...\n  end\nend", "es": "class Rover\n  private motor: Motor\n\n  init(motor: Motor)\n    ...\n  end\n\n  func drive(): text\n    return self.motor.start() + ...\n  end\nend" }
+  ]
+}

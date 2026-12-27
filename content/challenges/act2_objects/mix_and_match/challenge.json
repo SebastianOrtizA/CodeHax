@@ -1,0 +1,41 @@
+{
+  "id": "act2_mix_and_match",
+  "act": 2,
+  "chapter": "composition",
+  "order": 3,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "Mix and match", "es": "Combina las piezas" },
+  "description": {
+    "en": "Two ways to move and two voices would need four subclasses. Write one class instead: `Bot(mover, voice)`. `act()` returns what the voice says, a space, then how it moves: `beep rolls`. `refit(mover)` changes how the same bot moves.",
+    "es": "Dos formas de moverse y dos voces pedirían cuatro subclases. Escribe en cambio una sola clase: `Bot(mover, voice)`. `act()` devuelve lo que dice la voz, un espacio y cómo se mueve: `beep rolls`. `refit(mover)` cambia cómo se mueve el mismo robot."
+  },
+  "story": { "en": "The workshop has a box of spare parts and no time for new designs.", "es": "El taller tiene una caja de piezas sueltas y ningún tiempo para diseños nuevos." },
+  "topics": ["interfaces", "composition"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(Bot(Wheels(), Beeper()).act()).toBe(\"beep rolls\")\nexpect(Bot(Wings(), Singer()).act()).toBe(\"la flies\")" },
+    { "script": "let b = Bot(Wheels(), Singer())\nb.refit(Wings())\nexpect(b.act()).toBe(\"la flies\")" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(Bot(Wheels(), Singer()).act()).toBe(\"la rolls\")\nexpect(Bot(Wings(), Beeper()).act()).toBe(\"beep flies\")", "category": { "en": "the other two pairs", "es": "las otras dos parejas" } },
+    { "script": "let a = Bot(Wheels(), Beeper())\nlet b = Bot(Wheels(), Beeper())\na.refit(Wings())\nexpect(a.act()).toBe(\"beep flies\")\nexpect(b.act()).toBe(\"beep rolls\")", "category": { "en": "refitting only one bot", "es": "cambiar solo un robot" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class Legs implements Mover\n  func move(): text\n    return \"walks\"\n  end\nend\n\nclass Horn implements Voice\n  func say(): text\n    return \"honk\"\n  end\nend",
+      "script": "expect(Bot(Legs(), Horn()).act()).toBe(\"honk walks\")\nlet b = Bot(Wheels(), Horn())\nb.refit(Legs())\nexpect(b.act()).toBe(\"honk walks\")",
+      "category": { "en": "parts you have not seen", "es": "piezas que no has visto" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noTypeSwitch", "message": "rule.noTypeSwitch" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "`Bot` keeps two parts, one for moving and one for speaking.", "es": "`Bot` guarda dos piezas, una para moverse y otra para hablar." },
+    { "en": "`refit` only has to store the new mover. `act` asks the parts each time it is called.", "es": "`refit` solo tiene que guardar la pieza nueva. `act` pregunta a las piezas cada vez que se llama." },
+    { "en": "class Bot\n  private legs: Mover\n  private voice: Voice\n\n  init(legs: Mover, voice: Voice)\n    ...\n  end\n\n  func act(): text\n    ...\n  end\n\n  func refit(legs: Mover)\n    ...\n  end\nend", "es": "class Bot\n  private legs: Mover\n  private voice: Voice\n\n  init(legs: Mover, voice: Voice)\n    ...\n  end\n\n  func act(): text\n    ...\n  end\n\n  func refit(legs: Mover)\n    ...\n  end\nend" }
+  ]
+}

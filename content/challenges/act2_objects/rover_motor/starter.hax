@@ -1,0 +1,17 @@
+interface Motor
+  func start(): text
+end
+
+class SolarMotor implements Motor
+  func start(): text
+    return "hum"
+  end
+end
+
+class SteamMotor implements Motor
+  func start(): text
+    return "hiss"
+  end
+end
+
+# Add Rover here.

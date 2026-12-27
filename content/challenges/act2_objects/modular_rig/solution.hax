@@ -1,0 +1,46 @@
+interface Module
+  func name(): text
+  func draw(): number
+end
+
+class Drill implements Module
+  func name(): text
+    return "drill"
+  end
+  func draw(): number
+    return 30
+  end
+end
+
+class Scanner implements Module
+  func name(): text
+    return "scanner"
+  end
+  func draw(): number
+    return 12
+  end
+end
+
+class Rig
+  private modules: list<Module> = []
+
+  func add(module: Module)
+    push(self.modules, module)
+  end
+
+  func draw(): number
+    let total = 0
+    for module in self.modules do
+      total += module.draw()
+    end
+    return total
+  end
+
+  func manifest(): text
+    let names = []
+    for module in self.modules do
+      push(names, module.name())
+    end
+    return join(names, ", ")
+  end
+end

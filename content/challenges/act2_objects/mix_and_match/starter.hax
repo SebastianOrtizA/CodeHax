@@ -1,0 +1,33 @@
+interface Mover
+  func move(): text
+end
+
+interface Voice
+  func say(): text
+end
+
+class Wheels implements Mover
+  func move(): text
+    return "rolls"
+  end
+end
+
+class Wings implements Mover
+  func move(): text
+    return "flies"
+  end
+end
+
+class Beeper implements Voice
+  func say(): text
+    return "beep"
+  end
+end
+
+class Singer implements Voice
+  func say(): text
+    return "la"
+  end
+end
+
+# Add Bot here.

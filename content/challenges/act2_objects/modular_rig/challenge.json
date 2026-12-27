@@ -1,0 +1,41 @@
+{
+  "id": "act2_modular_rig",
+  "act": 2,
+  "chapter": "composition",
+  "order": 4,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "The modular rig", "es": "La plataforma modular" },
+  "description": {
+    "en": "Write `Rig()`, built from as many modules as you like. `add(module)` fits one more. `draw()` returns the power all of them draw together. `manifest()` returns their names in the order added, separated by a comma and a space: `drill, scanner`.",
+    "es": "Escribe `Rig()`, formada por tantos módulos como quieras. `add(module)` monta uno más. `draw()` devuelve la energía que gastan entre todos. `manifest()` devuelve sus nombres en el orden en que se añadieron, separados por una coma y un espacio: `drill, scanner`."
+  },
+  "story": { "en": "One frame has to drill today and scan tomorrow.", "es": "Un mismo armazón tiene que taladrar hoy y escanear mañana." },
+  "topics": ["interfaces", "composition", "lists"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let r = Rig()\nr.add(Drill())\nr.add(Scanner())\nexpect(r.draw()).toBe(42)" },
+    { "script": "let r = Rig()\nr.add(Drill())\nr.add(Scanner())\nexpect(r.manifest()).toBe(\"drill, scanner\")" }
+  ],
+  "hiddenTests": [
+    { "script": "let r = Rig()\nexpect(r.draw()).toBe(0)\nexpect(r.manifest()).toBe(\"\")", "category": { "en": "a bare rig", "es": "una plataforma vacía" } },
+    { "script": "let a = Rig()\nlet b = Rig()\na.add(Drill())\na.add(Drill())\nexpect(a.draw()).toBe(60)\nexpect(a.manifest()).toBe(\"drill, drill\")\nexpect(b.draw()).toBe(0)", "category": { "en": "two rigs, one filled", "es": "dos plataformas, una llena" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class Lamp implements Module\n  func name(): text\n    return \"lamp\"\n  end\n  func draw(): number\n    return 5\n  end\nend",
+      "script": "let r = Rig()\nr.add(Lamp())\nr.add(Drill())\nexpect(r.draw()).toBe(35)\nexpect(r.manifest()).toBe(\"lamp, drill\")",
+      "category": { "en": "a module you have not seen", "es": "un módulo que no has visto" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noTypeSwitch", "message": "rule.noTypeSwitch" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "The rig holds a private list of modules that starts empty. It does not extend any of them.", "es": "La plataforma guarda una lista privada de módulos que empieza vacía. No extiende ninguno." },
+    { "en": "Both `draw` and `manifest` walk the list and ask each module. `join(names, \", \")` puts the names together.", "es": "Tanto `draw` como `manifest` recorren la lista y preguntan a cada módulo. `join(names, \", \")` une los nombres." },
+    { "en": "class Rig\n  private modules: list<Module> = []\n\n  func add(module: Module)\n    push(self.modules, module)\n  end\n\n  func draw(): number\n    ...\n  end\n\n  func manifest(): text\n    ...\n  end\nend", "es": "class Rig\n  private modules: list<Module> = []\n\n  func add(module: Module)\n    push(self.modules, module)\n  end\n\n  func draw(): number\n    ...\n  end\n\n  func manifest(): text\n    ...\n  end\nend" }
+  ]
+}

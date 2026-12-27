@@ -1,0 +1,24 @@
+interface Module
+  func name(): text
+  func draw(): number
+end
+
+class Drill implements Module
+  func name(): text
+    return "drill"
+  end
+  func draw(): number
+    return 30
+  end
+end
+
+class Scanner implements Module
+  func name(): text
+    return "scanner"
+  end
+  func draw(): number
+    return 12
+  end
+end
+
+# Add Rig here.
