@@ -1,0 +1,36 @@
+{
+  "chapter": "puzzles",
+  "cards": [
+    {
+      "title": { "en": "Last in, first out", "es": "El último entra primero" },
+      "body": {
+        "en": "A list used with only `push` and `pop` is a **stack**: you always get back the newest thing. It suits anything that must be closed in reverse order.",
+        "es": "Una lista usada solo con `push` y `pop` es una **pila**: siempre recuperas lo más reciente. Sirve para todo lo que se cierra en orden inverso."
+      },
+      "tryIt": {
+        "code": "let pile = []\npush(pile, \"first\")\npush(pile, \"second\")\nprint(pop(pile))\nprint(pop(pile))",
+        "changes": [
+          { "label": { "en": "Pop once too often", "es": "Sacar una vez de más" }, "code": "let pile = []\npush(pile, \"first\")\nprint(pop(pile))\nprint(pop(pile))", "fails": "E_BAD_ARGUMENT" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Build on small answers", "es": "Apóyate en respuestas pequeñas" },
+      "body": {
+        "en": "Some puzzles repeat the same small question many times. Answer each once, keep it in a list, and build the bigger ones from it. This is **dynamic programming**.",
+        "es": "Algunos acertijos repiten la misma pregunta pequeña muchas veces. Respóndela una vez, guárdala en una lista y construye las grandes con ella. Es la **programación dinámica**."
+      },
+      "tryIt": {
+        "code": "# ways to climb 5 stairs, 1 or 2 at a time\nlet ways = [1, 1]\nfor n from 2 to 5 do\n  push(ways, ways[n - 1] + ways[n - 2])\nend\nprint(ways)",
+        "changes": [
+          { "label": { "en": "Forty stairs", "es": "Cuarenta escalones" }, "code": "# ways to climb 40 stairs, 1 or 2 at a time\nlet ways = [1, 1]\nfor n from 2 to 40 do\n  push(ways, ways[n - 1] + ways[n - 2])\nend\nprint(ways[40])" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Use a stack for things that close in reverse", "es": "Usar una pila para lo que se cierra al revés" },
+    { "en": "Break a puzzle into the same puzzle, smaller", "es": "Partir un acertijo en el mismo, más pequeño" },
+    { "en": "Keep small answers instead of working them out again", "es": "Guardar respuestas pequeñas en lugar de repetirlas" }
+  ]
+}

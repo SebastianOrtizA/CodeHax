@@ -1,0 +1,33 @@
+{
+  "id": "side_puzzles_balanced",
+  "act": 1,
+  "chapter": "puzzles",
+  "order": 1,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Balanced", "es": "Equilibrado" },
+  "description": { "en": "`text` contains only brackets: `()`, `[]` and `{}`. Write `balanced(text)`, which returns `true` if every bracket is closed by its own kind, in the right order. `([])` is balanced and `([)]` is not.", "es": "`text` solo contiene paréntesis, corchetes y llaves: `()`, `[]` y `{}`. Escribe `balanced(text)`, que devuelve `true` si cada uno se cierra con el de su tipo y en el orden correcto. `([])` está equilibrado y `([)]` no." },
+  "story": { "en": "The config files were cut off mid-line. Which ones are whole?", "es": "Los archivos de configuración se cortaron a media línea. ¿Cuáles están enteros?" },
+  "topics": ["stacks"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "balanced", "params": ["text"] },
+  "visibleTests": [
+    { "args": ["([])"], "expected": true },
+    { "args": ["([)]"], "expected": false },
+    { "args": ["{}()"], "expected": true }
+  ],
+  "hiddenTests": [
+    { "args": [""], "expected": true, "category": { "en": "no brackets", "es": "ningún paréntesis" } },
+    { "args": ["(("], "expected": false, "category": { "en": "left open", "es": "quedan abiertos" } },
+    { "args": [")("], "expected": false, "category": { "en": "closed before opening", "es": "se cierra antes de abrir" } },
+    { "args": ["{[()()]}"], "expected": true, "category": { "en": "deeply nested", "es": "muy anidados" } },
+    { "args": ["(]"], "expected": false, "category": { "en": "the wrong kind", "es": "el tipo equivocado" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 800 } },
+  "hints": [
+    { "en": "The last bracket opened is the first that must be closed.", "es": "El último que se abrió es el primero que hay que cerrar." },
+    { "en": "Push each opening bracket on a list. At a closing one, `pop` and check the two match.", "es": "Apila en una lista cada uno que se abra. Al cerrar, haz `pop` y comprueba que encajan." },
+    { "en": "let pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\nlet open = []\nfor mark in text do\n  if has(pairs, mark) then\n    ...\n  else\n    push(open, mark)\n  end\nend", "es": "let pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\nlet open = []\nfor mark in text do\n  if has(pairs, mark) then\n    ...\n  else\n    push(open, mark)\n  end\nend" }
+  ]
+}

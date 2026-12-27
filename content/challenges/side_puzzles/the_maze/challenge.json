@@ -1,0 +1,32 @@
+{
+  "id": "side_puzzles_the_maze",
+  "act": 1,
+  "chapter": "puzzles",
+  "order": 4,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "The maze", "es": "El laberinto" },
+  "description": { "en": "`maze` is a list of rows of text, all the same length. `S` is the start, `E` the exit, `#` a wall and `.` open floor. Moving up, down, left or right, write `solve_maze(maze)`, which returns the fewest moves from `S` to `E`, or `-1`.", "es": "`maze` es una lista de filas de texto, todas igual de largas. `S` es la salida, `E` la meta, `#` un muro y `.` suelo libre. Moviéndote arriba, abajo, izquierda o derecha, escribe `solve_maze(maze)`, que devuelve el menor número de pasos de `S` a `E`, o `-1`." },
+  "story": { "en": "M. built the service tunnels to confuse visitors.", "es": "M. construyó los túneles de servicio para despistar." },
+  "topics": ["grids", "breadth-first search"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "solve_maze", "params": ["maze"] },
+  "visibleTests": [
+    { "args": [["S..", "##.", "E.."]], "expected": 6 },
+    { "args": [["S#E"]], "expected": -1 }
+  ],
+  "hiddenTests": [
+    { "args": [["SE"]], "expected": 1, "category": { "en": "next door", "es": "al lado" } },
+    { "args": [["E...S"]], "expected": 4, "category": { "en": "the exit to the left", "es": "la meta a la izquierda" } },
+    { "args": [["S...", ".##.", "...E"]], "expected": 5, "category": { "en": "two ways round", "es": "dos caminos posibles" } },
+    { "args": [["S..#", "..#.", ".#.E"]], "expected": -1, "category": { "en": "the exit is walled in", "es": "la meta está encerrada" } },
+    { "args": [["S.........", "#########.", "..........", ".#########", "..........", "#########.", "E........."]], "expected": 42, "category": { "en": "a long winding tunnel", "es": "un túnel largo y retorcido" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 20000 } },
+  "hints": [
+    { "en": "It is a network: each open cell is a node, linked to the open cells beside it.", "es": "Es una red: cada casilla libre es un nodo, enlazado con las casillas libres de al lado." },
+    { "en": "Find `S`, then visit cells in the order you reach them, keeping the distance of each. Stay inside the grid.", "es": "Busca la `S` y visita las casillas en el orden en que llegas, guardando la distancia de cada una. No te salgas." },
+    { "en": "for move in [[1, 0], [-1, 0], [0, 1], [0, -1]] do\n  let r = row + move[0]\n  let c = col + move[1]\n  if r >= 0 and r < len(maze) and c >= 0 and c < len(maze[0]) then\n    ...\n  end\nend", "es": "for move in [[1, 0], [-1, 0], [0, 1], [0, -1]] do\n  let r = row + move[0]\n  let c = col + move[1]\n  if r >= 0 and r < len(maze) and c >= 0 and c < len(maze[0]) then\n    ...\n  end\nend" }
+  ]
+}

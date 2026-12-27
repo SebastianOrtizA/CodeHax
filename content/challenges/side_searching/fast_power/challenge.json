@@ -1,0 +1,34 @@
+{
+  "id": "side_searching_fast_power",
+  "act": 1,
+  "chapter": "searching",
+  "order": 4,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Fast power", "es": "Potencia rápida" },
+  "description": { "en": "Write `fast_power(base, exponent)`, which returns the last three digits of `base` multiplied by itself `exponent` times, as a number: the result `% 1000`. Halving the exponent saves almost all the work. `pow` is not available here.", "es": "Escribe `fast_power(base, exponent)`, que devuelve las tres últimas cifras de `base` multiplicado por sí mismo `exponent` veces, como número: el resultado `% 1000`. Partir el exponente por la mitad ahorra casi todo el trabajo. Aquí no hay `pow`." },
+  "story": { "en": "The lock wants the last three digits of an enormous number.", "es": "La cerradura pide las tres últimas cifras de un número enorme." },
+  "topics": ["recursion", "efficiency"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "fast_power", "params": ["base", "exponent"] },
+  "bannedBuiltins": ["pow"],
+  "visibleTests": [
+    { "args": [2, 10], "expected": 24 },
+    { "args": [3, 4], "expected": 81 },
+    { "args": [7, 5], "expected": 807 }
+  ],
+  "hiddenTests": [
+    { "args": [9, 0], "expected": 1, "category": { "en": "an exponent of zero", "es": "un exponente cero" } },
+    { "args": [13, 1], "expected": 13, "category": { "en": "an exponent of one", "es": "un exponente uno" } },
+    { "args": [10, 3], "expected": 0, "category": { "en": "ending in zeros", "es": "acaba en ceros" } },
+    { "args": [3, 90000], "expected": 1, "category": { "en": "an enormous exponent", "es": "un exponente enorme" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "int", "range": [0, 50] }, { "type": "int", "range": [0, 20] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 600 } },
+  "hints": [
+    { "en": "`base` to the 10th is `base` to the 5th, times itself.", "es": "`base` a la 10 es `base` a la 5, por sí mismo." },
+    { "en": "Work out the half once and use it twice. An odd exponent needs one extra `base`. Take `% 1000` every time.", "es": "Calcula la mitad una vez y úsala dos veces. Un exponente impar necesita un `base` más. Aplica `% 1000` cada vez." },
+    { "en": "if exponent == 0 then\n  return 1\nend\nlet half = fast_power(base, exponent // 2)\n...", "es": "if exponent == 0 then\n  return 1\nend\nlet half = fast_power(base, exponent // 2)\n..." }
+  ]
+}

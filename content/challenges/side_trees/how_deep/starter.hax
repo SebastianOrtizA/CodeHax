@@ -1,0 +1,13 @@
+class Tree
+  value
+  left
+  right
+  init(value)
+    self.value = value
+  end
+end
+
+# The longest path down, counted in nodes
+func depth(root)
+  return 0
+end

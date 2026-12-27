@@ -1,0 +1,13 @@
+class Tree
+  value
+  left
+  right
+  init(value)
+    self.value = value
+  end
+end
+
+# The values from smallest to largest
+func in_order(root)
+  return []
+end

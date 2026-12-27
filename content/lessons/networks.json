@@ -1,0 +1,36 @@
+{
+  "chapter": "networks",
+  "cards": [
+    {
+      "title": { "en": "Nodes and links", "es": "Nodos y enlaces" },
+      "body": {
+        "en": "A network is **nodes** joined by **links**. This is called a **graph**. A map from each node to its neighbours makes it quick to walk.",
+        "es": "Una red son **nodos** unidos por **enlaces**. Se llama **grafo**. Un mapa de cada nodo a sus vecinos permite recorrerlo deprisa."
+      },
+      "tryIt": {
+        "code": "let near = {\"a\": [\"b\", \"c\"], \"b\": [\"a\"], \"c\": [\"a\"]}\nfor other in near[\"a\"] do\n  print(other)\nend",
+        "changes": [
+          { "label": { "en": "Ask about b", "es": "Preguntar por b" }, "code": "let near = {\"a\": [\"b\", \"c\"], \"b\": [\"a\"], \"c\": [\"a\"]}\nfor other in near[\"b\"] do\n  print(other)\nend" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Visit each one once", "es": "Visita cada uno una vez" },
+      "body": {
+        "en": "Networks have loops. Mark each node as **seen** and never add it twice. Taking nodes in the order you found them reaches the nearest first: **breadth-first search**.",
+        "es": "Las redes tienen bucles. Marca cada nodo como **visto** y no lo añadas dos veces. Tomar los nodos en el orden en que los hallaste llega antes a los cercanos: **búsqueda en anchura**."
+      },
+      "tryIt": {
+        "code": "let near = {\"a\": [\"b\"], \"b\": [\"c\"], \"c\": [\"a\"]}\nlet seen = {\"a\": true}\nlet queue = [\"a\"]\nlet at = 0\nwhile at < len(queue) do\n  for other in near[queue[at]] do\n    if not has(seen, other) then\n      seen[other] = true\n      push(queue, other)\n    end\n  end\n  at += 1\nend\nprint(queue)",
+        "changes": [
+          { "label": { "en": "Two ways out of a", "es": "Dos salidas desde a" }, "code": "let near = {\"a\": [\"c\", \"b\"], \"b\": [\"d\"], \"c\": [], \"d\": []}\nlet seen = {\"a\": true}\nlet queue = [\"a\"]\nlet at = 0\nwhile at < len(queue) do\n  for other in near[queue[at]] do\n    if not has(seen, other) then\n      seen[other] = true\n      push(queue, other)\n    end\n  end\n  at += 1\nend\nprint(queue)" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Describe a network with a map of neighbours", "es": "Describir una red con un mapa de vecinos" },
+    { "en": "Walk it without going round in circles", "es": "Recorrerla sin dar vueltas" },
+    { "en": "Find the shortest way", "es": "Encontrar el camino más corto" }
+  ]
+}

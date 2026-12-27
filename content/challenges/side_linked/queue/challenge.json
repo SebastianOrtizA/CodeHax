@@ -1,0 +1,30 @@
+{
+  "id": "side_linked_queue",
+  "act": 2,
+  "chapter": "linked",
+  "order": 4,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "Queue", "es": "Cola" },
+  "description": { "en": "Build a `Queue` class out of nodes: first in, first out. `add(value)` joins at the back, `take()` removes and returns the front value (`nil` if empty), and `size()` counts those waiting. The list functions are not available. A queue that remembers its last node never has to walk to it.", "es": "Crea una clase `Queue` hecha de nodos: el primero que entra, primero sale. `add(value)` se pone al final, `take()` quita y devuelve el valor del frente (`nil` si está vacía) y `size()` cuenta los que esperan. No hay funciones de lista. Una cola que recuerda su último nodo no tiene que ir a buscarlo." },
+  "story": { "en": "Messages must leave in the order they arrived.", "es": "Los mensajes deben salir en el orden en que llegaron." },
+  "topics": ["linked lists", "queues", "efficiency"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "bannedBuiltins": ["push", "pop", "insert", "remove_at"],
+  "visibleTests": [
+    { "script": "let q = Queue()\nq.add(1)\nq.add(2)\nexpect(q.size()).toBe(2)\nexpect(q.take()).toBe(1)\nexpect(q.take()).toBe(2)" }
+  ],
+  "hiddenTests": [
+    { "script": "let q = Queue()\nexpect(q.size()).toBe(0)\nexpect(q.take()).toBe(nil)\nexpect(q.size()).toBe(0)", "category": { "en": "an empty queue", "es": "una cola vacía" } },
+    { "script": "let q = Queue()\nq.add(1)\nq.take()\nq.add(2)\nq.add(3)\nexpect(q.take()).toBe(2)\nexpect(q.take()).toBe(3)", "category": { "en": "used again after emptying", "es": "usada otra vez tras vaciarla" } },
+    { "script": "let q = Queue()\nq.add(\"a\")\nq.add(\"b\")\nexpect(q.take()).toBe(\"a\")\nq.add(\"c\")\nexpect(q.take()).toBe(\"b\")\nexpect(q.size()).toBe(1)", "category": { "en": "adding and taking in turns", "es": "añadir y sacar por turnos" } },
+    { "script": "let q = Queue()\nfor i from 1 to 300 do\n  q.add(i)\nend\nfor i from 1 to 300 do\n  expect(q.take()).toBe(i)\nend", "category": { "en": "a very long queue", "es": "una cola muy larga" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 20000 } },
+  "hints": [
+    { "en": "Keep two nodes: the front, where values leave, and the back, where they join.", "es": "Guarda dos nodos: el del frente, por donde salen, y el del final, por donde entran." },
+    { "en": "When the queue is empty, a new node is both the front and the back.", "es": "Cuando la cola está vacía, un nodo nuevo es a la vez el frente y el final." },
+    { "en": "func add(value)\n  let node = Node(value)\n  if self.front == nil then\n    self.front = node\n  else\n    ...\n  end\n  self.back = node\nend", "es": "func add(value)\n  let node = Node(value)\n  if self.front == nil then\n    self.front = node\n  else\n    ...\n  end\n  self.back = node\nend" }
+  ]
+}

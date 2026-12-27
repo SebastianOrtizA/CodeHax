@@ -1,0 +1,31 @@
+{
+  "id": "side_networks_get_through",
+  "act": 1,
+  "chapter": "networks",
+  "order": 2,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Get through", "es": "Que llegue" },
+  "description": { "en": "`links` is a list of pairs of node names, and a link works both ways. Write `reaches(links, from_node, to_node)`, which returns `true` if a signal can travel from one to the other through any number of links. Watch out for loops.", "es": "`links` es una lista de parejas de nombres de nodos, y un enlace funciona en los dos sentidos. Escribe `reaches(links, from_node, to_node)`, que devuelve `true` si una señal puede ir de uno a otro pasando por los enlaces que haga falta. Cuidado con los bucles." },
+  "story": { "en": "Sprig needs to know if a message can still reach the tower.", "es": "Sprig necesita saber si un mensaje aún puede llegar a la torre." },
+  "topics": ["graphs", "recursion"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "reaches", "params": ["links", "from_node", "to_node"] },
+  "visibleTests": [
+    { "args": [[["a", "b"], ["b", "c"]], "a", "c"], "expected": true },
+    { "args": [[["a", "b"], ["c", "d"]], "a", "d"], "expected": false }
+  ],
+  "hiddenTests": [
+    { "args": [[], "a", "a"], "expected": true, "category": { "en": "already there", "es": "ya está allí" } },
+    { "args": [[["b", "a"], ["c", "b"]], "a", "c"], "expected": true, "category": { "en": "links written backwards", "es": "enlaces escritos al revés" } },
+    { "args": [[["a", "b"], ["b", "c"], ["c", "a"], ["d", "e"]], "a", "e"], "expected": false, "category": { "en": "a loop", "es": "un bucle" } },
+    { "args": [[["n0", "n1"], ["n1", "n2"], ["n2", "n3"], ["n3", "n4"], ["n4", "n5"], ["n5", "n6"], ["n6", "n7"], ["n7", "n8"], ["n8", "n9"], ["n9", "n10"], ["n10", "n11"], ["n11", "n12"], ["n12", "n13"], ["n13", "n14"], ["n14", "n15"], ["n15", "n16"], ["n16", "n17"], ["n17", "n18"], ["n18", "n19"], ["n19", "n20"], ["n20", "n21"], ["n21", "n22"], ["n22", "n23"], ["n23", "n24"], ["n24", "n25"], ["n25", "n26"], ["n26", "n27"], ["n27", "n28"], ["n28", "n29"], ["n29", "n30"], ["n30", "n31"], ["n31", "n32"], ["n32", "n33"], ["n33", "n34"], ["n34", "n35"], ["n35", "n36"], ["n36", "n37"], ["n37", "n38"], ["n38", "n39"], ["n39", "n40"], ["n40", "n41"], ["n41", "n42"], ["n42", "n43"], ["n43", "n44"], ["n44", "n45"], ["n45", "n46"], ["n46", "n47"], ["n47", "n48"], ["n48", "n49"], ["n49", "n50"], ["n50", "n51"], ["n51", "n52"], ["n52", "n53"], ["n53", "n54"], ["n54", "n55"], ["n55", "n56"], ["n56", "n57"], ["n57", "n58"], ["n58", "n59"], ["n59", "n60"]], "n0", "n60"], "expected": true, "category": { "en": "a long chain", "es": "una cadena larga" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 20000 } },
+  "hints": [
+    { "en": "Keep a list of nodes still to visit, and remember the ones already seen.", "es": "Guarda una lista de nodos por visitar y recuerda los que ya viste." },
+    { "en": "Take a node from the list, and add each of its neighbours that is new.", "es": "Saca un nodo de la lista y añade cada vecino suyo que sea nuevo." },
+    { "en": "let seen = {}\nseen[from_node] = true\nlet waiting = [from_node]\nwhile len(waiting) > 0 do\n  let node = pop(waiting)\n  ...\nend\nreturn has(seen, to_node)", "es": "let seen = {}\nseen[from_node] = true\nlet waiting = [from_node]\nwhile len(waiting) > 0 do\n  let node = pop(waiting)\n  ...\nend\nreturn has(seen, to_node)" }
+  ]
+}

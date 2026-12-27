@@ -1,0 +1,30 @@
+{
+  "id": "side_puzzles_tower_of_hanoi",
+  "act": 1,
+  "chapter": "puzzles",
+  "order": 2,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Tower of Hanoi", "es": "Torres de Hanói" },
+  "description": { "en": "`n` discs sit on peg `\"a\"`, largest at the bottom. Move them all to peg `\"c\"`, using `\"b\"`, one disc at a time, never a larger one on a smaller one. Write `hanoi(n)`, which returns the shortest list of moves, each as `[from, to]`.", "es": "Hay `n` discos en la torre `\"a\"`, el mayor abajo. Muévelos todos a la torre `\"c\"`, usando `\"b\"`, de uno en uno y sin poner nunca un disco mayor sobre uno menor. Escribe `hanoi(n)`, que devuelve la lista más corta de movimientos, cada uno como `[desde, hasta]`." },
+  "story": { "en": "The old arm can only lift one plate at a time.", "es": "El brazo viejo solo levanta una placa a la vez." },
+  "topics": ["recursion"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "hanoi", "params": ["n"] },
+  "visibleTests": [
+    { "args": [1], "expected": [["a", "c"]] },
+    { "args": [2], "expected": [["a", "b"], ["a", "c"], ["b", "c"]] }
+  ],
+  "hiddenTests": [
+    { "args": [0], "expected": [], "category": { "en": "no discs", "es": "ningún disco" } },
+    { "args": [3], "expected": [["a", "c"], ["a", "b"], ["c", "b"], ["a", "c"], ["b", "a"], ["b", "c"], ["a", "c"]], "category": { "en": "three discs", "es": "tres discos" } },
+    { "args": [4], "expected": [["a", "b"], ["a", "c"], ["b", "c"], ["a", "b"], ["c", "a"], ["c", "b"], ["a", "b"], ["a", "c"], ["b", "c"], ["b", "a"], ["c", "a"], ["b", "c"], ["a", "b"], ["a", "c"], ["b", "c"]], "category": { "en": "four discs", "es": "cuatro discos" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 1500 } },
+  "hints": [
+    { "en": "To move the biggest disc, all the others must first be out of the way, on the spare peg.", "es": "Para mover el disco mayor, antes hay que apartar todos los demás a la torre libre." },
+    { "en": "Move `n - 1` discs to the spare, move one disc, then move the `n - 1` back on top. A second function can take the peg names.", "es": "Mueve `n - 1` discos a la libre, mueve un disco y vuelve a poner los `n - 1` encima. Otra función puede recibir los nombres de las torres." },
+    { "en": "func move(n, from_peg, to_peg, spare, moves)\n  if n > 0 then\n    move(n - 1, from_peg, spare, to_peg, moves)\n    ...\n  end\nend", "es": "func move(n, from_peg, to_peg, spare, moves)\n  if n > 0 then\n    move(n - 1, from_peg, spare, to_peg, moves)\n    ...\n  end\nend" }
+  ]
+}

@@ -15,6 +15,11 @@ object Curriculum {
             SideTrack("binary", "functions"),
             SideTrack("ciphers", "maps"),
             SideTrack("sorting", "recursion"),
+            SideTrack("searching", "recursion"),
+            SideTrack("networks", "recursion"),
+            SideTrack("puzzles", "recursion"),
+            SideTrack("linked", "optionals"),
+            SideTrack("trees", "optionals"),
         )
 
     fun sideTrack(id: String): SideTrack? = side.firstOrNull { it.id == id }

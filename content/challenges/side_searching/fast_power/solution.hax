@@ -1,0 +1,11 @@
+func fast_power(base, exponent)
+  if exponent == 0 then
+    return 1
+  end
+  let half = fast_power(base, exponent // 2)
+  let result = half * half % 1000
+  if exponent % 2 == 1 then
+    result = result * base % 1000
+  end
+  return result
+end

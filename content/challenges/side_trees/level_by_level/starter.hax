@@ -1,0 +1,13 @@
+class Tree
+  value
+  left
+  right
+  init(value)
+    self.value = value
+  end
+end
+
+# One list of values for each level, top first
+func levels(root)
+  return []
+end

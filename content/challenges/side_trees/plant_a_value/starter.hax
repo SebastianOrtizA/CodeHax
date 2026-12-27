@@ -1,0 +1,13 @@
+class Tree
+  value
+  left
+  right
+  init(value)
+    self.value = value
+  end
+end
+
+# Add the value in its place and return the root
+func insert(root, value)
+  return root
+end

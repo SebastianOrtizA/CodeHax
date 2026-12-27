@@ -1,0 +1,15 @@
+class Tree
+  value
+  left
+  right
+  init(value)
+    self.value = value
+  end
+end
+
+func depth(root)
+  if root == nil then
+    return 0
+  end
+  return 1 + max(depth(root.left), depth(root.right))
+end

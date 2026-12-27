@@ -1,0 +1,33 @@
+{
+  "id": "side_puzzles_make_change",
+  "act": 1,
+  "chapter": "puzzles",
+  "order": 3,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Make change", "es": "Da el cambio" },
+  "description": { "en": "Write `make_change(coins, amount)`, which returns the fewest coins that add up to `amount`, or `-1` if it cannot be done. `coins` lists the values there are, and each may be used many times. Taking the biggest coin first is not always best.", "es": "Escribe `make_change(coins, amount)`, que devuelve el menor número de monedas que suman `amount`, o `-1` si no se puede. `coins` lista los valores que hay y cada uno puede usarse muchas veces. Tomar primero la moneda mayor no siempre es lo mejor." },
+  "story": { "en": "The vending relay takes odd old tokens, and as few as it can.", "es": "El relé expendedor acepta fichas raras y antiguas, y cuantas menos mejor." },
+  "topics": ["dynamic programming", "efficiency"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "make_change", "params": ["coins", "amount"] },
+  "visibleTests": [
+    { "args": [[1, 5, 10], 27], "expected": 5 },
+    { "args": [[1, 3, 4], 6], "expected": 2 },
+    { "args": [[5, 10], 3], "expected": -1 }
+  ],
+  "hiddenTests": [
+    { "args": [[2, 3], 0], "expected": 0, "category": { "en": "nothing to pay", "es": "nada que pagar" } },
+    { "args": [[7], 14], "expected": 2, "category": { "en": "a single kind of coin", "es": "un solo tipo de moneda" } },
+    { "args": [[3, 7], 5], "expected": -1, "category": { "en": "cannot be made", "es": "no se puede formar" } },
+    { "args": [[1, 15, 25], 30], "expected": 2, "category": { "en": "the biggest coin misleads", "es": "la moneda mayor engaña" } },
+    { "args": [[1, 7, 13, 19], 400], "expected": 22, "category": { "en": "a large amount", "es": "una cantidad grande" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 30000 } },
+  "hints": [
+    { "en": "The best way to make an amount ends with some coin. What is left is a smaller amount.", "es": "La mejor forma de sumar una cantidad acaba con alguna moneda. Lo que queda es una cantidad menor." },
+    { "en": "Work out the answer for 0, then 1, then 2, and so on, and keep each one in a list.", "es": "Calcula la respuesta para 0, luego 1, luego 2, y así, y guarda cada una en una lista." },
+    { "en": "let best = [0]\nfor total from 1 to amount do\n  let fewest = -1\n  for coin in coins do\n    ...\n  end\n  push(best, fewest)\nend\nreturn best[amount]", "es": "let best = [0]\nfor total from 1 to amount do\n  let fewest = -1\n  for coin in coins do\n    ...\n  end\n  push(best, fewest)\nend\nreturn best[amount]" }
+  ]
+}

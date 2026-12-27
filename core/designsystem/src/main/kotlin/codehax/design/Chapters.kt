@@ -33,6 +33,11 @@ private val CHAPTER_NAMES =
         "binary" to R.string.track_binary,
         "ciphers" to R.string.track_ciphers,
         "sorting" to R.string.track_sorting,
+        "searching" to R.string.track_searching,
+        "networks" to R.string.track_networks,
+        "puzzles" to R.string.track_puzzles,
+        "linked" to R.string.track_linked,
+        "trees" to R.string.track_trees,
     )
 
 /** The string resource naming a chapter, or null if it has none yet. */

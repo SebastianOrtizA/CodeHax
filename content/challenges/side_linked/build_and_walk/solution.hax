@@ -1,0 +1,27 @@
+class Node
+  value
+  next
+  init(value)
+    self.value = value
+  end
+end
+
+func build(values)
+  let head = nil
+  for i from len(values) - 1 to 0 step -1 do
+    let node = Node(values[i])
+    node.next = head
+    head = node
+  end
+  return head
+end
+
+func walk(head)
+  let out = []
+  let node = head
+  while node != nil do
+    push(out, node.value)
+    node = node.next
+  end
+  return out
+end

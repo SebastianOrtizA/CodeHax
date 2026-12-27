@@ -1,0 +1,31 @@
+{
+  "id": "side_networks_shortest_route",
+  "act": 1,
+  "chapter": "networks",
+  "order": 3,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Shortest route", "es": "Ruta más corta" },
+  "description": { "en": "`links` is a list of pairs of node names, and a link works both ways. Write `hops(links, from_node, to_node)`, which returns the fewest links a signal must cross, or `-1` if it cannot arrive. Visit the nodes one link away, then two, then three.", "es": "`links` es una lista de parejas de nombres de nodos, y un enlace funciona en los dos sentidos. Escribe `hops(links, from_node, to_node)`, que devuelve el menor número de enlaces que debe cruzar una señal, o `-1` si no puede llegar. Visita los nodos a un enlace, luego a dos, luego a tres." },
+  "story": { "en": "The signal is weak. Every extra hop loses some of it.", "es": "La señal es débil. Cada salto de más pierde un poco." },
+  "topics": ["graphs", "breadth-first search"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "hops", "params": ["links", "from_node", "to_node"] },
+  "visibleTests": [
+    { "args": [[["a", "b"], ["b", "c"], ["c", "d"], ["a", "c"]], "a", "d"], "expected": 2 },
+    { "args": [[["a", "b"], ["c", "d"]], "a", "d"], "expected": -1 }
+  ],
+  "hiddenTests": [
+    { "args": [[], "a", "a"], "expected": 0, "category": { "en": "already there", "es": "ya está allí" } },
+    { "args": [[["a", "b"]], "b", "a"], "expected": 1, "category": { "en": "one link, backwards", "es": "un enlace, al revés" } },
+    { "args": [[["a", "b"], ["b", "c"], ["c", "d"], ["d", "e"], ["a", "x"], ["x", "e"]], "a", "e"], "expected": 2, "category": { "en": "a long way listed first", "es": "el camino largo aparece primero" } },
+    { "args": [[["n0", "n1"], ["n1", "n2"], ["n2", "n3"], ["n3", "n4"], ["n4", "n5"], ["n5", "n6"], ["n6", "n7"], ["n7", "n8"], ["n8", "n9"], ["n9", "n10"], ["n10", "n11"], ["n11", "n12"], ["n12", "n13"], ["n13", "n14"], ["n14", "n15"], ["n15", "n16"], ["n16", "n17"], ["n17", "n18"], ["n18", "n19"], ["n19", "n20"], ["n20", "n21"], ["n21", "n22"], ["n22", "n23"], ["n23", "n24"], ["n24", "n25"], ["n25", "n26"], ["n26", "n27"], ["n27", "n28"], ["n28", "n29"], ["n29", "n30"], ["n30", "n31"], ["n31", "n32"], ["n32", "n33"], ["n33", "n34"], ["n34", "n35"], ["n35", "n36"], ["n36", "n37"], ["n37", "n38"], ["n38", "n39"], ["n39", "n40"], ["n40", "n41"], ["n41", "n42"], ["n42", "n43"], ["n43", "n44"], ["n44", "n45"], ["n45", "n46"], ["n46", "n47"], ["n47", "n48"], ["n48", "n49"], ["n49", "n50"], ["n50", "n51"], ["n51", "n52"], ["n52", "n53"], ["n53", "n54"], ["n54", "n55"], ["n55", "n56"], ["n56", "n57"], ["n57", "n58"], ["n58", "n59"], ["n59", "n60"]], "n0", "n60"], "expected": 60, "category": { "en": "a long chain", "es": "una cadena larga" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 20000 } },
+  "hints": [
+    { "en": "Visit nodes in the order you find them: first in, first out.", "es": "Visita los nodos en el orden en que los encuentras: el primero que entra, primero sale." },
+    { "en": "Keep a map from each node to its distance. A new neighbour is one link further than the node that found it.", "es": "Guarda un mapa de cada nodo a su distancia. Un vecino nuevo está un enlace más lejos que el nodo que lo encontró." },
+    { "en": "let steps = {}\nsteps[from_node] = 0\nlet queue = [from_node]\nlet at = 0\nwhile at < len(queue) do\n  let node = queue[at]\n  at += 1\n  ...\nend", "es": "let steps = {}\nsteps[from_node] = 0\nlet queue = [from_node]\nlet at = 0\nwhile at < len(queue) do\n  let node = queue[at]\n  at += 1\n  ...\nend" }
+  ]
+}

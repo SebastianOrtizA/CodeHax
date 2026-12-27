@@ -1,0 +1,8 @@
+func common_ground(a, b)
+  while b != 0 do
+    let rest = a % b
+    a = b
+    b = rest
+  end
+  return a
+end

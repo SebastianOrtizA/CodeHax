@@ -1,0 +1,16 @@
+func make_change(coins, amount)
+  let best = [0]
+  for total from 1 to amount do
+    let fewest = -1
+    for coin in coins do
+      if coin <= total then
+        let rest = best[total - coin]
+        if rest >= 0 and (fewest < 0 or rest + 1 < fewest) then
+          fewest = rest + 1
+        end
+      end
+    end
+    push(best, fewest)
+  end
+  return best[amount]
+end

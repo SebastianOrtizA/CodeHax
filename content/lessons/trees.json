@@ -1,0 +1,36 @@
+{
+  "chapter": "trees",
+  "cards": [
+    {
+      "title": { "en": "Branching nodes", "es": "Nodos que se ramifican" },
+      "body": {
+        "en": "In a **tree** a node points to more than one other. In a **binary tree** there are two: `left` and `right`. The top node is the **root**.",
+        "es": "En un **Ã¡rbol** un nodo apunta a mÃ¡s de uno. En un **Ã¡rbol binario** son dos: `left` y `right`. El de arriba es la **raÃ­z**."
+      },
+      "tryIt": {
+        "code": "class Tree\n  value\n  left\n  right\n  init(value)\n    self.value = value\n  end\nend\n\nlet root = Tree(5)\nroot.left = Tree(3)\nprint(root.left.value)\nprint(root.right)",
+        "changes": [
+          { "label": { "en": "Ask below a missing side", "es": "Mirar bajo un lado vacÃ­o" }, "code": "class Tree\n  value\n  left\n  right\n  init(value)\n    self.value = value\n  end\nend\n\nlet root = Tree(5)\nprint(root.right.value)", "fails": "E_NO_SUCH_MEMBER" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "A tree inside a tree", "es": "Un Ã¡rbol dentro de otro" },
+      "body": {
+        "en": "Each side of a node is a tree too, so a function can call itself on both. It stops at `nil`.",
+        "es": "Cada lado de un nodo tambiÃ©n es un Ã¡rbol, asÃ­ que una funciÃ³n puede llamarse sobre los dos. Para al llegar a `nil`."
+      },
+      "tryIt": {
+        "code": "class Tree\n  value\n  left\n  right\n  init(value)\n    self.value = value\n  end\nend\n\nfunc total(node)\n  if node == nil then\n    return 0\n  end\n  return node.value + total(node.left) + total(node.right)\nend\n\nlet root = Tree(5)\nroot.left = Tree(3)\nroot.right = Tree(8)\nprint(total(root))",
+        "changes": [
+          { "label": { "en": "Plant one more", "es": "Plantar otro" }, "code": "class Tree\n  value\n  left\n  right\n  init(value)\n    self.value = value\n  end\nend\n\nfunc total(node)\n  if node == nil then\n    return 0\n  end\n  return node.value + total(node.left) + total(node.right)\nend\n\nlet root = Tree(5)\nroot.left = Tree(3)\nroot.right = Tree(8)\nroot.right.left = Tree(6)\nprint(total(root))" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Build a tree out of objects", "es": "Construir un Ã¡rbol con objetos" },
+    { "en": "Keep it ordered so that values are quick to find", "es": "Mantenerlo ordenado para encontrar valores deprisa" },
+    { "en": "Walk it in depth and level by level", "es": "Recorrerlo en profundidad y por niveles" }
+  ]
+}

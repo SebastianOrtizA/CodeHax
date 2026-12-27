@@ -1,0 +1,20 @@
+class Node
+  value
+  next
+  init(value)
+    self.value = value
+  end
+end
+
+class Queue
+  func add(value)
+  end
+
+  func take()
+    return nil
+  end
+
+  func size()
+    return 0
+  end
+end

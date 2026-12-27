@@ -1,0 +1,17 @@
+func balanced(text)
+  let pairs = {")": "(", "]": "[", "}": "{"}
+  let open = []
+  for mark in text do
+    if has(pairs, mark) then
+      if len(open) == 0 then
+        return false
+      end
+      if pop(open) != pairs[mark] then
+        return false
+      end
+    else
+      push(open, mark)
+    end
+  end
+  return len(open) == 0
+end

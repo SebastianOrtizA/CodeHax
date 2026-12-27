@@ -1,0 +1,29 @@
+{
+  "id": "side_trees_how_deep",
+  "act": 2,
+  "chapter": "trees",
+  "order": 2,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "How deep", "es": "Qué profundo" },
+  "description": { "en": "Write `depth(root)`, which returns the number of nodes on the longest path from the root down. An empty tree, `nil`, has depth 0, and a single node has depth 1.", "es": "Escribe `depth(root)`, que devuelve el número de nodos del camino más largo desde la raíz hacia abajo. Un árbol vacío, `nil`, tiene profundidad 0, y un solo nodo, 1." },
+  "story": { "en": "The deeper the index, the slower every lookup.", "es": "Cuanto más profundo el índice, más lenta cada consulta." },
+  "topics": ["trees", "recursion"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let root = Tree(5)\nroot.left = Tree(3)\nroot.left.left = Tree(1)\nroot.right = Tree(8)\nexpect(depth(root)).toBe(3)" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(depth(nil)).toBe(0)", "category": { "en": "an empty tree", "es": "un árbol vacío" } },
+    { "script": "expect(depth(Tree(1))).toBe(1)", "category": { "en": "a single node", "es": "un solo nodo" } },
+    { "script": "let root = Tree(1)\nroot.right = Tree(2)\nroot.right.right = Tree(3)\nroot.right.right.left = Tree(4)\nexpect(depth(root)).toBe(4)", "category": { "en": "a path that bends", "es": "un camino que tuerce" } },
+    { "script": "let root = Tree(1)\nroot.left = Tree(2)\nroot.right = Tree(3)\nroot.right.left = Tree(4)\nexpect(depth(root)).toBe(3)", "category": { "en": "the right side is deeper", "es": "el lado derecho es más hondo" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 500 } },
+  "hints": [
+    { "en": "Each side of a node is a tree of its own.", "es": "Cada lado de un nodo es un árbol por sí mismo." },
+    { "en": "The depth is one for this node, plus the deeper of its two sides.", "es": "La profundidad es uno por este nodo, más el lado más hondo de los dos." },
+    { "en": "if root == nil then\n  return 0\nend\nreturn 1 + max(..., ...)", "es": "if root == nil then\n  return 0\nend\nreturn 1 + max(..., ...)" }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "side_searching_common_ground",
+  "act": 1,
+  "chapter": "searching",
+  "order": 3,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Common ground", "es": "Divisor común" },
+  "description": { "en": "Write `common_ground(a, b)`, which returns the greatest number that divides both `a` and `b`. Both are whole numbers above zero. An old trick: the answer for `a` and `b` is the answer for `b` and `a % b`, until the second is zero.", "es": "Escribe `common_ground(a, b)`, que devuelve el mayor número que divide a `a` y a `b`. Ambos son enteros mayores que cero. Un truco antiguo: la respuesta para `a` y `b` es la de `b` y `a % b`, hasta que el segundo sea cero." },
+  "story": { "en": "Two clocks drifted apart. Find the beat they share.", "es": "Dos relojes se han desajustado. Encuentra el pulso que comparten." },
+  "topics": ["searching", "efficiency"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "common_ground", "params": ["a", "b"] },
+  "visibleTests": [
+    { "args": [12, 18], "expected": 6 },
+    { "args": [35, 14], "expected": 7 },
+    { "args": [8, 9], "expected": 1 }
+  ],
+  "hiddenTests": [
+    { "args": [7, 7], "expected": 7, "category": { "en": "the same number twice", "es": "el mismo número dos veces" } },
+    { "args": [1, 40], "expected": 1, "category": { "en": "one", "es": "el uno" } },
+    { "args": [5, 100], "expected": 5, "category": { "en": "the smaller number first", "es": "el menor primero" } },
+    { "args": [121393, 75025], "expected": 1, "category": { "en": "very big numbers", "es": "números muy grandes" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "int", "range": [1, 200] }, { "type": "int", "range": [1, 200] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 500 } },
+  "hints": [
+    { "en": "Trying every number down from the smaller one works, but it takes far too long for big numbers.", "es": "Probar todos los números hacia abajo funciona, pero tarda demasiado con números grandes." },
+    { "en": "Replace the pair `a, b` with `b, a % b` again and again. When `b` is zero, `a` is the answer.", "es": "Cambia la pareja `a, b` por `b, a % b` una y otra vez. Cuando `b` sea cero, `a` es la respuesta." },
+    { "en": "while b != 0 do\n  let rest = a % b\n  ...\nend\nreturn a", "es": "while b != 0 do\n  let rest = a % b\n  ...\nend\nreturn a" }
+  ]
+}

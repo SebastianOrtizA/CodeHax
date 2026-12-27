@@ -1,0 +1,29 @@
+{
+  "id": "side_trees_level_by_level",
+  "act": 2,
+  "chapter": "trees",
+  "order": 4,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "Level by level", "es": "Nivel a nivel" },
+  "description": { "en": "Write `levels(root)`, which returns one list for each level of the tree, from the top, each with its values from left to right. For a root 5 over 3 and 8 the answer is `[[5], [3, 8]]`. An empty tree gives `[]`.", "es": "Escribe `levels(root)`, que devuelve una lista por cada nivel del árbol, empezando arriba, cada una con sus valores de izquierda a derecha. Para una raíz 5 sobre 3 y 8, la respuesta es `[[5], [3, 8]]`. Un árbol vacío da `[]`." },
+  "story": { "en": "Power flows down the tree one floor at a time.", "es": "La energía baja por el árbol piso a piso." },
+  "topics": ["trees", "breadth-first search"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let root = Tree(5)\nroot.left = Tree(3)\nroot.right = Tree(8)\nexpect(levels(root)).toBe([[5], [3, 8]])" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(levels(nil)).toBe([])", "category": { "en": "an empty tree", "es": "un árbol vacío" } },
+    { "script": "expect(levels(Tree(1))).toBe([[1]])", "category": { "en": "a single node", "es": "un solo nodo" } },
+    { "script": "let root = Tree(1)\nroot.left = Tree(2)\nroot.left.left = Tree(4)\nroot.right = Tree(3)\nroot.right.right = Tree(5)\nexpect(levels(root)).toBe([[1], [2, 3], [4, 5]])", "category": { "en": "cousins side by side", "es": "primos uno al lado del otro" } },
+    { "script": "let root = Tree(1)\nroot.right = Tree(2)\nroot.right.left = Tree(3)\nexpect(levels(root)).toBe([[1], [2], [3]])", "category": { "en": "one node on each level", "es": "un nodo en cada nivel" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 1500 } },
+  "hints": [
+    { "en": "The next level is made of the children of this one, in the same order.", "es": "El siguiente nivel son los hijos de este, en el mismo orden." },
+    { "en": "Keep a list of the nodes on the current level. Note their values and collect their children.", "es": "Guarda una lista con los nodos del nivel actual. Anota sus valores y recoge sus hijos." },
+    { "en": "let row = [root]\nwhile len(row) > 0 do\n  let values = []\n  let below = []\n  for node in row do\n    ...\n  end\n  ...\n  row = below\nend", "es": "let row = [root]\nwhile len(row) > 0 do\n  let values = []\n  let below = []\n  for node in row do\n    ...\n  end\n  ...\n  row = below\nend" }
+  ]
+}

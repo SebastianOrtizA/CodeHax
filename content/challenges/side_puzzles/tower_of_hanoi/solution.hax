@@ -1,0 +1,13 @@
+func move(n, from_peg, to_peg, spare, moves)
+  if n > 0 then
+    move(n - 1, from_peg, spare, to_peg, moves)
+    push(moves, [from_peg, to_peg])
+    move(n - 1, spare, to_peg, from_peg, moves)
+  end
+end
+
+func hanoi(n)
+  let moves = []
+  move(n, "a", "c", "b", moves)
+  return moves
+end

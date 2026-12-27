@@ -1,0 +1,38 @@
+class Node
+  value
+  next
+  init(value)
+    self.value = value
+  end
+end
+
+class Queue
+  private front
+  private back
+  private count = 0
+
+  func add(value)
+    let node = Node(value)
+    if self.front == nil then
+      self.front = node
+    else
+      self.back.next = node
+    end
+    self.back = node
+    self.count += 1
+  end
+
+  func take()
+    if self.front == nil then
+      return nil
+    end
+    let value = self.front.value
+    self.front = self.front.next
+    self.count -= 1
+    return value
+  end
+
+  func size()
+    return self.count
+  end
+end

@@ -1,0 +1,4 @@
+# Return the moves that carry n discs from "a" to "c"
+func hanoi(n)
+  return []
+end

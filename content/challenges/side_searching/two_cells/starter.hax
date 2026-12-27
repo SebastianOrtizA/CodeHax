@@ -1,0 +1,4 @@
+# Which number would complete this one?
+func two_cells(values, total)
+  return []
+end

@@ -1,0 +1,28 @@
+{
+  "id": "side_linked_reverse_it",
+  "act": 2,
+  "chapter": "linked",
+  "order": 2,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "Reverse it", "es": "Dale la vuelta" },
+  "description": { "en": "Write `flip(head)`, which turns a chain around and returns its new first node. Reuse the nodes: change where each `next` points instead of making new ones.", "es": "Escribe `flip(head)`, que da la vuelta a una cadena y devuelve su nuevo primer nodo. Reutiliza los nodos: cambia a dónde apunta cada `next` en lugar de crear otros." },
+  "story": { "en": "The newest entry is at the far end. Turn the chain round.", "es": "La entrada más reciente está al final. Gira la cadena." },
+  "topics": ["linked lists"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let head = Node(1)\nhead.next = Node(2)\nlet turned = flip(head)\nexpect(turned.value).toBe(2)\nexpect(turned.next.value).toBe(1)\nexpect(turned.next.next).toBe(nil)" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(flip(nil)).toBe(nil)", "category": { "en": "an empty chain", "es": "una cadena vacía" } },
+    { "script": "let one = Node(5)\nlet turned = flip(one)\nexpect(turned).toBe(one)\nexpect(turned.next).toBe(nil)", "category": { "en": "a single node", "es": "un solo nodo" } },
+    { "script": "let a = Node(1)\nlet b = Node(2)\nlet c = Node(3)\na.next = b\nb.next = c\nlet turned = flip(a)\nexpect(turned).toBe(c)\nexpect(c.next).toBe(b)\nexpect(b.next).toBe(a)\nexpect(a.next).toBe(nil)", "category": { "en": "the same nodes, turned round", "es": "los mismos nodos, al revés" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 500 } },
+  "hints": [
+    { "en": "Walk the chain, and point each node back at the one you just left.", "es": "Recorre la cadena y haz que cada nodo apunte al que acabas de dejar." },
+    { "en": "Before changing `node.next`, keep its old value, or you lose the rest of the chain.", "es": "Antes de cambiar `node.next`, guarda su valor, o perderás el resto de la cadena." },
+    { "en": "let before = nil\nlet node = head\nwhile node != nil do\n  let after = node.next\n  ...\nend\nreturn before", "es": "let before = nil\nlet node = head\nwhile node != nil do\n  let after = node.next\n  ...\nend\nreturn before" }
+  ]
+}

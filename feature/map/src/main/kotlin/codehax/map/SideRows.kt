@@ -51,7 +51,18 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /** What stands for each track on its dot. */
-private val TRACK_MARKS = mapOf("series" to "1,1", "binary" to "01", "ciphers" to "a→d", "sorting" to "↕")
+private val TRACK_MARKS =
+    mapOf(
+        "series" to "1,1",
+        "binary" to "01",
+        "ciphers" to "a→d",
+        "sorting" to "↕",
+        "searching" to "?",
+        "networks" to "•-•",
+        "puzzles" to "()",
+        "linked" to "→→",
+        "trees" to "Y",
+    )
 
 /** The line that sets the side missions apart from the acts, and how far the player is with them. */
 @OptIn(ExperimentalLayoutApi::class)

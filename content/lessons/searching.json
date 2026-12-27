@@ -1,0 +1,35 @@
+{
+  "chapter": "searching",
+  "cards": [
+    {
+      "title": { "en": "Halving the search", "es": "Buscar partiendo" },
+      "body": {
+        "en": "In a **sorted** list, one look at the middle says which half holds what you want. A thousand items need only about ten looks. This is **binary search**.",
+        "es": "En una lista **ordenada**, mirar el centro dice en qué mitad está lo que buscas. Para mil elementos bastan unas diez miradas. Es la **búsqueda binaria**."
+      },
+      "tryIt": {
+        "code": "let n = 1000\nlet looks = 0\nwhile n > 0 do\n  n = n // 2\n  looks += 1\nend\nprint(looks)",
+        "changes": [
+          { "label": { "en": "A million items", "es": "Un millón de elementos" }, "code": "let n = 1000000\nlet looks = 0\nwhile n > 0 do\n  n = n // 2\n  looks += 1\nend\nprint(looks)" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Remember what you saw", "es": "Recuerda lo que viste" },
+      "body": {
+        "en": "Going through a list again and again is slow. A **map** remembers what has gone by and answers at once with `has`.",
+        "es": "Recorrer una lista una y otra vez es lento. Un **mapa** recuerda lo que ya pasó y responde al instante con `has`."
+      },
+      "tryIt": {
+        "code": "let seen = {}\nfor x in [4, 9, 4] do\n  if has(seen, x) then\n    print(\"again: \" + str(x))\n  end\n  seen[x] = true\nend",
+        "changes": [
+          { "label": { "en": "No repeats", "es": "Sin repetidos" }, "code": "let seen = {}\nfor x in [4, 9, 2] do\n  if has(seen, x) then\n    print(\"again: \" + str(x))\n  end\n  seen[x] = true\nend\nprint(len(seen))" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Find a value in a sorted list by halving", "es": "Encontrar un valor en una lista ordenada partiendo" },
+    { "en": "Use a map to avoid searching again", "es": "Usar un mapa para no volver a buscar" }
+  ]
+}

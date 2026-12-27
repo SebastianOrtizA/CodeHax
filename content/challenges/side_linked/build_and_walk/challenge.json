@@ -1,0 +1,30 @@
+{
+  "id": "side_linked_build_and_walk",
+  "act": 2,
+  "chapter": "linked",
+  "order": 1,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "Build and walk", "es": "Construye y recorre" },
+  "description": { "en": "A `Node` holds a `value` and the `next` node, or `nil` at the end. Write `build(values)`, which returns the first node of a chain holding the values in order (`nil` for an empty list), and `walk(head)`, which returns the values of a chain as a list.", "es": "Un `Node` guarda un `value` y el nodo `next`, o `nil` al final. Escribe `build(values)`, que devuelve el primer nodo de una cadena con los valores en orden (`nil` si la lista está vacía), y `walk(head)`, que devuelve como lista los valores de una cadena." },
+  "story": { "en": "The logs are stored as a chain: each entry knows only the next.", "es": "Los registros son una cadena: cada entrada solo conoce la siguiente." },
+  "topics": ["linked lists", "classes"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let head = build([4, 7])\nexpect(head.value).toBe(4)\nexpect(head.next.value).toBe(7)\nexpect(head.next.next).toBe(nil)" },
+    { "script": "expect(walk(build([1, 2, 3]))).toBe([1, 2, 3])" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(build([])).toBe(nil)\nexpect(walk(nil)).toBe([])", "category": { "en": "an empty chain", "es": "una cadena vacía" } },
+    { "script": "expect(walk(build([9]))).toBe([9])", "category": { "en": "a single node", "es": "un solo nodo" } },
+    { "script": "let head = Node(1)\nhead.next = Node(2)\nhead.next.next = Node(3)\nexpect(walk(head)).toBe([1, 2, 3])", "category": { "en": "a chain made by hand", "es": "una cadena hecha a mano" } },
+    { "script": "let many = range(200)\nexpect(walk(build(many))).toBe(many)", "category": { "en": "a long chain", "es": "una cadena larga" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 6000 } },
+  "hints": [
+    { "en": "A chain is easiest to build from its last value to its first.", "es": "Lo más fácil es construir la cadena desde el último valor hasta el primero." },
+    { "en": "To walk, start at `head` and move to `.next` until you meet `nil`.", "es": "Para recorrer, empieza en `head` y pasa a `.next` hasta encontrar `nil`." },
+    { "en": "let head = nil\nfor i from len(values) - 1 to 0 step -1 do\n  let node = Node(values[i])\n  ...\nend\nreturn head", "es": "let head = nil\nfor i from len(values) - 1 to 0 step -1 do\n  let node = Node(values[i])\n  ...\nend\nreturn head" }
+  ]
+}

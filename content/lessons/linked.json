@@ -1,0 +1,36 @@
+{
+  "chapter": "linked",
+  "cards": [
+    {
+      "title": { "en": "A chain of objects", "es": "Una cadena de objetos" },
+      "body": {
+        "en": "In a **linked list** each node holds a value and points to the next one. The last points to `nil`. You only need to hold on to the first.",
+        "es": "En una **lista enlazada** cada nodo guarda un valor y apunta al siguiente. El último apunta a `nil`. Solo necesitas conservar el primero."
+      },
+      "tryIt": {
+        "code": "class Node\n  value\n  next\n  init(value)\n    self.value = value\n  end\nend\n\nlet head = Node(\"a\")\nhead.next = Node(\"b\")\nlet node = head\nwhile node != nil do\n  print(node.value)\n  node = node.next\nend",
+        "changes": [
+          { "label": { "en": "Put one in front", "es": "Poner uno delante" }, "code": "class Node\n  value\n  next\n  init(value)\n    self.value = value\n  end\nend\n\nlet head = Node(\"a\")\nhead.next = Node(\"b\")\nlet first = Node(\"new\")\nfirst.next = head\nlet node = first\nwhile node != nil do\n  print(node.value)\n  node = node.next\nend" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Stacks and queues", "es": "Pilas y colas" },
+      "body": {
+        "en": "A **stack** gives back the newest item first. A **queue** gives back the oldest first. With nodes, both add and remove without moving anything else.",
+        "es": "Una **pila** devuelve primero lo más nuevo. Una **cola** devuelve primero lo más antiguo. Con nodos, ambas añaden y quitan sin mover nada más."
+      },
+      "tryIt": {
+        "code": "let line = [\"ana\", \"bo\", \"cy\"]\nprint(\"stack gives: \" + line[len(line) - 1])\nprint(\"queue gives: \" + line[0])",
+        "changes": [
+          { "label": { "en": "Someone else arrives", "es": "Llega alguien más" }, "code": "let line = [\"ana\", \"bo\", \"cy\"]\npush(line, \"dee\")\nprint(\"stack gives: \" + line[len(line) - 1])\nprint(\"queue gives: \" + line[0])" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Join objects into a chain and walk it", "es": "Unir objetos en una cadena y recorrerla" },
+    { "en": "Change the links to reorder it", "es": "Cambiar los enlaces para reordenarla" },
+    { "en": "Build a stack and a queue of your own", "es": "Crear tu propia pila y tu propia cola" }
+  ]
+}

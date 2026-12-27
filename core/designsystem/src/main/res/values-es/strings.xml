@@ -37,4 +37,9 @@
     <string name="track_binary">Binario</string>
     <string name="track_ciphers">Códigos y cifrados</string>
     <string name="track_sorting">Ordenación</string>
+    <string name="track_searching">Búsqueda</string>
+    <string name="track_networks">Redes</string>
+    <string name="track_puzzles">Acertijos</string>
+    <string name="track_linked">Listas enlazadas</string>
+    <string name="track_trees">Árboles</string>
 </resources>

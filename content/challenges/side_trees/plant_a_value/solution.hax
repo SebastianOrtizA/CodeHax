@@ -1,0 +1,20 @@
+class Tree
+  value
+  left
+  right
+  init(value)
+    self.value = value
+  end
+end
+
+func insert(root, value)
+  if root == nil then
+    return Tree(value)
+  end
+  if value < root.value then
+    root.left = insert(root.left, value)
+  elif value > root.value then
+    root.right = insert(root.right, value)
+  end
+  return root
+end

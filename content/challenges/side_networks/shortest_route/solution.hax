@@ -1,0 +1,36 @@
+func neighbour_map(links)
+  let near = {}
+  for link in links do
+    for i from 0 to 1 do
+      if not has(near, link[i]) then
+        near[link[i]] = []
+      end
+      push(near[link[i]], link[1 - i])
+    end
+  end
+  return near
+end
+
+func hops(links, from_node, to_node)
+  let near = neighbour_map(links)
+  let steps = {}
+  steps[from_node] = 0
+  let queue = [from_node]
+  let at = 0
+  while at < len(queue) do
+    let node = queue[at]
+    at += 1
+    if has(near, node) then
+      for next_node in near[node] do
+        if not has(steps, next_node) then
+          steps[next_node] = steps[node] + 1
+          push(queue, next_node)
+        end
+      end
+    end
+  end
+  if has(steps, to_node) then
+    return steps[to_node]
+  end
+  return -1
+end

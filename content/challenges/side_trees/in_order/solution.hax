@@ -1,0 +1,22 @@
+class Tree
+  value
+  left
+  right
+  init(value)
+    self.value = value
+  end
+end
+
+func visit(node, out)
+  if node != nil then
+    visit(node.left, out)
+    push(out, node.value)
+    visit(node.right, out)
+  end
+end
+
+func in_order(root)
+  let out = []
+  visit(root, out)
+  return out
+end

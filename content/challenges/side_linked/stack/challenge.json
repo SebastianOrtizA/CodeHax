@@ -1,0 +1,30 @@
+{
+  "id": "side_linked_stack",
+  "act": 2,
+  "chapter": "linked",
+  "order": 3,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "Stack", "es": "Pila" },
+  "description": { "en": "Build a `Stack` class out of nodes. `push(value)` adds on top, `pop()` removes and returns the top value, `peek()` returns it without removing it, and `is_empty()` answers `true` or `false`. On an empty stack `pop` and `peek` return `nil`. The list functions `push` and `pop` are not available.", "es": "Crea una clase `Stack` hecha de nodos. `push(value)` añade encima, `pop()` quita y devuelve el valor de arriba, `peek()` lo devuelve sin quitarlo e `is_empty()` responde `true` o `false`. Con la pila vacía, `pop` y `peek` devuelven `nil`. No hay funciones de lista `push` ni `pop`." },
+  "story": { "en": "The repair queue must undo its newest step first.", "es": "La cola de reparación debe deshacer primero lo último que hizo." },
+  "topics": ["linked lists", "stacks"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "bannedBuiltins": ["push", "pop", "insert", "remove_at"],
+  "visibleTests": [
+    { "script": "let s = Stack()\ns.push(1)\ns.push(2)\nexpect(s.pop()).toBe(2)\nexpect(s.pop()).toBe(1)\nexpect(s.is_empty()).toBe(true)" }
+  ],
+  "hiddenTests": [
+    { "script": "let s = Stack()\nexpect(s.is_empty()).toBe(true)\nexpect(s.pop()).toBe(nil)\nexpect(s.peek()).toBe(nil)", "category": { "en": "an empty stack", "es": "una pila vacía" } },
+    { "script": "let s = Stack()\ns.push(\"a\")\nexpect(s.peek()).toBe(\"a\")\nexpect(s.peek()).toBe(\"a\")\nexpect(s.is_empty()).toBe(false)", "category": { "en": "looking without removing", "es": "mirar sin quitar" } },
+    { "script": "let s = Stack()\ns.push(1)\ns.pop()\ns.pop()\ns.push(3)\nexpect(s.pop()).toBe(3)", "category": { "en": "used again after emptying", "es": "usada otra vez tras vaciarla" } },
+    { "script": "let a = Stack()\nlet b = Stack()\na.push(1)\nexpect(b.is_empty()).toBe(true)", "category": { "en": "two separate stacks", "es": "dos pilas distintas" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 500 } },
+  "hints": [
+    { "en": "The stack only needs to remember its top node.", "es": "La pila solo necesita recordar el nodo de arriba." },
+    { "en": "A new node points at the old top and becomes the top. Removing does the opposite.", "es": "Un nodo nuevo apunta al de arriba y pasa a ser el de arriba. Quitar hace lo contrario." },
+    { "en": "func push(value)\n  let node = Node(value)\n  node.next = self.top\n  ...\nend", "es": "func push(value)\n  let node = Node(value)\n  node.next = self.top\n  ...\nend" }
+  ]
+}

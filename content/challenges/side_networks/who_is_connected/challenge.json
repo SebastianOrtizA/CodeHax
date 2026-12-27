@@ -1,0 +1,30 @@
+{
+  "id": "side_networks_who_is_connected",
+  "act": 1,
+  "chapter": "networks",
+  "order": 1,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Who is connected", "es": "Quién está conectado" },
+  "description": { "en": "`links` is a list of pairs of node names, such as `[[\"a\", \"b\"], [\"c\", \"a\"]]`. A link works both ways. Write `neighbours(links, node)`, which returns the names linked directly to `node`, in the order of the links. No pair is listed twice.", "es": "`links` es una lista de parejas de nombres de nodos, como `[[\"a\", \"b\"], [\"c\", \"a\"]]`. Un enlace funciona en los dos sentidos. Escribe `neighbours(links, node)`, que devuelve los nombres enlazados directamente con `node`, en el orden de los enlaces. Ninguna pareja se repite." },
+  "story": { "en": "The cable records survived. Start with who talks to whom.", "es": "Los registros del cableado sobrevivieron. Empieza por quién habla con quién." },
+  "topics": ["graphs"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "neighbours", "params": ["links", "node"] },
+  "visibleTests": [
+    { "args": [[["a", "b"], ["c", "a"], ["b", "c"]], "a"], "expected": ["b", "c"] },
+    { "args": [[["a", "b"], ["b", "c"]], "c"], "expected": ["b"] }
+  ],
+  "hiddenTests": [
+    { "args": [[], "a"], "expected": [], "category": { "en": "no links", "es": "sin enlaces" } },
+    { "args": [[["a", "b"]], "z"], "expected": [], "category": { "en": "a node with no links", "es": "un nodo sin enlaces" } },
+    { "args": [[["b", "hub"], ["hub", "a"], ["c", "hub"]], "hub"], "expected": ["b", "a", "c"], "category": { "en": "links written both ways round", "es": "enlaces escritos en los dos sentidos" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 500 } },
+  "hints": [
+    { "en": "Look at every link. `node` can be either end of it.", "es": "Mira cada enlace. `node` puede estar en cualquiera de sus dos extremos." },
+    { "en": "A pair is a list: `link[0]` and `link[1]`. Add the other end.", "es": "Una pareja es una lista: `link[0]` y `link[1]`. Añade el otro extremo." },
+    { "en": "let found = []\nfor link in links do\n  if link[0] == node then\n    ...\n  end\nend\nreturn found", "es": "let found = []\nfor link in links do\n  if link[0] == node then\n    ...\n  end\nend\nreturn found" }
+  ]
+}

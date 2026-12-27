@@ -1,0 +1,32 @@
+class Tree
+  value
+  left
+  right
+  init(value)
+    self.value = value
+  end
+end
+
+func levels(root)
+  let out = []
+  if root == nil then
+    return out
+  end
+  let row = [root]
+  while len(row) > 0 do
+    let values = []
+    let below = []
+    for node in row do
+      push(values, node.value)
+      if node.left != nil then
+        push(below, node.left)
+      end
+      if node.right != nil then
+        push(below, node.right)
+      end
+    end
+    push(out, values)
+    row = below
+  end
+  return out
+end

@@ -1,0 +1,30 @@
+{
+  "id": "side_trees_in_order",
+  "act": 2,
+  "chapter": "trees",
+  "order": 3,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "In order", "es": "En orden" },
+  "description": { "en": "Write `in_order(root)`, which returns the values of a search tree from smallest to largest: everything on the left, then the node, then everything on the right. `sort` is not available here.", "es": "Escribe `in_order(root)`, que devuelve los valores de un árbol de búsqueda de menor a mayor: todo lo de la izquierda, luego el nodo, luego todo lo de la derecha. Aquí no hay `sort`." },
+  "story": { "en": "The tree already knows the order. Read it out.", "es": "El árbol ya sabe el orden. Léelo." },
+  "topics": ["trees", "recursion"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "bannedBuiltins": ["sort"],
+  "visibleTests": [
+    { "script": "let root = Tree(5)\nroot.left = Tree(3)\nroot.right = Tree(8)\nexpect(in_order(root)).toBe([3, 5, 8])" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(in_order(nil)).toBe([])", "category": { "en": "an empty tree", "es": "un árbol vacío" } },
+    { "script": "expect(in_order(Tree(4))).toBe([4])", "category": { "en": "a single node", "es": "un solo nodo" } },
+    { "script": "let root = Tree(5)\nroot.left = Tree(2)\nroot.left.right = Tree(4)\nroot.left.right.left = Tree(3)\nroot.right = Tree(9)\nroot.right.left = Tree(7)\nexpect(in_order(root)).toBe([2, 3, 4, 5, 7, 9])", "category": { "en": "a bushy tree", "es": "un árbol frondoso" } },
+    { "script": "let root = Tree(1)\nroot.right = Tree(2)\nroot.right.right = Tree(3)\nexpect(in_order(root)).toBe([1, 2, 3])\nexpect(in_order(root)).toBe([1, 2, 3])", "category": { "en": "asked twice", "es": "preguntado dos veces" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 800 } },
+  "hints": [
+    { "en": "The same job, done on the left side, gives everything that comes before the node.", "es": "El mismo trabajo, hecho en el lado izquierdo, da todo lo que va antes del nodo." },
+    { "en": "A second function can walk the tree and `push` into one list it is given.", "es": "Otra función puede recorrer el árbol y hacer `push` en una lista que recibe." },
+    { "en": "func visit(node, out)\n  if node != nil then\n    visit(node.left, out)\n    ...\n  end\nend", "es": "func visit(node, out)\n  if node != nil then\n    visit(node.left, out)\n    ...\n  end\nend" }
+  ]
+}

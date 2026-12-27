@@ -1,0 +1,4 @@
+# Can a signal travel between the two nodes?
+func reaches(links, from_node, to_node)
+  return false
+end

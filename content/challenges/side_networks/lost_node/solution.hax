@@ -1,0 +1,14 @@
+func lost_nodes(nodes, links)
+  let linked = {}
+  for link in links do
+    linked[link[0]] = true
+    linked[link[1]] = true
+  end
+  let lost = []
+  for node in nodes do
+    if not has(linked, node) then
+      push(lost, node)
+    end
+  end
+  return lost
+end

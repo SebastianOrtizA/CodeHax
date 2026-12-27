@@ -1,0 +1,11 @@
+func two_cells(values, total)
+  let seen = {}
+  for i from 0 to len(values) - 1 do
+    let needed = total - values[i]
+    if has(seen, needed) then
+      return [seen[needed], i]
+    end
+    seen[values[i]] = i
+  end
+  return []
+end

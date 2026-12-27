@@ -1,0 +1,4 @@
+# The fewest links between two nodes
+func hops(links, from_node, to_node)
+  return -1
+end

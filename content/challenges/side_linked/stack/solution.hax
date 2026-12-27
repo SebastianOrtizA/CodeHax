@@ -1,0 +1,37 @@
+class Node
+  value
+  next
+  init(value)
+    self.value = value
+  end
+end
+
+class Stack
+  private top
+
+  func push(value)
+    let node = Node(value)
+    node.next = self.top
+    self.top = node
+  end
+
+  func pop()
+    if self.top == nil then
+      return nil
+    end
+    let value = self.top.value
+    self.top = self.top.next
+    return value
+  end
+
+  func peek()
+    if self.top == nil then
+      return nil
+    end
+    return self.top.value
+  end
+
+  func is_empty()
+    return self.top == nil
+  end
+end

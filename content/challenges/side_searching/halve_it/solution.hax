@@ -1,0 +1,15 @@
+func find(values, target)
+  let low = 0
+  let high = len(values) - 1
+  while low <= high do
+    let middle = (low + high) // 2
+    if values[middle] == target then
+      return middle
+    elif values[middle] < target then
+      low = middle + 1
+    else
+      high = middle - 1
+    end
+  end
+  return -1
+end

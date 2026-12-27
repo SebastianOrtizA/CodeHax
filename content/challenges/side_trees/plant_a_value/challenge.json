@@ -1,0 +1,29 @@
+{
+  "id": "side_trees_plant_a_value",
+  "act": 2,
+  "chapter": "trees",
+  "order": 1,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "Plant a value", "es": "Planta un valor" },
+  "description": { "en": "In a search tree, smaller values go to the `left` of a node and larger ones to the `right`. Write `insert(root, value)`, which adds the value in its place and returns the root. An empty tree is `nil`. A value already there is not added again.", "es": "En un árbol de búsqueda, los valores menores van a la izquierda (`left`) de un nodo y los mayores a la derecha (`right`). Escribe `insert(root, value)`, que coloca el valor en su sitio y devuelve la raíz. Un árbol vacío es `nil`. Un valor que ya está no se añade otra vez." },
+  "story": { "en": "The index of the archive grew like a tree. Plant the new record.", "es": "El índice del archivo creció como un árbol. Planta el registro nuevo." },
+  "topics": ["trees", "recursion"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let root = insert(nil, 5)\nroot = insert(root, 3)\nroot = insert(root, 8)\nexpect(root.value).toBe(5)\nexpect(root.left.value).toBe(3)\nexpect(root.right.value).toBe(8)" }
+  ],
+  "hiddenTests": [
+    { "script": "let root = insert(nil, 1)\nexpect(root.value).toBe(1)\nexpect(root.left).toBe(nil)\nexpect(root.right).toBe(nil)", "category": { "en": "the first value", "es": "el primer valor" } },
+    { "script": "let root = insert(nil, 5)\ninsert(root, 3)\ninsert(root, 4)\nexpect(root.left.right.value).toBe(4)", "category": { "en": "two levels down", "es": "dos niveles abajo" } },
+    { "script": "let root = insert(nil, 5)\ninsert(root, 5)\nexpect(root.left).toBe(nil)\nexpect(root.right).toBe(nil)", "category": { "en": "a value already there", "es": "un valor que ya está" } },
+    { "script": "let root = insert(nil, 1)\nfor i from 2 to 30 do\n  insert(root, i)\nend\nlet node = root\nfor i from 1 to 30 do\n  expect(node.value).toBe(i)\n  node = node.right\nend", "category": { "en": "values arriving in order", "es": "valores que llegan en orden" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 6000 } },
+  "hints": [
+    { "en": "An empty tree is easy: the new node is the whole tree.", "es": "Un árbol vacío es fácil: el nodo nuevo es todo el árbol." },
+    { "en": "Otherwise insert into the left or right side, which is a smaller tree, and keep what comes back.", "es": "Si no, inserta en el lado izquierdo o derecho, que es un árbol menor, y guarda lo que devuelve." },
+    { "en": "if root == nil then\n  return Tree(value)\nend\nif value < root.value then\n  root.left = insert(root.left, value)\n...", "es": "if root == nil then\n  return Tree(value)\nend\nif value < root.value then\n  root.left = insert(root.left, value)\n..." }
+  ]
+}

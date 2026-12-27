@@ -1,0 +1,4 @@
+# Is every bracket closed, in the right order?
+func balanced(text)
+  return false
+end

@@ -1,0 +1,31 @@
+func neighbour_map(links)
+  let near = {}
+  for link in links do
+    for i from 0 to 1 do
+      if not has(near, link[i]) then
+        near[link[i]] = []
+      end
+      push(near[link[i]], link[1 - i])
+    end
+  end
+  return near
+end
+
+func reaches(links, from_node, to_node)
+  let near = neighbour_map(links)
+  let seen = {}
+  seen[from_node] = true
+  let waiting = [from_node]
+  while len(waiting) > 0 do
+    let node = pop(waiting)
+    if has(near, node) then
+      for next_node in near[node] do
+        if not has(seen, next_node) then
+          seen[next_node] = true
+          push(waiting, next_node)
+        end
+      end
+    end
+  end
+  return has(seen, to_node)
+end

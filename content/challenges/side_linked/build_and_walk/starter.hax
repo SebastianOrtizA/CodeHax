@@ -1,0 +1,17 @@
+class Node
+  value
+  next
+  init(value)
+    self.value = value
+  end
+end
+
+# The first node of a chain holding the values
+func build(values)
+  return nil
+end
+
+# The values of a chain, as a list
+func walk(head)
+  return []
+end

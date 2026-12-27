@@ -1,0 +1,12 @@
+class Node
+  value
+  next
+  init(value)
+    self.value = value
+  end
+end
+
+# Turn the chain around and return its new first node
+func flip(head)
+  return head
+end

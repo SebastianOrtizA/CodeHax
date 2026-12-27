@@ -1,0 +1,4 @@
+# The fewest moves from S to E
+func solve_maze(maze)
+  return -1
+end

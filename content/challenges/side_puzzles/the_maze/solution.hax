@@ -1,0 +1,39 @@
+func find_start(maze)
+  for row from 0 to len(maze) - 1 do
+    for col from 0 to len(maze[row]) - 1 do
+      if maze[row][col] == "S" then
+        return [row, col]
+      end
+    end
+  end
+  return [0, 0]
+end
+
+func solve_maze(maze)
+  let start = find_start(maze)
+  let steps = {}
+  steps[str(start)] = 0
+  let queue = [start]
+  let at = 0
+  while at < len(queue) do
+    let cell = queue[at]
+    at += 1
+    let row = cell[0]
+    let col = cell[1]
+    if maze[row][col] == "E" then
+      return steps[str(cell)]
+    end
+    for move in [[1, 0], [-1, 0], [0, 1], [0, -1]] do
+      let r = row + move[0]
+      let c = col + move[1]
+      if r >= 0 and r < len(maze) and c >= 0 and c < len(maze[0]) then
+        let key = str([r, c])
+        if maze[r][c] != "#" and not has(steps, key) then
+          steps[key] = steps[str(cell)] + 1
+          push(queue, [r, c])
+        end
+      end
+    end
+  end
+  return -1
+end

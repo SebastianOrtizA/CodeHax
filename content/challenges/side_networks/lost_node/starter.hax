@@ -1,0 +1,4 @@
+# Which nodes have no link at all?
+func lost_nodes(nodes, links)
+  return []
+end

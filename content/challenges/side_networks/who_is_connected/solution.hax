@@ -1,0 +1,11 @@
+func neighbours(links, node)
+  let found = []
+  for link in links do
+    if link[0] == node then
+      push(found, link[1])
+    elif link[1] == node then
+      push(found, link[0])
+    end
+  end
+  return found
+end

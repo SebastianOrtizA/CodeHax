@@ -1,0 +1,4 @@
+# Look in the middle and throw half away
+func find(values, target)
+  return -1
+end

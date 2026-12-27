@@ -1,0 +1,4 @@
+# Which names share a link with this node?
+func neighbours(links, node)
+  return []
+end
