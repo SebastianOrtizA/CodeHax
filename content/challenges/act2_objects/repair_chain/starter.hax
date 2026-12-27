@@ -1,0 +1,4 @@
+# Pass the signal through every step, in order
+func run_steps(signal, steps)
+  return signal
+end

@@ -1,0 +1,6 @@
+# Return a function that adds to a total and remembers it
+func make_meter()
+  return fn(amount)
+    return amount
+  end
+end

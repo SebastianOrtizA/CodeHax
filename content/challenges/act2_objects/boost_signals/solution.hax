@@ -1,0 +1,3 @@
+func boost(readings, amount)
+  return map(readings, fn(x) -> x + amount)
+end

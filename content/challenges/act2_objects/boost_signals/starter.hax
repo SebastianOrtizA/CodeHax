@@ -1,0 +1,4 @@
+# Return the readings, each one raised by amount
+func boost(readings, amount)
+  return readings
+end

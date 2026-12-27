@@ -1,0 +1,40 @@
+{
+  "id": "act2_strong_only",
+  "act": 2,
+  "chapter": "functional",
+  "order": 2,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Keep the strong ones", "es": "Quédate con las fuertes" },
+  "description": {
+    "en": "Write `strong(readings, limit)`, which returns the readings that are `limit` or more, in the same order. Give `filter` a function that answers `true` for the ones to keep.",
+    "es": "Escribe `strong(readings, limit)`, que devuelve las lecturas que son `limit` o más, en el mismo orden. Dale a `filter` una función que responda `true` para las que se quedan."
+  },
+  "story": { "en": "Weak echoes clog the relay. Let only the clear ones through.", "es": "Los ecos débiles atascan el repetidor. Deja pasar solo los claros." },
+  "topics": ["lambdas", "filter"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "strong", "params": ["readings", "limit"] },
+  "visibleTests": [
+    { "args": [[10, 80, 45], 40], "expected": [80, 45] },
+    { "args": [[5, 6], 100], "expected": [] }
+  ],
+  "hiddenTests": [
+    { "args": [[], 1], "expected": [], "category": { "en": "no readings", "es": "ninguna lectura" } },
+    { "args": [[30, 29, 31], 30], "expected": [30, 31], "category": { "en": "exactly on the limit", "es": "justo en el límite" } },
+    { "args": [[9, 9, 9], 0], "expected": [9, 9, 9], "category": { "en": "everything is strong", "es": "todo es fuerte" } }
+  ],
+  "generator": {
+    "count": 5,
+    "args": [
+      { "type": "list", "len": [1, 8], "of": { "type": "int", "range": [0, 100] } },
+      { "type": "int", "range": [0, 100] }
+    ]
+  },
+  "referenceSolution": "solution.hax",
+  "stars": { "quality": { "maxTokens": 26 } },
+  "hints": [
+    { "en": "`filter` asks your function about each reading and keeps those it says `true` to.", "es": "`filter` pregunta a tu función por cada lectura y se queda con las que responde `true`." },
+    { "en": "A comparison is already `true` or `false`, so the lambda needs no `if`.", "es": "Una comparación ya es `true` o `false`, así que la lambda no necesita `if`." },
+    { "en": "return filter(readings, fn(x) -> ...)", "es": "return filter(readings, fn(x) -> ...)" }
+  ]
+}

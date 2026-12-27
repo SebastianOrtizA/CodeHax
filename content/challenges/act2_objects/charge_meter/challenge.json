@@ -1,0 +1,32 @@
+{
+  "id": "act2_charge_meter",
+  "act": 2,
+  "chapter": "functional",
+  "order": 4,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "A meter that remembers", "es": "Un medidor que recuerda" },
+  "description": {
+    "en": "Write `make_meter()`, which returns a function. Each call `meter(amount)` adds `amount` to that meter's total and returns the new total. Every meter starts at 0 and keeps its own total.",
+    "es": "Escribe `make_meter()`, que devuelve una función. Cada llamada `meter(amount)` suma `amount` al total de ese medidor y devuelve el total nuevo. Cada medidor empieza en 0 y lleva su propio total."
+  },
+  "story": { "en": "Each node needs a meter of its own, and none may forget.", "es": "Cada nodo necesita su propio medidor, y ninguno puede olvidar." },
+  "topics": ["closures"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let meter = make_meter()\nexpect(meter(5)).toBe(5)\nexpect(meter(3)).toBe(8)" },
+    { "script": "let a = make_meter()\nlet b = make_meter()\na(10)\nexpect(b(1)).toBe(1)" }
+  ],
+  "hiddenTests": [
+    { "script": "let meter = make_meter()\nexpect(meter(0)).toBe(0)", "category": { "en": "a fresh meter", "es": "un medidor nuevo" } },
+    { "script": "let meter = make_meter()\nmeter(9)\nexpect(meter(-4)).toBe(5)", "category": { "en": "power taken away", "es": "energía que se quita" } },
+    { "script": "let a = make_meter()\nlet b = make_meter()\na(2)\nb(50)\nexpect(a(2)).toBe(4)\nexpect(b(0)).toBe(50)", "category": { "en": "two meters used in turns", "es": "dos medidores usados por turnos" } },
+    { "script": "let meter = make_meter()\nfor i from 1 to 10 do\n  meter(i)\nend\nexpect(meter(0)).toBe(55)", "category": { "en": "many readings", "es": "muchas lecturas" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "The total has to outlive one call, but each meter needs its own. Where can it be declared?", "es": "El total debe durar más que una llamada, pero cada medidor necesita el suyo. ¿Dónde declararlo?" },
+    { "en": "Declare the total inside `make_meter`, then return a `fn` that changes it.", "es": "Declara el total dentro de `make_meter` y devuelve una `fn` que lo cambie." },
+    { "en": "func make_meter()\n  let total = 0\n  return fn(amount)\n    ...\n  end\nend", "es": "func make_meter()\n  let total = 0\n  return fn(amount)\n    ...\n  end\nend" }
+  ]
+}

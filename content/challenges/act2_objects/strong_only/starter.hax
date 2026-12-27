@@ -1,0 +1,4 @@
+# Keep only the readings that reach the limit
+func strong(readings, limit)
+  return readings
+end

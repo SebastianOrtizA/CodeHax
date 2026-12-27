@@ -1,0 +1,40 @@
+{
+  "id": "act2_boost_signals",
+  "act": 2,
+  "chapter": "functional",
+  "order": 1,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Boost every signal", "es": "Amplifica cada señal" },
+  "description": {
+    "en": "Write `boost(readings, amount)`, which returns a new list with `amount` added to every reading. Give `map` a small function that does it to one.",
+    "es": "Escribe `boost(readings, amount)`, que devuelve una lista nueva con `amount` sumado a cada lectura. Dale a `map` una función pequeña que lo haga con una."
+  },
+  "story": { "en": "Every antenna is weak by the same amount. One rule can fix them all.", "es": "Todas las antenas están flojas por igual. Una sola regla puede arreglarlas todas." },
+  "topics": ["lambdas", "map"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "boost", "params": ["readings", "amount"] },
+  "visibleTests": [
+    { "args": [[1, 2, 3], 10], "expected": [11, 12, 13] },
+    { "args": [[40, 0], 5], "expected": [45, 5] }
+  ],
+  "hiddenTests": [
+    { "args": [[], 7], "expected": [], "category": { "en": "no readings", "es": "ninguna lectura" } },
+    { "args": [[8, 8], 0], "expected": [8, 8], "category": { "en": "a boost of nothing", "es": "amplificar en cero" } },
+    { "args": [[10, 3], -4], "expected": [6, -1], "category": { "en": "a boost below zero", "es": "un ajuste bajo cero" } }
+  ],
+  "generator": {
+    "count": 5,
+    "args": [
+      { "type": "list", "len": [1, 8], "of": { "type": "int", "range": [0, 100] } },
+      { "type": "int", "range": [-20, 50] }
+    ]
+  },
+  "referenceSolution": "solution.hax",
+  "stars": { "quality": { "maxTokens": 26 } },
+  "hints": [
+    { "en": "`map` builds the new list for you. You only say what happens to one reading.", "es": "`map` construye la lista nueva. Tú solo dices qué le pasa a una lectura." },
+    { "en": "A lambda can use `amount`: `fn(x) -> x + amount`.", "es": "Una lambda puede usar `amount`: `fn(x) -> x + amount`." },
+    { "en": "return map(readings, fn(x) -> ...)", "es": "return map(readings, fn(x) -> ...)" }
+  ]
+}

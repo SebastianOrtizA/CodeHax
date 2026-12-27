@@ -1,0 +1,32 @@
+{
+  "id": "act2_repair_chain",
+  "act": 2,
+  "chapter": "functional",
+  "order": 3,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "The repair chain", "es": "La cadena de reparación" },
+  "description": {
+    "en": "`steps` is a list of functions. Write `run_steps(signal, steps)`, which gives `signal` to the first one, gives its result to the next, and so on. It returns the last result, or `signal` itself if there are no steps.",
+    "es": "`steps` es una lista de funciones. Escribe `run_steps(signal, steps)`, que entrega `signal` a la primera, su resultado a la siguiente, y así sucesivamente. Devuelve el último resultado, o el propio `signal` si no hay pasos."
+  },
+  "story": { "en": "The crew left their repairs as a list. Run them in order.", "es": "El equipo dejó sus reparaciones en una lista. Ejecútalas en orden." },
+  "topics": ["functions", "reduce"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(run_steps(3, [fn(x) -> x * 2, fn(x) -> x + 1])).toBe(7)" },
+    { "script": "expect(run_steps(\"moss\", [upper])).toBe(\"MOSS\")" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(run_steps(5, [])).toBe(5)", "category": { "en": "no steps", "es": "ningún paso" } },
+    { "script": "expect(run_steps(3, [fn(x) -> x + 1, fn(x) -> x * 2])).toBe(8)", "category": { "en": "the order of the steps", "es": "el orden de los pasos" } },
+    { "script": "expect(run_steps(2, [fn(x) -> x * x, fn(x) -> x * x, fn(x) -> x - 6])).toBe(10)", "category": { "en": "a longer chain", "es": "una cadena más larga" } },
+    { "script": "expect(run_steps(\" ok \", [trim, fn(t) -> t + \"!\"])).toBe(\"ok!\")", "category": { "en": "steps that work on text", "es": "pasos que trabajan con texto" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "A function in a list is called like any other: `f(signal)`.", "es": "Una función de una lista se llama como cualquier otra: `f(signal)`." },
+    { "en": "`reduce` carries a value along the list. Here the list holds the steps, and the value is the signal.", "es": "`reduce` lleva un valor a lo largo de la lista. Aquí la lista son los pasos y el valor es la señal." },
+    { "en": "return reduce(steps, fn(value, f) -> ..., signal)", "es": "return reduce(steps, fn(value, f) -> ..., signal)" }
+  ]
+}

@@ -1,0 +1,7 @@
+func make_meter()
+  let total = 0
+  return fn(amount)
+    total += amount
+    return total
+  end
+end

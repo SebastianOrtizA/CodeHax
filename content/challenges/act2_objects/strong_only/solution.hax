@@ -1,0 +1,3 @@
+func strong(readings, limit)
+  return filter(readings, fn(x) -> x >= limit)
+end

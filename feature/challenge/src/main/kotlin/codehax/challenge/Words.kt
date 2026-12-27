@@ -91,9 +91,10 @@ internal fun barWords(challenge: Challenge): List<String> {
 
 /** Things to type that are not words of the language, after the words. */
 internal fun barExtras(challenge: Challenge): List<String> =
-    when (challenge.type) {
-        "refactor" -> listOf("sum(", "max(", "filter(")
-        "tdd" -> listOfNotNull(challenge.signature?.let { "${it.name}(" }, ".toBe(")
+    when {
+        challenge.chapter == "functional" -> listOf("map(", "filter(", "reduce(")
+        challenge.type == "refactor" -> listOf("sum(", "max(", "filter(")
+        challenge.type == "tdd" -> listOfNotNull(challenge.signature?.let { "${it.name}(" }, ".toBe(")
         else -> emptyList()
     }
 
@@ -101,7 +102,7 @@ internal fun barExtras(challenge: Challenge): List<String> =
 internal fun barSymbols(challenge: Challenge): List<String> {
     val known = learned(challenge).map { it.text }.toSet()
     return buildList {
-        if (challenge.type == "refactor") add("->")
+        if (challenge.type == "refactor" || challenge.chapter == "functional") add("->")
         if ("class" in known) addAll(listOf("(", ")", ":", "."))
         if ("for" in known) add("+=")
         if ("if" in known) addAll(listOf(">", "<", "==", ">=", "!="))

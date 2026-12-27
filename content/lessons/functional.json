@@ -1,0 +1,66 @@
+{
+  "chapter": "functional",
+  "cards": [
+    {
+      "title": { "en": "A function is a value", "es": "Una función es un valor" },
+      "body": {
+        "en": "A `fn` is a function with no name, called a **lambda**. Keep it in a variable, or hand it to another function.",
+        "es": "Una `fn` es una función sin nombre, llamada **lambda**. Guárdala en una variable o entrégasela a otra función."
+      },
+      "tryIt": {
+        "code": "let double = fn(x) -> x * 2\nprint(double(4))",
+        "changes": [
+          { "label": { "en": "Change what it does", "es": "Cambiar lo que hace" }, "code": "let double = fn(x) -> x + x + 100\nprint(double(4))" },
+          { "label": { "en": "Hand it over", "es": "Entregarla" }, "code": "func twice(f, x)\n  return f(f(x))\nend\n\nlet double = fn(x) -> x * 2\nprint(twice(double, 4))" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Change or choose", "es": "Cambiar o elegir" },
+      "body": {
+        "en": "`map` makes a new list by running your function on **every** item. `filter` keeps the items your function answers `true` to.",
+        "es": "`map` crea una lista nueva aplicando tu función a **cada** elemento. `filter` se queda con los elementos a los que tu función responde `true`."
+      },
+      "tryIt": {
+        "code": "let cells = [3, 8, 5]\nprint(map(cells, fn(c) -> c * 10))\nprint(cells)",
+        "changes": [
+          { "label": { "en": "Keep the big ones", "es": "Quedarse con las grandes" }, "code": "let cells = [3, 8, 5]\nprint(filter(cells, fn(c) -> c > 4))\nprint(cells)" },
+          { "label": { "en": "Filter without a yes or no", "es": "Filtrar sin sí ni no" }, "code": "let cells = [3, 8, 5]\nprint(filter(cells, fn(c) -> c * 10))", "fails": "E_EXPECTED_BOOL" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Boil it down", "es": "Redúcelo a uno" },
+      "body": {
+        "en": "`reduce` turns a list into **one value**. Your function takes the result so far and the next item, and returns the new result.",
+        "es": "`reduce` convierte una lista en **un solo valor**. Tu función recibe el resultado hasta ahora y el siguiente elemento, y devuelve el nuevo resultado."
+      },
+      "tryIt": {
+        "code": "let cells = [3, 8, 5]\nprint(reduce(cells, fn(total, c) -> total + c, 0))",
+        "changes": [
+          { "label": { "en": "Multiply instead", "es": "Multiplicar" }, "code": "let cells = [3, 8, 5]\nprint(reduce(cells, fn(total, c) -> total * c, 1))" },
+          { "label": { "en": "Build a text", "es": "Construir un texto" }, "code": "let cells = [3, 8, 5]\nprint(reduce(cells, fn(text, c) -> text + str(c), \"id-\"))" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "It remembers", "es": "Tiene memoria" },
+      "body": {
+        "en": "A lambda can use the variables around where it was made, even after that function has returned. This is a **closure**.",
+        "es": "Una lambda puede usar las variables que la rodeaban al crearse, incluso después de que esa función haya terminado. Es una **clausura**."
+      },
+      "tryIt": {
+        "code": "func make_counter()\n  let n = 0\n  return fn()\n    n += 1\n    return n\n  end\nend\n\nlet count = make_counter()\nprint(count())\nprint(count())",
+        "changes": [
+          { "label": { "en": "Make a second counter", "es": "Crear otro contador" }, "code": "func make_counter()\n  let n = 0\n  return fn()\n    n += 1\n    return n\n  end\nend\n\nlet a = make_counter()\nlet b = make_counter()\nprint(a())\nprint(a())\nprint(b())" },
+          { "label": { "en": "Reach for n outside", "es": "Buscar n desde fuera" }, "code": "func make_counter()\n  let n = 0\n  return fn()\n    n += 1\n    return n\n  end\nend\n\nlet count = make_counter()\nprint(n)", "fails": "E_UNDEFINED_VAR" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Pass a function to another function", "es": "Pasar una función a otra función" },
+    { "en": "Use `map`, `filter` and `reduce` on a list", "es": "Usar `map`, `filter` y `reduce` con una lista" },
+    { "en": "Make a function that remembers", "es": "Crear una función con memoria" }
+  ]
+}

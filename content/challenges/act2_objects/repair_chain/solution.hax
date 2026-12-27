@@ -1,0 +1,3 @@
+func run_steps(signal, steps)
+  return reduce(steps, fn(value, f) -> f(value), signal)
+end
