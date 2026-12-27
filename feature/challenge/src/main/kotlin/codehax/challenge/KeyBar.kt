@@ -65,6 +65,7 @@ internal fun KeyBar(
     onEvent: (ChallengeEvent) -> Unit,
     onAllWords: () -> Unit,
     withUndo: Boolean,
+    onTools: () -> Unit,
 ) {
     val colors = LocalStyle.current.colors
     val templates = LocalCodeTemplates.current.on
@@ -87,6 +88,14 @@ internal fun KeyBar(
                         kind = KeyKind.FILLED,
                         description = stringResource(R.string.next_blank_spoken),
                     ) { onEvent(ChallengeEvent.NextBlank) }
+                }
+                if (state.toolkit) {
+                    Key(
+                        "import ▾",
+                        kind = KeyKind.ACTION,
+                        description = stringResource(R.string.tools_title),
+                        onClick = onTools,
+                    )
                 }
                 if (block != null && known.any { it.text == "elif" }) {
                     Key(

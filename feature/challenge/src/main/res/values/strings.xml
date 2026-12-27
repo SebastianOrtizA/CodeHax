@@ -230,4 +230,32 @@
     <string name="word_test">A named check of your code.</string>
     <string name="word_expect">Say what a result should be.</string>
     <string name="challenge_side_mission">Side mission · %1$s</string>
+    <string name="tools_title">Your tools</string>
+    <string name="tools_pick">Tap one to import it at the top of your code.</string>
+    <string name="tools_none">No tools yet. You can make one from a function in this code.</string>
+    <string name="tools_function">Function</string>
+    <string name="tools_class">Class</string>
+    <string name="tools_banned">Not in this challenge</string>
+    <string name="tools_banned_why">It uses `%1$s`, which this challenge does not allow.</string>
+    <string name="tools_flat_why">You built it before opening this challenge.</string>
+    <string name="tools_full_why">Changed after you opened this challenge, so all of it counts.</string>
+    <string name="tools_save_from">Save a function from this code</string>
+    <string name="size_includes">%1$s: %2$d</string>
+    <plurals name="tools_costs">
+        <item quantity="one">Costs %1$d piece</item>
+        <item quantity="other">Costs %1$d pieces</item>
+    </plurals>
+    <plurals name="tools_lines">
+        <item quantity="one">%1$d line</item>
+        <item quantity="other">%1$d lines</item>
+    </plurals>
+    <string name="tools_unused">Not used yet</string>
+    <plurals name="tools_pieces">
+        <item quantity="one">%1$d piece</item>
+        <item quantity="other">%1$d pieces</item>
+    </plurals>
+    <plurals name="tools_used">
+        <item quantity="one">Used in %1$d challenge</item>
+        <item quantity="other">Used in %1$d challenges</item>
+    </plurals>
 </resources>

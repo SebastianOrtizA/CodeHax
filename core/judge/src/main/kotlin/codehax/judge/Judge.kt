@@ -13,6 +13,13 @@ import codehax.lang.RunLimits
 import codehax.lang.SourceFile
 import kotlin.random.Random
 
+/** One of the player's tools, as a challenge sees it: its [source], and the pieces importing it costs. */
+data class ToolUse(
+    val name: String,
+    val source: String,
+    val price: Int,
+)
+
 /** Compiles the player's program, runs a challenge's tests against it and scores the result. */
 abstract class Judge(protected val challenge: Challenge) {
     init {
@@ -21,6 +28,9 @@ abstract class Judge(protected val challenge: Challenge) {
         val incomplete = challenge.rules.filterNot { it.params.keys.containsAll(RuleEngine.parameters(it.rule)) }
         require(incomplete.isEmpty()) { "rules without their parameters: ${incomplete.map { it.rule }}" }
     }
+
+    /** What the player's program can `import`. */
+    private var tools: List<ToolUse> = emptyList()
 
     /** One test that is ready to run. */
     protected class Test(
@@ -87,7 +97,7 @@ abstract class Judge(protected val challenge: Challenge) {
         )
     }
 
-    protected fun options() = CompileOptions(challenge.bannedBuiltins.toSet())
+    protected fun options() = CompileOptions(challenge.bannedBuiltins.toSet(), tools.associate { it.name to it.source })
 
     private fun judge(
         player: List<SourceFile>,
@@ -119,7 +129,8 @@ abstract class Judge(protected val challenge: Challenge) {
                 timedOut = timedOut || result.errorCode == ErrorCode.E_TIMEOUT
                 result
             }
-        return Verdict(cases, rules = rules, tokens = Metrics.tokens(player))
+        val size = Metrics.size(player, tools.associate { it.name to it.price })
+        return Verdict(cases, rules = rules, tokens = size)
     }
 
     companion object {
@@ -128,11 +139,13 @@ abstract class Judge(protected val challenge: Challenge) {
          *
          * @param reference the reference solution, needed for generated tests and by tdd challenges
          * @param mutants tdd only, in the order of [Challenge.mutants]
+         * @param tools what the player can import; a tdd challenge takes none
          */
         fun of(
             challenge: Challenge,
             reference: List<SourceFile> = emptyList(),
             mutants: List<SourceFile> = emptyList(),
+            tools: List<ToolUse> = emptyList(),
         ): Judge =
             when (challenge.type) {
                 "io" -> IoJudge(challenge, reference)
@@ -140,6 +153,6 @@ abstract class Judge(protected val challenge: Challenge) {
                 "api", "refactor" -> ApiJudge(challenge)
                 "tdd" -> TddJudge(challenge, reference, mutants)
                 else -> throw IllegalArgumentException("challenges of type `${challenge.type}` cannot be judged yet")
-            }
+            }.also { if (challenge.type != "tdd") it.tools = tools }
     }
 }

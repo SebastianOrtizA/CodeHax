@@ -60,6 +60,8 @@
     <string name="lesson_icon" translatable="false">📖</string>
     <string name="map_expanded">Open</string>
     <string name="map_collapsed">Closed</string>
+    <string name="map_toolkit">Toolkit</string>
+    <string name="map_toolkit_new">Toolkit, now open</string>
     <string name="map_story">Transmissions</string>
     <string name="map_story_new">Transmissions, new</string>
     <string name="map_side_missions">Side missions</string>

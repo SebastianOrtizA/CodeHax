@@ -14,6 +14,7 @@ import codehax.lang.ForRange
 import codehax.lang.FuncDecl
 import codehax.lang.Ident
 import codehax.lang.If
+import codehax.lang.Import
 import codehax.lang.Index
 import codehax.lang.IntLit
 import codehax.lang.InterfaceDecl
@@ -49,7 +50,7 @@ internal fun Node.walk(): Sequence<Node> =
 private fun Node.children(): List<Node> =
     when (this) {
         is IntLit, is FloatLit, is StrLit, is BoolLit, is NilLit, is Ident, is SelfRef, is SuperRef -> emptyList()
-        is Break, is Continue, is InterfaceDecl -> emptyList()
+        is Break, is Continue, is InterfaceDecl, is Import -> emptyList()
         is Binary -> listOf(left, right)
         is Unary -> listOf(operand)
         is Call -> listOf(callee) + args

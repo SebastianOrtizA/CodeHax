@@ -301,6 +301,7 @@ Updated 2026-12-26. Acts I–III and the story between chapters are on `main`. E
    - Opens after Functions. Checked on save: at most 12 lines, complexity 5, 4 parameters, 5 methods; compiles alone; unique name.
    - A tool built before a challenge was first opened costs a flat 5 pieces; one built or changed after counts in full. Not available in `tdd` and `review` challenges.
    - Needs `import` in `core/lang`, a Room migration that keeps progress, and a `feature/toolkit` module.
+   - Built on `toolkit` and tried on the emulator. A tool can also be saved from a function in the challenge's code, and deleted even if challenges use it (their stars stay).
 3. **Onboarding:** pick English or Spanish, then a short tutorial that can't be failed. Placement test to skip Act I.
 4. **Settings:** switch language while the app runs, theme, font size, sound and haptics.
 5. **Boss missions** to close Acts I and II.

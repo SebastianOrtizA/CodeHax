@@ -166,4 +166,13 @@ data class TestBlock(
     override val span: Span,
 ) : Stmt
 
+/**
+ * `import name`, which brings in one of the player's tools. Not a statement: compiling puts the tool
+ * itself in the program, so nothing that reads or runs the program has to know about imports.
+ */
+data class Import(
+    val name: String,
+    override val span: Span,
+) : Node
+
 data class Program(val body: List<Stmt>)

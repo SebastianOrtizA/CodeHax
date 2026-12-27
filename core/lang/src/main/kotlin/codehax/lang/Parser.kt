@@ -55,7 +55,11 @@ import codehax.lang.TokenType.TRUE
 import codehax.lang.TokenType.WHILE
 
 /** The result of parsing. [program] is best-effort when [errors] is not empty. */
-data class ParseResult(val program: Program, val errors: List<HaxError>) {
+data class ParseResult(
+    val program: Program,
+    val errors: List<HaxError>,
+    val imports: List<Import> = emptyList(),
+) {
     val ok: Boolean get() = errors.isEmpty()
 }
 
@@ -73,15 +77,16 @@ class Parser(private val tokens: List<Token>) {
     private var current = 0
     private var blockDepth = 0
     private val errors = mutableListOf<HaxError>()
+    private val imports = mutableListOf<Import>()
 
     fun parse(): ParseResult {
         val body = mutableListOf<Stmt>()
         skipNewlines()
         while (!check(EOF)) {
-            statementOrRecover()?.let(body::add)
+            if (check(TokenType.IMPORT)) importOrRecover() else statementOrRecover()?.let(body::add)
             skipNewlines()
         }
-        return ParseResult(Program(body), errors.toList())
+        return ParseResult(Program(body), errors.toList(), imports.toList())
     }
 
     // ---- statements -------------------------------------------------------------------------
@@ -96,6 +101,19 @@ class Parser(private val tokens: List<Token>) {
             synchronize()
             null
         }
+
+    private fun importOrRecover() {
+        try {
+            val keyword = advance()
+            val name = expectName()
+            endOfStatement()
+            val length = name.span.col + name.span.length - keyword.span.col
+            imports += Import(name.text, keyword.span.copy(length = length))
+        } catch (e: ParseException) {
+            errors += e.error
+            synchronize()
+        }
+    }
 
     /** Skips to just past the end of the current line. Always makes progress unless at EOF. */
     private fun synchronize() {
@@ -119,6 +137,8 @@ class Parser(private val tokens: List<Token>) {
             TokenType.CLASS -> classStatement()
             TokenType.INTERFACE -> interfaceStatement()
             TokenType.TEST -> testStatement()
+            TokenType.IMPORT ->
+                throw ParseException(HaxError(ErrorCode.E_IMPORT_NOT_TOP_LEVEL, token.span))
             IF -> ifStatement()
             WHILE -> whileStatement()
             FOR -> forStatement()
@@ -758,7 +778,7 @@ class Parser(private val tokens: List<Token>) {
             val lexed = Lexer(source, file = file).lex()
             val parsed = Parser(lexed.tokens).parse()
             val all = (lexed.errors + parsed.errors).sortedWith(compareBy({ it.span.line }, { it.span.col }))
-            return ParseResult(parsed.program, all)
+            return parsed.copy(errors = all)
         }
     }
 }

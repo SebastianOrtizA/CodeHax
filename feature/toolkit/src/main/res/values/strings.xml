@@ -1,0 +1,59 @@
+<resources>
+    <string name="toolkit_title">Toolkit</string>
+    <string name="toolkit_back">Back</string>
+    <string name="toolkit_undo">Undo</string>
+    <string name="toolkit_new_title">New tool</string>
+    <string name="toolkit_use_with">Use it with import %1$s</string>
+    <string name="toolkit_delete">Delete</string>
+    <string name="toolkit_intro">Write it once, use it in any challenge with `import`.</string>
+    <string name="toolkit_loading">Loading your tools</string>
+    <string name="toolkit_error">Your tools did not load</string>
+    <string name="toolkit_error_detail">Nothing was lost. Try again.</string>
+    <string name="toolkit_retry">Try again</string>
+    <string name="toolkit_locked">Still locked</string>
+    <string name="toolkit_locked_detail">Finish the Functions chapter to build your own tools.</string>
+    <string name="toolkit_to_map">Back to the map</string>
+    <string name="toolkit_empty">No tools yet</string>
+    <string name="toolkit_empty_detail">A tool is one function or one small class that you keep. Use it in a challenge like this:</string>
+    <string name="toolkit_new">+ New tool</string>
+    <string name="toolkit_function">Function</string>
+    <string name="toolkit_class">Class</string>
+    <string name="toolkit_unused">Not used yet</string>
+    <string name="toolkit_code">Code of the tool</string>
+    <string name="toolkit_line">Line %1$d</string>
+    <string name="toolkit_name_is">The name of your function or class is the name of the tool.</string>
+    <string name="toolkit_checks">Checks</string>
+    <string name="toolkit_passed">Passed</string>
+    <string name="toolkit_failed">Failed</string>
+    <string name="toolkit_rule_one">One function or one class</string>
+    <string name="toolkit_rule_name">A name no other tool has</string>
+    <string name="toolkit_rule_alone">Works on its own</string>
+    <string name="toolkit_rule_lines">At most %1$d lines</string>
+    <string name="toolkit_rule_complexity">At most %1$d paths (complexity)</string>
+    <string name="toolkit_rule_parameters">At most %1$d parameters</string>
+    <string name="toolkit_rule_methods">At most %1$d methods</string>
+    <string name="toolkit_save">Save tool</string>
+    <string name="toolkit_saved">TOOL SAVED</string>
+    <string name="toolkit_saved_detail">`import %1$s` now works in your challenges.</string>
+    <string name="toolkit_continue">Tap to continue</string>
+    <string name="toolkit_delete_title">Delete %1$s?</string>
+    <string name="toolkit_delete_unused">No challenge uses it.</string>
+    <string name="toolkit_delete_yes">Delete tool</string>
+    <string name="toolkit_keep">Keep it</string>
+    <plurals name="toolkit_lines">
+        <item quantity="one">%1$d line</item>
+        <item quantity="other">%1$d lines</item>
+    </plurals>
+    <plurals name="toolkit_pieces">
+        <item quantity="one">%1$d piece</item>
+        <item quantity="other">%1$d pieces</item>
+    </plurals>
+    <plurals name="toolkit_used">
+        <item quantity="one">Used in %1$d challenge</item>
+        <item quantity="other">Used in %1$d challenges</item>
+    </plurals>
+    <plurals name="toolkit_delete_used">
+        <item quantity="one">%1$d challenge uses it. Its code will not run until you remove the import. Your stars stay.</item>
+        <item quantity="other">%1$d challenges use it. Their code will not run until you remove the import. Your stars stay.</item>
+    </plurals>
+</resources>

@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import codehax.design.CodeFont
 import codehax.design.LocalStyle
+import codehax.design.inlineCode
 import codehax.editor.colorCode
 import codehax.i18n.Messages
 import codehax.i18n.RuleMessages

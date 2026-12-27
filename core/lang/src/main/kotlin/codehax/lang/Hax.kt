@@ -6,6 +6,8 @@ data class SourceFile(val name: String, val source: String)
 data class CompileOptions(
     /** Built-ins the challenge forbids (so the player has to build the behaviour themselves). */
     val bannedBuiltins: Set<String> = emptySet(),
+    /** What `import` can bring in: the source of each tool by its name. */
+    val tools: Map<String, String> = emptyMap(),
 )
 
 data class CompileResult(val program: Program, val errors: List<HaxError>) {
@@ -46,6 +48,12 @@ object Hax {
     /** Bump when docs/language/hax-spec.md changes incompatibly. */
     const val SPEC_VERSION = 1
 
+    /** Spans inside a tool give this as their file, followed by the tool's name. */
+    const val TOOL_FILE = "tool:"
+
+    /** The names the language provides, which a tool cannot take. */
+    val builtinNames: Set<String> get() = Builtins.names
+
     /** Parses and statically checks [source]. Never throws. */
     fun compile(
         source: String,
@@ -65,14 +73,53 @@ object Hax {
     ): CompileResult =
         try {
             val parsed = files.map { Parser.parse(it.source, it.name) }
-            val program = Program(parsed.flatMap { it.program.body })
-            val errors = parsed.flatMap { it.errors }.ifEmpty { check(program, options) }
+            val tools = Tools(options)
+            parsed.flatMap { it.imports }.forEach(tools::add)
+            // Tools go first, so a name the player also uses is reported in the player's code.
+            val program = Program(tools.body + parsed.flatMap { it.program.body })
+            val errors =
+                parsed.flatMap { it.errors }.ifEmpty { tools.errors.ifEmpty { check(program, options) } }
             // The checks order errors by line; the sort is stable, so this groups them by file.
             val order = files.map { it.name }
             CompileResult(program, errors.sortedBy { order.indexOf(it.span.file) })
         } catch (e: StackOverflowError) {
             CompileResult(Program(emptyList()), listOf(HaxError(ErrorCode.E_NESTING_TOO_DEEP, Span(1, 1))))
         }
+
+    /** Gathers the tools a program imports, each one once. */
+    private class Tools(
+        private val options: CompileOptions,
+    ) {
+        val body = mutableListOf<Stmt>()
+        val errors = mutableListOf<HaxError>()
+        private val added = mutableSetOf<String>()
+
+        fun add(import: Import) {
+            if (!added.add(import.name)) return
+            val source = options.tools[import.name]
+            if (source == null) {
+                errors += unknown(import)
+                return
+            }
+            val tool = Parser.parse(source, TOOL_FILE + import.name).program
+            val banned =
+                Resolver(tool, options.bannedBuiltins)
+                    .resolve()
+                    .firstOrNull { it.code == ErrorCode.E_BUILTIN_BANNED }
+            if (banned != null) {
+                val details = mapOf("name" to import.name, "builtin" to banned.args.getValue("name"))
+                errors += HaxError(ErrorCode.E_TOOL_BANNED, import.span, details)
+            }
+            body += tool.body
+        }
+
+        private fun unknown(import: Import): HaxError {
+            val close = closest(import.name, options.tools.keys)
+            val details = mutableMapOf("name" to import.name)
+            if (close != null) details["suggestion"] = close else details["reason"] = "plain"
+            return HaxError(ErrorCode.E_UNKNOWN_TOOL, import.span, details)
+        }
+    }
 
     /** Names are checked first; types only once every name is known to make sense. */
     private fun check(

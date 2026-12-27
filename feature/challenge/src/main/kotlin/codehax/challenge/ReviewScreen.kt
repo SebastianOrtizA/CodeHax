@@ -65,6 +65,8 @@ import codehax.design.LocalReducedMotion
 import codehax.design.LocalStyle
 import codehax.design.ThemeId
 import codehax.design.ThemeSheet
+import codehax.design.inlineCode
+import codehax.design.rememberShake
 import codehax.design.scanlines
 import codehax.editor.colorCode
 import codehax.judge.ReviewOutcome

@@ -1,0 +1,59 @@
+<resources>
+    <string name="toolkit_title">Herramientas</string>
+    <string name="toolkit_back">Atrás</string>
+    <string name="toolkit_undo">Deshacer</string>
+    <string name="toolkit_new_title">Nueva herramienta</string>
+    <string name="toolkit_use_with">Se usa con import %1$s</string>
+    <string name="toolkit_delete">Borrar</string>
+    <string name="toolkit_intro">Escríbela una vez y úsala en cualquier reto con `import`.</string>
+    <string name="toolkit_loading">Cargando tus herramientas</string>
+    <string name="toolkit_error">No se cargaron tus herramientas</string>
+    <string name="toolkit_error_detail">No se ha perdido nada. Inténtalo otra vez.</string>
+    <string name="toolkit_retry">Reintentar</string>
+    <string name="toolkit_locked">Aún bloqueado</string>
+    <string name="toolkit_locked_detail">Termina el capítulo Funciones para crear tus propias herramientas.</string>
+    <string name="toolkit_to_map">Volver al mapa</string>
+    <string name="toolkit_empty">Todavía no hay herramientas</string>
+    <string name="toolkit_empty_detail">Una herramienta es una función o una clase pequeña que guardas. En un reto se usa así:</string>
+    <string name="toolkit_new">+ Nueva herramienta</string>
+    <string name="toolkit_function">Función</string>
+    <string name="toolkit_class">Clase</string>
+    <string name="toolkit_unused">Aún sin usar</string>
+    <string name="toolkit_code">Código de la herramienta</string>
+    <string name="toolkit_line">Línea %1$d</string>
+    <string name="toolkit_name_is">El nombre de tu función o clase es el nombre de la herramienta.</string>
+    <string name="toolkit_checks">Comprobaciones</string>
+    <string name="toolkit_passed">Superada</string>
+    <string name="toolkit_failed">No superada</string>
+    <string name="toolkit_rule_one">Una función o una clase</string>
+    <string name="toolkit_rule_name">Un nombre que no tenga otra</string>
+    <string name="toolkit_rule_alone">Funciona por sí sola</string>
+    <string name="toolkit_rule_lines">Como máximo %1$d líneas</string>
+    <string name="toolkit_rule_complexity">Como máximo %1$d caminos (complejidad)</string>
+    <string name="toolkit_rule_parameters">Como máximo %1$d parámetros</string>
+    <string name="toolkit_rule_methods">Como máximo %1$d métodos</string>
+    <string name="toolkit_save">Guardar herramienta</string>
+    <string name="toolkit_saved">HERRAMIENTA GUARDADA</string>
+    <string name="toolkit_saved_detail">`import %1$s` ya funciona en tus retos.</string>
+    <string name="toolkit_continue">Toca para continuar</string>
+    <string name="toolkit_delete_title">¿Borrar %1$s?</string>
+    <string name="toolkit_delete_unused">Ningún reto la usa.</string>
+    <string name="toolkit_delete_yes">Borrar herramienta</string>
+    <string name="toolkit_keep">Conservarla</string>
+    <plurals name="toolkit_lines">
+        <item quantity="one">%1$d línea</item>
+        <item quantity="other">%1$d líneas</item>
+    </plurals>
+    <plurals name="toolkit_pieces">
+        <item quantity="one">%1$d pieza</item>
+        <item quantity="other">%1$d piezas</item>
+    </plurals>
+    <plurals name="toolkit_used">
+        <item quantity="one">Se usa en %1$d reto</item>
+        <item quantity="other">Se usa en %1$d retos</item>
+    </plurals>
+    <plurals name="toolkit_delete_used">
+        <item quantity="one">La usa %1$d reto. Su código no funcionará hasta que quites el import. Tus estrellas se quedan.</item>
+        <item quantity="other">La usan %1$d retos. Su código no funcionará hasta que quites el import. Tus estrellas se quedan.</item>
+    </plurals>
+</resources>

@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import codehax.content.Challenge
 import codehax.design.LocalStyle
+import codehax.design.inlineCode
 import codehax.design.language
 import codehax.i18n.Messages
 import codehax.judge.CaseResult
@@ -82,6 +83,8 @@ internal fun SizeGoal(challenge: Challenge) {
 internal fun SizeBar(
     size: Int,
     par: Int,
+    /** Each imported tool, with the pieces it adds. */
+    imports: List<Pair<String, Int>> = emptyList(),
 ) {
     val colors = LocalStyle.current.colors
     val within = size <= par
@@ -99,6 +102,13 @@ internal fun SizeBar(
             style = MaterialTheme.typography.labelMedium,
             color = if (within) colors.pass else colors.hint,
         )
+        imports.forEach { (name, price) ->
+            Text(
+                stringResource(R.string.size_includes, name, price),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.muted,
+            )
+        }
     }
 }
 

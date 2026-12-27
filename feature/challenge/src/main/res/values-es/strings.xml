@@ -230,4 +230,32 @@
     <string name="word_test">Una comprobación de tu código, con nombre.</string>
     <string name="word_expect">Dice cuál debe ser un resultado.</string>
     <string name="challenge_side_mission">Misión secundaria · %1$s</string>
+    <string name="tools_title">Tus herramientas</string>
+    <string name="tools_pick">Toca una para importarla al principio de tu código.</string>
+    <string name="tools_none">Todavía no hay herramientas. Puedes crear una a partir de una función de este código.</string>
+    <string name="tools_function">Función</string>
+    <string name="tools_class">Clase</string>
+    <string name="tools_banned">No en este reto</string>
+    <string name="tools_banned_why">Usa `%1$s`, que este reto no permite.</string>
+    <string name="tools_flat_why">La creaste antes de abrir este reto.</string>
+    <string name="tools_full_why">La cambiaste después de abrir este reto, así que cuenta entera.</string>
+    <string name="tools_save_from">Guardar una función de este código</string>
+    <string name="size_includes">%1$s: %2$d</string>
+    <plurals name="tools_costs">
+        <item quantity="one">Cuesta %1$d pieza</item>
+        <item quantity="other">Cuesta %1$d piezas</item>
+    </plurals>
+    <plurals name="tools_lines">
+        <item quantity="one">%1$d línea</item>
+        <item quantity="other">%1$d líneas</item>
+    </plurals>
+    <string name="tools_unused">Aún sin usar</string>
+    <plurals name="tools_pieces">
+        <item quantity="one">%1$d pieza</item>
+        <item quantity="other">%1$d piezas</item>
+    </plurals>
+    <plurals name="tools_used">
+        <item quantity="one">Se usa en %1$d reto</item>
+        <item quantity="other">Se usa en %1$d retos</item>
+    </plurals>
 </resources>

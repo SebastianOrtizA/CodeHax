@@ -27,6 +27,28 @@ object Metrics {
                 .count { it.type != TokenType.NEWLINE && it.type != TokenType.EOF }
         }
 
+    /**
+     * The size of [files] when they import tools: each tool in [prices] costs its price once, however
+     * it is brought in, and its `import` lines are part of that price.
+     */
+    fun size(
+        files: List<SourceFile>,
+        prices: Map<String, Int>,
+    ): Int {
+        if (prices.isEmpty()) return tokens(files)
+        val imported = mutableSetOf<String>()
+        var importTokens = 0
+        files.forEach { file ->
+            Lexer(file.source, file = file.name).lex().tokens.zipWithNext().forEach { (keyword, name) ->
+                if (keyword.type == TokenType.IMPORT && name.text in prices) {
+                    imported += name.text
+                    importTokens += 2
+                }
+            }
+        }
+        return tokens(files) - importTokens + imported.sumOf { prices.getValue(it) }
+    }
+
     /** Lines of the body that hold code; the lines with the header and `end` do not count. */
     internal fun lines(function: FuncDecl): Int =
         function.body

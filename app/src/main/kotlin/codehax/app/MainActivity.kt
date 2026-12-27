@@ -57,6 +57,9 @@ import codehax.map.RelayMapScreen
 import codehax.story.LogEntry
 import codehax.story.LogScreen
 import codehax.story.StoryScreen
+import codehax.toolkit.ToolkitEvent
+import codehax.toolkit.ToolkitScreen
+import codehax.toolkit.ToolkitViewModel
 import kotlinx.coroutines.launch
 
 private const val THEME_KEY = "theme"
@@ -66,6 +69,7 @@ private const val SEEN_KEY = "lessons_seen"
 private const val TEMPLATES_KEY = "code_templates"
 private const val STORY = "story.json"
 private const val TOLD_KEY = "story_seen"
+private const val TOOLKIT_SEEN_KEY = "toolkit_seen"
 
 // The acts and chapters the player left otherwise than the map would show them.
 private const val OPENED_KEY = "map_opened"
@@ -163,6 +167,15 @@ class MainActivity : ComponentActivity() {
                 var told by remember { mutableStateOf(preferences.getStringSet(TOLD_KEY, null).orEmpty().toSet()) }
                 var telling by rememberSaveable { mutableStateOf<String?>(null) }
                 var logOpen by rememberSaveable { mutableStateOf(false) }
+
+                // Whether the toolkit is open, and the code a new tool starts from, if it was opened for that.
+                var toolkit by rememberSaveable { mutableStateOf(false) }
+                var toolCode by rememberSaveable { mutableStateOf<String?>(null) }
+                var toolkitSeen by remember { mutableStateOf(preferences.getBoolean(TOOLKIT_SEEN_KEY, false)) }
+                val openToolkit = { code: String? ->
+                    toolCode = code
+                    toolkit = true
+                }
                 val scope = rememberCoroutineScope()
                 // Plays what has just been earned, then goes where the player was heading.
                 val tell = { then: () -> Unit ->
@@ -197,6 +210,20 @@ class MainActivity : ComponentActivity() {
                             preferences.edit().putStringSet(TOLD_KEY, told).apply()
                             logOpen = false
                         }
+                    } else if (toolkit) {
+                        val unlocked =
+                            mapModel.state.value.map
+                                ?.toolkitOpen == true
+                        Tools(store, unlocked, toolCode, theme, changeTheme) {
+                            toolkit = false
+                            toolCode = null
+                        }
+                        if (unlocked && !toolkitSeen) {
+                            SideEffect {
+                                toolkitSeen = true
+                                preferences.edit().putBoolean(TOOLKIT_SEEN_KEY, true).apply()
+                            }
+                        }
                     } else if (current != null) {
                         SideEffect { last = current.challenge.id }
                         val leave = { tell { playing = null } }
@@ -204,7 +231,8 @@ class MainActivity : ComponentActivity() {
                         // The next challenge takes the place of the solved one with nothing left over from it.
                         key(current.challenge.id) {
                             val challenges = { bundled.values.map { it.challenge } }
-                            Play(current, store, theme, changeTheme, leave, challenges, { mapModel.state.value.map }) {
+                            val map = { mapModel.state.value.map }
+                            Play(current, store, theme, changeTheme, leave, challenges, map, openToolkit) {
                                 val chapter = it.node.challenge.chapter
                                 tell {
                                     if (it.newChapter && chapter in chaptersWithLesson && chapter !in seen) {
@@ -247,12 +275,38 @@ class MainActivity : ComponentActivity() {
                             onFold = fold,
                             onLog = { logOpen = true },
                             from = last,
+                            onToolkit = { openToolkit(null) },
+                            toolkitNew = state.map?.toolkitOpen == true && !toolkitSeen,
                             unread = state.map?.let { map -> story.unlocked(map).any { it.id !in told } } == true,
                         )
                     }
                 }
             }
         }
+    }
+
+    @Composable
+    private fun Tools(
+        store: ProgressStore,
+        unlocked: Boolean,
+        code: String?,
+        theme: ThemeId,
+        changeTheme: (ThemeId) -> Unit,
+        onClose: () -> Unit,
+    ) {
+        val model =
+            viewModel<ToolkitViewModel>(
+                factory = viewModelFactory { initializer { ToolkitViewModel(store) } },
+            )
+        val state by model.state.collectAsStateWithLifecycle()
+        // Once each time it is opened, so a rotation leaves the tool being written where it was.
+        var shown by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            if (!shown) model.onEvent(ToolkitEvent.Shown(unlocked, code))
+            shown = true
+        }
+        // Opened on code from a challenge, leaving the tool goes back to that code.
+        ToolkitScreen(state, model::onEvent, theme, changeTheme, onClose, direct = code != null)
     }
 
     @Composable
@@ -309,6 +363,7 @@ class MainActivity : ComponentActivity() {
         challenges: () -> List<Challenge>,
         /** The map as the player last saw it. */
         seenMap: () -> RelayMap?,
+        onSaveTool: (String) -> Unit,
         onNext: (Onward.Play) -> Unit,
     ) {
         val challenge = bundled.challenge
@@ -352,10 +407,12 @@ class MainActivity : ComponentActivity() {
             val model = viewModel<ChallengeViewModel>(key = challenge.id, factory = factory)
             val state by model.state.collectAsStateWithLifecycle()
             val onward = onward(challenge.id, state.stars != null, store, challenges, seenMap)
-            ChallengeWorkspaceScreen(state, model::onEvent, theme, changeTheme, onBack, onward) {
+            // Also on the way back from the toolkit, where the tools may have changed.
+            LaunchedEffect(Unit) { model.onEvent(ChallengeEvent.Shown) }
+            ChallengeWorkspaceScreen(state, model::onEvent, theme, changeTheme, onBack, onward, {
                 model.onEvent(ChallengeEvent.StarsClosed)
                 if (onward is Onward.Play) onNext(onward)
-            }
+            }, onSaveTool)
         }
     }
 

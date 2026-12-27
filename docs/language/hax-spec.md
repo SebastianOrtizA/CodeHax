@@ -7,7 +7,7 @@ Hax is the beginner-friendly language players write in CodeHax. It grows with th
 - Comments start with `#` and run to the end of the line.
 - Statements end at a newline. There are no semicolons. A line ending in an operator or `,` continues on the next line, as does anything inside `()`, `[]` or `{}`.
 - Keywords (English only in v1; the lexer uses a table so aliases can be added):
-  `let func return if then elif else end while do for in from to step repeat times break continue and or not true false nil class interface extends implements private init self super try catch finally throw fn test`
+  `let func return if then elif else end while do for in from to step repeat times break continue and or not true false nil class interface extends implements private init self super try catch finally throw fn test import`
 - Numbers: `42`, `3.14`. Text: `"..."` with escapes `\n \t \" \\`.
 
 ## 2. Types and values
@@ -180,7 +180,9 @@ Challenges can ban built-ins (`bannedBuiltins`); using a banned one is reported 
 ## 11. Program entry and I/O
 There is no `input()` in v1. A challenge names a function, such as `func solve(a, b)`; the judge calls it and compares the **return value**. `print` output is always captured, and a challenge may compare stdout instead (`check: "stdout"`). 
 
-**Multi-file programs** list their files in order and form one program with one set of top-level names (a name declared in two files is an error). Each file must be complete on its own: a block cannot start in one and end in another. Top-level code runs file by file, so it sees the variables of earlier files only; functions, classes and interfaces are visible from every file. Errors name the file they are in. There is no `import`.
+**Multi-file programs** list their files in order and form one program with one set of top-level names (a name declared in two files is an error). Each file must be complete on its own: a block cannot start in one and end in another. Top-level code runs file by file, so it sees the variables of earlier files only; functions, classes and interfaces are visible from every file. Errors name the file they are in. The files of one program see each other without `import`.
+
+**Tools.** `import name` brings in a tool the player saved: one function or one small class, named after it. It goes at the top level (`E_IMPORT_NOT_TOP_LEVEL` elsewhere) and is the only kind of import. The caller passes the saved sources in `CompileOptions.tools`; a name that is not there is `E_UNKNOWN_TOOL`, and a tool that uses a built-in the challenge bans is `E_TOOL_BANNED`. A tool is checked when it is saved: it compiles on its own, with at most 12 lines, complexity 5, 4 parameters and 5 methods (`ToolCheck` in `core/analysis`). In the size of a solution, an `import` line is not counted and each imported tool adds its price once.
 
 ## 12. Sandbox limits (defaults)
 - 1,000,000 steps (every statement and call counts); exceeding it raises `E_STEP_LIMIT`.
@@ -200,4 +202,4 @@ Every error is `HaxError(code, span, args)`; the text comes from `core/i18n` in 
 - `E_INTERFACE_NOT_IMPLEMENTED {class, method}`
 
 ## 14. Out of scope for v1
-Generics, `enum`/`record`, `module`/`import`, async, closures over loop variables beyond the rules above. These arrive in v1.1 and v1.2.
+Generics, `enum`/`record`, `module` (and any `import` other than of a saved tool), async, closures over loop variables beyond the rules above. These arrive in v1.1 and v1.2.

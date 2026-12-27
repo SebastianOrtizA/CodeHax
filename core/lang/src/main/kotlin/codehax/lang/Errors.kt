@@ -31,6 +31,7 @@ enum class ErrorCode {
     E_NESTING_TOO_DEEP,
     E_TRY_WITHOUT_CATCH,
     E_CLASS_NOT_TOP_LEVEL,
+    E_IMPORT_NOT_TOP_LEVEL,
 
     // Resolver (found before the program runs)
     E_UNDEFINED_VAR,
@@ -59,6 +60,12 @@ enum class ErrorCode {
     E_INTERFACE_NOT_IMPLEMENTED,
     E_CANNOT_INSTANTIATE,
     E_RETURN_VALUE_IN_INIT,
+
+    // Tools brought in with `import`
+    E_UNKNOWN_TOOL,
+
+    /** A tool uses a built-in the challenge forbids. */
+    E_TOOL_BANNED,
 
     // Type checker (found before the program runs)
     E_UNKNOWN_TYPE,

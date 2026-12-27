@@ -37,6 +37,10 @@ internal object English {
             "E_CONTINUE_OUTSIDE_LOOP" to "`continue` only works inside a loop.",
             "E_RETURN_OUTSIDE_FUNCTION" to "`return` only works inside a function.",
             "E_BUILTIN_BANNED" to "`{name}` is not allowed in this challenge. Build it yourself!",
+            "E_IMPORT_NOT_TOP_LEVEL" to "`import` goes on its own line, outside every block.",
+            "E_UNKNOWN_TOOL" to "There is no tool called `{name}`. Did you mean `{suggestion}`?",
+            "E_UNKNOWN_TOOL.plain" to "There is no tool called `{name}`. Make it in your toolkit first.",
+            "E_TOOL_BANNED" to "The tool `{name}` uses `{builtin}`, which this challenge does not allow.",
             // Runtime
             "E_NOT_CALLABLE" to "A value of type {type} can't be called like a function.",
             "E_WRONG_ARG_COUNT" to "`{name}` takes {expected} value(s) but got {got}.",

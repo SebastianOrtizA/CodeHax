@@ -4,8 +4,6 @@ package codehax.challenge
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -49,7 +47,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -83,7 +80,9 @@ import codehax.design.ThemeButton
 import codehax.design.ThemeId
 import codehax.design.ThemeSheet
 import codehax.design.chapterNameResource
+import codehax.design.inlineCode
 import codehax.design.language
+import codehax.design.rememberShake
 import codehax.design.scanlines
 import codehax.editor.Branch
 import codehax.editor.CodeEditor
@@ -117,8 +116,14 @@ fun ChallengeWorkspaceScreen(
     /** Where the challenge leads once solved; null until that is known. */
     onward: Onward? = null,
     onNext: () -> Unit = {},
+    /** Opens the toolkit on a new tool made from this code. */
+    onSaveTool: (String) -> Unit = {},
 ) {
     val style = LocalStyle.current
+    var importing by rememberSaveable { mutableStateOf(false) }
+    val openTools = {
+        importing = true
+    }
     var picking by rememberSaveable { mutableStateOf(false) }
     var listing by rememberSaveable { mutableStateOf(false) }
     val templates = LocalCodeTemplates.current.on
@@ -138,7 +143,8 @@ fun ChallengeWorkspaceScreen(
             // A landscape keyboard leaves room for the code and nothing else.
             val tiny = maxHeight < 200.dp
             // While the stars are up, a screen reader must not reach what they cover.
-            val covered = if (state.starsOpen || listing) Modifier.clearAndSetSemantics {} else Modifier
+            val covered =
+                if (state.starsOpen || listing || importing) Modifier.clearAndSetSemantics {} else Modifier
             Column(Modifier.fillMaxSize().offset(x = shake.value.dp).then(covered)) {
                 when {
                     tiny -> Unit
@@ -168,7 +174,11 @@ fun ChallengeWorkspaceScreen(
                         Tabs(state.tab) { onEvent(ChallengeEvent.TabSelected(it)) }
                     }
                 }
-                Panes(state, onEvent, showTools = !tiny, withUndo = short, listWords, Modifier.weight(1f))
+                val imports = {
+                    keyboard?.hide()
+                    openTools()
+                }
+                Panes(state, onEvent, showTools = !tiny, withUndo = short, listWords, imports, Modifier.weight(1f))
                 if (state.hintOpen) HintCard(state) { onEvent(ChallengeEvent.HintClosed) }
                 if (!short) {
                     val solved = onward.takeIf { state.stars != null }
@@ -194,6 +204,22 @@ fun ChallengeWorkspaceScreen(
                     },
                 ) { listing = false }
             }
+            if (importing) {
+                val source =
+                    remember(state.code.text) { toolSource(state.code.text, state.challenge.signature?.name) }
+                ToolSheet(
+                    state.tools,
+                    canSave = source != null,
+                    onPick = {
+                        importing = false
+                        onEvent(ChallengeEvent.ImportPressed(it))
+                    },
+                    onSave = {
+                        importing = false
+                        source?.let(onSaveTool)
+                    },
+                ) { importing = false }
+            }
             if (state.effect == Effect.PASSED) Celebration { onEvent(ChallengeEvent.EffectShown) }
             val stars = state.stars
             if (state.starsOpen && stars != null) {
@@ -211,33 +237,6 @@ fun ChallengeWorkspaceScreen(
         }
     }
     if (picking) ThemeSheet(theme, onThemeChange) { picking = false }
-}
-
-/** One soft shake when an attempt fails. [onShown] is called once it is over. */
-@Composable
-internal fun rememberShake(
-    failed: Boolean,
-    onShown: () -> Unit,
-): Animatable<Float, *> {
-    val offset = remember { Animatable(0f) }
-    val still = LocalReducedMotion.current
-    LaunchedEffect(failed) {
-        if (!failed) return@LaunchedEffect
-        if (!still) {
-            offset.animateTo(
-                0f,
-                keyframes {
-                    durationMillis = DurationTokens.shakeMs
-                    -9f at 60
-                    8f at 120
-                    -5f at 180
-                    3f at 240
-                },
-            )
-        }
-        onShown()
-    }
-    return offset
 }
 
 @Composable
@@ -331,6 +330,7 @@ private fun Panes(
     showTools: Boolean,
     withUndo: Boolean,
     onAllWords: () -> Unit,
+    onTools: () -> Unit,
     modifier: Modifier,
 ) {
     val still = LocalReducedMotion.current
@@ -347,7 +347,7 @@ private fun Panes(
     ) { tab ->
         when (tab) {
             Tab.PROBLEM -> ProblemPane(state.challenge)
-            Tab.CODE -> CodePane(state, onEvent, showTools, withUndo, onAllWords)
+            Tab.CODE -> CodePane(state, onEvent, showTools, withUndo, onAllWords, onTools)
             Tab.TESTS -> TestsPane(state, onEvent)
             Tab.OUTPUT -> OutputPane(state)
         }
@@ -361,6 +361,7 @@ private fun CodePane(
     showTools: Boolean,
     withUndo: Boolean,
     onAllWords: () -> Unit,
+    onTools: () -> Unit,
 ) {
     val colors = LocalStyle.current.colors
     val error = state.verdict?.compileErrors?.firstOrNull()
@@ -380,10 +381,16 @@ private fun CodePane(
             ErrorBanner(error.span.line, inlineCode(Messages.format(error, locale)))
         }
         state.challenge.stars.quality?.maxTokens?.let { par ->
-            val size = remember(state.code.text) { Metrics.tokens(listOf(SourceFile("main.hax", state.code.text))) }
-            SizeBar(size, par)
+            val code = state.code.text
+            val prices = state.prices
+            val size = remember(code, prices) { Metrics.size(listOf(SourceFile("main.hax", code)), prices) }
+            val imports =
+                remember(code, prices) {
+                    prices.toList().filter { Regex("""(?m)^\s*import\s+${it.first}\b""").containsMatchIn(code) }
+                }
+            SizeBar(size, par, imports)
         }
-        KeyBar(state, onEvent, onAllWords, withUndo)
+        KeyBar(state, onEvent, onAllWords, withUndo, onTools)
     }
 }
 

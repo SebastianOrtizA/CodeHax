@@ -42,6 +42,7 @@ androidComponents {
 dependencies {
     implementation(project(":feature:map"))
     implementation(project(":feature:story"))
+    implementation(project(":feature:toolkit"))
     implementation(project(":feature:lesson"))
     implementation(project(":feature:challenge"))
     implementation(libs.androidx.activity.compose)

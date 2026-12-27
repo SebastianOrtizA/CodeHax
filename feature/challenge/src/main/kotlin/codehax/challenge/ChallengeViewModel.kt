@@ -5,12 +5,14 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import codehax.content.Challenge
+import codehax.content.Curriculum
 import codehax.data.InMemoryProgressStore
 import codehax.data.ProgressStore
 import codehax.data.SavedChallenge
 import codehax.editor.Branch
 import codehax.editor.EditorHistory
 import codehax.editor.addBranch
+import codehax.editor.addImport
 import codehax.editor.addWord
 import codehax.editor.blankLine
 import codehax.editor.insert
@@ -19,6 +21,7 @@ import codehax.editor.selectBlankOnLine
 import codehax.editor.snapToBlank
 import codehax.judge.Judge
 import codehax.judge.Stars
+import codehax.judge.ToolUse
 import codehax.judge.Verdict
 import codehax.lang.SourceFile
 import kotlinx.coroutines.CoroutineDispatcher
@@ -56,9 +59,20 @@ data class ChallengeUiState(
     val starsOpen: Boolean = false,
     /** A run was refused: the line of the first blank still to fill. */
     val blankLine: Int? = null,
-)
+    /** The player's tools, with what each would cost here. */
+    val tools: List<ToolOffer> = emptyList(),
+    /** Tools can be imported here, or made from here. */
+    val toolkit: Boolean = false,
+) {
+    val prices: Map<String, Int> get() = tools.associate { it.name to it.price }
+}
 
 sealed interface ChallengeEvent {
+    /** The screen has come up, perhaps back from the toolkit: the tools may have changed. */
+    data object Shown : ChallengeEvent
+
+    data class ImportPressed(val name: String) : ChallengeEvent
+
     data class CodeChanged(val value: TextFieldValue) : ChallengeEvent
 
     data class KeyPressed(val text: String) : ChallengeEvent
@@ -104,12 +118,20 @@ class ChallengeViewModel(
     private val store: ProgressStore = InMemoryProgressStore(),
     restored: SavedChallenge = SavedChallenge(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
-    reference: List<SourceFile> = emptyList(),
-    mutants: List<SourceFile> = emptyList(),
+    private val reference: List<SourceFile> = emptyList(),
+    private val mutants: List<SourceFile> = emptyList(),
+    now: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
     private val judge = Judge.of(challenge, reference, mutants)
     private val history = EditorHistory()
     private var job: Job? = null
+
+    /** When the player first opened this challenge: tools older than that cost less here. */
+    private val openedAt =
+        restored.progress.openedAt.takeIf { it > 0 }
+            ?: now().also { at ->
+                store.update(challenge.id) { if (it.openedAt == 0L) it.copy(openedAt = at) else it }
+            }
 
     private val mutableState =
         MutableStateFlow(
@@ -126,6 +148,8 @@ class ChallengeViewModel(
     fun onEvent(event: ChallengeEvent) {
         val current = state.value
         when (event) {
+            ChallengeEvent.Shown -> loadTools()
+            is ChallengeEvent.ImportPressed -> edit(current.code.addImport(event.name))
             is ChallengeEvent.CodeChanged -> edit(event.value.snapToBlank(current.code))
             is ChallengeEvent.KeyPressed -> edit(current.code.insert(event.text))
             is ChallengeEvent.WordPressed -> edit(current.code.addWord(event.word, event.template))
@@ -150,6 +174,26 @@ class ChallengeViewModel(
                 mutableState.update {
                     it.copy(effect = null, starsOpen = it.starsOpen || (it.effect == Effect.PASSED && it.stars != null))
                 }
+        }
+    }
+
+    private fun loadTools() {
+        // A tdd challenge is about the tests the player writes, so it takes no tools.
+        if (challenge.type == "tdd") return
+        val taught = Curriculum.position(challenge.chapter) > Curriculum.position("functions")
+        viewModelScope.launch {
+            val uses = store.toolUses()
+            val tools = store.loadTools().map { offer(it, challenge, openedAt).copy(uses = uses[it.name] ?: 0) }
+            mutableState.update {
+                // Results that imported a tool which is no longer the same are out of date.
+                val changed = it.tools.map(ToolOffer::source) != tools.map(ToolOffer::source)
+                it.copy(
+                    tools = tools,
+                    toolkit = taught || tools.isNotEmpty(),
+                    verdict = if (changed) null else it.verdict,
+                    stars = if (changed) null else it.stars,
+                )
+            }
         }
     }
 
@@ -225,6 +269,8 @@ class ChallengeViewModel(
                 tab = if (submit) Tab.TESTS else it.tab,
             )
         }
+        val uses = state.value.tools.map { ToolUse(it.name, it.source, it.price) }
+        val judge = Judge.of(challenge, reference, mutants, uses)
         job =
             viewModelScope.launch {
                 val files = listOf(SourceFile(FILE, source))

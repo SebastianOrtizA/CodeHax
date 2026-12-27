@@ -46,6 +46,10 @@ internal object Spanish {
             "E_NESTING_TOO_DEEP" to "Este código está anidado a demasiada profundidad para leerlo.",
             "E_TRY_WITHOUT_CATCH" to "Un `try` necesita una parte `catch` o `finally`.",
             // Resolver
+            "E_IMPORT_NOT_TOP_LEVEL" to "`import` va en su propia línea, fuera de cualquier bloque.",
+            "E_UNKNOWN_TOOL" to "No hay ninguna herramienta llamada `{name}`. ¿Quisiste decir `{suggestion}`?",
+            "E_UNKNOWN_TOOL.plain" to "No hay ninguna herramienta llamada `{name}`. Créala antes en tus herramientas.",
+            "E_TOOL_BANNED" to "La herramienta `{name}` usa `{builtin}`, que este reto no permite.",
             "E_UNDEFINED_VAR" to "No conozco `{name}`. ¿Quisiste decir `{suggestion}`?",
             "E_UNDEFINED_VAR.member" to "`{name}` pertenece al objeto. Escribe `self.{name}`.",
             "E_UNDEFINED_VAR.plain" to "No conozco `{name}`. ¿La creaste antes con `let`?",

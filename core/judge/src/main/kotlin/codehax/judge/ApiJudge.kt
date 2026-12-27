@@ -5,6 +5,7 @@ import codehax.content.Contract
 import codehax.content.Localized
 import codehax.content.TestCase
 import codehax.lang.ClassDecl
+import codehax.lang.CompileOptions
 import codehax.lang.ErrorCode
 import codehax.lang.FuncDecl
 import codehax.lang.Hax
@@ -147,7 +148,7 @@ class ApiJudge(challenge: Challenge) : Judge(challenge) {
         val script = requireNotNull(test.script) { "an api test needs a script" }
         val wrapped = SourceFile(SCRIPT_FILE, "test \"script\"\n$script\nend")
         // Bans apply to the player only, who was already compiled with them: scripts may use any built-in.
-        val compiled = Hax.compile(player + injected + wrapped)
+        val compiled = Hax.compile(player + injected + wrapped, CompileOptions(tools = options().tools))
         var steps = 0L
         var output = ""
         var error = compiled.errors.firstOrNull()

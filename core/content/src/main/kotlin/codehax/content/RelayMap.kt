@@ -138,6 +138,9 @@ data class RelayMap(
 
     val complete: Boolean get() = nodes.all { it.solved }
 
+    /** Making tools opens once the functions chapter is passed. */
+    val toolkitOpen: Boolean get() = chapters.any { it.id == "functions" && it.open && it.missing == 0 }
+
     /** The first challenge that can be played and is not solved yet. */
     val next: MapNode? get() = nodes.firstOrNull { it.open && !it.solved }
 

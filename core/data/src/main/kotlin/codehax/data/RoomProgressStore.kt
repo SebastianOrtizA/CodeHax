@@ -30,8 +30,30 @@ class RoomProgressStore internal constructor(
 
     override suspend fun loadProgress(): Map<String, Progress> =
         withContext(queue) {
-            dao.allProgress().associate { it.challengeId to Progress(it.bestStars, it.hintsShown, it.misses) }
+            dao.allProgress().associate { it.challengeId to it.toProgress() }
         }
+
+    override suspend fun loadTools(): List<SavedTool> =
+        withContext(queue) { dao.tools().map { SavedTool(it.name, it.source, it.changedAt) } }
+
+    override suspend fun toolUses(): Map<String, Int> =
+        withContext(queue) { countImports(dao.allSolutions().map { it.challengeId to it.content }) }
+
+    override fun saveTool(
+        name: String,
+        source: String,
+        replaces: String?,
+    ) {
+        val at = System.currentTimeMillis()
+        scope.launch {
+            if (replaces != null && replaces != name) dao.deleteTool(replaces)
+            if (dao.tools().none { it.name == name && it.source == source }) dao.save(ToolRow(name, source, at))
+        }
+    }
+
+    override fun deleteTool(name: String) {
+        scope.launch { dao.deleteTool(name) }
+    }
 
     override fun saveFile(
         challengeId: String,
@@ -49,12 +71,13 @@ class RoomProgressStore internal constructor(
         val at = System.currentTimeMillis()
         scope.launch {
             val new = change(progress(challengeId))
-            dao.save(ProgressRow(challengeId, new.bestStars, new.hintsShown, new.misses, at))
+            dao.save(ProgressRow(challengeId, new.bestStars, new.hintsShown, new.misses, at, new.openedAt))
         }
     }
 
-    private fun progress(challengeId: String) =
-        dao.progress(challengeId)?.let { Progress(it.bestStars, it.hintsShown, it.misses) } ?: Progress()
+    private fun progress(challengeId: String) = dao.progress(challengeId)?.toProgress() ?: Progress()
+
+    private fun ProgressRow.toProgress() = Progress(bestStars, hintsShown, misses, openedAt)
 
     /** For tests, which open the same database again. */
     internal fun close() = database.close()
@@ -70,7 +93,10 @@ class RoomProgressStore internal constructor(
 
         internal fun open(context: Context) =
             RoomProgressStore(
-                Room.databaseBuilder(context.applicationContext, CodeHaxDatabase::class.java, DATABASE).build(),
+                Room
+                    .databaseBuilder(context.applicationContext, CodeHaxDatabase::class.java, DATABASE)
+                    .addMigrations(MIGRATION_1_2)
+                    .build(),
             )
     }
 }

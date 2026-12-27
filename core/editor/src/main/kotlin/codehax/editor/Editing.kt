@@ -73,3 +73,25 @@ class EditorHistory(
         return next
     }
 }
+
+private val IMPORT_LINE = Regex("""(?m)^[ \t]*import[ \t]+([\p{L}_][\p{L}\p{N}_]*)[^\n]*""")
+
+/** Adds `import [name]` after the imports already there, or at the top. The cursor stays with its code. */
+fun TextFieldValue.addImport(name: String): TextFieldValue {
+    val imports = IMPORT_LINE.findAll(text).toList()
+    if (imports.any { it.groupValues[1] == name }) return this
+    val last = imports.lastOrNull()
+    val at = last?.let { it.range.last + 1 } ?: 0
+    val added =
+        when {
+            last != null -> "\nimport $name"
+            text.isEmpty() || text.startsWith("\n") -> "import $name\n"
+            else -> "import $name\n\n"
+        }
+
+    fun moved(offset: Int) = if (offset > at || (offset == at && last == null)) offset + added.length else offset
+    return TextFieldValue(
+        text.substring(0, at) + added + text.substring(at),
+        TextRange(moved(selection.start), moved(selection.end)),
+    )
+}

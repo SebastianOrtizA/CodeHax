@@ -42,9 +42,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import codehax.content.Challenge
 import codehax.design.CodeFont
@@ -53,18 +50,11 @@ import codehax.design.LocalReducedMotion
 import codehax.design.LocalStyle
 import codehax.design.SprigDrone
 import codehax.design.ThemeId
+import codehax.design.inlineCode
 import codehax.i18n.Messages
 import codehax.i18n.RuleMessages
 import codehax.judge.CaseResult
 import codehax.judge.TestKind
-
-/** Shows the parts between backticks in the code font. */
-internal fun inlineCode(text: String): AnnotatedString =
-    buildAnnotatedString {
-        text.split('`').forEachIndexed { i, part ->
-            if (i % 2 == 1) withStyle(SpanStyle(fontFamily = CodeFont)) { append(part) } else append(part)
-        }
-    }
 
 @Composable
 internal fun Panel(

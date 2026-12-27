@@ -32,5 +32,6 @@ include(
     ":feature:lesson",
     ":feature:map",
     ":feature:story",
+    ":feature:toolkit",
     ":app",
 )

@@ -254,6 +254,10 @@ fun RelayMapScreen(
     unread: Boolean = false,
     /** The challenge the player has just come from, if any. */
     from: String? = null,
+    /** Opens the player's tools; no button when null. */
+    onToolkit: (() -> Unit)? = null,
+    /** Tools can be made now and the player has not looked yet. */
+    toolkitNew: Boolean = false,
 ) {
     val style = LocalStyle.current
     var picking by rememberSaveable { mutableStateOf(false) }
@@ -345,7 +349,7 @@ fun RelayMapScreen(
         val covered =
             if (momentShown || lockedOpen || lockedTrack != null) Modifier.clearAndSetSemantics {} else Modifier
         Column(Modifier.safeDrawingPadding().then(covered)) {
-            Header(map, onLog, unread) { picking = true }
+            Header(map, onLog, unread, onToolkit, toolkitNew) { picking = true }
             HorizontalDivider(color = style.colors.line)
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
@@ -445,6 +449,8 @@ private fun Header(
     map: RelayMap?,
     onLog: (() -> Unit)?,
     unread: Boolean,
+    onToolkit: (() -> Unit)?,
+    toolkitNew: Boolean,
     onTheme: () -> Unit,
 ) {
     val style = LocalStyle.current
@@ -463,6 +469,10 @@ private fun Header(
             // Only what has been won: a total would tell how many challenges there are.
             Stars(map.nodes + map.sideNodes, MaterialTheme.typography.titleSmall, total = false)
         }
+        if (onToolkit != null) {
+            val label = if (toolkitNew) R.string.map_toolkit_new else R.string.map_toolkit
+            DotButton(DesignR.drawable.ic_toolkit, stringResource(label), toolkitNew, onToolkit)
+        }
         if (onLog != null) LogButton(unread, onLog)
         ThemeButton(onTheme)
     }
@@ -474,12 +484,22 @@ private fun LogButton(
     unread: Boolean,
     onClick: () -> Unit,
 ) {
-    val colors = LocalStyle.current.colors
     val label = stringResource(if (unread) R.string.map_story_new else R.string.map_story)
+    DotButton(DesignR.drawable.ic_log, label, unread, onClick)
+}
+
+@Composable
+private fun DotButton(
+    icon: Int,
+    label: String,
+    dot: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = LocalStyle.current.colors
     IconButton(onClick) {
         Box {
-            Icon(painterResource(DesignR.drawable.ic_log), label)
-            if (unread) Box(Modifier.align(Alignment.TopEnd).size(8.dp).background(colors.hint, CircleShape))
+            Icon(painterResource(icon), label)
+            if (dot) Box(Modifier.align(Alignment.TopEnd).size(8.dp).background(colors.hint, CircleShape))
         }
     }
 }

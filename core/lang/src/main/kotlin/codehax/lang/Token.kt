@@ -8,7 +8,7 @@ enum class TokenType {
     LET, FUNC, RETURN, IF, THEN, ELIF, ELSE, END, WHILE, DO, FOR, IN, FROM, TO, STEP,
     REPEAT, TIMES, BREAK, CONTINUE, AND, OR, NOT, TRUE, FALSE, NIL,
     CLASS, INTERFACE, EXTENDS, IMPLEMENTS, PRIVATE, INIT, SELF, SUPER,
-    TRY, CATCH, FINALLY, THROW, FN, TEST,
+    TRY, CATCH, FINALLY, THROW, FN, TEST, IMPORT,
 
     // Operators and punctuation
     PLUS, MINUS, STAR, SLASH, SLASHSLASH, PERCENT, STARSTAR,
@@ -86,6 +86,7 @@ object Keywords {
             "throw" to TokenType.THROW,
             "fn" to TokenType.FN,
             "test" to TokenType.TEST,
+            "import" to TokenType.IMPORT,
         )
 
     /** True for tokens that are reserved words (used for friendlier "pick another name" errors). */

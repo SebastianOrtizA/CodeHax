@@ -35,6 +35,19 @@ class MapScreenshotTest {
     private val side = RelayMap.of(WITH_SIDE, sideSolved.associateWith { 3 })
     private val actsFolded = mapOf("act 1" to false, "act 2" to false, "act 3" to false)
 
+    @Test fun toolkitNew() =
+        capture("map_toolkit_new", ThemeId.TERMINAL, false, 1f) {
+            RelayMapScreen(
+                MapUiState(partway),
+                onEvent = {},
+                onOpen = {},
+                theme = ThemeId.TERMINAL,
+                onThemeChange = {},
+                onToolkit = {},
+                toolkitNew = true,
+            )
+        }
+
     @Test fun sideTracks() = screen("map_side", MapUiState(side), folds = actsFolded)
 
     @Test fun sideTrackOpened() =
