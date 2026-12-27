@@ -1,0 +1,38 @@
+{
+  "id": "act2_signal_board",
+  "act": 2,
+  "chapter": "interfaces",
+  "order": 2,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "The signal board", "es": "El panel de señales" },
+  "description": {
+    "en": "Write `broadcast(signals)`. It takes a list of `Signal` and returns what they all `send()`, joined with a space between each: `blink honk`. New kinds of signal will arrive later, so do not ask which one you have.",
+    "es": "Escribe `broadcast(signals)`. Recibe una lista de `Signal` y devuelve lo que envían todas con `send()`, unido con un espacio entre cada una: `blink honk`. Más adelante llegarán señales nuevas, así que no preguntes cuál tienes."
+  },
+  "story": { "en": "One button should wake every device on the board.", "es": "Un solo botón debe despertar todos los aparatos del panel." },
+  "topics": ["interfaces", "polymorphism", "lists"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(broadcast([Lamp(), Horn()])).toBe(\"blink honk\")" },
+    { "script": "expect(broadcast([Horn()])).toBe(\"honk\")" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(broadcast([])).toBe(\"\")", "category": { "en": "an empty board", "es": "un panel vacío" } },
+    { "script": "expect(broadcast([Lamp(), Lamp(), Horn(), Lamp()])).toBe(\"blink blink honk blink\")", "category": { "en": "a full board", "es": "un panel lleno" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class Bell implements Signal\n  func send(): text\n    return \"ding\"\n  end\nend",
+      "script": "expect(broadcast([Bell(), Lamp()])).toBe(\"ding blink\")",
+      "category": { "en": "a signal you have not seen", "es": "una señal que no has visto" }
+    }
+  ],
+  "rules": [{ "rule": "noTypeSwitch", "message": "rule.noTypeSwitch" }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Every signal in the list can `send()`. That is all `broadcast` needs to know.", "es": "Toda señal de la lista sabe hacer `send()`. Es lo único que `broadcast` necesita saber." },
+    { "en": "Collect each word in a new list with `push`, then use `join(words, \" \")`.", "es": "Reúne cada palabra en una lista nueva con `push` y luego usa `join(words, \" \")`." },
+    { "en": "func broadcast(signals: list<Signal>): text\n  let words = []\n  for s in signals do\n    ...\n  end\n  return join(words, \" \")\nend", "es": "func broadcast(signals: list<Signal>): text\n  let words = []\n  for s in signals do\n    ...\n  end\n  return join(words, \" \")\nend" }
+  ]
+}

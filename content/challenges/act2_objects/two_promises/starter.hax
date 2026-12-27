@@ -1,0 +1,10 @@
+interface Named
+  func name(): text
+end
+
+interface Chargeable
+  func charge(amount: number)
+  func level(): number
+end
+
+# Add Pod and chargeAll here.

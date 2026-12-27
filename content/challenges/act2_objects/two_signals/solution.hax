@@ -1,0 +1,15 @@
+interface Signal
+  func send(): text
+end
+
+class Lamp implements Signal
+  func send(): text
+    return "blink"
+  end
+end
+
+class Horn implements Signal
+  func send(): text
+    return "honk"
+  end
+end

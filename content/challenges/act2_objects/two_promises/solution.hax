@@ -1,0 +1,35 @@
+interface Named
+  func name(): text
+end
+
+interface Chargeable
+  func charge(amount: number)
+  func level(): number
+end
+
+class Pod implements Named, Chargeable
+  private label: text
+  private power = 0
+
+  init(name: text)
+    self.label = name
+  end
+
+  func name(): text
+    return self.label
+  end
+
+  func charge(amount: number)
+    self.power += amount
+  end
+
+  func level(): number
+    return self.power
+  end
+end
+
+func chargeAll(cells: list<Chargeable>, amount: number)
+  for cell in cells do
+    cell.charge(amount)
+  end
+end

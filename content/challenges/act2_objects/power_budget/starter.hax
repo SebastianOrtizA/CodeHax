@@ -1,0 +1,5 @@
+interface Load
+  func watts(): number
+end
+
+# Add Heater, Fan and biggest here.

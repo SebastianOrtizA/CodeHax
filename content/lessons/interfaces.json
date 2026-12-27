@@ -1,0 +1,62 @@
+{
+  "chapter": "interfaces",
+  "cards": [
+    {
+      "title": { "en": "A promise of methods", "es": "Una promesa de métodos" },
+      "body": {
+        "en": "An `interface` lists methods without saying how they work. A class that `implements` it promises to have them all.",
+        "es": "Una `interface` enumera métodos sin decir cómo funcionan. Una clase que la `implements` promete tenerlos todos."
+      },
+      "tryIt": {
+        "code": "interface Signal\n  func send()\nend\n\nclass Lamp implements Signal\n  func send()\n    return \"blink\"\n  end\nend\n\nprint(Lamp().send())",
+        "changes": [
+          { "label": { "en": "Break the promise", "es": "Romper la promesa" }, "code": "interface Signal\n  func send()\nend\n\nclass Lamp implements Signal\nend\n\nprint(Lamp().send())", "fails": "E_INTERFACE_NOT_IMPLEMENTED" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "One call, many answers", "es": "Una llamada, muchas respuestas" },
+      "body": {
+        "en": "The same `send()` does something different on each class. The loop does not ask which one it has. This is **polymorphism**.",
+        "es": "El mismo `send()` hace algo distinto en cada clase. El bucle no pregunta cuál tiene. Esto es el **polimorfismo**."
+      },
+      "tryIt": {
+        "code": "interface Signal\n  func send()\nend\n\nclass Lamp implements Signal\n  func send()\n    return \"blink\"\n  end\nend\n\nclass Horn implements Signal\n  func send()\n    return \"honk\"\n  end\nend\n\nfor s in [Lamp(), Horn()] do\n  print(s.send())\nend",
+        "changes": [
+          { "label": { "en": "Add a bell", "es": "Añadir una campana" }, "code": "interface Signal\n  func send()\nend\n\nclass Lamp implements Signal\n  func send()\n    return \"blink\"\n  end\nend\n\nclass Horn implements Signal\n  func send()\n    return \"honk\"\n  end\nend\n\nclass Bell implements Signal\n  func send()\n    return \"ding\"\n  end\nend\n\nfor s in [Lamp(), Horn(), Bell()] do\n  print(s.send())\nend" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Ask only for the promise", "es": "Pide solo la promesa" },
+      "body": {
+        "en": "A parameter written `s: Signal` takes any class that implements `Signal`, and lets you use **only** what the interface lists.",
+        "es": "Un parámetro escrito `s: Signal` acepta cualquier clase que implemente `Signal`, y te deja usar **solo** lo que la interfaz enumera."
+      },
+      "tryIt": {
+        "code": "interface Signal\n  func send()\nend\n\nclass Horn implements Signal\n  func send()\n    return \"honk\"\n  end\n  func polish()\n    return \"shiny\"\n  end\nend\n\nfunc alert(s: Signal)\n  print(s.send())\nend\n\nalert(Horn())",
+        "changes": [
+          { "label": { "en": "Ask for more", "es": "Pedir de más" }, "code": "interface Signal\n  func send()\nend\n\nclass Horn implements Signal\n  func send()\n    return \"honk\"\n  end\n  func polish()\n    return \"shiny\"\n  end\nend\n\nfunc alert(s: Signal)\n  print(s.polish())\nend\n\nalert(Horn())", "fails": "E_NO_SUCH_MEMBER" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "More than one promise", "es": "Más de una promesa" },
+      "body": {
+        "en": "A class has one parent, but it can implement **several** interfaces: `implements Signal, Named`. The classes need not be related at all.",
+        "es": "Una clase tiene un solo padre, pero puede implementar **varias** interfaces: `implements Signal, Named`. Las clases no necesitan estar emparentadas."
+      },
+      "tryIt": {
+        "code": "interface Signal\n  func send()\nend\ninterface Named\n  func name()\nend\n\nclass Horn implements Signal, Named\n  func send()\n    return \"honk\"\n  end\n  func name()\n    return \"horn\"\n  end\nend\n\nlet s: Signal = Horn()\nlet n: Named = Horn()\nprint(n.name(), s.send())",
+        "changes": [
+          { "label": { "en": "Promise only one", "es": "Prometer solo una" }, "code": "interface Signal\n  func send()\nend\ninterface Named\n  func name()\nend\n\nclass Horn implements Signal\n  func send()\n    return \"honk\"\n  end\n  func name()\n    return \"horn\"\n  end\nend\n\nlet n: Named = Horn()\nprint(n.name())", "fails": "E_WRONG_TYPE" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "List what a class must do with `interface`", "es": "Enumerar lo que debe hacer una clase con `interface`" },
+    { "en": "Treat different classes the same way", "es": "Tratar igual a clases distintas" },
+    { "en": "Depend on the promise, not on the class", "es": "Depender de la promesa, no de la clase" }
+  ]
+}

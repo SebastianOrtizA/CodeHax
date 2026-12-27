@@ -1,0 +1,37 @@
+interface Load
+  func watts(): number
+end
+
+class Heater implements Load
+  private power: number
+
+  init(watts: number)
+    self.power = watts
+  end
+
+  func watts(): number
+    return self.power
+  end
+end
+
+class Fan implements Load
+  private speed: number
+
+  init(speed: number)
+    self.speed = speed
+  end
+
+  func watts(): number
+    return self.speed * 3
+  end
+end
+
+func biggest(loads: list<Load>): Load
+  let best = loads[0]
+  for load in loads do
+    if load.watts() > best.watts() then
+      best = load
+    end
+  end
+  return best
+end

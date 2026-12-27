@@ -21,6 +21,7 @@
     <string name="chapter_classes">Clases y objetos</string>
     <string name="chapter_encapsulation">Encapsulamiento</string>
     <string name="chapter_inheritance">Herencia</string>
+    <string name="chapter_interfaces">Interfaces</string>
     <string name="chapter_open_closed">Abierto/Cerrado</string>
     <string name="chapter_testing">Pruebas</string>
     <string name="chapter_liskov">Sustitución de Liskov</string>

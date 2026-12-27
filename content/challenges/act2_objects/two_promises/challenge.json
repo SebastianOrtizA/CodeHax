@@ -1,0 +1,41 @@
+{
+  "id": "act2_two_promises",
+  "act": 2,
+  "chapter": "interfaces",
+  "order": 4,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "Two promises", "es": "Dos promesas" },
+  "description": {
+    "en": "Create `Pod(name)`, which implements both `Named` and `Chargeable`. It starts with no charge, `charge(amount)` adds to it, and `level()` returns the total. Then write `chargeAll(cells, amount)`, which charges every cell in the list.",
+    "es": "Crea `Pod(name)`, que implementa `Named` y también `Chargeable`. Empieza sin carga, `charge(amount)` le suma y `level()` devuelve el total. Después escribe `chargeAll(cells, amount)`, que carga todas las celdas de la lista."
+  },
+  "story": { "en": "The pods need names for the log and power for the night.", "es": "Las cápsulas necesitan un nombre para el registro y energía para la noche." },
+  "topics": ["interfaces", "polymorphism"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let p = Pod(\"ash\")\nexpect(p.name()).toBe(\"ash\")\nexpect(p.level()).toBe(0)\np.charge(5)\np.charge(2)\nexpect(p.level()).toBe(7)" },
+    { "script": "let a = Pod(\"a\")\nlet b = Pod(\"b\")\nchargeAll([a, b], 4)\nexpect(a.level()).toBe(4)\nexpect(b.level()).toBe(4)" }
+  ],
+  "hiddenTests": [
+    { "script": "let p = Pod(\"oak\")\nlet n: Named = p\nlet c: Chargeable = p\nc.charge(3)\nexpect(n.name()).toBe(\"oak\")\nexpect(c.level()).toBe(3)", "category": { "en": "both promises kept", "es": "las dos promesas cumplidas" } },
+    { "script": "let p = Pod(\"elm\")\nchargeAll([p, p, p], 2)\nchargeAll([], 9)\nexpect(p.level()).toBe(6)", "category": { "en": "the same pod again", "es": "la misma cápsula otra vez" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class Lantern implements Chargeable\n  private glow = 1\n  func charge(amount: number)\n    self.glow += amount * 2\n  end\n  func level(): number\n    return self.glow\n  end\nend",
+      "script": "let l = Lantern()\nlet p = Pod(\"p\")\nchargeAll([l, p], 3)\nexpect(l.level()).toBe(7)\nexpect(p.level()).toBe(3)",
+      "category": { "en": "a cell that is not a pod", "es": "una celda que no es una cápsula" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noTypeSwitch", "message": "rule.noTypeSwitch" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "A class can list several interfaces after `implements`, with a comma between them. It must have every method of each.", "es": "Una clase puede enumerar varias interfaces después de `implements`, separadas por comas. Debe tener todos los métodos de cada una." },
+    { "en": "`chargeAll` takes any `Chargeable`, not only a `Pod`. Call `charge` on each one and let the cell decide what that means.", "es": "`chargeAll` acepta cualquier `Chargeable`, no solo un `Pod`. Llama a `charge` en cada una y deja que la celda decida qué significa." },
+    { "en": "class Pod implements Named, Chargeable\n  ...\nend\n\nfunc chargeAll(cells: list<Chargeable>, amount: number)\n  for cell in cells do\n    ...\n  end\nend", "es": "class Pod implements Named, Chargeable\n  ...\nend\n\nfunc chargeAll(cells: list<Chargeable>, amount: number)\n  for cell in cells do\n    ...\n  end\nend" }
+  ]
+}

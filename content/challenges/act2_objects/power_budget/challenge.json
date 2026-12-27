@@ -1,0 +1,41 @@
+{
+  "id": "act2_power_budget",
+  "act": 2,
+  "chapter": "interfaces",
+  "order": 3,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "The power budget", "es": "El presupuesto de energía" },
+  "description": {
+    "en": "A `Load` is anything that draws power. Create `Heater(watts)`, which draws those watts, and `Fan(speed)`, which draws 3 watts for each step of speed. Both implement `Load`. Then write `biggest(loads)`, which returns the load that draws the most. The list is never empty.",
+    "es": "Una `Load` es cualquier cosa que gasta energía. Crea `Heater(watts)`, que gasta esos vatios, y `Fan(speed)`, que gasta 3 vatios por cada nivel de velocidad. Las dos implementan `Load`. Después escribe `biggest(loads)`, que devuelve la carga que más gasta. La lista nunca está vacía."
+  },
+  "story": { "en": "The fuse keeps blowing. Something here is greedy.", "es": "El fusible no para de saltar. Algo aquí es un glotón." },
+  "topics": ["interfaces", "polymorphism"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(Heater(40).watts()).toBe(40)\nexpect(Fan(5).watts()).toBe(15)" },
+    { "script": "let h = Heater(10)\nlet f = Fan(5)\nexpect(biggest([h, f])).toBe(f)" }
+  ],
+  "hiddenTests": [
+    { "script": "let h = Heater(7)\nexpect(biggest([h])).toBe(h)", "category": { "en": "only one load", "es": "una sola carga" } },
+    { "script": "let h = Heater(90)\nexpect(biggest([Fan(2), h, Fan(20)])).toBe(h)", "category": { "en": "the biggest in the middle", "es": "la mayor en el medio" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class Laser implements Load\n  func watts(): number\n    return 500\n  end\nend",
+      "script": "let l = Laser()\nexpect(biggest([Heater(400), l, Fan(3)])).toBe(l)",
+      "category": { "en": "a load you have not seen", "es": "una carga que no has visto" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noTypeSwitch", "message": "rule.noTypeSwitch" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Each class works out its own `watts()`, so `biggest` can compare any two loads.", "es": "Cada clase calcula sus propios `watts()`, así que `biggest` puede comparar dos cargas cualesquiera." },
+    { "en": "Keep the best load so far, starting with `loads[0]`. Return the load itself, not its watts.", "es": "Guarda la mejor carga hasta ahora, empezando por `loads[0]`. Devuelve la carga en sí, no sus vatios." },
+    { "en": "func biggest(loads: list<Load>): Load\n  let best = loads[0]\n  for load in loads do\n    ...\n  end\n  return best\nend", "es": "func biggest(loads: list<Load>): Load\n  let best = loads[0]\n  for load in loads do\n    ...\n  end\n  return best\nend" }
+  ]
+}

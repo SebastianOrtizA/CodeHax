@@ -1,0 +1,29 @@
+{
+  "id": "act2_two_signals",
+  "act": 2,
+  "chapter": "interfaces",
+  "order": 1,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "Two signals", "es": "Dos señales" },
+  "description": {
+    "en": "Define an interface `Signal` that asks for `send(): text`. Create two classes that implement it: `Lamp`, whose `send()` returns `blink`, and `Horn`, whose `send()` returns `honk`.",
+    "es": "Define una interfaz `Signal` que pida `send(): text`. Crea dos clases que la implementen: `Lamp`, cuyo `send()` devuelve `blink`, y `Horn`, cuyo `send()` devuelve `honk`."
+  },
+  "story": { "en": "The relay will only listen to devices that promise to speak.", "es": "El repetidor solo escucha a los aparatos que prometen hablar." },
+  "topics": ["classes", "interfaces"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(Lamp().send()).toBe(\"blink\")" },
+    { "script": "expect(Horn().send()).toBe(\"honk\")" }
+  ],
+  "hiddenTests": [
+    { "script": "let a: Signal = Lamp()\nlet b: Signal = Horn()\nexpect(a.send() + b.send()).toBe(\"blinkhonk\")", "category": { "en": "both are signals", "es": "las dos son señales" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "An interface holds only the first line of each method. It has no body and no `end` of its own.", "es": "Una interfaz solo contiene la primera línea de cada método. No lleva cuerpo ni su propio `end`." },
+    { "en": "Write `class Lamp implements Signal`, and give the class a `send` that returns the word.", "es": "Escribe `class Lamp implements Signal` y dale a la clase un `send` que devuelva la palabra." },
+    { "en": "interface Signal\n  func send(): text\nend\n\nclass Lamp implements Signal\n  func send(): text\n    return ...\n  end\nend", "es": "interface Signal\n  func send(): text\nend\n\nclass Lamp implements Signal\n  func send(): text\n    return ...\n  end\nend" }
+  ]
+}
