@@ -42,6 +42,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -428,11 +429,10 @@ private fun MapList(
 private fun chapterName(id: String): String = chapterNameResource(id)?.let { stringResource(it) } ?: id
 
 /**
- * The name of a chapter, with the way into its lesson.
+ * The name of a chapter over its stars, with the way into its lesson always to their right.
  *
  * @param new whether the lesson has yet to be read; null when there is none to open
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ChapterRow(
     chapter: MapChapter,
@@ -442,25 +442,25 @@ private fun ChapterRow(
     onToggle: () -> Unit,
     onLesson: () -> Unit,
 ) {
-    val style = LocalStyle.current
-    val colors = style.colors
-    FlowRow(
+    val colors = LocalStyle.current.colors
+    Row(
         Modifier
             .fillMaxWidth()
             .cable(colors.line, colors.accent, powered, powered, 0.dp)
             .padding(start = DOT + 16.dp, top = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(
             Modifier
-                .align(Alignment.CenterVertically)
+                .weight(1f)
                 .folding(open, onToggle)
                 .defaultMinSize(minHeight = 48.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Chevron(open)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column {
                 Text(
                     chapterName(chapter.id).uppercase(),
                     style = MaterialTheme.typography.labelMedium,
@@ -469,15 +469,40 @@ private fun ChapterRow(
                 Stars(chapter.nodes, MaterialTheme.typography.labelMedium, total = true)
             }
         }
-        if (new != null) {
-            val color = if (new) colors.hint else colors.text
-            OutlinedButton(
-                onClick = onLesson,
-                shape = style.buttonShape,
-                border = BorderStroke(1.dp, if (new) colors.hint else colors.line),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = color),
-                modifier = Modifier.defaultMinSize(minHeight = 48.dp),
-            ) { Text(stringResource(if (new) R.string.lesson_new else R.string.lesson)) }
+        if (new != null) LessonButton(new, onLesson)
+    }
+}
+
+/** With very large text only the book fits beside the name, and a dot marks a lesson yet to be read. */
+@Composable
+private fun LessonButton(
+    new: Boolean,
+    onClick: () -> Unit,
+) {
+    val style = LocalStyle.current
+    val colors = style.colors
+    val large = LocalDensity.current.fontScale > 1.3f
+    val spoken = stringResource(if (new) R.string.lesson_new else R.string.lesson)
+    OutlinedButton(
+        onClick = onClick,
+        shape = style.buttonShape,
+        border = BorderStroke(1.dp, if (new) colors.hint else colors.line),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = if (new) colors.hint else colors.text),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+        modifier =
+            Modifier
+                .defaultMinSize(minWidth = if (large) 56.dp else 96.dp, minHeight = 48.dp)
+                .semantics { contentDescription = spoken },
+    ) {
+        // The description above says it all, without the book and the dot.
+        Column(Modifier.clearAndSetSemantics {}, horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(if (large) R.string.lesson_icon else R.string.lesson_button))
+            if (new) {
+                Text(
+                    if (large) "●" else stringResource(R.string.lesson_mark_new),
+                    style = MaterialTheme.typography.labelSmall,
+                )
+            }
         }
     }
 }

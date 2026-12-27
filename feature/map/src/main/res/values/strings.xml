@@ -53,8 +53,11 @@
     <string name="restored_kicker">All %1$d nodes powered</string>
     <string name="restored_text">The relay is speaking again. Sprig has never seen it this bright.</string>
     <string name="back_to_map">Back to the map</string>
-    <string name="lesson">📖 Lesson</string>
-    <string name="lesson_new">📖 Lesson · new</string>
+    <string name="lesson">Lesson</string>
+    <string name="lesson_new">Lesson, new</string>
+    <string name="lesson_button">📖 Lesson</string>
+    <string name="lesson_mark_new">new</string>
+    <string name="lesson_icon" translatable="false">📖</string>
     <string name="map_expanded">Open</string>
     <string name="map_collapsed">Closed</string>
 </resources>

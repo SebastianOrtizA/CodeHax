@@ -53,8 +53,10 @@
     <string name="restored_kicker">Los %1$d nodos con energía</string>
     <string name="restored_text">El repetidor vuelve a hablar. Sprig nunca lo había visto brillar tanto.</string>
     <string name="back_to_map">Volver al mapa</string>
-    <string name="lesson">📖 Lección</string>
-    <string name="lesson_new">📖 Lección · nueva</string>
+    <string name="lesson">Lección</string>
+    <string name="lesson_new">Lección, nueva</string>
+    <string name="lesson_button">📖 Lección</string>
+    <string name="lesson_mark_new">nueva</string>
     <string name="map_expanded">Abierto</string>
     <string name="map_collapsed">Cerrado</string>
 </resources>

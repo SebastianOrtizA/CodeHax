@@ -51,7 +51,18 @@ class MapScreenshotTest {
         screen(
             "map_lessons",
             MapUiState(partway),
-            lessons = mapOf("loops" to false, "strings" to true),
+            lessons = mapOf("loops" to false, "encapsulation" to true),
+            folds = mapOf("act 1" to true),
+        )
+
+    @Test fun lessonsLargeSpanish() =
+        screen(
+            "map_lessons_large_es",
+            MapUiState(partway),
+            spanish = true,
+            fontScale = 2f,
+            lessons = mapOf("loops" to false, "encapsulation" to true),
+            folds = mapOf("act 1" to true),
         )
 
     @Test fun partway() = screen("map_partway", MapUiState(partway))
