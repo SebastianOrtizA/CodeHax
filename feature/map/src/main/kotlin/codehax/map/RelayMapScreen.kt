@@ -502,17 +502,19 @@ private fun Header(
     onTheme: () -> Unit,
 ) {
     val style = LocalStyle.current
-    Row(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        val title = stringResource(R.string.relay_map)
+    val large = LocalDensity.current.fontScale > 1.3f
+    val title = stringResource(R.string.relay_map)
+
+    @Composable
+    fun name(modifier: Modifier) =
         Text(
             if (style.id == ThemeId.TERMINAL) "> $title" else title,
-            Modifier.weight(1f),
+            modifier,
             style = MaterialTheme.typography.titleLarge,
         )
+
+    @Composable
+    fun actions() {
         if (map != null) {
             // Only what has been won: a total would tell how many challenges there are.
             Stars(map.nodes + map.sideNodes + map.bossNodes, MaterialTheme.typography.titleSmall, total = false)
@@ -523,6 +525,24 @@ private fun Header(
         }
         if (onLog != null) LogButton(unread, onLog)
         ThemeButton(onTheme)
+    }
+    val padding = Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)
+    val spacing = Arrangement.spacedBy(8.dp)
+    if (large) {
+        // Large text beside the buttons would break the name in the middle of a word.
+        Column(padding) {
+            name(Modifier)
+            Row(
+                Modifier.align(Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = spacing,
+            ) { actions() }
+        }
+    } else {
+        Row(padding, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = spacing) {
+            name(Modifier.weight(1f))
+            actions()
+        }
     }
 }
 

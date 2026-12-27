@@ -2,6 +2,7 @@ package codehax.editor
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,6 +24,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -106,48 +108,54 @@ fun CodeEditor(
             Text(
                 gutter,
                 style = textStyle.copy(color = colors.muted, textAlign = TextAlign.End),
-                modifier = Modifier.widthIn(min = 40.dp).padding(start = 8.dp, top = 10.dp, end = 4.dp),
-            )
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                textStyle = textStyle,
-                cursorBrush = SolidColor(colors.accent),
-                visualTransformation = { TransformedText(colorCode(it.text, colors), OffsetMapping.Identity) },
-                keyboardOptions =
-                    KeyboardOptions(
-                        capitalization = KeyboardCapitalization.None,
-                        autoCorrectEnabled = false,
-                        // The password keyboard is the reliable way to stop capitals and corrections. Nothing is masked.
-                        keyboardType = KeyboardType.Password,
-                    ),
-                onTextLayout = { layout = it },
-                // Inside a horizontal scroll the field has no width limit, so lines do not wrap.
+                // Read aloud, the numbers would only be in the way; an error says its line in words.
                 modifier =
                     Modifier
-                        .weight(1f)
-                        .horizontalScroll(rememberScrollState())
-                        .widthIn(min = width - 40.dp)
-                        .heightIn(min = height)
-                        .padding(horizontal = 12.dp, vertical = 10.dp)
-                        .semantics { contentDescription = label }
-                        .drawBehind {
-                            val text = layout ?: return@drawBehind
-                            val line = (errorLine ?: return@drawBehind) - 1
-                            if (line !in 0 until text.lineCount) return@drawBehind
-                            val y = text.getLineBottom(line) - 2.dp.toPx()
-                            val wave = 3.dp.toPx()
-                            val path = Path().apply { moveTo(text.getLineLeft(line), y) }
-                            var x = text.getLineLeft(line)
-                            var up = true
-                            while (x < text.getLineRight(line)) {
-                                x += wave
-                                path.lineTo(x, if (up) y - wave / 2 else y + wave / 2)
-                                up = !up
-                            }
-                            drawPath(path, colors.fail, style = Stroke(1.5.dp.toPx()))
-                        },
+                        .widthIn(min = 40.dp)
+                        .padding(start = 8.dp, top = 10.dp, end = 4.dp)
+                        .clearAndSetSemantics {},
             )
+            // The scroll is around the field, not on it, or a screen reader takes the field for a list.
+            // Inside it the field has no width limit, so lines do not wrap.
+            Box(Modifier.weight(1f).horizontalScroll(rememberScrollState())) {
+                BasicTextField(
+                    value = value,
+                    onValueChange = onValueChange,
+                    textStyle = textStyle,
+                    cursorBrush = SolidColor(colors.accent),
+                    visualTransformation = { TransformedText(colorCode(it.text, colors), OffsetMapping.Identity) },
+                    keyboardOptions =
+                        KeyboardOptions(
+                            capitalization = KeyboardCapitalization.None,
+                            autoCorrectEnabled = false,
+                            // The password keyboard is the reliable way to stop capitals and corrections. Nothing is masked.
+                            keyboardType = KeyboardType.Password,
+                        ),
+                    onTextLayout = { layout = it },
+                    modifier =
+                        Modifier
+                            .widthIn(min = width - 40.dp)
+                            .heightIn(min = height)
+                            .padding(horizontal = 12.dp, vertical = 10.dp)
+                            .semantics { contentDescription = label }
+                            .drawBehind {
+                                val text = layout ?: return@drawBehind
+                                val line = (errorLine ?: return@drawBehind) - 1
+                                if (line !in 0 until text.lineCount) return@drawBehind
+                                val y = text.getLineBottom(line) - 2.dp.toPx()
+                                val wave = 3.dp.toPx()
+                                val path = Path().apply { moveTo(text.getLineLeft(line), y) }
+                                var x = text.getLineLeft(line)
+                                var up = true
+                                while (x < text.getLineRight(line)) {
+                                    x += wave
+                                    path.lineTo(x, if (up) y - wave / 2 else y + wave / 2)
+                                    up = !up
+                                }
+                                drawPath(path, colors.fail, style = Stroke(1.5.dp.toPx()))
+                            },
+                )
+            }
         }
     }
 }

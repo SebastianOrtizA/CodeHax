@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -318,12 +319,14 @@ internal fun Header(
     actions: @Composable () -> Unit = {},
 ) {
     val style = LocalStyle.current
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconButton(onBack) { Icon(painterResource(DesignR.drawable.ic_back), stringResource(R.string.back)) }
-        Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
+    val padding = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp)
+
+    @Composable
+    fun back() = IconButton(onBack) { Icon(painterResource(DesignR.drawable.ic_back), stringResource(R.string.back)) }
+
+    @Composable
+    fun name(modifier: Modifier) =
+        Column(modifier) {
             val title = challenge.title.text()
             Text(
                 if (style.id == ThemeId.TERMINAL) "> $title" else title,
@@ -337,8 +340,24 @@ internal fun Header(
                 color = style.colors.muted,
             )
         }
-        actions()
-        ThemeButton(onTheme)
+    if (LocalDensity.current.fontScale > 1.3f) {
+        // Large text beside the buttons would break the name in the middle of a word.
+        Column(padding) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                back()
+                Spacer(Modifier.weight(1f))
+                actions()
+                ThemeButton(onTheme)
+            }
+            name(Modifier.padding(horizontal = 12.dp))
+        }
+    } else {
+        Row(padding, verticalAlignment = Alignment.CenterVertically) {
+            back()
+            name(Modifier.weight(1f).padding(horizontal = 4.dp))
+            actions()
+            ThemeButton(onTheme)
+        }
     }
 }
 

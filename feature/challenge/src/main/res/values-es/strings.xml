@@ -33,7 +33,7 @@
     <string name="script">Código</string>
     <string name="show_script">Mostrar el código de la prueba</string>
     <string name="hide_script">Ocultar el código de la prueba</string>
-    <string name="test_number">Prueba %1$d</string>
+    <string name="test_number">Prueba\u00a0%1$d</string>
     <string name="all_met">Pruebas y reglas superadas</string>
     <plurals name="rules_broken">
         <item quantity="one">%1$d regla de diseño incumplida</item>
@@ -259,7 +259,7 @@
         <item quantity="one">Se usa en %1$d reto</item>
         <item quantity="other">Se usa en %1$d retos</item>
     </plurals>
-    <string name="challenge_test_task">Tarea %1$d de %2$d</string>
+    <string name="challenge_test_task">Tarea %1$d de\u00a0%2$d</string>
     <string name="challenge_test_name">Prueba de nivel</string>
     <string name="challenge_test_stop">Parar</string>
 </resources>

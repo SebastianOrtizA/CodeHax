@@ -55,6 +55,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
@@ -142,7 +143,12 @@ private fun Header(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClose, Modifier.semantics { contentDescription = close }) {
-            Text("✕", style = MaterialTheme.typography.titleLarge, color = style.colors.muted)
+            Text(
+                "✕",
+                Modifier.clearAndSetSemantics {},
+                style = MaterialTheme.typography.titleLarge,
+                color = style.colors.muted,
+            )
         }
         Text(
             if (style.id == ThemeId.TERMINAL) "> $title" else title,

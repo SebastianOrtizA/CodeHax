@@ -33,7 +33,7 @@
     <string name="script">Script</string>
     <string name="show_script">Show the script</string>
     <string name="hide_script">Hide the script</string>
-    <string name="test_number">Test %1$d</string>
+    <string name="test_number">Test\u00a0%1$d</string>
     <string name="all_met">All tests and rules passed</string>
     <plurals name="rules_broken">
         <item quantity="one">%1$d design rule broken</item>
@@ -259,7 +259,7 @@
         <item quantity="one">Used in %1$d challenge</item>
         <item quantity="other">Used in %1$d challenges</item>
     </plurals>
-    <string name="challenge_test_task">Task %1$d of %2$d</string>
+    <string name="challenge_test_task">Task %1$d of\u00a0%2$d</string>
     <string name="challenge_test_name">Placement test</string>
     <string name="challenge_test_stop">Stop</string>
 </resources>

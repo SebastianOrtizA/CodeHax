@@ -33,6 +33,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -270,7 +271,12 @@ private fun NewMark(modifier: Modifier) {
     val colors = LocalStyle.current.colors
     Text(
         stringResource(R.string.words_new),
-        modifier.padding(1.dp).background(colors.hint, LocalStyle.current.cardShape).padding(horizontal = 3.dp),
+        modifier
+            .padding(1.dp)
+            .background(colors.hint, LocalStyle.current.cardShape)
+            .padding(horizontal = 3.dp)
+            // The key's own description already says it is new.
+            .clearAndSetSemantics {},
         color = colors.bg,
         fontSize = 8.sp,
         lineHeight = 10.sp,

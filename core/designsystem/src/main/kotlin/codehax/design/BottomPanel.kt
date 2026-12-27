@@ -48,9 +48,10 @@ fun BottomPanel(
         Box(
             Modifier
                 .fillMaxSize()
+                // First, or the tap stays visible to a screen reader as a button with no name.
+                .clearAndSetSemantics {}
                 .background(Color.Black.copy(alpha = 0.4f))
-                .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onClose)
-                .clearAndSetSemantics {},
+                .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onClose),
         )
         Column(
             Modifier

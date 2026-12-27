@@ -267,7 +267,13 @@ private fun StarReason(line: StarLine) {
     val colors = LocalStyle.current.colors
     HorizontalDivider(color = colors.line)
     Row(Modifier.semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(if (earned) "✔" else "✘", color = if (earned) colors.pass else colors.fail)
+        // The mark alone says whether the star was won, so it is spoken as a word.
+        val spoken = stringResource(if (earned) R.string.pass else R.string.fail)
+        Text(
+            if (earned) "✔" else "✘",
+            Modifier.semantics { contentDescription = spoken },
+            color = if (earned) colors.pass else colors.fail,
+        )
         Column {
             Text(name, style = MaterialTheme.typography.bodyMedium)
             Text(detail, style = MaterialTheme.typography.bodySmall, color = colors.muted)
