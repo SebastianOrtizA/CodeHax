@@ -15,13 +15,14 @@ core/content    challenge models and loader (pure Kotlin/JVM)
 core/i18n       en/es messages for errors and rules (pure Kotlin/JVM)
 tools/content-compiler   validates challenges and lessons, and will pack them
 tools/hax-cli   `hax run file.hax` command-line runner
-content/        challenge and lesson sources (JSON + .hax)
+content/        challenge and lesson sources (JSON + .hax), and the story
 app             Android app: the Relay Map, then the lesson or challenge picked on it
 core/designsystem   themes, fonts and colours generated from design/tokens/tokens.json
 core/data       saved drafts, stars, hints and misses (Room)
 core/editor     the code editor
 feature/challenge   the challenge workspace screen
 feature/map         the Relay Map and its unlock animations
+feature/story       the story told between chapters, and the log of it
 feature/lesson      the short cards before a chapter's challenges, with code to try
 ```
 

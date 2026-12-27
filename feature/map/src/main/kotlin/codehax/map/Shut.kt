@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import codehax.design.LocalStyle
 import codehax.design.ThemeId
+import codehax.design.part
 import kotlin.math.PI
 import kotlin.math.sin
 

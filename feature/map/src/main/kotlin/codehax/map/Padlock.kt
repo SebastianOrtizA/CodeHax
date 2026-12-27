@@ -11,14 +11,9 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.withTransform
+import codehax.design.part
 
 /** How far [value] has got from [from] to [to], between 0 and 1. */
-internal fun part(
-    value: Float,
-    from: Float,
-    to: Float,
-): Float = ((value - from) / (to - from)).coerceIn(0f, 1f)
-
 private const val SWING_DEGREES = 40f
 private const val LIFT = 4f
 

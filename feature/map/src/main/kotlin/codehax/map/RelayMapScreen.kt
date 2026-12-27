@@ -20,13 +20,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -43,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -61,15 +66,18 @@ import codehax.design.BottomPanel
 import codehax.design.DurationTokens
 import codehax.design.LocalReducedMotion
 import codehax.design.LocalStyle
+import codehax.design.Playback
 import codehax.design.SprigDrone
 import codehax.design.ThemeButton
 import codehax.design.ThemeId
 import codehax.design.ThemeSheet
 import codehax.design.chapterNameResource
 import codehax.design.language
+import codehax.design.part
 import codehax.design.scanlines
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import codehax.design.R as DesignR
 
 /** One line of the list. */
 private sealed interface Item {
@@ -178,6 +186,10 @@ fun RelayMapScreen(
     folds: Map<String, Boolean> = emptyMap(),
     /** Remembers that choice, or forgets it when it is null. */
     onFold: (String, Boolean?) -> Unit = { _, _ -> },
+    /** Opens the log of the story; no button when null. */
+    onLog: (() -> Unit)? = null,
+    /** Something in the log has not been seen. */
+    unread: Boolean = false,
 ) {
     val style = LocalStyle.current
     var picking by rememberSaveable { mutableStateOf(false) }
@@ -250,7 +262,7 @@ fun RelayMapScreen(
         // While something covers the map, a screen reader must not reach it.
         val covered = if (momentShown || lockedOpen) Modifier.clearAndSetSemantics {} else Modifier
         Column(Modifier.safeDrawingPadding().then(covered)) {
-            Header(map) { picking = true }
+            Header(map, onLog, unread) { picking = true }
             HorizontalDivider(color = style.colors.line)
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
@@ -325,6 +337,8 @@ private fun MomentOverlay(
 @Composable
 private fun Header(
     map: RelayMap?,
+    onLog: (() -> Unit)?,
+    unread: Boolean,
     onTheme: () -> Unit,
 ) {
     val style = LocalStyle.current
@@ -343,7 +357,24 @@ private fun Header(
             // Only what has been won: a total would tell how many challenges there are.
             Stars(map.nodes, MaterialTheme.typography.titleSmall, total = false)
         }
+        if (onLog != null) LogButton(unread, onLog)
         ThemeButton(onTheme)
+    }
+}
+
+/** Opens the story so far, with a dot while there is something in it still to see. */
+@Composable
+private fun LogButton(
+    unread: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = LocalStyle.current.colors
+    val label = stringResource(if (unread) R.string.map_story_new else R.string.map_story)
+    IconButton(onClick) {
+        Box {
+            Icon(painterResource(DesignR.drawable.ic_log), label)
+            if (unread) Box(Modifier.align(Alignment.TopEnd).size(8.dp).background(colors.hint, CircleShape))
+        }
     }
 }
 

@@ -1,0 +1,158 @@
+{
+  "transmissions": [
+    { "id": "prologue", "scene": "uplink", "title": { "en": "The job", "es": "El encargo" }, "lines": [
+      { "who": "system", "text": { "en": "Relay Trust · signed permission received.", "es": "Relay Trust · permiso firmado recibido." } },
+      { "who": "system", "text": { "en": "Target: the Overgrown Relay. Silent for 212 days.", "es": "Objetivo: el repetidor cubierto de musgo. 212 días en silencio." } },
+      { "who": "you", "text": { "en": "Connecting. I only touch what the Trust allows.", "es": "Conectando. Solo toco lo que el Trust permite." } },
+      { "who": "sprig", "text": { "en": "Oh! Someone is here. I am Sprig. I look after the nodes.", "es": "¡Oh! Hay alguien. Soy Sprig. Cuido los nodos." } },
+      { "who": "sprig", "text": { "en": "The relay will not answer. Say something to it.", "es": "El repetidor no contesta. Dile algo." } }
+    ] },
+    { "id": "output", "scene": "uplink", "title": { "en": "A first reply", "es": "La primera respuesta" }, "lines": [
+      { "who": "system", "text": { "en": "Outbound signal: OK. Inbound signal: OK.", "es": "Señal de salida: OK. Señal de entrada: OK." } },
+      { "who": "sprig", "text": { "en": "It heard you! That is the first reply in months.", "es": "¡Te ha oído! Es la primera respuesta en meses." } },
+      { "who": "you", "text": { "en": "Then the line works. Something else is keeping it quiet.", "es": "Entonces la línea funciona. Algo más lo mantiene callado." } },
+      { "who": "unknown", "text": { "en": "…who is printing to my console?", "es": "…¿quién escribe en mi consola?" } }
+    ] },
+    { "id": "variables", "scene": "power", "title": { "en": "Power", "es": "Energía" }, "lines": [
+      { "who": "system", "text": { "en": "Cells charging: 3 of 40.", "es": "Celdas cargando: 3 de 40." } },
+      { "who": "sprig", "text": { "en": "You remembered where the power goes. Look, a node woke up!", "es": "Recordaste adónde va la energía. ¡Mira, un nodo ha despertado!" } },
+      { "who": "you", "text": { "en": "The fuses are not blown. They were switched off.", "es": "Los fusibles no están fundidos. Los apagaron." } },
+      { "who": "sprig", "text": { "en": "Switched off? By who?", "es": "¿Apagados? ¿Quién?" } }
+    ] },
+    { "id": "conditionals", "scene": "breach", "title": { "en": "The sealed door", "es": "La puerta sellada" }, "lines": [
+      { "who": "system", "text": { "en": "Control room: access granted by rule 7.", "es": "Sala de control: acceso concedido por la regla 7." } },
+      { "who": "you", "text": { "en": "No break-in marks. This door was locked from the inside.", "es": "No hay señales de asalto. La cerraron desde dentro." } },
+      { "who": "sprig", "text": { "en": "Then whoever did it had a key…", "es": "Entonces quien lo hizo tenía llave…" } },
+      { "who": "unknown", "text": { "en": "Turn back. It is quiet for a reason.", "es": "Vete. Hay un motivo para el silencio." } }
+    ] },
+    { "id": "loops", "scene": "scan", "title": { "en": "The sweep", "es": "El barrido" }, "lines": [
+      { "who": "system", "text": { "en": "Sweep complete. 40 nodes listed, 27 asleep.", "es": "Barrido completo. 40 nodos, 27 dormidos." } },
+      { "who": "sprig", "text": { "en": "I can see the whole field now!", "es": "¡Ahora veo todo el campo!" } },
+      { "who": "you", "text": { "en": "Every sleeping node shut down in the same second.", "es": "Todos los nodos dormidos se apagaron en el mismo segundo." } },
+      { "who": "you", "text": { "en": "That is not a storm. That is a command.", "es": "Eso no es una tormenta. Es una orden." } }
+    ] },
+    { "id": "strings", "scene": "decode", "title": { "en": "A buried note", "es": "Una nota enterrada" }, "message": { "en": "IF YOU CAN\nREAD THIS\n— M —", "es": "SI PUEDES\nLEER ESTO\n— M —" }, "lines": [
+      { "who": "system", "text": { "en": "Recovering deleted log…", "es": "Recuperando un registro borrado…" } },
+      { "who": "unknown", "text": { "en": "“If you can read this, do not just switch it back on.”", "es": "“Si puedes leer esto, no lo enciendas sin más.”" } },
+      { "who": "unknown", "text": { "en": "“Signed: M.”", "es": "“Firmado: M.”" } },
+      { "who": "sprig", "text": { "en": "M.… used to look after the core.", "es": "M.… se ocupaba del núcleo." } }
+    ] },
+    { "id": "lists", "scene": "scan", "title": { "en": "The roster", "es": "La lista" }, "lines": [
+      { "who": "system", "text": { "en": "Staff roster restored: 6 names, 6 sets of keys.", "es": "Personal recuperado: 6 nombres, 6 juegos de llaves." } },
+      { "who": "system", "text": { "en": "Keys returned: 5.", "es": "Llaves devueltas: 5." } },
+      { "who": "you", "text": { "en": "One key never came back. It belongs to M.", "es": "Una llave no volvió. Es la de M." } },
+      { "who": "sprig", "text": { "en": "M. would never hurt the relay. I am almost sure.", "es": "M. nunca haría daño al repetidor. Casi seguro." } }
+    ] },
+    { "id": "functions", "scene": "power", "title": { "en": "Old tools", "es": "Viejas herramientas" }, "lines": [
+      { "who": "system", "text": { "en": "Repair routines loaded. Author of all of them: M.", "es": "Rutinas de reparación cargadas. Autoría de todas: M." } },
+      { "who": "you", "text": { "en": "Small, named, tidy. M. knew how to write code.", "es": "Pequeñas, con nombre, ordenadas. M. sabía programar." } },
+      { "who": "sprig", "text": { "en": "Until the last months. Then everything got rushed.", "es": "Hasta los últimos meses. Luego todo fue con prisas." } },
+      { "who": "unknown", "text": { "en": "You are using my tools. Be careful where they lead.", "es": "Usas mis herramientas. Cuidado adónde te llevan." } }
+    ] },
+    { "id": "grids", "scene": "scan", "title": { "en": "The field", "es": "El campo" }, "lines": [
+      { "who": "system", "text": { "en": "Panel field mapped, row by row.", "es": "Campo de paneles cartografiado, fila a fila." } },
+      { "who": "you", "text": { "en": "The panels are fine. The cables all lead to one place.", "es": "Los paneles están bien. Todos los cables van a un sitio." } },
+      { "who": "sprig", "text": { "en": "The core. Nobody goes down there since it got tangled.", "es": "El núcleo. Nadie baja desde que se enredó." } }
+    ] },
+    { "id": "maps", "scene": "decode", "title": { "en": "Who has the keys", "es": "Quién tiene las llaves" }, "message": { "en": "KEY: M\nDOOR: CORE\n03:14", "es": "LLAVE: M\nPUERTA: NÚCLEO\n03:14" }, "lines": [
+      { "who": "system", "text": { "en": "Door log indexed. Last entry: core room, 03:14.", "es": "Registro de puertas indexado. Última entrada: núcleo, 03:14." } },
+      { "who": "you", "text": { "en": "M.'s key. One minute later the relay went silent.", "es": "La llave de M. Un minuto después, silencio." } },
+      { "who": "sprig", "text": { "en": "So it was M.…", "es": "Entonces fue M.…" } }
+    ] },
+    { "id": "recursion", "scene": "breach", "title": { "en": "Inside", "es": "Dentro" }, "lines": [
+      { "who": "system", "text": { "en": "All outer layers open. You are inside the relay.", "es": "Capas exteriores abiertas. Estás dentro del repetidor." } },
+      { "who": "sprig", "text": { "en": "You did it! But the machines in here are badly broken.", "es": "¡Lo lograste! Pero aquí dentro las máquinas están muy rotas." } },
+      { "who": "you", "text": { "en": "Reporting to the Trust. Next job: rebuild them.", "es": "Informando al Trust. Siguiente trabajo: reconstruirlas." } },
+      { "who": "unknown", "text": { "en": "Getting in was the easy part.", "es": "Entrar era la parte fácil." } }
+    ] },
+    { "id": "errors", "scene": "breach", "title": { "en": "Silent failures", "es": "Fallos mudos" }, "lines": [
+      { "who": "system", "text": { "en": "Alarms restored. 1,204 old warnings waiting.", "es": "Alarmas restauradas. 1.204 avisos antiguos en espera." } },
+      { "who": "you", "text": { "en": "The alarms were muted. The failures went on unheard.", "es": "Las alarmas estaban mudas. Los fallos seguían sin oírse." } },
+      { "who": "unknown", "text": { "en": "I muted nothing. Read who did.", "es": "Yo no silencié nada. Mira quién lo hizo." } }
+    ] },
+    { "id": "functional", "scene": "decode", "title": { "en": "The order", "es": "La orden" }, "message": { "en": "MUTE ALL\nALARMS\nBY: AUTO", "es": "SILENCIAR\nALARMAS\nPOR: AUTO" }, "lines": [
+      { "who": "system", "text": { "en": "Filtering 1,204 warnings. One command stands out.", "es": "Filtrando 1.204 avisos. Destaca una orden." } },
+      { "who": "you", "text": { "en": "The core muted the alarms by itself.", "es": "El núcleo silenció las alarmas por su cuenta." } },
+      { "who": "sprig", "text": { "en": "A machine can do that?", "es": "¿Una máquina puede hacer eso?" } },
+      { "who": "you", "text": { "en": "If its code is tangled enough, it can do anything.", "es": "Si su código está muy enredado, puede hacer cualquier cosa." } }
+    ] },
+    { "id": "classes", "scene": "power", "title": { "en": "New machines", "es": "Máquinas nuevas" }, "lines": [
+      { "who": "system", "text": { "en": "First rebuilt units online.", "es": "Primeras unidades reconstruidas en línea." } },
+      { "who": "sprig", "text": { "en": "They each know what they are! The old ones never did.", "es": "¡Cada una sabe lo que es! Las viejas nunca lo supieron." } },
+      { "who": "you", "text": { "en": "One blueprint, many machines. Much easier to fix.", "es": "Un plano, muchas máquinas. Mucho más fácil de arreglar." } }
+    ] },
+    { "id": "encapsulation", "scene": "breach", "title": { "en": "Locked parts", "es": "Piezas cerradas" }, "lines": [
+      { "who": "system", "text": { "en": "Unsafe writes blocked: 88 in the last hour.", "es": "Escrituras inseguras bloqueadas: 88 en la última hora." } },
+      { "who": "you", "text": { "en": "Anything could change anything here. No longer.", "es": "Aquí cualquiera podía cambiar cualquier cosa. Ya no." } },
+      { "who": "unknown", "text": { "en": "I asked for those locks for a year. Nobody listened.", "es": "Pedí esos cierres durante un año. Nadie escuchó." } }
+    ] },
+    { "id": "inheritance", "scene": "power", "title": { "en": "Family tree", "es": "Árbol de familia" }, "lines": [
+      { "who": "system", "text": { "en": "Drone fleet rebuilt from a shared design.", "es": "Flota de drones reconstruida desde un diseño común." } },
+      { "who": "sprig", "text": { "en": "My cousins are awake! Oh, I have missed them.", "es": "¡Mis primos han despertado! Cuánto los echaba de menos." } },
+      { "who": "sprig", "text": { "en": "Thank you. Really.", "es": "Gracias. De verdad." } }
+    ] },
+    { "id": "interfaces", "scene": "uplink", "title": { "en": "Common language", "es": "Un idioma común" }, "lines": [
+      { "who": "system", "text": { "en": "Devices speaking the shared protocol: 31.", "es": "Dispositivos que hablan el protocolo común: 31." } },
+      { "who": "you", "text": { "en": "They no longer care who is on the other end.", "es": "Ya no les importa quién esté al otro lado." } },
+      { "who": "unknown", "text": { "en": "You build the way I wanted to. Come down to the core.", "es": "Construyes como yo quería. Baja al núcleo." } }
+    ] },
+    { "id": "composition", "scene": "scan", "title": { "en": "Spare parts", "es": "Piezas de repuesto" }, "lines": [
+      { "who": "system", "text": { "en": "Rigs assembled from swappable parts.", "es": "Equipos montados con piezas intercambiables." } },
+      { "who": "sprig", "text": { "en": "Someone left a box of parts by the core stairs.", "es": "Alguien dejó una caja de piezas junto a la escalera." } },
+      { "who": "sprig", "text": { "en": "There is a note: “For whoever comes after me.”", "es": "Hay una nota: “Para quien venga después”." } }
+    ] },
+    { "id": "optionals", "scene": "decode", "title": { "en": "The missing value", "es": "El valor perdido" }, "message": { "en": "NEXT STEP:\nnil\nYOU DECIDE", "es": "SIGUIENTE:\nnil\nDECIDES TÚ" }, "lines": [
+      { "who": "system", "text": { "en": "Machines rebuilt. Core access ready.", "es": "Máquinas reconstruidas. Acceso al núcleo listo." } },
+      { "who": "unknown", "text": { "en": "The core is one huge knot. I could not undo it alone.", "es": "El núcleo es un nudo enorme. No pude deshacerlo a solas." } },
+      { "who": "you", "text": { "en": "You are not alone now. Show me.", "es": "Ya no estás a solas. Enséñamelo." } }
+    ] },
+    { "id": "clean_code", "scene": "core", "title": { "en": "First thread", "es": "El primer hilo" }, "lines": [
+      { "who": "system", "text": { "en": "Core source opened. Names like a, b2, tmp_tmp.", "es": "Código del núcleo abierto. Nombres como a, b2, tmp_tmp." } },
+      { "who": "you", "text": { "en": "Now I can read it. Half of the fear was not knowing.", "es": "Ahora se entiende. La mitad del miedo era no saber." } },
+      { "who": "sprig", "text": { "en": "Keep pulling that thread.", "es": "Sigue tirando de ese hilo." } }
+    ] },
+    { "id": "refactoring", "scene": "core", "title": { "en": "Untangling", "es": "Desenredar" }, "lines": [
+      { "who": "system", "text": { "en": "Core reshaped. Behaviour unchanged.", "es": "Núcleo reorganizado. Mismo comportamiento." } },
+      { "who": "unknown", "text": { "en": "I was afraid to change one line. You moved hundreds.", "es": "Yo temía cambiar una línea. Tú has movido cientos." } },
+      { "who": "you", "text": { "en": "Small steps, and check after each one.", "es": "Pasos pequeños y comprobar después de cada uno." } }
+    ] },
+    { "id": "testing", "scene": "scan", "title": { "en": "A safety net", "es": "Una red de seguridad" }, "lines": [
+      { "who": "system", "text": { "en": "Test suite installed around the core.", "es": "Pruebas instaladas alrededor del núcleo." } },
+      { "who": "unknown", "text": { "en": "If I had had these, I would not have pulled the switch.", "es": "Si las hubiera tenido, no habría apagado nada." } },
+      { "who": "sprig", "text": { "en": "So you did pull it, M.", "es": "Así que fuiste tú, M." } },
+      { "who": "unknown", "text": { "en": "Yes. Finish the work and I will tell you why.", "es": "Sí. Termina el trabajo y te diré por qué." } }
+    ] },
+    { "id": "single_responsibility", "scene": "core", "title": { "en": "One job each", "es": "Un trabajo cada uno" }, "lines": [
+      { "who": "system", "text": { "en": "The giant control routine is now six small units.", "es": "La rutina gigante ahora son seis unidades pequeñas." } },
+      { "who": "unknown", "text": { "en": "It ran power, doors and alarms. A fault hit all three.", "es": "Llevaba energía, puertas y alarmas. Un fallo tocaba todo." } },
+      { "who": "you", "text": { "en": "Now a fault stays where it starts.", "es": "Ahora cada fallo se queda donde empieza." } }
+    ] },
+    { "id": "open_closed", "scene": "power", "title": { "en": "Room to grow", "es": "Sitio para crecer" }, "lines": [
+      { "who": "system", "text": { "en": "New panel types accepted without core changes.", "es": "Paneles nuevos aceptados sin tocar el núcleo." } },
+      { "who": "sprig", "text": { "en": "We can add things without breaking things!", "es": "¡Podemos añadir cosas sin romper nada!" } },
+      { "who": "unknown", "text": { "en": "Every new panel used to mean surgery.", "es": "Antes cada panel nuevo era una operación." } }
+    ] },
+    { "id": "liskov", "scene": "breach", "title": { "en": "Kept promises", "es": "Promesas cumplidas" }, "lines": [
+      { "who": "system", "text": { "en": "All replacement parts honour their contracts.", "es": "Todas las piezas de repuesto cumplen su contrato." } },
+      { "who": "unknown", "text": { "en": "One fake part opened the doors when told to close them.", "es": "Una pieza falsa abría las puertas al pedirle cerrarlas." } },
+      { "who": "you", "text": { "en": "That explains the night the pumps flooded.", "es": "Eso explica la noche en que se inundaron las bombas." } }
+    ] },
+    { "id": "interface_segregation", "scene": "uplink", "title": { "en": "Only what is needed", "es": "Solo lo necesario" }, "lines": [
+      { "who": "system", "text": { "en": "Permissions narrowed for every module.", "es": "Permisos recortados en cada módulo." } },
+      { "who": "you", "text": { "en": "The dashboard could shut down the grid. Not any more.", "es": "El panel podía apagar la red. Ya no puede." } },
+      { "who": "sprig", "text": { "en": "I only ever needed to look, anyway.", "es": "Total, yo solo necesitaba mirar." } }
+    ] },
+    { "id": "dependency_inversion", "scene": "core", "title": { "en": "Loose wires", "es": "Cables sueltos" }, "lines": [
+      { "who": "system", "text": { "en": "Core no longer wired to any single device.", "es": "El núcleo ya no depende de un solo aparato." } },
+      { "who": "unknown", "text": { "en": "One last knot: the class that does everything. My worst.", "es": "Queda un nudo: la clase que lo hace todo. Mi peor obra." } },
+      { "who": "you", "text": { "en": "Then we fix it together.", "es": "Pues lo arreglamos juntos." } }
+    ] },
+    { "id": "boss", "scene": "core", "title": { "en": "The core", "es": "El núcleo" }, "lines": [
+      { "who": "system", "text": { "en": "Relay core rebuilt. All checks pass.", "es": "Núcleo reconstruido. Todas las pruebas pasan." } },
+      { "who": "unknown", "text": { "en": "The old core would have taken the whole network down.", "es": "El núcleo viejo habría tumbado toda la red." } },
+      { "who": "unknown", "text": { "en": "I silenced it until someone could rebuild it. — M.", "es": "Lo apagué hasta que alguien pudiera rehacerlo. — M." } },
+      { "who": "sprig", "text": { "en": "Listen… the relay is talking again.", "es": "Escucha… el repetidor vuelve a hablar." } },
+      { "who": "you", "text": { "en": "Report filed: relay restored, with permission.", "es": "Informe enviado: repetidor restaurado, con permiso." } }
+    ] }
+  ]
+}

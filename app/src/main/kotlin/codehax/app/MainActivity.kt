@@ -17,6 +17,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
@@ -35,6 +36,7 @@ import codehax.content.ChallengeLoader
 import codehax.content.Lesson
 import codehax.content.Onward
 import codehax.content.RelayMap
+import codehax.content.Story
 import codehax.data.ProgressStore
 import codehax.data.RoomProgressStore
 import codehax.data.SavedChallenge
@@ -52,12 +54,18 @@ import codehax.lesson.LessonViewModel
 import codehax.map.MapEvent
 import codehax.map.MapViewModel
 import codehax.map.RelayMapScreen
+import codehax.story.LogEntry
+import codehax.story.LogScreen
+import codehax.story.StoryScreen
+import kotlinx.coroutines.launch
 
 private const val THEME_KEY = "theme"
 private const val CONTENT = "challenges"
 private const val LESSONS = "lessons"
 private const val SEEN_KEY = "lessons_seen"
 private const val TEMPLATES_KEY = "code_templates"
+private const val STORY = "story.json"
+private const val TOLD_KEY = "story_seen"
 
 // The acts and chapters the player left otherwise than the map would show them.
 private const val OPENED_KEY = "map_opened"
@@ -80,6 +88,7 @@ class MainActivity : ComponentActivity() {
                 .map { Bundled(ChallengeLoader.parse(read("$it/challenge.json")), it) }
                 .associateBy { it.challenge.id }
         val store = RoomProgressStore.get(this)
+        val story = Story.parse(assets.open(STORY).bufferedReader().use { it.readText() })
         val chaptersWithLesson = assets.list(LESSONS).orEmpty().map { it.removeSuffix(".json") }
 
         setContent {
@@ -148,22 +157,59 @@ class MainActivity : ComponentActivity() {
                     if (chapter != null) read(chapter, id) else playing = id
                 }
 
+                // The transmissions already played, the one playing now, and whether their log is open.
+                var told by remember { mutableStateOf(preferences.getStringSet(TOLD_KEY, null).orEmpty().toSet()) }
+                var telling by rememberSaveable { mutableStateOf<String?>(null) }
+                var logOpen by rememberSaveable { mutableStateOf(false) }
+                val scope = rememberCoroutineScope()
+                // Plays what has just been earned, then goes where the player was heading.
+                val tell = { then: () -> Unit ->
+                    scope.launch {
+                        val stars = store.loadProgress().mapValues { it.value.bestStars }
+                        val map = RelayMap.of(bundled.values.map { it.challenge }, stars)
+                        telling = story.pending(map, told)?.id
+                        then()
+                    }
+                    Unit
+                }
+                // On the way in: the prologue, or what was earned just before the app was closed.
+                LaunchedEffect(Unit) { if (playing == null && reading == null && telling == null) tell {} }
+
                 CompositionLocalProvider(LocalCodeTemplates provides codeTemplates) {
                     val current = playing?.let { bundled[it] }
                     val lesson = reading
-                    if (current != null) {
-                        val leave = { playing = null }
+                    val transmission = telling?.let(story::find)
+                    if (transmission != null) {
+                        StoryScreen(transmission, story.number(transmission.id), replay = logOpen) {
+                            told = told + transmission.id
+                            preferences.edit().putStringSet(TOLD_KEY, told).apply()
+                            telling = null
+                        }
+                    } else if (logOpen) {
+                        val map = mapModel.state.value.map ?: return@CompositionLocalProvider
+                        val entries =
+                            story.unlocked(map).map { LogEntry(it, story.number(it.id), new = it.id !in told) }
+                        LogScreen(entries, story.next(map)?.id, { telling = it }) {
+                            // Having seen the list is enough: what was never watched stops being news.
+                            told = told + entries.map { it.transmission.id }
+                            preferences.edit().putStringSet(TOLD_KEY, told).apply()
+                            logOpen = false
+                        }
+                    } else if (current != null) {
+                        val leave = { tell { playing = null } }
                         BackHandler(onBack = leave)
                         // The next challenge takes the place of the solved one with nothing left over from it.
                         key(current.challenge.id) {
                             val challenges = { bundled.values.map { it.challenge } }
                             Play(current, store, theme, changeTheme, leave, challenges, { mapModel.state.value.map }) {
                                 val chapter = it.node.challenge.chapter
-                                if (it.newChapter && chapter in chaptersWithLesson && chapter !in seen) {
-                                    playing = null
-                                    read(chapter, it.node.id)
-                                } else {
-                                    playing = it.node.id
+                                tell {
+                                    if (it.newChapter && chapter in chaptersWithLesson && chapter !in seen) {
+                                        playing = null
+                                        read(chapter, it.node.id)
+                                    } else {
+                                        playing = it.node.id
+                                    }
                                 }
                             }
                         }
@@ -195,6 +241,8 @@ class MainActivity : ComponentActivity() {
                             },
                             folds = folds,
                             onFold = fold,
+                            onLog = { logOpen = true },
+                            unread = state.map?.let { map -> story.unlocked(map).any { it.id !in told } } == true,
                         )
                     }
                 }

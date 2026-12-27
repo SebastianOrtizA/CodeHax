@@ -86,6 +86,11 @@ class MapScreenshotTest {
             ActUnlockedScreen(1, nodes, ACT_UNLOCK_MS.toFloat(), onSkip = {}, onEnter = {})
         }
 
+    @Test fun storyButton() =
+        capture("map_story_new", ThemeId.TERMINAL, false, 1f) {
+            RelayMapScreen(MapUiState(partway), {}, {}, ThemeId.TERMINAL, {}, onLog = {}, unread = true)
+        }
+
     @Test fun loading() = screen("map_loading", MapUiState())
 
     @Test fun failed() = screen("map_failed", MapUiState(failed = true))

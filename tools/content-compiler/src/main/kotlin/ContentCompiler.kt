@@ -6,7 +6,9 @@ import codehax.content.Curriculum
 import codehax.content.Lesson
 import codehax.content.LoadedChallenge
 import codehax.content.Localized
+import codehax.content.PROLOGUE
 import codehax.content.Principle
+import codehax.content.Story
 import codehax.i18n.RuleMessages
 import codehax.judge.Judge
 import codehax.lang.Hax
@@ -67,6 +69,17 @@ fun main(args: Array<String>) {
         found.forEach { System.err.println("${file.name}: $it") }
         problems += found.size
     }
+    val story = dir.resolve("story.json")
+    val told =
+        try {
+            validate(Story.parse(story.readText()))
+        } catch (e: IllegalArgumentException) {
+            listOf(e.message ?: "invalid story")
+        } catch (e: java.io.IOException) {
+            listOf(e.message ?: "cannot read the story")
+        }
+    told.forEach { System.err.println("${story.name}: $it") }
+    problems += told.size
     println("Validated ${folders.size} challenge(s) and ${lessons.size} lesson(s), $problems problem(s).")
     if (problems > 0) exitProcess(1)
 }
@@ -236,6 +249,30 @@ internal fun validate(
                 outcome == fails,
                 "`${card.title.en}`: expected ${fails ?: "no error"}, got ${outcome ?: "no error"}",
             )
+        }
+    }
+    return problems
+}
+
+/** A line of the story has to be read in one go on a phone. */
+private const val LONGEST_LINE = 90
+
+/** Everything wrong with the story: each chapter must have its part, in the order they are played. */
+internal fun validate(story: Story): List<String> {
+    val problems = mutableListOf<String>()
+    val expected = listOf(PROLOGUE) + Curriculum.chapters
+    if (story.transmissions.map { it.id } != expected) {
+        problems += "there must be one transmission for each of ${expected.joinToString()}, in that order"
+    }
+    for (part in story.transmissions) {
+        if (part.lines.isEmpty()) problems += "`${part.id}` has no lines"
+        val texts = part.lines.map { it.text } + part.title + listOfNotNull(part.message)
+        if (!texts.all { it.en.isNotBlank() && it.es.isNotBlank() }) {
+            problems +=
+                "`${part.id}`: every text needs en and es"
+        }
+        if (part.lines.any { maxOf(it.text.en.length, it.text.es.length) > LONGEST_LINE }) {
+            problems += "`${part.id}` has a line longer than $LONGEST_LINE characters"
         }
     }
     return problems

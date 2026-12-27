@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="story_number">Transmission %1$d</string>
+    <string name="story_show_all">Show all</string>
+    <string name="story_continue">Continue</string>
+    <string name="story_to_log">Back to the log</string>
+    <string name="story_close">Skip</string>
+    <string name="story_log">Transmissions</string>
+    <string name="story_back">Back</string>
+    <string name="story_replay">Watch again</string>
+    <string name="story_new">New</string>
+    <string name="story_next">Next transmission</string>
+    <string name="story_next_needs">Pass %1$s to receive it</string>
+    <string name="story_system">system</string>
+    <string name="story_sprig" translatable="false">Sprig</string>
+    <string name="story_you">you</string>
+    <string name="story_unknown">unknown</string>
+</resources>

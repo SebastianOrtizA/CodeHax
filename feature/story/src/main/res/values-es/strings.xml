@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="story_number">Transmisión %1$d</string>
+    <string name="story_show_all">Ver todo</string>
+    <string name="story_continue">Continuar</string>
+    <string name="story_to_log">Volver al registro</string>
+    <string name="story_close">Saltar</string>
+    <string name="story_log">Transmisiones</string>
+    <string name="story_back">Atrás</string>
+    <string name="story_replay">Ver otra vez</string>
+    <string name="story_new">Nueva</string>
+    <string name="story_next">Siguiente transmisión</string>
+    <string name="story_next_needs">Supera %1$s para recibirla</string>
+    <string name="story_system">sistema</string>
+    <string name="story_you">tú</string>
+    <string name="story_unknown">desconocido</string>
+</resources>

@@ -1,6 +1,8 @@
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.tasks.InputDirectory
+import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
@@ -8,7 +10,7 @@ import org.gradle.api.tasks.TaskAction
 import java.io.File
 
 /**
- * Puts every challenge and lesson into the app's assets, with a list of their folders in `challenges/index.txt`.
+ * Puts every challenge and lesson, and the story, into the app's assets, with a list of their folders in `challenges/index.txt`.
  * A reference solution goes in only when the judge needs it: to work out generated tests, or as the
  * code a tdd challenge tests, along with its mutants. It is readable there until the content is
  * encrypted, which has to happen before the app is published.
@@ -21,6 +23,10 @@ abstract class BundleChallengesTask : DefaultTask() {
     @get:InputDirectory
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val lessonDir: DirectoryProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val storyFile: RegularFileProperty
 
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
@@ -43,6 +49,7 @@ abstract class BundleChallengesTask : DefaultTask() {
         val lessons = outputDir.get().asFile.resolve("lessons")
         lessons.deleteRecursively()
         lessonDir.get().asFile.copyRecursively(lessons)
+        storyFile.get().asFile.copyTo(outputDir.get().asFile.resolve("story.json"), overwrite = true)
     }
 
     private fun copy(

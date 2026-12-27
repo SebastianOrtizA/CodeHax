@@ -59,4 +59,6 @@
     <string name="lesson_mark_new">nueva</string>
     <string name="map_expanded">Abierto</string>
     <string name="map_collapsed">Cerrado</string>
+    <string name="map_story">Transmisiones</string>
+    <string name="map_story_new">Transmisiones, hay nuevas</string>
 </resources>

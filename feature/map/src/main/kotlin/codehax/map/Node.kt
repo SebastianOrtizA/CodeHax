@@ -46,6 +46,7 @@ import codehax.design.LocalReducedMotion
 import codehax.design.LocalStyle
 import codehax.design.ThemeId
 import codehax.design.language
+import codehax.design.part
 import kotlin.math.PI
 import kotlin.math.sin
 

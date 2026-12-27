@@ -13,6 +13,7 @@ Animation explains what changed. If it does not, leave it out.
 | A locked node opens | 900 ms, after the solved one blooms | the padlock rattles and opens |
 | A new act opens | 3500 ms, once per act, skippable by tapping | full screen |
 | Every challenge solved | 4500 ms, skippable by tapping | full screen |
+| A story transmission | 28 ms a letter, its scene 2400 ms, skippable by tapping | typed in a terminal |
 
 ## Rules
 - Never block input while something animates.

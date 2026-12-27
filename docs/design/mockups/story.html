@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeHax: Story transmissions</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #22252b; color: #eef0f4; font: 14px/1.45 'CH Inter', system-ui, sans-serif; padding: 20px; }
+h1 { font: 700 22px 'CH SpaceGrotesk', sans-serif; }
+.lead { color: #aab0bd; margin: 4px 0 14px; max-width: 760px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 20px; }
+.controls button { font: inherit; color: inherit; background: #333844; border: 1px solid #4a5061; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+.controls button.on { background: #eef0f4; color: #16181d; }
+.controls label { display: flex; gap: 6px; align-items: center; margin-left: 10px; cursor: pointer; }
+.row { display: flex; justify-content: center; }
+
+.phone { width: 390px; height: 844px; border: 10px solid #0b0b0d; border-radius: 46px; overflow: hidden; position: relative; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--text); font-family: var(--body); box-shadow: 0 20px 60px #0008; }
+.status { display: flex; justify-content: space-between; padding: 8px 24px 0; font-size: 12px; color: var(--muted); }
+header { display: flex; align-items: center; gap: 4px; padding: 6px 8px; }
+header div { flex: 1; min-width: 0; padding: 0 8px; }
+header small { display: block; font: 700 11px var(--head); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+header h2 { font: 700 19px var(--head); }
+.icon { position: relative; width: 48px; height: 48px; flex: none; background: none; border: 0; color: var(--muted); font-size: 20px; cursor: pointer; }
+.icon.unread::after { content: ''; position: absolute; top: 10px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--hint); }
+main { flex: 1; overflow: auto; padding: 0 16px 16px; display: flex; flex-direction: column; }
+.scene { flex: none; width: 100%; height: 250px; display: block; background: var(--editor); border: 1px solid var(--line); border-radius: var(--radius); }
+.lines { list-style: none; padding-top: 14px; }
+.lines li { margin-bottom: 12px; min-height: 40px; }
+.lines li b { display: block; font: 700 11px var(--head); letter-spacing: .12em; text-transform: uppercase; }
+.lines li p { font: 15px/1.5 'CH JetBrainsMono', monospace; overflow-wrap: anywhere; }
+.lines .system b, .lines .system p { color: var(--muted); }
+.lines .sprig b { color: var(--accent); }
+.lines .you b { color: var(--kw); }
+.lines .unknown b { color: var(--hint); }
+.lines .unknown p { color: var(--hint); }
+.cursor { display: inline-block; width: .55em; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--accent); animation: blink 1s steps(1) infinite; }
+footer { display: flex; gap: 8px; padding: 10px 16px 18px; border-top: 1px solid var(--line); }
+.main, .ghostbtn { min-height: 52px; padding: 6px 14px; border-radius: var(--btn); font: 700 15px var(--head); cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--on); flex: 1; }
+.ghostbtn { background: none; color: var(--accent); }
+
+.entry { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; margin-bottom: 8px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.entry i { flex: none; width: 34px; font: 700 14px var(--head); font-style: normal; text-align: center; color: var(--accent); }
+.entry span { flex: 1; min-width: 0; }
+.entry b { display: block; font: 700 14px var(--head); }
+.entry small { color: var(--muted); }
+.entry em { font: 700 11px var(--head); font-style: normal; text-transform: uppercase; color: var(--hint); }
+.entry.locked { background: none; border-style: dashed; cursor: default; }
+.entry.locked i, .entry.locked b { color: var(--muted); }
+
+.terminal::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, #00000040 2px 3px); z-index: 9; }
+.terminal header h2::before { content: '> '; color: var(--accent); }
+.terminal header h2 { text-shadow: 0 0 8px #33ff6688; }
+.terminal .lines li b::before { content: '$ '; }
+
+.phone.big200 { font-size: 26px; }
+.big200 header h2 { font-size: 30px; }
+.big200 header small, .big200 .lines li b, .big200 .entry em { font-size: 20px; }
+.big200 .lines li p { font-size: 28px; }
+.big200 .main, .big200 .ghostbtn, .big200 .entry b, .big200 .entry small, .big200 .entry i { font-size: 24px; }
+.big200 .scene { height: 180px; }
+
+.relay { --bg:#0E1412; --surface:#16201C; --editor:#0A0F0D; --text:#E6F2EC; --muted:#8FA39A; --line:#26362F; --accent:#7CF29A; --on:#06210F; --hint:#FFB347; --kw:#B79CFF; --radius:16px; --btn:26px; --head:'CH SpaceGrotesk', sans-serif; --body:'CH Inter', sans-serif; }
+.terminal { --bg:#030603; --surface:#08100A; --editor:#000000; --text:#C8FFD0; --muted:#5FA36C; --line:#17401F; --accent:#33FF66; --on:#001A06; --hint:#FFD23F; --kw:#6BE4FF; --radius:2px; --btn:2px; --head:'CH JetBrainsMono', monospace; --body:'CH JetBrainsMono', monospace; }
+.studio { --bg:#FAFAFC; --surface:#FFFFFF; --editor:#FFFFFF; --text:#171A22; --muted:#666D7E; --line:#E3E5EC; --accent:#4B45E5; --on:#FFFFFF; --hint:#9A5B00; --kw:#7B2FBE; --radius:12px; --btn:12px; --head:'CH Inter', sans-serif; --body:'CH Inter', sans-serif; }
+.studio.dark { --bg:#121319; --surface:#1B1D26; --editor:#161820; --text:#ECEEF4; --muted:#9298AA; --line:#2D303D; --accent:#9B96FF; --on:#12104A; --hint:#FFC266; --kw:#D7A6FF; }
+@keyframes blink { 50% { opacity: 0; } }
+.still .cursor { animation: none; }
+</style>
+</head>
+<body>
+<h1>Story transmissions</h1>
+<p class="lead">Plays after a chapter is passed. Lines type one by one. Tap the screen (or “Show all”) to finish the text, then “Continue”. The ▤ button on the map opens the log of past transmissions.</p>
+<div class="controls">
+  <button data-go="prologue">Prologue</button>
+  <button data-go="output">uplink</button>
+  <button data-go="variables">power</button>
+  <button data-go="conditionals">breach</button>
+  <button data-go="loops">scan</button>
+  <button data-go="strings">decode</button>
+  <button data-go="boss">core (ending)</button>
+  <button data-go="map">Map header</button>
+  <button data-go="log">Log</button>
+  <button data-go="logstart">Log at the start</button>
+</div>
+<div class="controls">
+  <button data-theme="terminal">Hacker terminal</button>
+  <button data-theme="relay">Overgrown Relay</button>
+  <button data-theme="studio">Clean studio</button>
+  <label><input type="checkbox" id="es"> Spanish</label>
+  <label><input type="checkbox" id="dark"> Phone in dark mode</label>
+  <label><input type="checkbox" id="large"> Large text</label>
+  <label><input type="checkbox" id="still"> Reduce motion</label>
+</div>
+<div class="row">
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+    <header></header>
+    <main></main>
+    <footer></footer>
+  </div>
+</div>
+
+<script>
+const T = {
+  en: { tx:n=>`Transmission ${n}`, all:'Show all', go:'Continue', replayEnd:'Back to the log', close:'Skip', log:'Transmissions', back:'Back', map:'Relay Map', replay:'Watch again', system:'system', sprig:'Sprig', you:'you', unknown:'unknown', locked:'Next transmission', lockedBy:c=>`Pass ${c} to receive it`, fresh:'new', scene:'Animation' },
+  es: { tx:n=>`Transmisión ${n}`, all:'Ver todo', go:'Continuar', replayEnd:'Volver al registro', close:'Saltar', log:'Transmisiones', back:'Atrás', map:'Mapa del repetidor', replay:'Ver otra vez', system:'sistema', sprig:'Sprig', you:'tú', unknown:'desconocido', locked:'Siguiente transmisión', lockedBy:c=>`Supera ${c} para recibirla`, fresh:'nueva', scene:'Animación' },
+};
+const STORY = [
+  { id:'prologue', scene:'uplink', title:{en:'The job', es:'El encargo'}, lines:[
+    ['system','Relay Trust · signed permission received.','Relay Trust · permiso firmado recibido.'],
+    ['system','Target: the Overgrown Relay. Silent for 212 days.','Objetivo: el repetidor cubierto de musgo. 212 días en silencio.'],
+    ['you','Connecting. I only touch what the Trust allows.','Conectando. Solo toco lo que el Trust permite.'],
+    ['sprig','Oh! Someone is here. I am Sprig. I look after the nodes.','¡Oh! Hay alguien. Soy Sprig. Cuido los nodos.'],
+    ['sprig','The relay will not answer. Say something to it.','El repetidor no contesta. Dile algo.'] ]},
+  { id:'output', scene:'uplink', title:{en:'A first reply', es:'La primera respuesta'}, lines:[
+    ['system','Outbound signal: OK. Inbound signal: OK.','Señal de salida: OK. Señal de entrada: OK.'],
+    ['sprig','It heard you! That is the first reply in months.','¡Te ha oído! Es la primera respuesta en meses.'],
+    ['you','Then the line works. Something else is keeping it quiet.','Entonces la línea funciona. Algo más lo mantiene callado.'],
+    ['unknown','…who is printing to my console?','…¿quién escribe en mi consola?'] ]},
+  { id:'variables', scene:'power', title:{en:'Power', es:'Energía'}, lines:[
+    ['system','Cells charging: 3 of 40.','Celdas cargando: 3 de 40.'],
+    ['sprig','You remembered where the power goes. Look, a node woke up!','Recordaste adónde va la energía. ¡Mira, un nodo ha despertado!'],
+    ['you','The fuses were not blown. They were switched off.','Los fusibles no se fundieron. Los apagaron.'],
+    ['sprig','Switched off? By who?','¿Apagados? ¿Quién?'] ]},
+  { id:'conditionals', scene:'breach', title:{en:'The sealed door', es:'La puerta sellada'}, lines:[
+    ['system','Control room: access granted by rule 7.','Sala de control: acceso concedido por la regla 7.'],
+    ['you','No break-in marks. This door was locked from the inside.','No hay señales de asalto. La cerraron desde dentro.'],
+    ['sprig','Then whoever did it had a key…','Entonces quien lo hizo tenía llave…'],
+    ['unknown','Turn back. It is quiet for a reason.','Vete. Hay un motivo para el silencio.'] ]},
+  { id:'loops', scene:'scan', title:{en:'The map', es:'El mapa'}, lines:[
+    ['system','Sweep complete. 40 nodes listed, 27 asleep.','Barrido completo. 40 nodos, 27 dormidos.'],
+    ['sprig','I can see the whole field now!','¡Ahora veo todo el campo!'],
+    ['you','Every sleeping node shut down in the same second.','Todos los nodos dormidos se apagaron en el mismo segundo.'],
+    ['you','That is not a storm. That is a command.','Eso no es una tormenta. Es una orden.'] ]},
+  { id:'strings', scene:'decode', title:{en:'A buried note', es:'Una nota enterrada'}, lines:[
+    ['system','Recovering deleted log…','Recuperando un registro borrado…'],
+    ['unknown','“If you can read this, do not just switch it back on.”','“Si puedes leer esto, no lo enciendas sin más.”'],
+    ['unknown','“Signed: M.”','“Firmado: M.”'],
+    ['sprig','M.… used to look after the core.','M.… se ocupaba del núcleo.'] ]},
+  { id:'boss', scene:'core', title:{en:'The core', es:'El núcleo'}, lines:[
+    ['system','Relay core rebuilt. All checks pass.','Núcleo reconstruido. Todas las pruebas pasan.'],
+    ['unknown','The old core would have taken the whole network down.','El núcleo viejo habría tumbado toda la red.'],
+    ['unknown','I silenced it until someone could rebuild it. — M.','Lo apagué hasta que alguien pudiera rehacerlo. — M.'],
+    ['sprig','Listen… the relay is talking again.','Escucha… el repetidor vuelve a hablar.'],
+    ['you','Report filed: relay restored, with permission.','Informe enviado: repetidor restaurado, con permiso.'] ]},
+];
+
+const $ = s => document.querySelector(s);
+const phone = $('.phone'), head = $('header'), body = $('main'), foot = $('footer');
+let lang='en', theme='terminal', view='prologue', from=null, raf=null, done=false, start=0;
+const still = () => $('#still').checked;
+const CHAR_MS = 28, LINE_MS = 260, SCENE_MS = 2400;
+
+const css = name => getComputedStyle(phone).getPropertyValue(name).trim();
+// Always the same "random" numbers for a seed.
+const rand = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+const SCENES = {
+  uplink(g,w,h,p,r,c) {
+    const a = { x: 60, y: h-50 }, b = { x: w-64, y: 70 };
+    for (let i=0;i<40;i++) dot(g, r()*w, r()*h, 1, c.line);
+    line(g, a.x, h-20, a.x, a.y, c.muted, 3);
+    g.strokeStyle=c.accent; g.lineWidth=3; g.beginPath(); g.arc(a.x, a.y, 24, -.2, 2.0, false); g.stroke();
+    for (let k=0;k<3;k++) { const q = clamp(p*2 - k*.25); if (q>0 && q<1) { g.globalAlpha = 1-q; ring(g, a.x, a.y, 20+q*220, c.accent, 2, -1.3, .1); g.globalAlpha = 1; } }
+    const q = clamp((p-.25)*1.8);
+    g.setLineDash([3,7]); line(g, a.x, a.y, a.x+(b.x-a.x)*q, a.y+(b.y-a.y)*q, c.accent, 2); g.setLineDash([]);
+    node(g, b.x, b.y, 20, clamp((p-.75)*4), c);
+  },
+  power(g,w,h,p,r,c) {
+    const n=6, cw=34, x0=(w-n*(cw+10))/2;
+    for (let i=0;i<n;i++) { const x=x0+i*(cw+10), q=clamp(p*n*1.3 - i);
+      g.strokeStyle=c.line; g.lineWidth=2; g.strokeRect(x, h-110, cw, 70); g.fillStyle=c.muted; g.fillRect(x+10, h-116, 14, 6);
+      g.fillStyle=c.accent; g.fillRect(x+4, h-44-62*q, cw-8, 62*q); }
+    const q = clamp((p-.6)*2.5);
+    line(g, w/2, h-116, w/2, h-116-50*q, c.accent, 3);
+    node(g, w/2, 56, 26, clamp((p-.8)*5), c);
+  },
+  breach(g,w,h,p,r,c) {
+    g.font='12px "CH JetBrainsMono"'; g.fillStyle=c.line;
+    for (let i=0;i<14;i++) { let s=''; for (let k=0;k<11;k++) s += r()>.5?'1':'0'; g.fillText(s, (i%2)*(w-96)+10, 22+Math.floor(i/2)*32); }
+    const cx=w/2, cy=h/2+12, open=clamp((p-.6)*3);
+    ring(g, cx, cy, 78, c.line, 8, 0, Math.PI*2);
+    ring(g, cx, cy, 78, c.accent, 8, -Math.PI/2, -Math.PI/2 + Math.PI*2*clamp(p*1.6));
+    g.strokeStyle=c.accent; g.lineWidth=8; g.lineCap='round'; g.beginPath();
+    const lift = open*16;
+    g.moveTo(cx-22, cy-8-lift); g.lineTo(cx-22, cy-24-lift); g.arc(cx, cy-24-lift, 22, Math.PI, 0); g.lineTo(cx+22, cy-8-(open?0:0)); if (open<.5) g.stroke(); else { g.stroke(); }
+    g.fillStyle=c.accent; g.fillRect(cx-34, cy-8, 68, 48); dot(g, cx, cy+12, 6, c.bg); g.fillStyle=c.bg; g.fillRect(cx-3, cy+12, 6, 16);
+  },
+  scan(g,w,h,p,r,c) {
+    const cx=w/2, cy=h/2, sweep = p*Math.PI*2;
+    [40,75,110].forEach(k => ring(g, cx, cy, k, c.line, 1.5, 0, Math.PI*2));
+    for (let i=0;i<22;i++) { const a=r()*Math.PI*2, d=20+r()*90; const lit = a < sweep; node(g, cx+Math.cos(a-Math.PI/2)*d, cy+Math.sin(a-Math.PI/2)*d, 5, lit && r()>.35 ? 1 : 0, c); }
+    if (p<1) { g.globalAlpha=.25; g.fillStyle=c.accent; g.beginPath(); g.moveTo(cx,cy); g.arc(cx,cy,112,sweep-Math.PI/2-.6,sweep-Math.PI/2); g.fill(); g.globalAlpha=1; line(g,cx,cy,cx+Math.cos(sweep-Math.PI/2)*112,cy+Math.sin(sweep-Math.PI/2)*112,c.accent,2); }
+  },
+  decode(g,w,h,p,r,c) {
+    const glyphs='#%&$@*?/<>=+01', rows=['IF YOU CAN','READ THIS','— M —'];
+    g.font='700 26px "CH JetBrainsMono"'; g.textAlign='center';
+    rows.forEach((row,j) => [...row].forEach((ch,i) => {
+      const at = r()*.8 + .1, x = w/2 + (i-(row.length-1)/2)*24, y = 80 + j*52;
+      if (ch===' ') return;
+      const ok = p>=at; g.fillStyle = ok ? c.accent : c.muted;
+      g.fillText(ok ? ch : glyphs[Math.floor(r()*glyphs.length + p*40) % glyphs.length], x, y);
+    }));
+    g.textAlign='left';
+    if (p<1) line(g, 14, 30+p*(h-60), w-14, 30+p*(h-60), c.accent, 1.5);
+  },
+  core(g,w,h,p,r,c) {
+    const cx=w/2, cy=h/2, n=10, q = clamp(p*1.5-.2), e = q*q*(3-2*q);
+    const pts = [...Array(n)].map((_,i) => { const a=i/n*Math.PI*2-Math.PI/2, mx=30+r()*(w-60), my=25+r()*(h-50);
+      return { x: mx+(cx+Math.cos(a)*95-mx)*e, y: my+(cy+Math.sin(a)*95-my)*e }; });
+    pts.forEach((a,i) => { const tangle = pts[(i*3+1)%n]; g.globalAlpha=1-e; line(g,a.x,a.y,tangle.x,tangle.y,c.hint,1.5); g.globalAlpha=e; line(g,cx,cy,a.x,a.y,c.accent,2); g.globalAlpha=1; });
+    pts.forEach(a => node(g, a.x, a.y, 11, clamp((p-.7)*4), c));
+    for (let k=0;k<2;k++) { const s=clamp((p-.75)*4-k*.4); if (s>0&&s<1) { g.globalAlpha=1-s; ring(g,cx,cy,30+s*120,c.accent,3,0,Math.PI*2); g.globalAlpha=1; } }
+    node(g, cx, cy, 24, e, c);
+  },
+};
+const clamp = v => Math.max(0, Math.min(1, v));
+function line(g,x,y,a,b,col,w) { g.strokeStyle=col; g.lineWidth=w; g.beginPath(); g.moveTo(x,y); g.lineTo(a,b); g.stroke(); }
+function dot(g,x,y,r,col) { g.fillStyle=col; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); }
+function ring(g,x,y,r,col,w,a,b) { g.strokeStyle=col; g.lineWidth=w; g.beginPath(); g.arc(x,y,r,a,b); g.stroke(); }
+function node(g,x,y,r,on,c) { dot(g,x,y,r,c.bg); ring(g,x,y,r,on?c.accent:c.line,2.5,0,7); if (on) { g.globalAlpha=on; dot(g,x,y,r*.55,c.accent); g.globalAlpha=1; } }
+
+function draw(entry, p) {
+  const cv = $('canvas'); if (!cv) return;
+  const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = w*dpr; cv.height = h*dpr;
+  const g = cv.getContext('2d'); g.scale(dpr,dpr);
+  const c = { bg:css('--editor'), line:css('--line'), muted:css('--muted'), accent:css('--accent'), hint:css('--hint') };
+  g.save(); if (h < 240) { g.translate(w*(1-h/250)/2, 0); g.scale(h/250, h/250); }
+  SCENES[entry.scene](g, w, 250, p, rand(STORY.indexOf(entry)*97+13), c);
+  g.restore();
+}
+
+function play(entry, replay) {
+  cancelAnimationFrame(raf);
+  const t = T[lang], n = STORY.indexOf(entry);
+  view = entry.id; done = false; from = replay ? 'log' : null;
+  head.innerHTML = `<div><small>${t.tx(n)}</small><h2>${entry.title[lang]}</h2></div><button class="icon" aria-label="${t.close}">✕</button>`;
+  head.querySelector('button').onclick = () => go(replay ? 'log' : 'map');
+  body.innerHTML = `<canvas class="scene" role="img" aria-label="${t.scene}"></canvas><ul class="lines">${entry.lines.map(([who]) => `<li class="${who}" hidden><b>${t[who]}</b><p></p></li>`).join('')}</ul>`;
+  body.scrollTop = 0;
+  const items = [...body.querySelectorAll('li')];
+  const texts = entry.lines.map(l => l[lang==='es'?2:1]);
+  const starts = []; let at = 500;
+  texts.forEach(s => { starts.push(at); at += s.length*CHAR_MS + LINE_MS; });
+  const total = Math.max(at, SCENE_MS);
+  start = performance.now();
+  const button = () => {
+    foot.style.display = '';
+    foot.innerHTML = done ? `<button class="main">${replay ? t.replayEnd : t.go}</button>` : `<button class="ghostbtn">${t.all}</button>`;
+    foot.firstChild.onclick = () => done ? go(replay ? 'log' : 'map') : finish();
+  };
+  const paint = ms => {
+    items.forEach((li,i) => {
+      const count = Math.max(0, Math.floor((ms-starts[i])/CHAR_MS));
+      if (ms < starts[i]) { li.hidden = true; return; }
+      li.hidden = false;
+      const typing = count < texts[i].length;
+      li.querySelector('p').textContent = texts[i].slice(0, count);
+      if (typing || (!done && i === items.length-1)) li.querySelector('p').insertAdjacentHTML('beforeend','<span class="cursor"></span>');
+    });
+  };
+  const finish = () => {
+    cancelAnimationFrame(raf); done = true;
+    paint(1e9); draw(entry, 1); button();
+  };
+  body.onclick = () => { if (!done && view===entry.id) finish(); };
+  button();
+  if (still()) return finish();
+  const frame = now => {
+    const ms = now - start;
+    paint(ms); draw(entry, clamp(ms/SCENE_MS));
+    body.scrollTop = body.scrollHeight > body.clientHeight + 40 ? body.scrollHeight : 0;
+    if (ms >= total) return finish();
+    raf = requestAnimationFrame(frame);
+  };
+  frame(start);
+}
+
+function map() {
+  cancelAnimationFrame(raf);
+  const t = T[lang]; view='map'; body.onclick = null;
+  head.innerHTML = `<div><h2>${t.map}</h2></div><button class="icon unread" aria-label="${t.log}">▤</button><button class="icon" aria-label="Theme">⚙</button>`;
+  head.querySelector('button').onclick = () => go('log');
+  body.innerHTML = `<p style="padding:12px 0;color:var(--muted)">⋯</p>`;
+  foot.style.display = 'none';
+}
+
+function log(count) {
+  cancelAnimationFrame(raf);
+  const t = T[lang]; view = count===1 ? 'logstart' : 'log'; body.onclick = null;
+  head.innerHTML = `<button class="icon" aria-label="${t.back}">←</button><div><h2>${t.log}</h2></div>`;
+  head.querySelector('button').onclick = () => go('map');
+  const next = count===1 ? (lang==='es'?'Salida':'Output') : (lang==='es'?'Recursión':'Recursion');
+  body.innerHTML = STORY.slice(0,count).map((e,i) => `<button class="entry" data-i="${i}"><i>${String(i).padStart(2,'0')}</i><span><b>${e.title[lang]}</b><small>${t.replay}</small></span>${i===count-1 && count>1 ? `<em>${t.fresh}</em>` : ''}</button>`).join('')
+    + `<div class="entry locked"><i>··</i><span><b>${t.locked}</b><small>${t.lockedBy(next)}</small></span></div>`;
+  body.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { mark(); play(STORY[+b.dataset.i], true); });
+  foot.style.display = 'none';
+}
+
+const mark = id => document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('on', b.dataset.go===id));
+function go(s) {
+  mark(s);
+  if (s==='map') return map();
+  if (s==='log') return log(6);
+  if (s==='logstart') return log(1);
+  play(STORY.find(e=>e.id===s) || STORY[0]);
+}
+function setTheme(id) { theme=id; ['terminal','relay','studio'].forEach(k=>phone.classList.toggle(k, k===id)); document.querySelectorAll('[data-theme]').forEach(b=>b.classList.toggle('on', b.dataset.theme===id)); }
+
+const params = new URLSearchParams(location.search), box = id => document.getElementById(id);
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+document.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { setTheme(b.dataset.theme); go(view); });
+['es','dark','large','still'].forEach(id => box(id).checked = params.has(id));
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) box('still').checked = true;
+const apply = () => { lang = box('es').checked?'es':'en'; phone.classList.toggle('dark', box('dark').checked); phone.classList.toggle('big200', box('large').checked); document.body.classList.toggle('still', box('still').checked); };
+['es','dark','large','still'].forEach(id => box(id).onchange = () => { apply(); go(view); });
+apply();
+setTheme(params.get('theme') || 'terminal');
+document.fonts.load('26px "CH JetBrainsMono"').then(() => document.fonts.ready).then(() => go(params.get('state') || 'prologue'));
+</script>
+</body>
+</html>

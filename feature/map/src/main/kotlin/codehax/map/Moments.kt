@@ -1,9 +1,6 @@
 package codehax.map
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -29,9 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -56,10 +51,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import codehax.content.MapNode
 import codehax.design.DurationTokens
-import codehax.design.LocalReducedMotion
 import codehax.design.LocalStyle
 import codehax.design.ThemeId
-import kotlinx.coroutines.launch
+import codehax.design.part
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -68,22 +62,6 @@ import codehax.design.R as DesignR
 private const val FEW_TICKS = 12
 
 internal val ACT_NUMBERS = listOf("I", "II", "III", "IV", "V")
-
-/**
- * Plays a moment from start to end; [content] draws it at a time in milliseconds. A tap skips to the
- * end, and with reduced motion it starts there.
- */
-@Composable
-internal fun Playback(
-    duration: Int,
-    content: @Composable (time: Float, skip: () -> Unit) -> Unit,
-) {
-    val still = LocalReducedMotion.current
-    val clock = remember { Animatable(if (still) duration.toFloat() else 0f) }
-    val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) { clock.animateTo(duration.toFloat(), tween(duration - clock.value.toInt(), 0, LinearEasing)) }
-    content(clock.value) { scope.launch { clock.snapTo(duration.toFloat()) } }
-}
 
 /** An act is done: power runs into a big padlock, which bursts open on the next one. */
 @OptIn(ExperimentalLayoutApi::class)
