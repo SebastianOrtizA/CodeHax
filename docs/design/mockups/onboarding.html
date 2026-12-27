@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeHax: First launch</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #22252b; color: #eef0f4; font: 14px/1.45 'CH Inter', system-ui, sans-serif; padding: 20px; }
+h1 { font: 700 22px 'CH SpaceGrotesk', sans-serif; }
+.lead { color: #aab0bd; margin: 4px 0 14px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.controls span { color: #aab0bd; min-width: 110px; }
+.controls button { font: inherit; color: inherit; background: #333844; border: 1px solid #4a5061; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+.controls button.on { background: #eef0f4; color: #16181d; }
+.controls label { display: flex; gap: 6px; align-items: center; margin-right: 10px; cursor: pointer; }
+.row { display: flex; justify-content: center; }
+
+.phone { width: 390px; height: 844px; border: 10px solid #0b0b0d; border-radius: 46px; overflow: hidden; position: relative; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--text); font-family: var(--body); box-shadow: 0 20px 60px #0008; }
+.status { display: flex; justify-content: space-between; padding: 8px 24px 0; font-size: 12px; color: var(--muted); }
+header { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 16px; border-bottom: 1px solid var(--line); min-height: 61px; }
+header:empty { display: none; }
+header h2 { font: 700 18px var(--head); flex: 1; min-width: 0; }
+header h2 small { display: block; font: 400 12px var(--body); color: var(--muted); }
+.link { background: none; border: 0; color: var(--muted); font: 600 13px var(--head); min-height: 48px; padding: 0 10px; cursor: pointer; text-decoration: underline; }
+.dots { display: flex; gap: 6px; padding-right: 10px; }
+.dots i { width: 22px; height: 6px; border-radius: var(--radius); background: var(--line); }
+.dots i.done { background: var(--accent); }
+.dots i.now { background: var(--hint); }
+main { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+main > * { flex: none; animation: up .22s ease-out both; }
+.pad { padding: 16px; }
+.center { margin: auto 0; padding: 20px 24px; text-align: center; }
+footer { padding: 10px 16px 18px; border-top: 1px solid var(--line); }
+footer:empty { display: none; }
+.btn { width: 100%; min-height: 52px; padding: 6px 12px; border-radius: var(--btn); font: 700 15px var(--head); cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--on); }
+.btn.quiet { background: var(--surface); color: var(--accent); }
+.btn.plain { background: none; border-color: var(--line); color: var(--text); }
+.btn + .btn { margin-top: 8px; }
+.pair { display: flex; gap: 10px; }
+.pair .btn { flex: 1; margin: 0; }
+h3 { font: 700 22px var(--head); margin-bottom: 8px; }
+p + p { margin-top: 8px; }
+code, pre, .mono { font-family: 'CH JetBrainsMono', monospace; }
+code { color: var(--accent); }
+.muted { color: var(--muted); }
+.big { font-size: 44px; color: var(--accent); margin-bottom: 10px; }
+
+/* language and choice cards */
+.logo { font: 700 36px var(--head); color: var(--accent); margin-bottom: 18px; }
+.cursor { animation: blink 1s steps(1) infinite; }
+.card { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin-top: 12px; padding: 16px; min-height: 68px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); font: inherit; cursor: pointer; }
+.card b { display: block; font: 700 16px var(--head); }
+.card small { color: var(--muted); font-size: 13px; }
+.card > span { flex: 1; min-width: 0; }
+.card em { font: 700 18px var(--head); font-style: normal; color: var(--accent); }
+.card[aria-checked="true"] { border: 2px solid var(--accent); padding: 15px; }
+
+/* workspace */
+.tabs { display: flex; border-bottom: 1px solid var(--line); flex: none; }
+.tabs button { flex: 1; background: none; border: 0; border-bottom: 2px solid transparent; min-height: 48px; font: 600 13px var(--head); color: var(--muted); cursor: default; }
+.tabs button.on { color: var(--accent); border-color: var(--accent); }
+.tabs:empty, .dock:empty { display: none; }
+.editor { background: var(--editor); padding: 12px 8px; font: 14px/1.7 'CH JetBrainsMono', monospace; min-height: 230px; flex: 1 0 auto; white-space: pre-wrap; cursor: text; border: 0; text-align: left; color: var(--text); }
+.editor div { display: flex; gap: 10px; }
+.editor u { text-decoration: none; color: var(--muted); width: 16px; text-align: right; flex: none; }
+.editor .bad span { text-decoration: underline wavy var(--fail); }
+.editor .caret { display: inline-block; width: 2px; height: 1.1em; vertical-align: text-bottom; background: var(--accent); animation: blink 1s steps(1) infinite; }
+.kw { color: var(--key); } .st { color: var(--hint); } .fn { color: var(--fn); } .cm { color: var(--muted); }
+.task { padding: 16px; }
+.task h4 { font: 700 14px var(--head); margin-bottom: 6px; }
+.task pre { margin-top: 10px; padding: 10px; background: var(--editor); border: 1px solid var(--line); border-radius: var(--radius); white-space: pre-wrap; font-size: 13px; }
+.keys { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: var(--surface); }
+.keys button { min-height: 48px; flex: 1; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--text); font: 600 13px 'CH JetBrainsMono', monospace; cursor: pointer; }
+.keys button:disabled { opacity: .35; cursor: default; }
+.row-test { display: flex; gap: 10px; margin: 10px 16px 0; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.row-test i { font-style: normal; font-weight: 700; color: var(--pass); white-space: nowrap; }
+.row-test.no i { color: var(--fail); }
+.row-test span { min-width: 0; font: 13px 'CH JetBrainsMono', monospace; }
+.banner { border-top: 1px solid var(--line); background: var(--surface); padding: 10px 16px; }
+.banner b { display: block; color: var(--fail); font: 700 13px var(--head); }
+.shake { animation: shake .3s ease-in-out; }
+
+/* tutorial coach */
+.coach { flex: none; margin: 8px; padding: 10px 14px; border: 1px solid var(--hint); border-radius: var(--radius); background: var(--surface); animation: up .22s ease-out both; }
+.coach:empty { display: none; }
+.coach b { display: block; color: var(--hint); font: 700 12px var(--head); }
+.phone [data-glow] { border-color: var(--hint) !important; color: var(--hint); opacity: 1; cursor: pointer; animation: glow 1.2s ease-in-out infinite; }
+.phone .btn[data-glow] { color: var(--hint); background: var(--surface); }
+
+/* overlays */
+.shade { position: absolute; inset: 0; background: #000a; z-index: 5; animation: fade .2s; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; max-height: 85%; overflow: auto; background: var(--surface); border-top: 1px solid var(--accent); border-radius: var(--radius) var(--radius) 0 0; padding: 16px 16px 24px; animation: slideup .22s ease-out; }
+.sheet h3 { font-size: 17px; }
+.sheet .btn { margin-top: 12px; }
+.stamp { position: absolute; inset: 0; display: grid; place-items: center; background: #000b; z-index: 7; animation: fade .2s; cursor: pointer; padding: 20px; }
+.stamp > div { border: 3px solid var(--accent); border-radius: var(--radius); background: var(--bg); padding: 20px; text-align: center; animation: stamp .45s cubic-bezier(.3,1.7,.5,1); }
+.stamp b.t { display: block; font: 700 22px var(--head); color: var(--accent); }
+.stars { font-size: 34px; color: var(--hint); letter-spacing: 6px; }
+.stars i { font-style: normal; display: inline-block; animation: pop .35s cubic-bezier(.3,1.7,.5,1) both; }
+.why { text-align: left; margin: 8px 0; font-size: 13px; list-style: none; }
+
+/* map after the test */
+.act { display: flex; justify-content: space-between; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--line); font: 700 15px var(--head); }
+.act em { font: 400 13px var(--body); font-style: normal; color: var(--muted); }
+.chapter { padding: 14px 16px 4px; font: 600 14px var(--head); }
+.node { display: flex; align-items: center; gap: 12px; margin: 8px 16px; padding: 12px; min-height: 56px; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--surface); }
+.node.shut { border-color: var(--line); color: var(--muted); }
+
+.terminal::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, #00000040 2px 3px); z-index: 9; }
+.terminal header h2::before, .terminal h3::before { content: '> '; color: var(--accent); }
+
+.phone.big200 :is(.muted, header h2 small, .card small, .tabs button, .coach, .coach b, .link, .keys button, .why) { font-size: 22px; }
+.phone.big200 :is(.btn, .card b, .editor, .task, .task pre, .banner, .row-test span, .center p) { font-size: 24px; }
+.phone.big200 header h2, .phone.big200 h3 { font-size: 28px; }
+.phone.big200 .btn { line-height: 1.2; }
+.phone.big200 .pair { flex-direction: column; gap: 8px; }
+.phone.big200 .pair .btn { flex: none; }
+.phone.big200 .tabs { overflow-x: auto; } .phone.big200 .tabs button { flex: none; padding: 0 14px; }
+.phone.big200 .coach { max-height: 190px; overflow: auto; }
+.phone.big200 .editor { min-height: 200px; }
+.phone.big200 header { flex-wrap: wrap; }
+
+.relay { --bg:#0E1412; --surface:#16201C; --editor:#0A0F0D; --text:#E6F2EC; --muted:#8FA39A; --line:#26362F; --accent:#7CF29A; --on:#06210F; --hint:#FFB347; --pass:#4FD1C5; --fail:#FF6B8B; --key:#B79CFF; --fn:#7CF29A; --radius:16px; --btn:26px; --head:'CH SpaceGrotesk', sans-serif; --body:'CH Inter', sans-serif; }
+.terminal { --bg:#030603; --surface:#08100A; --editor:#000000; --text:#C8FFD0; --muted:#5FA36C; --line:#17401F; --accent:#33FF66; --on:#001A06; --hint:#FFD23F; --pass:#33FF66; --fail:#FF5C5C; --key:#6BE4FF; --fn:#33FF66; --radius:2px; --btn:2px; --head:'CH JetBrainsMono', monospace; --body:'CH JetBrainsMono', monospace; }
+.studio { --bg:#FAFAFC; --surface:#FFFFFF; --editor:#FFFFFF; --text:#171A22; --muted:#666D7E; --line:#E3E5EC; --accent:#4B45E5; --on:#FFFFFF; --hint:#9A5B00; --pass:#0F7A46; --fail:#C02646; --key:#7B2FBE; --fn:#4B45E5; --radius:12px; --btn:12px; --head:'CH Inter', sans-serif; --body:'CH Inter', sans-serif; }
+.studio.dark { --bg:#121319; --surface:#1B1D26; --editor:#161820; --text:#ECEEF4; --muted:#9298AA; --line:#2D303D; --accent:#9B96FF; --on:#12104A; --hint:#FFC266; --pass:#57D392; --fail:#FF7D93; --key:#D7A6FF; --fn:#9B96FF; }
+
+@keyframes up { from { opacity: 0; transform: translateY(14px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes slideup { from { transform: translateY(100%); } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes glow { 50% { box-shadow: 0 0 0 4px #ffd23f44; } }
+@keyframes pop { from { opacity: 0; transform: scale(2); } }
+@keyframes shake { 20% { transform: translateX(-9px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+@keyframes stamp { from { opacity: 0; transform: scale(1.8) rotate(-6deg); } }
+.still *, .still *::before, .still *::after { animation: none !important; transition: none !important; }
+.still [data-glow] { box-shadow: 0 0 0 3px #ffd23f66; }
+</style>
+</head>
+<body>
+<h1>First launch</h1>
+<p class="lead">Play it from "Language", tapping inside the phone, or jump to any screen with the buttons. In a test task, tap the code area to "type" the answer.</p>
+<div class="controls"><span>Start</span>
+  <button data-go="lang">Language</button><button data-go="welcome">New or not?</button><button data-go="saveerror">Saving failed</button>
+</div>
+<div class="controls"><span>Tutorial</span>
+  <button data-go="tut1">1 Read</button><button data-go="tut2">2 Write</button><button data-go="tut3">3 Run</button><button data-go="tut4">4 Submit</button><button data-go="tutdone">Done</button>
+</div>
+<div class="controls"><span>Placement test</span>
+  <button data-go="intro">Before it</button><button data-go="t1">Task 1</button><button data-go="t1fail">Some tests fail</button><button data-go="t1syntax">Syntax error</button><button data-go="t1check">Checking</button><button data-go="t2">Task 2</button><button data-go="t3">Task 3</button><button data-go="stop">Stop the test?</button><button data-go="passed">Passed</button><button data-go="stopped">Gave up</button><button data-go="map">Map after passing</button>
+</div>
+<div class="controls">
+  <label><input type="checkbox" id="es"> Spanish</label>
+  <label><input type="checkbox" id="dark"> Phone in dark mode</label>
+  <label><input type="checkbox" id="large"> Large text</label>
+  <label><input type="checkbox" id="still"> Reduce motion</label>
+  <button data-theme="terminal">Hacker terminal</button><button data-theme="relay">Overgrown Relay</button><button data-theme="studio">Clean studio</button>
+</div>
+<div class="row">
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+    <header></header>
+    <div class="tabs"></div>
+    <div class="coach" aria-live="polite"></div>
+    <main></main>
+    <div class="dock"></div>
+    <footer></footer>
+    <div class="layer"></div>
+  </div>
+</div>
+<script>
+const L = {
+  en: {
+    cont:'Continue', pickLang:'Choose your language', change:'You can change it later in Settings.',
+    before:'Have you written code before?', newT:'I am new to this', newS:'A 2-minute tutorial. You cannot get it wrong.', knowT:'I already know how to code', knowS:'Take a short test and skip the basics.',
+    tut:'Practice node', step:n=>`Step ${n} of 4`, skip:'Skip', tabs:['Problem','Code','Tests','Output'],
+    c1:'This is your task. Read it, then tap the <code>Code</code> tab.', c2:'Code is written with these keys. Tap the glowing one.', c3:'Your line is ready. Tap <b style="display:inline;font:inherit">Run</b> to try it on the examples.', c4:'Both examples pass. <b style="display:inline;font:inherit">Submit</b> checks hidden tests too and gives you stars.',
+    yourTask:'Your task', taskP:'Send a ping. Inside <code>ping(node)</code>, print <code>Ping,</code> followed by the name of the node.', forName:'For <code>"gate"</code> the screen must show:',
+    hint:'Hint', run:'▶ Run', submit:'✔ Submit', pass:'✔ PASS', fail:'✘ FAIL', got:'got', nothing:'nothing',
+    granted:'ACCESS GRANTED', tstars:'You got 3 stars', s1:'★ All tests pass, the hidden ones too', s2:'★ Your code is efficient', s3:'★ You used no hints', tapGo:'Go to the map',
+    introH:'Placement test', introP:'Three small programs: a loop, a list and words. About 5 minutes.', introR:['Try each one as many times as you like.','Pass all three and Act II opens.','Stop whenever you want. You lose nothing.'], startT:'Start the test', notNow:'Start from the basics instead',
+    test:'Placement test', taskN:n=>`Task ${n} of 3`, stopT:'Stop', checking:'Checking hidden tests…', line:n=>`✘ Line ${n}`, eEnd:'The <code>for</code> on line 3 needs an <code>end</code>.', failed:'1 of 2 tests failed', ok:'Task passed', notRun:'Press Run to try the examples, or Submit to hand in.', noOutput:'Nothing printed yet.', actNew:'0 / 120 ★', later:'The story starts here, as it does today.',
+    stopH:'Stop the test?', stopP:'You will start at the beginning, with a short tutorial if you want it.', stopY:'Stop the test', keep:'Keep going',
+    passH:'Act II is open', passP:'You skipped the basics. Act I stays on your map, with its stars still to win.', toMap:'Go to the map',
+    gaveH:'Let us start at the beginning', gaveP:'Nothing is lost. Act I goes over exactly these things, one step at a time.', doTut:'Show me the tutorial',
+    saveH:'Your choice was not saved', saveP:'Nothing was lost. Try again.', retry:'Try again',
+    map:'Relay Map', stars:'★ 0 / 303', actI:'▸ Act I', actIs:'Skipped · 0 / 120 ★', actII:'▾ Act II', chap:'Errors', next:'The fuse box', shutN:'Locked',
+    tasks:[
+      ['Add them up','Return the sum of the whole numbers from 1 to <code>n</code>.','add_up(4)  →  10\nadd_up(1)  →  1'],
+      ['Over the limit','Return how many numbers in <code>values</code> are greater than <code>limit</code>.','count_over([5, 12, 9, 30], 10)  →  2\ncount_over([1, 2], 10)  →  0'],
+      ['Longest word','Return the longest text in <code>words</code>. If two are as long, return the first.','longest(["hi", "relay", "node"])  →  "relay"\nlongest(["up", "on"])  →  "up"']]
+  },
+  es: {
+    cont:'Continuar', pickLang:'Elige tu idioma', change:'Puedes cambiarlo luego en Ajustes.',
+    before:'¿Has programado antes?', newT:'Es mi primera vez', newS:'Un tutorial de 2 minutos. No puedes equivocarte.', knowT:'Ya sé programar', knowS:'Haz una prueba corta y sáltate lo básico.',
+    tut:'Nodo de práctica', step:n=>`Paso ${n} de 4`, skip:'Saltar', tabs:['Reto','Código','Pruebas','Salida'],
+    c1:'Esta es tu tarea. Léela y toca la pestaña <code>Código</code>.', c2:'El código se escribe con estas teclas. Toca la que brilla.', c3:'Tu línea está lista. Toca <b style="display:inline;font:inherit">Ejecutar</b> para probarla con los ejemplos.', c4:'Los dos ejemplos pasan. <b style="display:inline;font:inherit">Entregar</b> revisa también las pruebas ocultas y te da estrellas.',
+    yourTask:'Tu tarea', taskP:'Envía un ping. Dentro de <code>ping(node)</code>, muestra <code>Ping,</code> seguido del nombre del nodo.', forName:'Para <code>"gate"</code> la pantalla debe mostrar:',
+    hint:'Pista', run:'▶ Ejecutar', submit:'✔ Entregar', pass:'✔ BIEN', fail:'✘ MAL', got:'obtenido', nothing:'nada',
+    granted:'ACCESO CONCEDIDO', tstars:'Has ganado 3 estrellas', s1:'★ Pasan todas las pruebas, también las ocultas', s2:'★ Tu código es eficiente', s3:'★ No usaste pistas', tapGo:'Ir al mapa',
+    introH:'Prueba de nivel', introP:'Tres programas pequeños: un bucle, una lista y palabras. Unos 5 minutos.', introR:['Intenta cada uno las veces que quieras.','Si pasas los tres, se abre el Acto II.','Para cuando quieras. No pierdes nada.'], startT:'Empezar la prueba', notNow:'Mejor empezar por lo básico',
+    test:'Prueba de nivel', taskN:n=>`Tarea ${n} de 3`, stopT:'Parar', checking:'Revisando las pruebas ocultas…', line:n=>`✘ Línea ${n}`, eEnd:'Al <code>for</code> de la línea 3 le falta un <code>end</code>.', failed:'Falló 1 de 2 pruebas', ok:'Tarea superada', notRun:'Pulsa Ejecutar para probar los ejemplos, o Entregar.', noOutput:'Todavía no se ha impreso nada.', actNew:'0 / 120 ★', later:'Aquí empieza la historia, como ahora.',
+    stopH:'¿Parar la prueba?', stopP:'Empezarás desde el principio, con un tutorial corto si quieres.', stopY:'Parar la prueba', keep:'Seguir',
+    passH:'El Acto II está abierto', passP:'Te saltaste lo básico. El Acto I sigue en tu mapa, con sus estrellas por ganar.', toMap:'Ir al mapa',
+    gaveH:'Empecemos por el principio', gaveP:'No se pierde nada. El Acto I repasa justo estas cosas, paso a paso.', doTut:'Ver el tutorial',
+    saveH:'No se guardó tu elección', saveP:'No se ha perdido nada. Inténtalo otra vez.', retry:'Reintentar',
+    map:'Mapa del repetidor', stars:'★ 0 / 303', actI:'▸ Acto I', actIs:'Saltado · 0 / 120 ★', actII:'▾ Acto II', chap:'Errores', next:'La caja de fusibles', shutN:'Bloqueado',
+    tasks:[
+      ['Súmalos','Devuelve la suma de los números enteros del 1 al <code>n</code>.','add_up(4)  →  10\nadd_up(1)  →  1'],
+      ['Sobre el límite','Devuelve cuántos números de <code>values</code> son mayores que <code>limit</code>.','count_over([5, 12, 9, 30], 10)  →  2\ncount_over([1, 2], 10)  →  0'],
+      ['La palabra más larga','Devuelve el texto más largo de <code>words</code>. Si dos miden lo mismo, devuelve el primero.','longest(["hi", "relay", "node"])  →  "relay"\nlongest(["up", "on"])  →  "up"']]
+  }
+};
+const CODE = [
+  { sig:'func add_up(n)', body:'  let total = 0\n  for i from 1 to n do\n    total = total + i\n  end\n  return total', broken:'  let total = 0\n  for i from 1 to n do\n    total = total + i\n  return total', fails:['add_up(4)  →  10','add_up(1)  →  1'] },
+  { sig:'func count_over(values, limit)', body:'  let count = 0\n  for v in values do\n    if v > limit then\n      count = count + 1\n    end\n  end\n  return count' },
+  { sig:'func longest(words)', body:'  let best = ""\n  for w in words do\n    if len(w) > len(best) then\n      best = w\n    end\n  end\n  return best' }
+];
+const $ = s => document.querySelector('.phone '+s);
+const phone = document.querySelector('.phone');
+let view=null, lang='en', state='lang', typed=0, solved=false, timer;
+const t = () => L[lang];
+
+function hl(code) {
+  return code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/(#.*)$|("[^"]*")|\b(func|end|let|for|from|to|in|do|if|then|return)\b|\b(print|len)\b/gm,
+      (m,c,s,k,f)=>`<span class="${c?'cm':s?'st':k?'kw':'fn'}">${m}</span>`);
+}
+function editor(code, bad, tap) {
+  return `<div class="editor" ${tap?'data-act="type" role="textbox" aria-label="Code"':''}>${code.split('\n').map((l,i)=>`<div class="${bad===i+1?'bad':''}"><u>${i+1}</u><span>${hl(l).replace('‸','<b class="caret"></b>')||' '}</span></div>`).join('')}</div>`;
+}
+const head = (title, sub, right='') => `<h2>${title}${sub?`<small>${sub}</small>`:''}</h2>${right}`;
+const tabs = on => t().tabs.map((n,i)=>`<button class="${i===on?'on':''}" data-tab="${i}">${n}</button>`).join('');
+const buttons = () => `<div class="pair"><button class="btn plain" style="flex:.6;color:var(--hint)">${t().hint}</button><button class="btn" data-act="run">${t().run}</button><button class="btn quiet" data-act="submit">${t().submit}</button></div>`;
+const rowTest = (ok, call, extra='', i=0) => `<div class="row-test ${ok?'':'no'}" style="animation-delay:${i*.09}s"><i>${ok?t().pass:t().fail}</i><span>${call}${extra}</span></div>`;
+
+function tutorial(n) {
+  const tb=$('.tabs'), coach=$('.coach'), main=$('main'), dock=$('.dock'), foot=$('footer');
+  $('header').innerHTML = head(t().tut, t().step(n), `<button class="link" data-act="welcome-skip">${t().skip}</button>`);
+  tb.innerHTML = tabs(n===1?0:n===2?1:2);
+  coach.innerHTML = `<b>${t().step(n)}</b>${t()['c'+n]}`;
+  if (n===1) {
+    main.innerHTML = `<div class="task"><h4>${t().yourTask}</h4><p>${t().taskP}</p><p class="muted">${t().forName}</p><pre>Ping, gate</pre></div>`;
+    tb.querySelector('[data-tab="1"]').setAttribute('data-glow','');
+    tb.querySelector('[data-tab="1"]').dataset.act='tut2';
+  }
+  if (n===2) {
+    const parts=['print(', '"Ping,", ', 'node)'], keys=['print(','"Ping,"','node'];
+    const line = typed ? '  '+parts.slice(0,typed).join('')+(typed<3?'‸':'') : '  ‸';
+    main.innerHTML = editor(`func ping(node)\n${line}\nend`);
+    dock.innerHTML = `<div class="keys">${['for','if',keys[0],keys[1],keys[2],'return'].map(k=>{ const next=k===keys[typed]; return `<button ${next?'data-glow data-act="key"':'disabled'}>${k==='print('?'print':k}</button>`; }).join('')}</div>`;
+    foot.innerHTML = buttons();
+  }
+  if (n===3) {
+    main.innerHTML = editor('func ping(node)\n  print("Ping,", node)\nend');
+    foot.innerHTML = buttons();
+    foot.querySelector('[data-act="run"]').setAttribute('data-glow','');
+  }
+  if (n===4) {
+    main.innerHTML = `<div>${rowTest(true,'ping("gate")  →  Ping, gate')}${rowTest(true,'ping("core")  →  Ping, core','',1)}</div>`;
+    foot.innerHTML = buttons();
+    foot.querySelector('[data-act="submit"]').setAttribute('data-glow','');
+  }
+}
+
+function task(i, mode) {
+  const c=CODE[i], x=t().tasks[i];
+  $('header').innerHTML = head(t().taskN(i+1), t().test, `<div class="dots" aria-hidden="true">${[0,1,2].map(d=>`<i class="${d<i?'done':d===i?'now':''}"></i>`).join('')}</div><button class="link" data-act="stop">${t().stopT}</button>`);
+  const body = mode==='syntax' ? c.broken : mode==='fail' ? '  return n' : mode||solved ? c.body : '  # '+(lang==='es'?'Escribe aquí':'Write here')+'\n  ‸';
+  const code = `${c.sig}\n${body}\nend`;
+  const on = view ?? (mode==='fail'?2:mode?1:0);
+  $('.tabs').innerHTML = tabs(on);
+  $('.tabs').querySelectorAll('button').forEach(b=>{ b.style.cursor='pointer'; b.onclick=()=>{ view=+b.dataset.tab; go(state); }; });
+  const main=$('main'), dock=$('.dock');
+  if (on===0) main.innerHTML = `<div class="task"><h4>${x[0]}</h4><p>${x[1]}</p><pre>${x[2].replace(/</g,'&lt;')}</pre></div>`;
+  if (on===1) {
+    main.innerHTML = editor(code, mode==='syntax'?3:0, true);
+    if (!mode) dock.innerHTML = `<div class="keys">${['for','if','let','return','len','⋯'].map(k=>`<button>${k}</button>`).join('')}</div>`;
+  }
+  if (on===2) main.innerHTML = mode==='fail'
+    ? `<p class="pad" role="status" style="color:var(--fail);font-weight:700">${t().failed}</p><div class="shake">${rowTest(false,c.fails[0],`<br>${t().got} 4`)}${rowTest(true,c.fails[1],'',1)}</div>`
+    : `<p class="pad muted">${t().notRun}</p>`;
+  if (on===3) main.innerHTML = `<p class="pad muted">${t().noOutput}</p>`;
+  if (mode==='syntax') dock.innerHTML = `<div class="banner" role="alert"><b>${t().line(3)}</b><span>${t().eEnd}</span></div>`;
+  if (mode==='check') dock.innerHTML = `<div class="banner" role="status">${t().checking}</div>`;
+  $('footer').innerHTML = buttons();
+}
+
+function page(icon, title, body, foot) {
+  $('main').innerHTML = `<div class="center">${icon?`<div class="big">${icon}</div>`:''}<h3>${title}</h3>${body}</div>`;
+  $('footer').innerHTML = foot;
+}
+
+function go(s) {
+  clearTimeout(timer);
+  if (s!==state) { solved=false; view=null; }
+  state=s;
+  ['header','.tabs','.coach','main','.dock','footer','.layer'].forEach(k=>$(k).innerHTML='');
+  document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('on', b.dataset.go===s));
+  const main=$('main'), foot=$('footer');
+  if (s==='lang') {
+    main.innerHTML = `<div class="center"><div class="logo">CodeHax<span class="cursor">_</span></div><h3>${t().pickLang}</h3>
+      <div role="radiogroup">${[['en','English','Choose your language'],['es','Español','Elige tu idioma']].map(([id,name,sub])=>`<button class="card" role="radio" aria-checked="${lang===id}" data-act="lang-${id}" lang="${id}"><span><b>${name}</b><small>${sub}</small></span><em>${lang===id?'✔':''}</em></button>`).join('')}</div>
+      <p class="muted" style="margin-top:14px">${t().change}</p></div>`;
+    foot.innerHTML = `<button class="btn" data-act="welcome">${t().cont}</button>`;
+  }
+  else if (s==='welcome') {
+    main.innerHTML = `<div class="center"><h3>${t().before}</h3>
+      <button class="card" data-act="tut1"><span><b>${t().newT}</b><small>${t().newS}</small></span><em>›</em></button>
+      <button class="card" data-act="intro"><span><b>${t().knowT}</b><small>${t().knowS}</small></span><em>›</em></button></div>`;
+  }
+  else if (s.startsWith('tut') && s!=='tutdone') { typed = s==='tut2'?typed%3:0; tutorial(+s[3]); }
+  else if (s==='tutdone') {
+    tutorial(4); $('.coach').innerHTML='';
+    $('.layer').innerHTML = `<div class="stamp" role="status"><div><b class="t">${t().granted}</b><div class="stars" aria-hidden="true"><i style="animation-delay:.3s">★</i><i style="animation-delay:.5s">★</i><i style="animation-delay:.7s">★</i></div><p>${t().tstars}</p><ul class="why"><li>${t().s1}</li><li>${t().s2}</li><li>${t().s3}</li></ul><button class="btn" data-act="mapnew">${t().tapGo}</button></div></div>`;
+  }
+  else if (s==='intro') page('', t().introH, `<p>${t().introP}</p><ul class="why" style="margin-top:16px">${t().introR.map(r=>`<li>› ${r}</li>`).join('')}</ul>`, `<button class="btn" data-act="t1">${t().startT}</button><button class="btn plain" data-act="stopped">${t().notNow}</button>`);
+  else if (s==='t1') task(0);
+  else if (s==='t1fail') task(0,'fail');
+  else if (s==='t1syntax') task(0,'syntax');
+  else if (s==='t1check') task(0,'check');
+  else if (s==='t2') task(1);
+  else if (s==='t3') task(2);
+  else if (s==='stop') { task(1); $('.layer').innerHTML = `<div class="shade" data-act="t2"></div><div class="sheet" role="dialog" aria-modal="true"><h3>${t().stopH}</h3><p>${t().stopP}</p><button class="btn" data-act="t2">${t().keep}</button><button class="btn plain" data-act="stopped">${t().stopY}</button></div>`; }
+  else if (s==='passed') page('✔', t().passH, `<p>${t().passP}</p>`, `<button class="btn" data-act="map">${t().toMap}</button>`);
+  else if (s==='stopped') page('', t().gaveH, `<p>${t().gaveP}</p>`, `<button class="btn" data-act="tut1">${t().doTut}</button><button class="btn plain" data-act="mapnew">${t().toMap}</button>`);
+  else if (s==='saveerror') page('<span style="color:var(--fail)">✘</span>', t().saveH, `<p role="alert">${t().saveP}</p>`, `<button class="btn" data-act="welcome">${t().retry}</button>`);
+  else if (s==='map') {
+    $('header').innerHTML = head(t().map, '', `<span style="color:var(--hint);font-weight:700;padding-right:8px">${t().stars}</span>`);
+    main.innerHTML = `<div class="act"><span>${t().actI}</span><em>${t().actIs}</em></div><div class="act"><span>${t().actII}</span></div><div class="chapter">${t().chap}</div><div class="node">▶ <span>${t().next}</span></div><div class="node shut">🔒 <span>${t().shutN}</span></div>`;
+  }
+  else if (s==='mapnew') page('', t().map, `<p class="muted">${t().later}</p>`, `<button class="btn plain" data-act="lang">↺ ${lang==='es'?'Empezar otra vez':'Play it again'}</button>`);
+  wire();
+}
+
+function wire() {
+  phone.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
+    const a=b.dataset.act;
+    if (a.startsWith('lang-')) { lang=a.slice(5); document.getElementById('es').checked=lang==='es'; go('lang'); }
+    else if (a==='key') { typed++; if (typed>=3) { typed=0; go('tut3'); } else go('tut2'); }
+    else if (a==='welcome-skip') go('mapnew');
+    else if (a==='type') { if (!solved && /^t([123]|1fail|1syntax)$/.test(state)) { const next=state.slice(0,2); go(next); solved=true; view=1; go(next); } }
+    else if (a==='run') {
+      if (state==='tut3') go('tut4');
+      else if (state.startsWith('t1') && !solved) go('t1fail');
+      else if (/^t[123]$/.test(state)) { view=2; go(state); $('main').innerHTML = `<div>${rowTest(true,t().tasks[+state[1]-1][2].split('\n')[0])}${rowTest(true,t().tasks[+state[1]-1][2].split('\n')[1],'',1)}</div>`; }
+    }
+    else if (a==='submit') {
+      if (state==='tut4') go('tutdone');
+      else if (/^t[23]$/.test(state) ? solved : state==='t1' && solved) {
+        const next = {t1:'t2', t2:'t3', t3:'passed'}[state];
+        $('.dock').innerHTML = `<div class="banner" role="status">${t().checking}</div>`;
+        timer=setTimeout(()=>{ $('.dock').innerHTML = `<div class="banner" role="status"><b style="color:var(--pass)">✔ ${t().ok}</b></div>`; timer=setTimeout(()=>go(next), 700); }, 700);
+      }
+      else if (state==='t1') go('t1fail');
+    }
+    else go(a);
+  });
+}
+
+function setTheme(id) { phone.classList.remove('terminal','relay','studio'); phone.classList.add(id); document.querySelectorAll('[data-theme]').forEach(b=>b.classList.toggle('on', b.dataset.theme===id)); }
+const params=new URLSearchParams(location.search), box=id=>document.getElementById(id);
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ typed=0; go(b.dataset.go); });
+document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>setTheme(b.dataset.theme));
+box('es').onchange=()=>{ lang=box('es').checked?'es':'en'; go(state); };
+box('dark').onchange=()=>phone.classList.toggle('dark', box('dark').checked);
+box('large').onchange=()=>phone.classList.toggle('big200', box('large').checked);
+box('still').onchange=()=>document.body.classList.toggle('still', box('still').checked);
+['es','dark','large','still'].forEach(k=>box(k).checked=params.has(k));
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) box('still').checked=true;
+lang=box('es').checked?'es':'en'; box('dark').onchange(); box('large').onchange(); box('still').onchange();
+setTheme(params.get('theme')||'terminal');
+state=params.get('state')||'lang';
+document.fonts.ready.then(()=>go(state));
+</script>
+</body>
+</html>
