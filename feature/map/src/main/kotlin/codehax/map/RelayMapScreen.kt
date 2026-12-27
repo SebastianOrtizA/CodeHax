@@ -65,6 +65,7 @@ import codehax.content.MapChapter
 import codehax.content.MapNode
 import codehax.content.RelayMap
 import codehax.design.BottomPanel
+import codehax.design.Cue
 import codehax.design.DurationTokens
 import codehax.design.LocalReducedMotion
 import codehax.design.LocalStyle
@@ -76,6 +77,7 @@ import codehax.design.ThemeId
 import codehax.design.chapterNameResource
 import codehax.design.language
 import codehax.design.part
+import codehax.design.rememberCue
 import codehax.design.scanlines
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -334,6 +336,7 @@ fun RelayMapScreen(
         snapshotFlow { list.layoutInfo.viewportSize.height }.first { it > 0 }
         list.show(indexOf(target), animate = false)
     }
+    val cue = rememberCue()
     LaunchedEffect(clock, moment) {
         if (!fresh && moment == null) return@LaunchedEffect
         if (clock.value < bloomEnd) {
@@ -341,6 +344,7 @@ fun RelayMapScreen(
         }
         if (moment != null) return@LaunchedEffect
         changes.unlocked.firstOrNull()?.let { list.show(indexOf(it), animate = !still) }
+        if (changes.unlocked.isNotEmpty()) cue(Cue.UNLOCK)
         if (still) {
             clock.snapTo(end)
         } else {
@@ -357,6 +361,7 @@ fun RelayMapScreen(
     LaunchedEffect(revealing) {
         val id = revealing ?: return@LaunchedEffect
         list.show(items.indexOfFirst { it.key == trackKey(id) }, animate = !still)
+        cue(Cue.UNLOCK)
         if (!still) reveal.animateTo(1f, tween(DurationTokens.lockOpenMs, 0, LinearEasing))
         onFold(trackKey(id), true)
         revealing = null

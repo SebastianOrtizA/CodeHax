@@ -48,4 +48,9 @@
     <string name="track_puzzles">Acertijos</string>
     <string name="track_linked">Listas enlazadas</string>
     <string name="track_trees">Árboles</string>
+    <string name="sound">Sonido</string>
+    <string name="sound_detail">Pitidos cortos al ver resultados y desbloquear.</string>
+    <string name="sound_silenced">Tu teléfono está en silencio, así que no los oirás.</string>
+    <string name="vibration">Vibración</string>
+    <string name="vibration_detail">Un toque corto en las teclas de código, los resultados y lo que desbloqueas.</string>
 </resources>

@@ -45,6 +45,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import codehax.content.Challenge
 import codehax.design.CodeFont
+import codehax.design.Cue
 import codehax.design.DurationTokens
 import codehax.design.LocalReducedMotion
 import codehax.design.LocalStyle
@@ -52,6 +53,7 @@ import codehax.design.SprigDrone
 import codehax.design.ThemeId
 import codehax.design.codeSp
 import codehax.design.inlineCode
+import codehax.design.rememberCue
 import codehax.i18n.Messages
 import codehax.i18n.RuleMessages
 import codehax.judge.CaseResult
@@ -357,6 +359,20 @@ internal fun OutputPane(state: ChallengeUiState) {
                 fontSize = codeSp(16),
                 lineHeight = codeSp(24),
             )
+        }
+    }
+}
+
+/** The sound and vibration of a result. */
+@Composable
+internal fun EffectCue(effect: Effect?) {
+    val cue = rememberCue()
+    LaunchedEffect(effect) {
+        when (effect) {
+            Effect.PASSED -> cue(Cue.SOLVED)
+            Effect.FAILED -> cue(Cue.FAIL)
+            Effect.EXAMPLES_PASSED -> cue(Cue.PASS)
+            null -> Unit
         }
     }
 }

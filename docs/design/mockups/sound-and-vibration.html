@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeHax: Sound and vibration</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #22252b; color: #eef0f4; font: 14px/1.45 'CH Inter', system-ui, sans-serif; padding: 20px; }
+h1 { font: 700 22px 'CH SpaceGrotesk', sans-serif; }
+.lead { color: #aab0bd; margin: 4px 0 14px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.controls button, .controls select { font: inherit; color: inherit; background: #333844; border: 1px solid #4a5061; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+.controls button.on { background: #eef0f4; color: #16181d; }
+.controls label { display: flex; gap: 6px; align-items: center; margin-right: 10px; cursor: pointer; }
+.row { display: flex; justify-content: center; }
+#felt { min-height: 24px; text-align: center; margin-bottom: 8px; color: #ffd23f; }
+
+.phone { width: 390px; height: 844px; border: 10px solid #0b0b0d; border-radius: 46px; overflow: hidden; position: relative; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--text); font-family: var(--body); box-shadow: 0 20px 60px #0008; }
+.status { display: flex; justify-content: space-between; padding: 8px 24px 0; font-size: 12px; color: var(--muted); }
+header { display: flex; align-items: center; gap: 6px; padding: 6px 4px 6px 16px; border-bottom: 1px solid var(--line); min-height: 61px; }
+header h2 { font: 700 18px var(--head); flex: 1; min-width: 0; }
+header h2 small { display: block; font: 400 12px var(--body); color: var(--muted); }
+.icon { width: 48px; height: 48px; flex: none; background: none; border: 0; color: var(--text); font-size: 22px; cursor: pointer; }
+main { flex: 1; min-height: 0; overflow: auto; }
+footer { border-top: 1px solid var(--line); padding: 8px 12px 18px; }
+.btns { display: flex; gap: 8px; }
+.btn { flex: 1; min-height: 52px; border-radius: var(--btn); font: 700 15px var(--head); cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--on); }
+.btn.alt { background: none; color: var(--accent); }
+.keys { display: flex; gap: 6px; overflow: hidden; margin-bottom: 8px; }
+.keys button { flex: 1; min-height: 48px; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: var(--btn); font: 14px 'CH JetBrainsMono', monospace; cursor: pointer; }
+.keys button:active { border-color: var(--accent); }
+
+.editor { background: var(--editor); padding: 12px 8px; font: 14px/1.7 'CH JetBrainsMono', monospace; }
+.editor div { display: flex; gap: 10px; white-space: pre; }
+.editor u { text-decoration: none; color: var(--muted); width: 1.4em; text-align: right; flex: none; }
+.kw { color: var(--key); } .fn { color: var(--fn); }
+.note { padding: 14px 16px; color: var(--muted); }
+.result { margin: 10px 16px; padding: 12px; min-height: 48px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); animation: rise .22s ease-out both; }
+.result.pass { border-color: var(--accent); }
+.result.fail { border-color: #ff6b8b; animation: shake .3s; }
+
+.shade { position: absolute; inset: 0; background: #000a; z-index: 5; animation: fade .2s; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; max-height: 88%; overflow: auto; background: var(--surface); border-top: 1px solid var(--accent); border-radius: var(--radius) var(--radius) 0 0; padding: 8px 16px 24px; }
+.sheet.in { animation: slideup .22s ease-out; }
+.grip { width: 36px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 8px; }
+.sheet h3 { font: 700 19px var(--head); margin-bottom: 4px; }
+.sheet h4 { font: 700 14px var(--head); margin: 16px 0 6px; }
+.seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.seg button { flex: 1; min-height: 48px; padding: 4px 8px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: var(--btn); font: 600 14px var(--head); cursor: pointer; }
+.seg button[aria-checked="true"] { border: 2px solid var(--accent); color: var(--accent); }
+.radio { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; background: none; border: 0; color: var(--text); font: 15px var(--body); text-align: left; cursor: pointer; }
+.radio i { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 2px solid var(--muted); }
+.radio[aria-checked="true"] i { border-color: var(--accent); background: radial-gradient(var(--accent) 0 4px, transparent 5px); }
+.stepper { display: flex; align-items: center; gap: 8px; }
+.stepper span { width: 56px; min-height: 48px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: var(--btn); font: 700 16px var(--head); }
+.stepper output { flex: 1; text-align: center; font: 600 14px var(--head); }
+.switch { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 8px; min-height: 56px; background: none; border: 0; color: var(--text); font: 15px var(--body); text-align: left; cursor: pointer; }
+.switch span { flex: 1; min-width: 0; }
+.switch small { display: block; color: var(--muted); font-size: 12px; }
+.switch i { width: 46px; height: 26px; flex: none; border-radius: 13px; border: 1px solid var(--line); background: radial-gradient(circle at 13px, var(--muted) 0 9px, transparent 10px) var(--bg); }
+.switch[aria-checked="true"] i { background: radial-gradient(circle at 32px, var(--on) 0 9px, transparent 10px) var(--accent); }
+
+.full { position: absolute; inset: 0; z-index: 7; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; gap: 16px; animation: fade .25s; cursor: pointer; }
+.full b { font: 700 28px var(--head); color: var(--accent); border: 3px solid var(--accent); border-radius: var(--radius); padding: 14px 18px; animation: pop .5s cubic-bezier(.3,1.6,.5,1) both; }
+.full p { color: var(--muted); }
+
+.terminal::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, #00000040 2px 3px); z-index: 9; }
+.terminal header h2::before, .terminal h3::before { content: '> '; color: var(--accent); }
+
+.phone.big200 :is(header h2 small, .seg button, .radio, .stepper output, .switch, .result, .note) { font-size: 26px; }
+.phone.big200 :is(.sheet h4, .btn) { font-size: 28px; }
+.phone.big200 :is(.sheet h3, header h2) { font-size: 32px; }
+.phone.big200 .switch small { font-size: 22px; }
+.phone.big200 .seg button { flex: 1 0 100%; }
+
+.relay { --bg:#0E1412; --surface:#16201C; --editor:#0A0F0D; --text:#E6F2EC; --muted:#8FA39A; --line:#26362F; --accent:#7CF29A; --on:#06210F; --key:#B79CFF; --fn:#7CF29A; --radius:16px; --btn:26px; --head:'CH SpaceGrotesk', sans-serif; --body:'CH Inter', sans-serif; }
+.terminal { --bg:#030603; --surface:#08100A; --editor:#000000; --text:#C8FFD0; --muted:#5FA36C; --line:#17401F; --accent:#33FF66; --on:#001A06; --key:#6BE4FF; --fn:#33FF66; --radius:2px; --btn:2px; --head:'CH JetBrainsMono', monospace; --body:'CH JetBrainsMono', monospace; }
+.studio { --bg:#FAFAFC; --surface:#FFFFFF; --editor:#FFFFFF; --text:#171A22; --muted:#666D7E; --line:#E3E5EC; --accent:#4B45E5; --on:#FFFFFF; --key:#7B2FBE; --fn:#4B45E5; --radius:12px; --btn:12px; --head:'CH Inter', sans-serif; --body:'CH Inter', sans-serif; }
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes slideup { from { transform: translateY(100%); } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } }
+.still *, .still *::before, .still *::after { animation: none !important; transition: none !important; }
+</style>
+</head>
+<body>
+<h1>Sound and vibration</h1>
+<p class="lead">Turn your computer's volume up. Press a moment below to hear it; the yellow line says what the phone would do in your hand. Change the theme to hear its own sounds.</p>
+<div class="controls">
+  <button data-go="settings">Settings open</button><button data-go="key">Tap a code key</button><button data-go="pass">Tests pass</button><button data-go="fail">A test fails</button><button data-go="error">Code has an error</button><button data-go="solved">Challenge solved</button><button data-go="unlock">Something unlocks</button><button data-go="restored">Act or region restored</button>
+</div>
+<div class="controls">
+  <select id="theme" aria-label="Theme"><option value="terminal">Hacker terminal</option><option value="relay">Overgrown Relay</option><option value="studio">Clean studio</option></select>
+  <label><input type="checkbox" id="es"> Spanish</label>
+  <label><input type="checkbox" id="muted"> Phone on silent</label>
+  <label><input type="checkbox" id="large"> Large text (phone setting)</label>
+  <label><input type="checkbox" id="still"> Reduce motion</label>
+</div>
+<div id="felt" aria-live="polite"></div>
+<div class="row">
+  <div class="phone">
+    <div class="status"><span>9:41</span><span></span></div>
+    <header></header>
+    <main></main>
+    <footer></footer>
+    <div class="layer"></div>
+  </div>
+</div>
+<script>
+const L = {
+  en: { ch:'Add them up', chSub:'Loops', gear:'Settings', run:'▶ Run', submit:'Submit', idle:'Press Run to try the examples, or Submit to hand in.',
+    pass:'✔ All 3 tests passed', fail:'✘ Example 2: expected 15, got 10', error:'✘ Line 4: I don\'t know `totl`. Did you mean `total`?',
+    solved:'ACCESS GRANTED', unlocked:'Next challenge unlocked', restored:'Region restored', skip:'Tap to continue',
+    title:'Settings', language:'Language', theme:'Theme', themes:['Hacker terminal','Overgrown Relay','Clean studio'], size:'Code size', normal:'Normal',
+    templates:'Code templates', templatesD:'Keys add the whole shape, with blanks to fill. Holding a key adds only the word.',
+    sound:'Sound', soundD:'Short beeps for results and unlocks.', silent:'Your phone is on silent, so you will not hear them.',
+    buzz:'Vibration', buzzD:'A short tap for code keys, results and unlocks.' },
+  es: { ch:'Súmalos', chSub:'Bucles', gear:'Ajustes', run:'▶ Ejecutar', submit:'Entregar', idle:'Pulsa Ejecutar para probar los ejemplos, o Entregar para terminar.',
+    pass:'✔ Las 3 pruebas pasaron', fail:'✘ Ejemplo 2: se esperaba 15, salió 10', error:'✘ Línea 4: No conozco `totl`. ¿Quisiste decir `total`?',
+    solved:'ACCESO CONCEDIDO', unlocked:'Siguiente reto desbloqueado', restored:'Región restaurada', skip:'Toca para continuar',
+    title:'Ajustes', language:'Idioma', theme:'Tema', themes:['Hacker terminal','Overgrown Relay','Clean studio'], size:'Tamaño del código', normal:'Normal',
+    templates:'Plantillas de código', templatesD:'Las teclas añaden la estructura completa, con huecos. Mantén pulsada una para añadir solo la palabra.',
+    sound:'Sonido', soundD:'Pitidos cortos al ver resultados y desbloquear.', silent:'Tu teléfono está en silencio, así que no los oirás.',
+    buzz:'Vibración', buzzD:'Un toque corto en las teclas de código, los resultados y lo que desbloqueas.' }
+};
+// [pitch Hz, starts after ms, lasts ms]
+const TUNES = {
+  pass: [[660,0,80],[880,90,130]],
+  fail: [[220,0,120],[165,130,190]],
+  solved: [[523,0,90],[659,90,90],[784,180,90],[1047,270,280]],
+  unlock: [[392,0,45],[392,90,45],[784,200,220]],
+  restored: [[392,0,150],[523,150,150],[659,300,150],[784,450,150],[1047,600,600]]
+};
+const VOICE = { terminal:{wave:'square',gain:.06,tail:0}, relay:{wave:'sine',gain:.2,tail:180}, studio:{wave:'triangle',gain:.1,tail:40} };
+const FELT = { key:'one tiny tick', pass:'one short tap', fail:'two quick taps', error:'two quick taps', solved:'two taps, the second stronger', unlock:'two ticks and a firm tap', restored:'one long, firm buzz' };
+
+const $ = s => document.querySelector('.phone '+s);
+const phone = document.querySelector('.phone'), box = id => document.getElementById(id);
+let sound = true, buzz = true, open = false, shown = 'idle', full = null, audio, timer;
+
+function play(name) {
+  if (!sound || box('muted').checked || !TUNES[name]) return false;
+  audio ??= new AudioContext(); audio.resume();
+  const v = VOICE[box('theme').value], now = audio.currentTime + .02;
+  for (const [pitch, at, ms] of TUNES[name]) {
+    const osc = audio.createOscillator(), vol = audio.createGain(), start = now + at/1000, end = start + (ms+v.tail)/1000;
+    osc.type = v.wave; osc.frequency.value = pitch;
+    vol.gain.setValueAtTime(0, start); vol.gain.linearRampToValueAtTime(v.gain, start+.008); vol.gain.exponentialRampToValueAtTime(.001, end);
+    osc.connect(vol).connect(audio.destination); osc.start(start); osc.stop(end);
+  }
+  return true;
+}
+function moment(name) {
+  const heard = play(name);
+  const parts = [ name==='key' ? 'Sound: none (keys are never noisy)' : heard ? 'Sound: playing' : 'Sound: silent',
+    buzz ? 'In your hand: '+FELT[name] : 'Vibration: off' ];
+  box('felt').textContent = parts.join('  ·  ');
+}
+
+const hl = code => code.replace(/\b(func|end|let|for|from|to|do|return)\b|\b(add_up)\b/g, (m,k)=>`<span class="${k?'kw':'fn'}">${m}</span>`);
+const CODE = 'func add_up(n)\n  let total = 0\n  for i from 1 to n do\n    total = total + i\n  end\n  return total\nend';
+
+function render(slide) {
+  const t = L[box('es').checked?'es':'en'], scroll = $('.sheet')?.scrollTop, focus = document.activeElement?.dataset?.act;
+  const theme = box('theme').value;
+  phone.className = `phone ${theme} ${box('large').checked?'big200':''}`;
+  document.body.classList.toggle('still', box('still').checked);
+  $('header').innerHTML = `<h2>${t.ch}<small>${t.chSub}</small></h2><button class="icon" data-act="open" aria-label="${t.gear}">⚙</button>`;
+  const result = shown==='idle' ? `<p class="note">${t.idle}</p>` : `<div class="result ${shown==='pass'?'pass':'fail'}" role="status">${t[shown]}</div>`;
+  $('main').innerHTML = `<div class="editor">${CODE.split('\n').map((l,i)=>`<div><u>${i+1}</u><span>${hl(l)}</span></div>`).join('')}</div>${result}`;
+  $('footer').innerHTML = `<div class="keys">${['for','if','(',')','=','+'].map(k=>`<button data-act="key">${k}</button>`).join('')}</div><div class="btns"><button class="btn alt" data-act="pass">${t.run}</button><button class="btn" data-act="solved">${t.submit}</button></div>`;
+  let layer = '';
+  if (full) layer = `<div class="full" data-act="done" role="status"><b>${t[full]}</b><p>${t.skip}</p></div>`;
+  else if (open) layer = `<div class="shade" data-act="close" style="${slide?'':'animation:none'}"></div>
+    <div class="sheet ${slide?'in':''}" role="dialog" aria-modal="true" aria-label="${t.title}"><div class="grip"></div><h3>${t.title}</h3>
+      <h4>${t.language}</h4><div class="seg">${[['en','English'],['es','Español']].map(([id,n])=>`<button role="radio" aria-checked="${box('es').checked===(id==='es')}" data-act="lang-${id}">${box('es').checked===(id==='es')?'✔ ':''}${n}</button>`).join('')}</div>
+      <h4>${t.theme}</h4>${['terminal','relay','studio'].map((id,i)=>`<button class="radio" role="radio" aria-checked="${theme===id}" data-act="theme-${id}"><i></i>${t.themes[i]}</button>`).join('')}
+      <h4>${t.size}</h4><div class="stepper"><span>A−</span><output>${t.normal}</output><span>A+</span></div>
+      <button class="switch" role="switch" aria-checked="true" data-act="none"><span>${t.templates}<small>${t.templatesD}</small></span><i></i></button>
+      <button class="switch" role="switch" aria-checked="${sound}" data-act="sound"><span>${t.sound}<small>${box('muted').checked&&sound?t.silent:t.soundD}</small></span><i></i></button>
+      <button class="switch" role="switch" aria-checked="${buzz}" data-act="buzz"><span>${t.buzz}<small>${t.buzzD}</small></span><i></i></button>
+    </div>`;
+  $('.layer').innerHTML = layer;
+  if (open && !full) { const s = $('.sheet'); s.scrollTop = scroll ?? s.scrollHeight; if (focus) $(`.layer [data-act="${focus}"]`)?.focus({preventScroll:true}); }
+  phone.querySelectorAll('[data-act]').forEach(b => b.onclick = () => act(b.dataset.act));
+}
+function act(a) {
+  if (a==='key') return moment('key');
+  if (a==='open') { open = true; return render(true); }
+  if (a==='pass' || a==='solved') return go(a);
+  if (a==='close') open = false;
+  else if (a==='done') full = null;
+  else if (a.startsWith('lang-')) box('es').checked = a.endsWith('es');
+  else if (a.startsWith('theme-')) { box('theme').value = a.slice(6); play('pass'); }
+  else if (a==='sound') { sound = !sound; if (sound) moment('pass'); }
+  else if (a==='buzz') { buzz = !buzz; if (buzz) box('felt').textContent = 'In your hand: '+FELT.pass; }
+  render();
+}
+function go(s) {
+  clearTimeout(timer); full = null; open = s==='settings';
+  document.querySelectorAll('[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go===s));
+  if (s==='settings') { box('felt').textContent = ''; return render(true); }
+  if (s==='key') { shown = 'idle'; render(); return moment('key'); }
+  if (s==='pass' || s==='fail' || s==='error') shown = s;
+  if (s==='solved') { shown = 'pass'; full = 'solved'; }
+  if (s==='unlock') full = 'unlocked';
+  if (s==='restored') full = 'restored';
+  render(); moment(s);
+  if (full) timer = setTimeout(() => { full = null; render(); }, s==='restored' ? 2900 : 1200);
+}
+
+const params = new URLSearchParams(location.search);
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+['es','muted','large','still'].forEach(k => { box(k).checked = params.has(k); box(k).onchange = () => render(); });
+box('theme').value = params.get('theme') || 'terminal';
+box('theme').onchange = () => { render(); play('pass'); };
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) box('still').checked = true;
+document.fonts.ready.then(() => go(params.get('state') || 'settings'));
+</script>
+</body>
+</html>

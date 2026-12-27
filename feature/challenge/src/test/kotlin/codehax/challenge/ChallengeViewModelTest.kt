@@ -52,7 +52,8 @@ class ChallengeViewModelTest {
     @Test
     fun passingTheExamplesIsNotCelebrated() {
         val state = run(sumTo.reference.single().source)
-        assertNull(state.effect)
+        // Heard, not celebrated.
+        assertEquals(Effect.EXAMPLES_PASSED, state.effect)
         assertNull(state.stars)
         assertEquals(Tab.TESTS, state.tab)
     }

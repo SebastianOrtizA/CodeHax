@@ -86,6 +86,7 @@ fun ReviewScreen(
 ) {
     val style = LocalStyle.current
     var picking by rememberSaveable { mutableStateOf(false) }
+    EffectCue(state.effect)
     val shake = rememberShake(state.effect == Effect.FAILED) { onEvent(ReviewEvent.EffectShown) }
 
     Surface(Modifier.fillMaxSize().scanlines(style), color = style.colors.bg) {

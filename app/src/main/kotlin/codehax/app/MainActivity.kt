@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -26,6 +27,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -50,8 +52,11 @@ import codehax.design.AppSettings
 import codehax.design.CodeHaxTheme
 import codehax.design.CodeSize
 import codehax.design.CodeTemplates
+import codehax.design.Cue
+import codehax.design.DeviceFeedback
 import codehax.design.LocalAppSettings
 import codehax.design.LocalCodeTemplates
+import codehax.design.LocalCues
 import codehax.design.LocalStyle
 import codehax.design.ThemeId
 import codehax.design.chapterNameResource
@@ -78,6 +83,8 @@ private const val LESSONS = "lessons"
 private const val SEEN_KEY = "lessons_seen"
 private const val TEMPLATES_KEY = "code_templates"
 private const val CODE_SIZE_KEY = "code_size"
+private const val SOUND_KEY = "sound"
+private const val VIBRATION_KEY = "vibration"
 private const val STORY = "story.json"
 private const val TOLD_KEY = "story_seen"
 private const val TOOLKIT_SEEN_KEY = "toolkit_seen"
@@ -161,6 +168,19 @@ class MainActivity : ComponentActivity() {
                     CodeSize.entries.find { it.name == preferences.getString(CODE_SIZE_KEY, null) } ?: CodeSize.NORMAL,
                 )
             }
+            var sound by remember { mutableStateOf(preferences.getBoolean(SOUND_KEY, true)) }
+            var vibration by remember { mutableStateOf(preferences.getBoolean(VIBRATION_KEY, true)) }
+            val view = LocalView.current
+            val device = remember(view) { DeviceFeedback(view) }
+            DisposableEffect(device) { onDispose { device.release() } }
+            // Reads the switches when a cue comes, so it stays the same object while they change.
+            val cues =
+                remember(device) {
+                    { cue: Cue, voice: ThemeId ->
+                        if (sound) device.sound(cue, voice)
+                        if (vibration) device.vibrate(cue)
+                    }
+                }
             val appSettings =
                 AppSettings(
                     codeSize,
@@ -169,6 +189,17 @@ class MainActivity : ComponentActivity() {
                         preferences.edit().putString(CODE_SIZE_KEY, it.name).apply()
                     },
                     setLanguage = changeLanguage,
+                    sound = sound,
+                    setSound = {
+                        sound = it
+                        preferences.edit().putBoolean(SOUND_KEY, it).apply()
+                    },
+                    vibration = vibration,
+                    setVibration = {
+                        vibration = it
+                        preferences.edit().putBoolean(VIBRATION_KEY, it).apply()
+                    },
+                    silenced = { device.silenced },
                 )
             CodeHaxTheme(theme) {
                 val dark = LocalStyle.current.dark
@@ -272,6 +303,7 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(
                     LocalCodeTemplates provides codeTemplates,
                     LocalAppSettings provides appSettings,
+                    LocalCues provides cues,
                 ) {
                     val current = playing?.let { bundled[it] }
                     val lesson = reading
@@ -302,7 +334,8 @@ class MainActivity : ComponentActivity() {
                             telling = null
                         }
                     } else if (logOpen) {
-                        val map = mapModel.state.value.map ?: return@CompositionLocalProvider
+                        val state by mapModel.state.collectAsStateWithLifecycle()
+                        val map = state.map ?: return@CompositionLocalProvider
                         val entries =
                             story.unlocked(map).map { LogEntry(it, story.number(it.id), new = it.id !in told) }
                         LogScreen(entries, story.next(map)?.id, { telling = it }) {
@@ -312,9 +345,8 @@ class MainActivity : ComponentActivity() {
                             logOpen = false
                         }
                     } else if (toolkit) {
-                        val unlocked =
-                            mapModel.state.value.map
-                                ?.toolkitOpen == true
+                        val state by mapModel.state.collectAsStateWithLifecycle()
+                        val unlocked = state.map?.toolkitOpen == true
                         Tools(store, unlocked, toolCode, theme, changeTheme) {
                             toolkit = false
                             toolCode = null
@@ -347,10 +379,8 @@ class MainActivity : ComponentActivity() {
                         }
                     } else if (lesson != null) {
                         val leadsTo = target?.let { bundled[it]?.challenge } ?: return@CompositionLocalProvider
-                        val stars =
-                            mapModel.state.value.map
-                                ?.node(leadsTo.id)
-                                ?.stars ?: 0
+                        val state by mapModel.state.collectAsStateWithLifecycle()
+                        val stars = state.map?.node(leadsTo.id)?.stars ?: 0
                         SideEffect { last = leadsTo.id }
                         Read(lesson, LeadsTo(leadsTo.title, stars), theme, changeTheme, {
                             reading = null

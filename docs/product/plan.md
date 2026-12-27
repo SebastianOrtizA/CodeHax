@@ -311,6 +311,7 @@ Updated 2026-12-26. Acts I–III and the story between chapters are on `main`. E
    - Built on `settings` and tried on the emulator.
 5. **Boss missions** to close Acts I and II. Done: one optional challenge per act ("The night watch", "The switchboard"), opening with the next act; solving it shows "Region restored". Mockup: `docs/design/mockups/boss-missions.html`.
 6. **Feel and accessibility:** sound, haptics, a TalkBack and large-text pass.
+   - Sound and vibration built on `feel`, with a switch for each in Settings; the sounds are generated, one voice per theme. Mockup: `docs/design/mockups/sound-and-vibration.html`. The TalkBack and large-text pass is still to do.
 7. **Release hardening:** R8, encrypted challenge content, editor benchmark, closed beta.
 
 Then v1.1 and v1.2, as in Stage 7 below.

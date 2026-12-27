@@ -48,6 +48,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -142,6 +143,11 @@ fun ChallengeWorkspaceScreen(
     val listWords = {
         keyboard?.hide()
         listing = true
+    }
+    EffectCue(state.effect)
+    // Nothing moves for this one, so it is over as soon as it has been heard.
+    LaunchedEffect(state.effect) {
+        if (state.effect == Effect.EXAMPLES_PASSED) onEvent(ChallengeEvent.EffectShown)
     }
     val shake = rememberShake(state.effect == Effect.FAILED) { onEvent(ChallengeEvent.EffectShown) }
 

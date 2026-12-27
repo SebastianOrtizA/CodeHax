@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -70,6 +71,12 @@ class AppSettings(
     val setCodeSize: (CodeSize) -> Unit = {},
     /** Takes "en" or "es". */
     val setLanguage: (String) -> Unit = {},
+    val sound: Boolean = true,
+    val setSound: (Boolean) -> Unit = {},
+    val vibration: Boolean = true,
+    val setVibration: (Boolean) -> Unit = {},
+    /** The phone is on silent, so no sound will be heard. */
+    val silenced: () -> Boolean = { false },
 )
 
 val LocalAppSettings = compositionLocalOf { AppSettings() }
@@ -120,6 +127,8 @@ fun SettingsPanel(
         Themes(theme, onThemeChange)
         Size()
         Templates()
+        Sound()
+        Vibration()
     }
 }
 
@@ -180,6 +189,7 @@ private fun Themes(
     selected: ThemeId,
     onSelect: (ThemeId) -> Unit,
 ) {
+    val cue = LocalCues.current
     Section(R.string.theme)
     Column(Modifier.selectableGroup()) {
         ThemeId.entries.forEach {
@@ -193,7 +203,10 @@ private fun Themes(
                 Modifier
                     .fillMaxWidth()
                     .defaultMinSize(minHeight = 48.dp)
-                    .selectable(selected = it == selected, role = Role.RadioButton) { onSelect(it) },
+                    .selectable(selected = it == selected, role = Role.RadioButton) {
+                        onSelect(it)
+                        cue(Cue.SAMPLE, it)
+                    },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 RadioButton(selected = it == selected, onClick = null)
@@ -288,23 +301,59 @@ private fun sample(colors: CodeHaxColors) =
 @Composable
 private fun Templates() {
     val templates = LocalCodeTemplates.current
+    SwitchRow(R.string.code_templates, R.string.code_templates_detail, templates.on, templates.set)
+}
+
+@Composable
+private fun Sound() {
+    val settings = LocalAppSettings.current
+    val cue = rememberCue()
+    val silenced = remember { settings.silenced() }
+    SwitchRow(
+        R.string.sound,
+        if (settings.sound && silenced) R.string.sound_silenced else R.string.sound_detail,
+        settings.sound,
+    ) {
+        settings.setSound(it)
+        if (it) cue(Cue.SAMPLE)
+    }
+}
+
+@Composable
+private fun Vibration() {
+    val settings = LocalAppSettings.current
+    val cue = rememberCue()
+    SwitchRow(R.string.vibration, R.string.vibration_detail, settings.vibration) {
+        settings.setVibration(it)
+        if (it) cue(Cue.NUDGE)
+    }
+}
+
+/** A setting that is on or off, with a line saying what it does. */
+@Composable
+private fun SwitchRow(
+    title: Int,
+    detail: Int,
+    on: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
     Row(
         Modifier
             .fillMaxWidth()
             .padding(top = 8.dp)
             .defaultMinSize(minHeight = 56.dp)
-            .toggleable(value = templates.on, role = Role.Switch, onValueChange = templates.set),
+            .toggleable(value = on, role = Role.Switch, onValueChange = onChange),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(stringResource(R.string.code_templates), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
             Text(
-                stringResource(R.string.code_templates_detail),
+                stringResource(detail),
                 style = MaterialTheme.typography.bodySmall,
                 color = LocalStyle.current.colors.muted,
             )
         }
-        Switch(checked = templates.on, onCheckedChange = null)
+        Switch(checked = on, onCheckedChange = null)
     }
 }
 

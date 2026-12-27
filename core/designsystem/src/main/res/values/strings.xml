@@ -53,4 +53,9 @@
     <string name="track_puzzles">Puzzles</string>
     <string name="track_linked">Linked lists</string>
     <string name="track_trees">Trees</string>
+    <string name="sound">Sound</string>
+    <string name="sound_detail">Short beeps for results and unlocks.</string>
+    <string name="sound_silenced">Your phone is on silent, so you will not hear them.</string>
+    <string name="vibration">Vibration</string>
+    <string name="vibration_detail">A short tap for code keys, results and unlocks.</string>
 </resources>

@@ -41,8 +41,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import codehax.design.CodeFont
+import codehax.design.Cue
+import codehax.design.LocalAppSettings
 import codehax.design.LocalCodeTemplates
 import codehax.design.LocalStyle
+import codehax.design.rememberCue
 import codehax.editor.BLANK
 import codehax.editor.Branch
 import codehax.editor.ifAround
@@ -308,6 +311,8 @@ private fun KeyFrame(
     content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit,
 ) {
     val shape = LocalStyle.current.cardShape
+    val cue = rememberCue()
+    val vibration = LocalAppSettings.current.vibration
     Box(
         modifier
             .defaultMinSize(minWidth = minSize, minHeight = minSize)
@@ -319,7 +324,12 @@ private fun KeyFrame(
                 role = Role.Button,
                 onLongClickLabel = holdLabel,
                 onLongClick = onHold,
-                onClick = onClick,
+                // Holding a key already vibrates by itself.
+                hapticFeedbackEnabled = vibration,
+                onClick = {
+                    cue(Cue.KEY)
+                    onClick()
+                },
             ),
         contentAlignment = Alignment.Center,
         content = content,

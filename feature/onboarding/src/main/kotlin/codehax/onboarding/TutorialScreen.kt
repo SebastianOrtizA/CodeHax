@@ -35,6 +35,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,6 +54,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import codehax.design.CodeFont
+import codehax.design.Cue
 import codehax.design.LocalReducedMotion
 import codehax.design.LocalStyle
 import codehax.design.Playback
@@ -60,6 +62,7 @@ import codehax.design.ThemeId
 import codehax.design.codeSp
 import codehax.design.inlineCode
 import codehax.design.part
+import codehax.design.rememberCue
 import codehax.design.scanlines
 import codehax.editor.colorCode
 
@@ -102,6 +105,13 @@ fun TutorialScreen(
     onDone: () -> Unit,
 ) {
     val style = LocalStyle.current
+    val cue = rememberCue()
+    // The same answers the taps will get in a real challenge.
+    val advance = {
+        if (move in FIRST_KEY until RUN) cue(Cue.KEY)
+        if (move == RUN) cue(Cue.PASS)
+        onAdvance()
+    }
     val step =
         when {
             move == OPEN_CODE -> 1
@@ -130,8 +140,8 @@ fun TutorialScreen(
                         else -> Code(move)
                     }
                 }
-                if (step == 2) Keys(move - FIRST_KEY, onAdvance)
-                if (step > 1) Buttons(move, onAdvance)
+                if (step == 2) Keys(move - FIRST_KEY, advance)
+                if (step > 1) Buttons(move, advance)
             }
             if (done) Stars(onDone)
         }
@@ -428,6 +438,8 @@ private fun Stars(onDone: () -> Unit) {
         stringResource(
             if (style.id == ThemeId.TERMINAL) R.string.onboarding_granted else R.string.onboarding_solved,
         )
+    val cue = rememberCue()
+    LaunchedEffect(Unit) { cue(Cue.SOLVED) }
     Box(
         Modifier.fillMaxSize().background(style.colors.bg.copy(alpha = 0.9f)).clickable(enabled = false) {},
         contentAlignment = Alignment.Center,

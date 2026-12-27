@@ -37,7 +37,13 @@ import kotlinx.coroutines.runInterruptible
 enum class Tab { PROBLEM, CODE, TESTS, OUTPUT }
 
 /** An animation that still has to play once. */
-enum class Effect { PASSED, FAILED }
+enum class Effect {
+    PASSED,
+    FAILED,
+
+    /** "Run" passed: nothing to watch, only to hear. */
+    EXAMPLES_PASSED,
+}
 
 data class ChallengeUiState(
     val challenge: Challenge,
@@ -295,7 +301,7 @@ class ChallengeViewModel(
                                 when {
                                     !verdict.passed -> Effect.FAILED
                                     submit -> Effect.PASSED
-                                    else -> null
+                                    else -> Effect.EXAMPLES_PASSED
                                 },
                         )
                     }

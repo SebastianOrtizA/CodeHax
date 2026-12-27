@@ -105,6 +105,14 @@ class KeyBarScreenshotTest {
     fun settingsStudio() = capture("settings_sheet_studio", ThemeId.STUDIO) { SettingsPanel(ThemeId.STUDIO) {} }
 
     @Test
+    fun settingsSilencedPhone() =
+        capture("settings_sheet_silent_es", spanish = true) {
+            CompositionLocalProvider(LocalAppSettings provides AppSettings(silenced = { true })) {
+                SettingsPanel(ThemeId.TERMINAL) {}
+            }
+        }
+
+    @Test
     fun codeExtraLarge() = screen("code_extra_large", unfilled, codeSize = CodeSize.EXTRA_LARGE)
 
     private fun screen(

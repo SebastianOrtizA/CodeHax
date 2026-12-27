@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,10 +57,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import codehax.content.MapNode
+import codehax.design.Cue
 import codehax.design.DurationTokens
 import codehax.design.LocalStyle
 import codehax.design.ThemeId
 import codehax.design.part
+import codehax.design.rememberCue
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -292,6 +295,10 @@ private fun MomentFrame(
     val style = LocalStyle.current
     val colors = style.colors
     BackHandler(onBack = onBack)
+    // Heard with the burst, or at once when the player skips to the end.
+    val cue = rememberCue()
+    val burst = time >= burstAt
+    LaunchedEffect(burst) { if (burst) cue(Cue.RESTORED) }
     Box(
         Modifier
             .fillMaxSize()
