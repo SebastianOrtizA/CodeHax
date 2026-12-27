@@ -48,6 +48,8 @@ sealed interface MapEvent {
 class MapViewModel(
     private val challenges: List<Challenge>,
     private val store: ProgressStore,
+    /** Read on every load: the placement test may have changed it. */
+    private val skippedActs: () -> Set<Int> = { emptySet() },
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(MapUiState())
     val state: StateFlow<MapUiState> = mutableState.asStateFlow()
@@ -75,7 +77,7 @@ class MapViewModel(
                     mutableState.update { it.copy(failed = true) }
                     return@launch
                 }
-            val map = RelayMap.of(challenges, progress.mapValues { it.value.bestStars })
+            val map = RelayMap.of(challenges, progress.mapValues { it.value.bestStars }, skippedActs())
             mutableState.update {
                 val before = it.map
                 if (before == null || before == map) return@update it.copy(map = map)

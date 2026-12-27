@@ -8,6 +8,7 @@
     <string name="act_header">Act %1$s · %2$s</string>
     <string name="powered">%1$d of %2$d powered</string>
     <string name="powered_so_far">%1$d powered</string>
+    <string name="act_skipped">Skipped · %1$d of %2$d powered</string>
     <string-array name="act_names">
         <item>Fundamentals</item>
         <item>Objects</item>

@@ -188,6 +188,20 @@ class WorkspaceScreenshotTest {
 
     @Test fun studioDarkFailed() = capture("studio_dark_failed", failed, ThemeId.STUDIO, dark = true)
 
+    private val secondTask = TestTask(1, 3) {}
+
+    @Test fun placementTask() = capture("test_task", state(starter), test = secondTask)
+
+    @Test fun placementTaskLargeSpanish() =
+        capture("test_task_large_es", failed, spanish = true, fontScale = 2f, test = secondTask)
+
+    // Solved: there are no stars to show and nowhere to go from here.
+    @Test fun placementTaskSolved() = capture("test_task_solved", submitted(open = true), test = secondTask)
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land-xhdpi")
+    fun placementTaskLandscape() = capture("test_task_landscape", state(starter), test = secondTask)
+
     private fun capture(
         name: String,
         state: ChallengeUiState,
@@ -196,6 +210,7 @@ class WorkspaceScreenshotTest {
         spanish: Boolean = false,
         fontScale: Float = 1f,
         onward: Onward? = null,
+        test: TestTask? = null,
     ) {
         if (spanish) RuntimeEnvironment.setQualifiers("+es")
         RuntimeEnvironment.setFontScale(fontScale)
@@ -204,7 +219,15 @@ class WorkspaceScreenshotTest {
         captureRoboImage("src/test/screenshots/$name.png", roborazziOptions = options) {
             CodeHaxTheme(theme, systemDark = dark, reducedMotion = true) {
                 Surface {
-                    ChallengeWorkspaceScreen(state, onEvent = {}, theme, onThemeChange = {}, onBack = {}, onward)
+                    ChallengeWorkspaceScreen(
+                        state,
+                        onEvent = {},
+                        theme,
+                        onThemeChange = {},
+                        onBack = {},
+                        onward,
+                        test = test,
+                    )
                 }
             }
         }

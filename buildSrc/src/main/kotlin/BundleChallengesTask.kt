@@ -24,6 +24,11 @@ abstract class BundleChallengesTask : DefaultTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val lessonDir: DirectoryProperty
 
+    /** The tasks of the placement test, kept apart so that they never show on the map. */
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val onboardingDir: DirectoryProperty
+
     @get:InputFile
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val storyFile: RegularFileProperty
@@ -33,11 +38,21 @@ abstract class BundleChallengesTask : DefaultTask() {
 
     @TaskAction
     fun bundle() {
-        val target = outputDir.get().asFile.resolve("challenges")
+        bundle(contentDir.get().asFile, outputDir.get().asFile.resolve("challenges"))
+        bundle(onboardingDir.get().asFile, outputDir.get().asFile.resolve("onboarding"))
+        val lessons = outputDir.get().asFile.resolve("lessons")
+        lessons.deleteRecursively()
+        lessonDir.get().asFile.copyRecursively(lessons)
+        storyFile.get().asFile.copyTo(outputDir.get().asFile.resolve("story.json"), overwrite = true)
+    }
+
+    private fun bundle(
+        root: File,
+        target: File,
+    ) {
         // A challenge that has since been removed must not stay.
         target.deleteRecursively()
         target.mkdirs()
-        val root = contentDir.get().asFile
         val folders =
             root.walkTopDown()
                 .filter { it.name == "challenge.json" }
@@ -46,10 +61,6 @@ abstract class BundleChallengesTask : DefaultTask() {
                 .toList()
         folders.forEach { copy(it, target.resolve(it.relativeTo(root))) }
         target.resolve("index.txt").writeText(folders.joinToString("\n") { it.relativeTo(root).invariantSeparatorsPath })
-        val lessons = outputDir.get().asFile.resolve("lessons")
-        lessons.deleteRecursively()
-        lessonDir.get().asFile.copyRecursively(lessons)
-        storyFile.get().asFile.copyTo(outputDir.get().asFile.resolve("story.json"), overwrite = true)
     }
 
     private fun copy(

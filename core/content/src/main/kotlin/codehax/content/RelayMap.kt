@@ -81,6 +81,8 @@ data class MapChapter(
     val act: Int,
     val open: Boolean,
     val nodes: List<MapNode>,
+    /** The player passed the placement test, so nothing here holds anything back. */
+    val skipped: Boolean = false,
 ) {
     val solved: Int get() = nodes.count { it.solved }
 
@@ -88,7 +90,7 @@ data class MapChapter(
     val shut: Boolean get() = nodes.none { it.open }
 
     /** How many challenges are still to be solved before the next chapter opens. */
-    val missing: Int get() = maxOf(0, (nodes.size * PERCENT_TO_PASS + 99) / 100 - solved)
+    val missing: Int get() = if (skipped) 0 else maxOf(0, (nodes.size * PERCENT_TO_PASS + 99) / 100 - solved)
 }
 
 /** Where a solved challenge leads. */
@@ -141,8 +143,16 @@ data class RelayMap(
     /** Making tools opens once the functions chapter is passed. */
     val toolkitOpen: Boolean get() = chapters.any { it.id == "functions" && it.open && it.missing == 0 }
 
-    /** The first challenge that can be played and is not solved yet. */
-    val next: MapNode? get() = nodes.firstOrNull { it.open && !it.solved }
+    /**
+     * The first challenge that can be played and is not solved yet, leaving what was skipped for when
+     * nothing else is left.
+     */
+    val next: MapNode?
+        get() {
+            val playable = { node: MapNode -> node.open && !node.solved }
+            return chapters.filterNot { it.skipped }.flatMap { it.nodes }.firstOrNull(playable)
+                ?: nodes.firstOrNull(playable)
+        }
 
     fun node(id: String): MapNode? = (nodes + sideNodes).firstOrNull { it.id == id }
 
@@ -225,10 +235,14 @@ data class RelayMap(
     }
 
     companion object {
-        /** @param bestStars by challenge id; missing or 0 means not solved */
+        /**
+         * @param bestStars by challenge id; missing or 0 means not solved
+         * @param skippedActs the acts the player tested out of
+         */
         fun of(
             challenges: List<Challenge>,
             bestStars: Map<String, Int>,
+            skippedActs: Set<Int> = emptySet(),
         ): RelayMap {
             val (optional, main) = challenges.partition { Curriculum.sideTrack(it.chapter) != null }
             val byChapter =
@@ -245,7 +259,8 @@ data class RelayMap(
                             // What was solved once stays playable, whatever the chapters before it say.
                             MapNode(it, ++number, stars, open || stars > 0)
                         }
-                    val chapter = MapChapter(id, inChapter.first().act, open, nodes)
+                    val act = inChapter.first().act
+                    val chapter = MapChapter(id, act, open, nodes, skipped = act in skippedActs)
                     open = open && chapter.missing == 0
                     chapter
                 }

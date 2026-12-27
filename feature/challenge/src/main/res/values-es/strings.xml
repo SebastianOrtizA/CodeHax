@@ -258,4 +258,7 @@
         <item quantity="one">Se usa en %1$d reto</item>
         <item quantity="other">Se usa en %1$d retos</item>
     </plurals>
+    <string name="challenge_test_task">Tarea %1$d de %2$d</string>
+    <string name="challenge_test_name">Prueba de nivel</string>
+    <string name="challenge_test_stop">Parar</string>
 </resources>

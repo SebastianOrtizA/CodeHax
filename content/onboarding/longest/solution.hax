@@ -1,0 +1,9 @@
+func longest(words)
+  let best = ""
+  for w in words do
+    if len(w) > len(best) then
+      best = w
+    end
+  end
+  return best
+end

@@ -82,12 +82,17 @@ data class Story(val transmissions: List<Transmission>) {
      * The transmission to play now. Only the latest one counts, so that somebody who has already
      * passed many chapters is not made to sit through all of them: the others wait in the log.
      *
+     * A skipped chapter was not passed by playing it, so its transmission only goes to the log.
+     *
      * @param seen the ids of the transmissions already played
      */
     fun pending(
         map: RelayMap,
         seen: Set<String>,
-    ): Transmission? = unlocked(map).lastOrNull()?.takeIf { it.id !in seen }
+    ): Transmission? {
+        val skipped = map.chapters.filter { it.skipped }.mapTo(mutableSetOf()) { it.id }
+        return unlocked(map).lastOrNull { it.id !in skipped }?.takeIf { it.id !in seen }
+    }
 
     /** The chapter that has to be passed for the next transmission; null once all have arrived. */
     fun next(map: RelayMap): MapChapter? {

@@ -31,6 +31,7 @@ include(
     ":feature:challenge",
     ":feature:lesson",
     ":feature:map",
+    ":feature:onboarding",
     ":feature:story",
     ":feature:toolkit",
     ":app",

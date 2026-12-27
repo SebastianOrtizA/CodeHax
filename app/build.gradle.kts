@@ -30,6 +30,7 @@ val bundleChallenges =
         contentDir.set(rootProject.layout.projectDirectory.dir("content/challenges"))
         lessonDir.set(rootProject.layout.projectDirectory.dir("content/lessons"))
         storyFile.set(rootProject.layout.projectDirectory.file("content/story.json"))
+        onboardingDir.set(rootProject.layout.projectDirectory.dir("content/onboarding"))
         outputDir.set(layout.buildDirectory.dir("generated/challengeAssets"))
     }
 
@@ -41,6 +42,7 @@ androidComponents {
 
 dependencies {
     implementation(project(":feature:map"))
+    implementation(project(":feature:onboarding"))
     implementation(project(":feature:story"))
     implementation(project(":feature:toolkit"))
     implementation(project(":feature:lesson"))

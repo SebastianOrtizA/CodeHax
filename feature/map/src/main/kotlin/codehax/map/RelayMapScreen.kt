@@ -96,6 +96,8 @@ private sealed interface Item {
         /** Every chapter has been passed, so how much there was in it is no secret any more. */
         val cleared: Boolean,
         val open: Boolean,
+        /** Passed by the placement test and not yet solved. */
+        val skipped: Boolean = false,
     ) : Item {
         override val key = actKey(number)
     }
@@ -189,7 +191,8 @@ private fun items(
             // An act that has been cleared is folded away until the player wants it.
             val cleared = chapters.all { it.missing == 0 }
             val actOpen = folds[actKey(act)] ?: !cleared
-            add(Item.Act(act, nodes, cleared, actOpen))
+            val skipped = chapters.any { it.skipped } && !nodes.all { it.solved }
+            add(Item.Act(act, nodes, cleared, actOpen, skipped))
             chapters.forEach { chapter ->
                 if (shut(chapter)) {
                     if (actOpen) add(Item.Shut(chapter))
@@ -749,7 +752,9 @@ private fun ActHeader(
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Stars(act.nodes, MaterialTheme.typography.titleSmall, total = act.cleared)
                     Text(
-                        if (act.cleared) {
+                        if (act.skipped) {
+                            stringResource(R.string.act_skipped, done, act.nodes.size)
+                        } else if (act.cleared) {
                             stringResource(R.string.powered, done, act.nodes.size)
                         } else {
                             stringResource(R.string.powered_so_far, done)

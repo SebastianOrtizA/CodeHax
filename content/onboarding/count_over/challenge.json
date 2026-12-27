@@ -1,0 +1,29 @@
+{
+  "id": "onboarding_count_over",
+  "act": 1,
+  "chapter": "functions",
+  "order": 2,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Over the limit", "es": "Sobre el límite" },
+  "description": {
+    "en": "Return how many numbers in `values` are greater than `limit`.",
+    "es": "Devuelve cuántos números de `values` son mayores que `limit`."
+  },
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "count_over", "params": ["values", "limit"] },
+  "visibleTests": [
+    { "args": [[5, 12, 9, 30], 10], "expected": 2 },
+    { "args": [[1, 2], 10], "expected": 0 }
+  ],
+  "hiddenTests": [
+    { "args": [[10, 10, 11], 10], "expected": 1, "category": { "en": "values equal to the limit", "es": "valores iguales al límite" } },
+    { "args": [[], 3], "expected": 0, "category": { "en": "an empty list", "es": "una lista vacía" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Look at each value in turn and count the ones that pass.", "es": "Mira cada valor y cuenta los que cumplen." },
+    { "en": "Start a count at 0, and add 1 for each value over the limit.", "es": "Empieza un contador en 0 y súmale 1 por cada valor sobre el límite." },
+    { "en": "for v in values do ... end", "es": "for v in values do ... end" }
+  ]
+}

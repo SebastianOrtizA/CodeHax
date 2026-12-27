@@ -46,6 +46,7 @@ import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -92,6 +93,14 @@ import codehax.design.R as DesignR
 
 private val ACTS = listOf("I", "II", "III", "IV", "V")
 
+/** Shown in place of the challenge's own title while it is one task of the placement test. */
+class TestTask(
+    /** From 0. */
+    val index: Int,
+    val count: Int,
+    val onStop: () -> Unit,
+)
+
 /** For example "Act II · Encapsulation". */
 @Composable
 private fun subtitle(challenge: Challenge): String {
@@ -118,6 +127,8 @@ fun ChallengeWorkspaceScreen(
     onNext: () -> Unit = {},
     /** Opens the toolkit on a new tool made from this code. */
     onSaveTool: (String) -> Unit = {},
+    /** Set for the placement test, which gives no stars and leads nowhere by itself. */
+    test: TestTask? = null,
 ) {
     val style = LocalStyle.current
     var importing by rememberSaveable { mutableStateOf(false) }
@@ -143,15 +154,16 @@ fun ChallengeWorkspaceScreen(
             // A landscape keyboard leaves room for the code and nothing else.
             val tiny = maxHeight < 200.dp
             // While the stars are up, a screen reader must not reach what they cover.
+            val starsOpen = state.starsOpen && test == null
             val covered =
-                if (state.starsOpen || listing || importing) Modifier.clearAndSetSemantics {} else Modifier
+                if (starsOpen || listing || importing) Modifier.clearAndSetSemantics {} else Modifier
             Column(Modifier.fillMaxSize().offset(x = shake.value.dp).then(covered)) {
                 when {
                     tiny -> Unit
                     short ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.weight(1f)) { Tabs(state.tab) { onEvent(ChallengeEvent.TabSelected(it)) } }
-                            ThemeButton { picking = true }
+                            if (test == null) ThemeButton { picking = true } else StopTestButton(test.onStop)
                             ActionButton(
                                 false,
                                 state,
@@ -168,8 +180,12 @@ fun ChallengeWorkspaceScreen(
                             )
                         }
                     else -> {
-                        Header(state.challenge, onBack, onTheme = { picking = true }) {
-                            if (state.tab == Tab.CODE) UndoRedo(state, onEvent)
+                        if (test == null) {
+                            Header(state.challenge, onBack, onTheme = { picking = true }) {
+                                if (state.tab == Tab.CODE) UndoRedo(state, onEvent)
+                            }
+                        } else {
+                            TestHeader(test)
                         }
                         Tabs(state.tab) { onEvent(ChallengeEvent.TabSelected(it)) }
                     }
@@ -178,10 +194,14 @@ fun ChallengeWorkspaceScreen(
                     keyboard?.hide()
                     openTools()
                 }
-                Panes(state, onEvent, showTools = !tiny, withUndo = short, listWords, imports, Modifier.weight(1f))
+                // A task of the test leads nowhere from here, so it has no stars to show. Its header
+                // has no room for undo, which moves to the keys.
+                val shown = if (test == null) state else state.copy(stars = null)
+                val keysUndo = short || test != null
+                Panes(shown, onEvent, showTools = !tiny, keysUndo, listWords, imports, Modifier.weight(1f))
                 if (state.hintOpen) HintCard(state) { onEvent(ChallengeEvent.HintClosed) }
                 if (!short) {
-                    val solved = onward.takeIf { state.stars != null }
+                    val solved = onward.takeIf { state.stars != null && test == null }
                     if (solved != null) {
                         OnwardBar(solved, onNext, onBack, Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp))
                     }
@@ -222,7 +242,7 @@ fun ChallengeWorkspaceScreen(
             }
             if (state.effect == Effect.PASSED) Celebration { onEvent(ChallengeEvent.EffectShown) }
             val stars = state.stars
-            if (state.starsOpen && stars != null) {
+            if (starsOpen && stars != null) {
                 CodeStars(
                     stars = stars,
                     challenge = state.challenge,
@@ -237,6 +257,51 @@ fun ChallengeWorkspaceScreen(
         }
     }
     if (picking) ThemeSheet(theme, onThemeChange) { picking = false }
+}
+
+@Composable
+private fun TestHeader(test: TestTask) {
+    val style = LocalStyle.current
+    val large = LocalDensity.current.fontScale > 1.3f
+    Row(
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            val title = stringResource(R.string.challenge_test_task, test.index + 1, test.count)
+            Text(
+                if (style.id == ThemeId.TERMINAL) "> $title" else title,
+                style = MaterialTheme.typography.titleLarge,
+            )
+            Text(
+                stringResource(R.string.challenge_test_name),
+                style = MaterialTheme.typography.bodySmall,
+                color = style.colors.muted,
+            )
+        }
+        // The title says the same, and large text leaves no room for both.
+        if (!large) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                repeat(test.count) { i ->
+                    val color =
+                        when {
+                            i < test.index -> style.colors.accent
+                            i == test.index -> style.colors.hint
+                            else -> style.colors.line
+                        }
+                    Box(Modifier.width(18.dp).height(6.dp).background(color, style.cardShape))
+                }
+            }
+        }
+        StopTestButton(test.onStop)
+    }
+}
+
+@Composable
+private fun StopTestButton(onStop: () -> Unit) {
+    TextButton(onStop, Modifier.defaultMinSize(minHeight = 48.dp)) {
+        Text(stringResource(R.string.challenge_test_stop), color = LocalStyle.current.colors.muted, maxLines = 1)
+    }
 }
 
 @Composable

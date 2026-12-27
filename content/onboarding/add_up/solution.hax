@@ -1,0 +1,7 @@
+func add_up(n)
+  let total = 0
+  for i from 1 to n do
+    total = total + i
+  end
+  return total
+end

@@ -8,6 +8,7 @@
     <string name="act_header">Acto %1$s · %2$s</string>
     <string name="powered">%1$d de %2$d con energía</string>
     <string name="powered_so_far">%1$d con energía</string>
+    <string name="act_skipped">Saltado · %1$d de %2$d con energía</string>
     <string-array name="act_names">
         <item>Fundamentos</item>
         <item>Objetos</item>

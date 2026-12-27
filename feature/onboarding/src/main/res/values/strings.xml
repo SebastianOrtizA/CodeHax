@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_logo" translatable="false">CodeHax_</string>
+    <string name="onboarding_english" translatable="false">English</string>
+    <string name="onboarding_english_invitation" translatable="false">Choose your language</string>
+    <string name="onboarding_spanish" translatable="false">Español</string>
+    <string name="onboarding_spanish_invitation" translatable="false">Elige tu idioma</string>
+    <string name="onboarding_pick_language">Choose your language</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_before">Have you written code before?</string>
+    <string name="onboarding_new">I am new to this</string>
+    <string name="onboarding_new_detail">A 2-minute tutorial. You cannot get it wrong.</string>
+    <string name="onboarding_knows">I already know how to code</string>
+    <string name="onboarding_knows_detail">Take a short test and skip the basics.</string>
+    <string name="onboarding_test">Placement test</string>
+    <string name="onboarding_test_detail">Three small programs: a loop, a list and words. About 5 minutes.</string>
+    <string name="onboarding_test_tries">Try each one as many times as you like.</string>
+    <string name="onboarding_test_pass">Pass all three and Act II opens.</string>
+    <string name="onboarding_test_free">Stop whenever you want. You lose nothing.</string>
+    <string name="onboarding_test_start">Start the test</string>
+    <string name="onboarding_test_not_now">Start from the basics instead</string>
+    <string name="onboarding_stop_title">Stop the test?</string>
+    <string name="onboarding_stop_detail">You will start at the beginning, with a short tutorial if you want it.</string>
+    <string name="onboarding_stop">Stop the test</string>
+    <string name="onboarding_keep_going">Keep going</string>
+    <string name="onboarding_passed">Act II is open</string>
+    <string name="onboarding_passed_detail">You skipped the basics. Act I stays on your map, with its stars still to win.</string>
+    <string name="onboarding_to_map">Go to the map</string>
+    <string name="onboarding_stopped">Let us start at the beginning</string>
+    <string name="onboarding_stopped_detail">Nothing is lost. Act I goes over exactly these things, one step at a time.</string>
+    <string name="onboarding_show_tutorial">Show me the tutorial</string>
+    <string name="onboarding_practice">Practice node</string>
+    <string name="onboarding_step">Step %1$d of %2$d</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_tab_problem">Problem</string>
+    <string name="onboarding_tab_code">Code</string>
+    <string name="onboarding_tab_tests">Tests</string>
+    <string name="onboarding_tab_output">Output</string>
+    <string name="onboarding_coach_read">This is your task. Read it, then tap the `Code` tab.</string>
+    <string name="onboarding_coach_write">Code is written with these keys. Tap the glowing one.</string>
+    <string name="onboarding_coach_run">Your line is ready. Tap `Run` to try it on the examples.</string>
+    <string name="onboarding_coach_submit">Both examples pass. `Submit` checks hidden tests too and gives you stars.</string>
+    <string name="onboarding_your_task">Your task</string>
+    <string name="onboarding_task">Send a ping. Inside `ping(node)`, print `Ping,` followed by the name of the node.</string>
+    <string name="onboarding_task_example">For `\"gate\"` the screen must show:</string>
+    <string name="onboarding_pass">PASS</string>
+    <string name="onboarding_hint">Hint</string>
+    <string name="onboarding_run">▶ Run</string>
+    <string name="onboarding_submit">✔ Submit</string>
+    <string name="onboarding_granted">ACCESS GRANTED</string>
+    <string name="onboarding_solved">Node powered</string>
+    <string name="onboarding_stars">You got 3 stars</string>
+    <string name="onboarding_star_tests">All tests pass, the hidden ones too</string>
+    <string name="onboarding_star_efficient">Your code is efficient</string>
+    <string name="onboarding_star_hints">You used no hints</string>
+</resources>

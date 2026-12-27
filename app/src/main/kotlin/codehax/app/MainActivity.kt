@@ -1,6 +1,8 @@
 package codehax.app
 
+import android.content.Context
 import android.content.SharedPreferences
+import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -8,6 +10,9 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -20,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -61,6 +67,7 @@ import codehax.toolkit.ToolkitEvent
 import codehax.toolkit.ToolkitScreen
 import codehax.toolkit.ToolkitViewModel
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 private const val THEME_KEY = "theme"
 private const val CONTENT = "challenges"
@@ -70,6 +77,16 @@ private const val TEMPLATES_KEY = "code_templates"
 private const val STORY = "story.json"
 private const val TOLD_KEY = "story_seen"
 private const val TOOLKIT_SEEN_KEY = "toolkit_seen"
+private const val SETTINGS = "settings"
+private const val PLACEMENT = "onboarding"
+private const val ONBOARDED_KEY = "onboarded"
+private const val SKIPPED_KEY = "acts_skipped"
+
+/** The act the placement test lets the player out of. */
+private const val TESTED_ACT = 1
+
+/** Unset until the player picks one, and the phone's is used. */
+private const val LANGUAGE_KEY = "language"
 
 // The acts and chapters the player left otherwise than the map would show them.
 private const val OPENED_KEY = "map_opened"
@@ -82,9 +99,33 @@ private class Bundled(
 )
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(base: Context) {
+        val picked = base.getSharedPreferences(SETTINGS, MODE_PRIVATE).getString(LANGUAGE_KEY, null)
+        if (picked == null) return super.attachBaseContext(base)
+        val locale = Locale.forLanguageTag(picked)
+        Locale.setDefault(locale)
+        val configuration = Configuration(base.resources.configuration).apply { setLocale(locale) }
+        super.attachBaseContext(base.createConfigurationContext(configuration))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val preferences = getSharedPreferences("settings", MODE_PRIVATE)
+        val preferences = getSharedPreferences(SETTINGS, MODE_PRIVATE)
+        val skippedActs = {
+            preferences.getStringSet(SKIPPED_KEY, null).orEmpty().mapTo(mutableSetOf()) { it.toInt() }
+        }
+        val tasks =
+            assets
+                .open("$PLACEMENT/index.txt")
+                .bufferedReader()
+                .use { it.readText() }
+                .lines()
+                .filter { it.isNotBlank() }
+                .map { folder ->
+                    fun asset(name: String) =
+                        assets.open("$PLACEMENT/$folder/$name").bufferedReader().use { it.readText() }
+                    PlacementTask(ChallengeLoader.parse(asset("challenge.json")), asset("starter.hax"))
+                }.sortedBy { it.challenge.order }
         val bundled =
             read("index.txt")
                 .lines()
@@ -130,7 +171,7 @@ class MainActivity : ComponentActivity() {
                     viewModel<MapViewModel>(
                         factory =
                             viewModelFactory {
-                                initializer { MapViewModel(bundled.values.map { it.challenge }, store) }
+                                initializer { MapViewModel(bundled.values.map { it.challenge }, store, skippedActs) }
                             },
                     )
                 var seen by remember { mutableStateOf(preferences.getStringSet(SEEN_KEY, null).orEmpty().toSet()) }
@@ -181,20 +222,58 @@ class MainActivity : ComponentActivity() {
                 val tell = { then: () -> Unit ->
                     scope.launch {
                         val stars = store.loadProgress().mapValues { it.value.bestStars }
-                        val map = RelayMap.of(bundled.values.map { it.challenge }, stars)
+                        val map = RelayMap.of(bundled.values.map { it.challenge }, stars, skippedActs())
                         telling = story.pending(map, told)?.id
                         then()
                     }
                     Unit
                 }
+                var onboarded by remember { mutableStateOf(preferences.getBoolean(ONBOARDED_KEY, false)) }
+                // Null until it is known whether somebody has played before.
+                var newPlayer by rememberSaveable { mutableStateOf<Boolean?>(null) }
+                val finishOnboarding = {
+                    preferences.edit().putBoolean(ONBOARDED_KEY, true).apply()
+                    onboarded = true
+                }
+                LaunchedEffect(Unit) {
+                    if (onboarded || newPlayer != null) return@LaunchedEffect
+                    // Whoever played before there was an onboarding goes straight to the map.
+                    val played = told.isNotEmpty() || store.loadProgress().isNotEmpty()
+                    newPlayer = !played
+                    if (played) finishOnboarding()
+                }
                 // On the way in: the prologue, or what was earned just before the app was closed.
-                LaunchedEffect(Unit) { if (playing == null && reading == null && telling == null) tell {} }
+                LaunchedEffect(onboarded) {
+                    if (onboarded && playing == null && reading == null && telling == null) tell {}
+                }
 
                 CompositionLocalProvider(LocalCodeTemplates provides codeTemplates) {
                     val current = playing?.let { bundled[it] }
                     val lesson = reading
                     val transmission = telling?.let(story::find)
-                    if (transmission != null) {
+                    if (!onboarded) {
+                        if (newPlayer != true) {
+                            Box(Modifier.fillMaxSize().background(LocalStyle.current.colors.bg))
+                        } else {
+                            Onboarding(
+                                tasks,
+                                theme,
+                                onLanguage = {
+                                    preferences.edit().putString(LANGUAGE_KEY, it).apply()
+                                    recreate()
+                                },
+                                // Saved at once, or closing the app now would ask for the test again.
+                                onPassed = {
+                                    preferences
+                                        .edit()
+                                        .putStringSet(SKIPPED_KEY, setOf(TESTED_ACT.toString()))
+                                        .putBoolean(ONBOARDED_KEY, true)
+                                        .apply()
+                                },
+                                onDone = finishOnboarding,
+                            )
+                        }
+                    } else if (transmission != null) {
                         StoryScreen(transmission, story.number(transmission.id), replay = logOpen) {
                             told = told + transmission.id
                             preferences.edit().putStringSet(TOLD_KEY, told).apply()
@@ -432,7 +511,11 @@ class MainActivity : ComponentActivity() {
                     null
                 } else {
                     val stars = store.loadProgress().mapValues { it.value.bestStars }
-                    RelayMap.of(challenges(), stars).onward(id, seen)
+                    val skipped =
+                        seen.chapters
+                            .filter { it.skipped }
+                            .mapTo(mutableSetOf()) { it.act }
+                    RelayMap.of(challenges(), stars, skipped).onward(id, seen)
                 }
         }
         return onward

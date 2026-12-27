@@ -1,0 +1,9 @@
+func count_over(values, limit)
+  let count = 0
+  for v in values do
+    if v > limit then
+      count = count + 1
+    end
+  end
+  return count
+end

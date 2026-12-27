@@ -1,0 +1,29 @@
+{
+  "id": "onboarding_add_up",
+  "act": 1,
+  "chapter": "functions",
+  "order": 1,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Add them up", "es": "Súmalos" },
+  "description": {
+    "en": "Return the sum of the whole numbers from 1 to `n`.",
+    "es": "Devuelve la suma de los números enteros del 1 al `n`."
+  },
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "add_up", "params": ["n"] },
+  "visibleTests": [
+    { "args": [4], "expected": 10 },
+    { "args": [1], "expected": 1 }
+  ],
+  "hiddenTests": [
+    { "args": [10], "expected": 55, "category": { "en": "a larger number", "es": "un número más grande" } },
+    { "args": [0], "expected": 0, "category": { "en": "nothing to add", "es": "nada que sumar" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Keep a total that starts at 0 and add each number to it.", "es": "Guarda un total que empiece en 0 y súmale cada número." },
+    { "en": "Before the loop: `let total = 0`. After it: `return total`.", "es": "Antes del bucle: `let total = 0`. Después: `return total`." },
+    { "en": "for i from 1 to n do ... end", "es": "for i from 1 to n do ... end" }
+  ]
+}

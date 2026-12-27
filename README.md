@@ -23,6 +23,7 @@ core/editor     the code editor
 feature/challenge   the challenge workspace screen
 feature/map         the Relay Map and its unlock animations
 feature/story       the story told between chapters, and the log of it
+feature/onboarding  the first launch: language, tutorial and the placement test around it
 feature/lesson      the short cards before a chapter's challenges, with code to try
 ```
 

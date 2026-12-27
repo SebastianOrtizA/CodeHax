@@ -258,4 +258,7 @@
         <item quantity="one">Used in %1$d challenge</item>
         <item quantity="other">Used in %1$d challenges</item>
     </plurals>
+    <string name="challenge_test_task">Task %1$d of %2$d</string>
+    <string name="challenge_test_name">Placement test</string>
+    <string name="challenge_test_stop">Stop</string>
 </resources>

@@ -1,0 +1,30 @@
+{
+  "id": "onboarding_longest",
+  "act": 1,
+  "chapter": "functions",
+  "order": 3,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Longest word", "es": "La palabra más larga" },
+  "description": {
+    "en": "Return the longest text in `words`. If two are as long, return the first.",
+    "es": "Devuelve el texto más largo de `words`. Si dos miden lo mismo, devuelve el primero."
+  },
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "longest", "params": ["words"] },
+  "visibleTests": [
+    { "args": [["hi", "relay", "node"]], "expected": "relay" },
+    { "args": [["up", "on"]], "expected": "up" }
+  ],
+  "hiddenTests": [
+    { "args": [["a", "bb", "ccc"]], "expected": "ccc", "category": { "en": "the longest is last", "es": "la más larga es la última" } },
+    { "args": [["moss"]], "expected": "moss", "category": { "en": "only one word", "es": "una sola palabra" } },
+    { "args": [["node", "core", "a"]], "expected": "node", "category": { "en": "a tie", "es": "un empate" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Remember the best word so far, and replace it only with a longer one.", "es": "Recuerda la mejor palabra hasta ahora y cámbiala solo por una más larga." },
+    { "en": "`len` tells how long a text is. Start with `let best = \"\"`.", "es": "`len` dice cuánto mide un texto. Empieza con `let best = \"\"`." },
+    { "en": "len(w) > len(best)", "es": "len(w) > len(best)" }
+  ]
+}
