@@ -1,5 +1,6 @@
 package codehax.app
 
+import android.content.SharedPreferences
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -12,6 +13,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -22,13 +24,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import codehax.challenge.ChallengeEvent
 import codehax.challenge.ChallengeViewModel
 import codehax.challenge.ChallengeWorkspaceScreen
+import codehax.challenge.ReviewEvent
 import codehax.challenge.ReviewScreen
 import codehax.challenge.ReviewViewModel
 import codehax.content.Challenge
 import codehax.content.ChallengeLoader
 import codehax.content.Lesson
+import codehax.content.Onward
+import codehax.content.RelayMap
 import codehax.data.ProgressStore
 import codehax.data.RoomProgressStore
 import codehax.data.SavedChallenge
@@ -52,6 +58,10 @@ private const val CONTENT = "challenges"
 private const val LESSONS = "lessons"
 private const val SEEN_KEY = "lessons_seen"
 private const val TEMPLATES_KEY = "code_templates"
+
+// The acts and chapters the player left otherwise than the map would show them.
+private const val OPENED_KEY = "map_opened"
+private const val CLOSED_KEY = "map_closed"
 
 /** A challenge and the folder of the assets it came from. */
 private class Bundled(
@@ -120,10 +130,14 @@ class MainActivity : ComponentActivity() {
                     target = challenge
                     reading = chapter
                 }
-                val chapters = {
-                    mapModel.state.value.map
-                        ?.chapters
-                        .orEmpty()
+                var folds by remember { mutableStateOf(savedFolds(preferences)) }
+                val fold = { key: String, open: Boolean? ->
+                    folds = if (open == null) folds - key else folds + (key to open)
+                    preferences
+                        .edit()
+                        .putStringSet(OPENED_KEY, folds.filterValues { it }.keys)
+                        .putStringSet(CLOSED_KEY, folds.filterValues { !it }.keys)
+                        .apply()
                 }
                 // The first visit to a chapter goes through its lesson.
                 val open = { id: String ->
@@ -140,7 +154,19 @@ class MainActivity : ComponentActivity() {
                     if (current != null) {
                         val leave = { playing = null }
                         BackHandler(onBack = leave)
-                        Play(current, store, theme, changeTheme, leave)
+                        // The next challenge takes the place of the solved one with nothing left over from it.
+                        key(current.challenge.id) {
+                            val challenges = { bundled.values.map { it.challenge } }
+                            Play(current, store, theme, changeTheme, leave, challenges, { mapModel.state.value.map }) {
+                                val chapter = it.node.challenge.chapter
+                                if (it.newChapter && chapter in chaptersWithLesson && chapter !in seen) {
+                                    playing = null
+                                    read(chapter, it.node.id)
+                                } else {
+                                    playing = it.node.id
+                                }
+                            }
+                        }
                     } else if (lesson != null) {
                         val leadsTo = target?.let { bundled[it]?.challenge } ?: return@CompositionLocalProvider
                         val stars =
@@ -161,11 +187,15 @@ class MainActivity : ComponentActivity() {
                             theme,
                             changeTheme,
                             lessons = chaptersWithLesson.associateWith { it !in seen },
-                        ) { id ->
-                            val chapter = state.map?.chapters?.find { it.id == id } ?: return@RelayMapScreen
-                            val node = chapter.nodes.firstOrNull { !it.solved } ?: chapter.nodes.first()
-                            read(id, node.id)
-                        }
+                            onLesson = { id ->
+                                state.map?.chapters?.find { it.id == id }?.let { chapter ->
+                                    val node = chapter.nodes.firstOrNull { !it.solved } ?: chapter.nodes.first()
+                                    read(id, node.id)
+                                }
+                            },
+                            folds = folds,
+                            onFold = fold,
+                        )
                     }
                 }
             }
@@ -223,6 +253,10 @@ class MainActivity : ComponentActivity() {
         theme: ThemeId,
         changeTheme: (ThemeId) -> Unit,
         onBack: () -> Unit,
+        challenges: () -> List<Challenge>,
+        /** The map as the player last saw it. */
+        seenMap: () -> RelayMap?,
+        onNext: (Onward.Play) -> Unit,
     ) {
         val challenge = bundled.challenge
 
@@ -255,11 +289,46 @@ class MainActivity : ComponentActivity() {
         if (challenge.review != null) {
             val model = viewModel<ReviewViewModel>(key = challenge.id, factory = factory)
             val state by model.state.collectAsStateWithLifecycle()
-            ReviewScreen(state, model::onEvent, theme, changeTheme, onBack)
+            val onward = onward(challenge.id, state.solved, store, challenges, seenMap)
+            ReviewScreen(state, model::onEvent, theme, changeTheme, onBack, onward) {
+                // Coming back to this challenge must not bring the stars up again.
+                model.onEvent(ReviewEvent.StarsClosed)
+                if (onward is Onward.Play) onNext(onward)
+            }
         } else {
             val model = viewModel<ChallengeViewModel>(key = challenge.id, factory = factory)
             val state by model.state.collectAsStateWithLifecycle()
-            ChallengeWorkspaceScreen(state, model::onEvent, theme, changeTheme, onBack)
+            val onward = onward(challenge.id, state.stars != null, store, challenges, seenMap)
+            ChallengeWorkspaceScreen(state, model::onEvent, theme, changeTheme, onBack, onward) {
+                model.onEvent(ChallengeEvent.StarsClosed)
+                if (onward is Onward.Play) onNext(onward)
+            }
         }
     }
+
+    /** Where the challenge [id] leads, from what has been saved; null until it is solved and that is read. */
+    @Composable
+    private fun onward(
+        id: String,
+        solved: Boolean,
+        store: ProgressStore,
+        challenges: () -> List<Challenge>,
+        seenMap: () -> RelayMap?,
+    ): Onward? {
+        val onward by produceState<Onward?>(null, id, solved) {
+            val seen = seenMap()
+            value =
+                if (!solved || seen == null) {
+                    null
+                } else {
+                    val stars = store.loadProgress().mapValues { it.value.bestStars }
+                    RelayMap.of(challenges(), stars).onward(id, seen)
+                }
+        }
+        return onward
+    }
+
+    private fun savedFolds(preferences: SharedPreferences): Map<String, Boolean> =
+        preferences.getStringSet(OPENED_KEY, null).orEmpty().associateWith { true } +
+            preferences.getStringSet(CLOSED_KEY, null).orEmpty().associateWith { false }
 }

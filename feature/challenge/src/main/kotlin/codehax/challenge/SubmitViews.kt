@@ -6,6 +6,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +18,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -33,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import codehax.content.Challenge
+import codehax.content.Onward
 import codehax.design.BottomPanel
 import codehax.design.DurationTokens
 import codehax.design.LocalReducedMotion
@@ -85,21 +89,34 @@ internal data class StarLine(
 )
 
 /**
- * The stars of a solved challenge, sliding up over the screen.
+ * The stars of a solved challenge, sliding up over the screen, and where to go from there.
  *
- * @param action what the filled button does next, or null when there is only [closeLabel]
+ * @param closeLabel closes the panel to look at what was just solved
+ * @param onImprove null when there is nothing left to win
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun StarsPanel(
     lines: List<StarLine>,
     closeLabel: String,
     onClose: () -> Unit,
-    action: Pair<String, () -> Unit>?,
+    onward: Onward,
+    onNext: () -> Unit,
+    onMap: () -> Unit,
+    onImprove: (() -> Unit)? = null,
 ) {
     BottomPanel(stringResource(R.string.solved_title), onClose) {
         StarRow(lines.map { it.earned })
         lines.forEach { StarReason(it) }
-        PanelButtons(closeLabel, onClose, action)
+        OnwardChoices(onward, onNext, onMap)
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
+            TextButton(onClose, Modifier.defaultMinSize(minHeight = 48.dp)) { Text(closeLabel) }
+            if (onImprove != null) {
+                TextButton(onImprove, Modifier.defaultMinSize(minHeight = 48.dp)) {
+                    Text(stringResource(R.string.improve))
+                }
+            }
+        }
     }
 }
 
@@ -109,11 +126,13 @@ internal fun CodeStars(
     stars: Stars,
     challenge: Challenge,
     hintsUsed: Int,
+    onward: Onward,
     onClose: () -> Unit,
     onImprove: () -> Unit,
+    onNext: () -> Unit,
+    onMap: () -> Unit,
 ) {
     val numbers = NumberFormat.getIntegerInstance(LocalConfiguration.current.locales[0])
-    val improve = stringResource(R.string.improve)
     val stepTarget = challenge.stars.efficiency?.maxSteps
     val par = challenge.stars.quality?.maxTokens
     val tdd = challenge.type == "tdd"
@@ -150,7 +169,10 @@ internal fun CodeStars(
             ),
         closeLabel = stringResource(R.string.see_tests),
         onClose = onClose,
-        action = (improve to onImprove).takeIf { stars.count < 3 },
+        onward = onward,
+        onNext = onNext,
+        onMap = onMap,
+        onImprove = onImprove.takeIf { stars.count < 3 },
     )
 }
 

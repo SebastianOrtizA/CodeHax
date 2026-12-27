@@ -2,9 +2,11 @@ package codehax.map
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,18 +36,20 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -65,7 +69,6 @@ import codehax.design.language
 import codehax.design.scanlines
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 
 /** One line of the list. */
 private sealed interface Item {
@@ -80,8 +83,9 @@ private sealed interface Item {
         val nodes: List<MapNode>,
         /** Every chapter has been passed, so how much there was in it is no secret any more. */
         val cleared: Boolean,
+        val open: Boolean,
     ) : Item {
-        override val key = "act $number"
+        override val key = actKey(number)
     }
 
     /** An act with nothing to play yet. */
@@ -95,8 +99,9 @@ private sealed interface Item {
     data class Chapter(
         val chapter: MapChapter,
         val poweredIn: Boolean,
+        val open: Boolean,
     ) : Item {
-        override val key = "chapter ${chapter.id}"
+        override val key = chapterKey(chapter.id)
     }
 
     /** A chapter with nothing to play yet. */
@@ -114,11 +119,17 @@ private sealed interface Item {
     }
 }
 
+private fun actKey(number: Int) = "act $number"
+
+private fun chapterKey(id: String) = "chapter $id"
+
 private fun items(
     map: RelayMap,
     guide: Boolean,
     /** Chapters still drawn shut, until their padlock has opened. */
     opening: Set<String>,
+    /** The acts and chapters the player left otherwise than they would be shown. */
+    folds: Map<String, Boolean>,
 ): List<Item> =
     buildList {
         if (guide) add(Item.Guide)
@@ -132,15 +143,19 @@ private fun items(
                 powered = false
                 return@forEach
             }
-            add(Item.Act(act, nodes, chapters.all { it.missing == 0 }))
+            // An act that has been cleared is folded away until the player wants it.
+            val cleared = chapters.all { it.missing == 0 }
+            val actOpen = folds[actKey(act)] ?: !cleared
+            add(Item.Act(act, nodes, cleared, actOpen))
             chapters.forEach { chapter ->
                 if (shut(chapter)) {
-                    add(Item.Shut(chapter))
+                    if (actOpen) add(Item.Shut(chapter))
                     powered = false
                 } else {
-                    add(Item.Chapter(chapter, powered))
+                    val open = folds[chapterKey(chapter.id)] ?: true
+                    if (actOpen) add(Item.Chapter(chapter, powered, open))
                     chapter.nodes.forEach {
-                        add(Item.Node(it, powered))
+                        if (actOpen && open) add(Item.Node(it, powered))
                         powered = it.solved
                     }
                 }
@@ -158,6 +173,10 @@ fun RelayMapScreen(
     /** The chapters that have a lesson, and whether it has yet to be read. */
     lessons: Map<String, Boolean> = emptyMap(),
     onLesson: (String) -> Unit = {},
+    /** Whether an act or chapter is open, where the player chose otherwise than the map would. */
+    folds: Map<String, Boolean> = emptyMap(),
+    /** Remembers that choice, or forgets it when it is null. */
+    onFold: (String, Boolean?) -> Unit = { _, _ -> },
 ) {
     val style = LocalStyle.current
     var picking by rememberSaveable { mutableStateOf(false) }
@@ -178,16 +197,21 @@ fun RelayMapScreen(
     // A new act has already been shown opening, full screen.
     val opening =
         map?.takeIf { changes.clearedAct == null && clock.value < end }?.opening(changes.unlocked).orEmpty()
-    val items = map?.let { items(it, style.id == ThemeId.RELAY, opening) }.orEmpty()
+    val items = map?.let { items(it, style.id == ThemeId.RELAY, opening, folds) }.orEmpty()
+    // A challenge to scroll to once what hides it has been opened.
+    var goTo by remember { mutableStateOf<String?>(null) }
 
-    /** Where the node is, or the locked row that stands for it. */
+    /** Where the node is, or the row that stands for it while it is locked or folded away. */
     fun indexOf(id: String) =
-        items.indexOfFirst { item ->
+        // An act comes before its chapters and a chapter before its nodes, so the last one is the closest.
+        items.indexOfLast { item ->
             when (item) {
+                Item.Guide -> false
+                is Item.Act -> item.nodes.any { it.id == id }
+                is Item.Chapter -> item.chapter.nodes.any { it.id == id }
                 is Item.Node -> item.node.id == id
                 is Item.Shut -> item.chapter.nodes.any { it.id == id }
                 is Item.ShutAct -> item.nodes.any { it.id == id }
-                else -> false
             }
         }
 
@@ -215,6 +239,11 @@ fun RelayMapScreen(
         }
         if (fresh) onEvent(MapEvent.Animated)
     }
+    LaunchedEffect(goTo, folds) {
+        val id = goTo ?: return@LaunchedEffect
+        list.show(indexOf(id), animate = !still)
+        goTo = null
+    }
 
     Surface(Modifier.fillMaxSize().scanlines(style), color = style.colors.bg) {
         // While something covers the map, a screen reader must not reach it.
@@ -237,6 +266,7 @@ fun RelayMapScreen(
                             lessons,
                             onLesson,
                             { lockedOpen = true },
+                            onFold,
                         ) { node ->
                             if (node.open) {
                                 onOpen(node.id)
@@ -250,10 +280,15 @@ fun RelayMapScreen(
             Footer(map, state.failed, onOpen) { onEvent(MapEvent.Shown) }
         }
         if (lockedOpen && map != null) {
-            WhyLocked(map, onClose = { lockedOpen = false }, onGo = { id ->
+            WhyLocked(map, onClose = { lockedOpen = false }) { id ->
                 lockedOpen = false
-                indexOf(id)
-            }, list)
+                val chapter = map.chapters.first { chapter -> chapter.nodes.any { it.id == id } }
+                val act = map.chapters.filter { it.act == chapter.act }
+                // Back to how the map shows it, unless that is folded away.
+                onFold(actKey(chapter.act), true.takeIf { act.all { it.missing == 0 } })
+                onFold(chapterKey(chapter.id), null)
+                goTo = id
+            }
         }
         if (momentShown && map != null) MomentOverlay(moment!!, map) { onEvent(MapEvent.MomentClosed) }
     }
@@ -322,6 +357,7 @@ private fun MapList(
     lessons: Map<String, Boolean>,
     onLesson: (String) -> Unit,
     onShut: () -> Unit,
+    onFold: (String, Boolean?) -> Unit,
     onNode: (MapNode) -> Unit,
 ) {
     val colors = LocalStyle.current.colors
@@ -349,7 +385,12 @@ private fun MapList(
             Box(moving) {
                 when (item) {
                     Item.Guide -> Guide(map)
-                    is Item.Act -> ActHeader(item, solved, bloom)
+                    is Item.Act ->
+                        ActHeader(item, solved, bloom) {
+                            // Only a choice that differs from what the map does by itself is kept.
+                            val open = !item.open
+                            onFold(item.key, open.takeIf { it == item.cleared })
+                        }
                     is Item.ShutAct -> ShutActRow(item.number, onShut)
                     is Item.Shut ->
                         ShutChapterRow(
@@ -359,7 +400,13 @@ private fun MapList(
                         )
                     is Item.Chapter -> {
                         val new = lessons[item.chapter.id].takeIf { item.chapter.open }
-                        ChapterRow(item.chapter, item.poweredIn, new) { onLesson(item.chapter.id) }
+                        ChapterRow(
+                            item.chapter,
+                            item.open,
+                            item.poweredIn,
+                            new,
+                            onToggle = { onFold(item.key, false.takeIf { item.open }) },
+                        ) { onLesson(item.chapter.id) }
                     }
                     is Item.Node ->
                         NodeRow(
@@ -389,8 +436,10 @@ private fun chapterName(id: String): String = chapterNameResource(id)?.let { str
 @Composable
 private fun ChapterRow(
     chapter: MapChapter,
+    open: Boolean,
     powered: Boolean,
     new: Boolean?,
+    onToggle: () -> Unit,
     onLesson: () -> Unit,
 ) {
     val style = LocalStyle.current
@@ -399,19 +448,26 @@ private fun ChapterRow(
         Modifier
             .fillMaxWidth()
             .cable(colors.line, colors.accent, powered, powered, 0.dp)
-            .padding(start = DOT + 16.dp, top = if (new == null) 14.dp else 8.dp),
+            .padding(start = DOT + 16.dp, top = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        FlowRow(
-            Modifier.align(Alignment.CenterVertically),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Row(
+            Modifier
+                .align(Alignment.CenterVertically)
+                .folding(open, onToggle)
+                .defaultMinSize(minHeight = 48.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                chapterName(chapter.id).uppercase(),
-                style = MaterialTheme.typography.labelMedium,
-                color = colors.muted,
-            )
-            Stars(chapter.nodes, MaterialTheme.typography.labelMedium, total = true)
+            Chevron(open)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    chapterName(chapter.id).uppercase(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.muted,
+                )
+                Stars(chapter.nodes, MaterialTheme.typography.labelMedium, total = true)
+            }
         }
         if (new != null) {
             val color = if (new) colors.hint else colors.text
@@ -455,6 +511,7 @@ private fun ActHeader(
     act: Item.Act,
     fresh: List<String>,
     bloom: Float,
+    onToggle: () -> Unit,
 ) {
     val style = LocalStyle.current
     val colors = style.colors
@@ -463,26 +520,32 @@ private fun ActHeader(
     val before = act.nodes.count { it.solved && it.id !in fresh }
     val filled = (before + (done - before) * bloom) / act.nodes.size
     Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
-        Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
-            Text(
-                stringResource(
-                    R.string.act_header,
-                    ACT_NUMBERS[act.number - 1],
-                    stringArrayResource(R.array.act_names)[act.number - 1],
-                ),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Stars(act.nodes, MaterialTheme.typography.titleSmall, total = act.cleared)
+        Row(
+            Modifier.fillMaxWidth().folding(act.open, onToggle).defaultMinSize(minHeight = 48.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Chevron(act.open)
+            Column(Modifier.weight(1f)) {
                 Text(
-                    if (act.cleared) {
-                        stringResource(R.string.powered, done, act.nodes.size)
-                    } else {
-                        stringResource(R.string.powered_so_far, done)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.muted,
+                    stringResource(
+                        R.string.act_header,
+                        ACT_NUMBERS[act.number - 1],
+                        stringArrayResource(R.array.act_names)[act.number - 1],
+                    ),
+                    style = MaterialTheme.typography.titleMedium,
                 )
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Stars(act.nodes, MaterialTheme.typography.titleSmall, total = act.cleared)
+                    Text(
+                        if (act.cleared) {
+                            stringResource(R.string.powered, done, act.nodes.size)
+                        } else {
+                            stringResource(R.string.powered_so_far, done)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.muted,
+                    )
+                }
             }
         }
         Box(
@@ -495,6 +558,32 @@ private fun ActHeader(
             Box(Modifier.fillMaxWidth(filled).height(6.dp).background(colors.accent, style.cardShape))
         }
     }
+}
+
+/** Makes a row open and close what is under it, and say which of the two it is. */
+@Composable
+private fun Modifier.folding(
+    open: Boolean,
+    onToggle: () -> Unit,
+): Modifier {
+    val state = stringResource(if (open) R.string.map_expanded else R.string.map_collapsed)
+    return clickable(role = Role.Button, onClick = onToggle).semantics { stateDescription = state }
+}
+
+/** Points right while closed and down while open. */
+@Composable
+private fun Chevron(open: Boolean) {
+    val turn by animateFloatAsState(
+        if (open) 90f else 0f,
+        tween(if (LocalReducedMotion.current) 0 else DurationTokens.tabMs),
+        label = "chevron",
+    )
+    Text(
+        "▸",
+        Modifier.graphicsLayer { rotationZ = turn }.clearAndSetSemantics {},
+        style = MaterialTheme.typography.titleMedium,
+        color = LocalStyle.current.colors.accent,
+    )
 }
 
 /** The stars won among [nodes], and with [total] how many there are to win. */
@@ -622,13 +711,10 @@ private fun MainButton(
 private fun WhyLocked(
     map: RelayMap,
     onClose: () -> Unit,
-    onGo: (String) -> Int,
-    list: LazyListState,
+    onGo: (String) -> Unit,
 ) {
     val (blocker, target) = map.blocker() ?: return
     val first = blocker.nodes.firstOrNull { !it.solved } ?: return
-    val scope = rememberCoroutineScope()
-    val still = LocalReducedMotion.current
     val spanish = language() == "es"
 
     @Composable
@@ -643,10 +729,7 @@ private fun WhyLocked(
             },
             style = MaterialTheme.typography.bodyMedium,
         )
-        MainButton(stringResource(R.string.go_there), null) {
-            val index = onGo(first.id)
-            scope.launch { list.show(index, animate = !still) }
-        }
+        MainButton(stringResource(R.string.go_there), null) { onGo(first.id) }
         OutlinedButton(
             onClick = onClose,
             shape = LocalStyle.current.buttonShape,

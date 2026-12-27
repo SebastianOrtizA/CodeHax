@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import codehax.analysis.Metrics
 import codehax.content.Challenge
 import codehax.content.Localized
+import codehax.content.Onward
 import codehax.design.DurationTokens
 import codehax.design.LocalCodeTemplates
 import codehax.design.LocalReducedMotion
@@ -109,6 +110,9 @@ fun ChallengeWorkspaceScreen(
     theme: ThemeId,
     onThemeChange: (ThemeId) -> Unit,
     onBack: () -> Unit,
+    /** Where the challenge leads once solved; null until that is known. */
+    onward: Onward? = null,
+    onNext: () -> Unit = {},
 ) {
     val style = LocalStyle.current
     var picking by rememberSaveable { mutableStateOf(false) }
@@ -162,7 +166,13 @@ fun ChallengeWorkspaceScreen(
                 }
                 Panes(state, onEvent, showTools = !tiny, withUndo = short, listWords, Modifier.weight(1f))
                 if (state.hintOpen) HintCard(state) { onEvent(ChallengeEvent.HintClosed) }
-                if (!short) BottomBar(state, onEvent)
+                if (!short) {
+                    val solved = onward.takeIf { state.stars != null }
+                    if (solved != null) {
+                        OnwardBar(solved, onNext, onBack, Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp))
+                    }
+                    BottomBar(state, onEvent, quiet = solved != null)
+                }
             }
             if (listing) {
                 WordList(
@@ -187,8 +197,11 @@ fun ChallengeWorkspaceScreen(
                     stars = stars,
                     challenge = state.challenge,
                     hintsUsed = state.hintsShown,
+                    onward = onward ?: Onward.Map,
                     onClose = { onEvent(ChallengeEvent.StarsClosed) },
                     onImprove = { onEvent(ChallengeEvent.Improve) },
+                    onNext = onNext,
+                    onMap = onBack,
                 )
             }
         }
@@ -422,6 +435,7 @@ private fun HintCard(
  * pass. While it runs, the button that started it stops it.
  *
  * @param compact only the icon, for when there is little room
+ * @param quiet never filled, because the way onward is
  */
 @Composable
 private fun ActionButton(
@@ -430,11 +444,12 @@ private fun ActionButton(
     onEvent: (ChallengeEvent) -> Unit,
     modifier: Modifier,
     compact: Boolean = false,
+    quiet: Boolean = false,
 ) {
     val style = LocalStyle.current
     val busy = state.running && state.submitting == submit
     val examplesPass = state.verdict?.passed == true
-    val filled = !state.running && submit == examplesPass
+    val filled = !quiet && !state.running && submit == examplesPass
     val time = if (LocalReducedMotion.current) 0 else DurationTokens.runButtonMs
     val container by animateColorAsState(
         if (filled) style.colors.accent else style.colors.surface,
@@ -496,6 +511,7 @@ private fun ActionButton(
 private fun BottomBar(
     state: ChallengeUiState,
     onEvent: (ChallengeEvent) -> Unit,
+    quiet: Boolean,
 ) {
     val style = LocalStyle.current
     val large = LocalDensity.current.fontScale > 1.3f
@@ -515,8 +531,8 @@ private fun BottomBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (!large) hint(Modifier)
-            ActionButton(false, state, onEvent, Modifier.weight(1f))
-            ActionButton(true, state, onEvent, Modifier.weight(1f))
+            ActionButton(false, state, onEvent, Modifier.weight(1f), quiet = quiet)
+            ActionButton(true, state, onEvent, Modifier.weight(1f), quiet = quiet)
         }
         // Three words do not fit side by side once the text is large.
         if (large) hint(Modifier.fillMaxWidth().padding(top = 8.dp))

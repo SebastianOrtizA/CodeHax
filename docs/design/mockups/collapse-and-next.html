@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeHax: collapsing the map, and what comes after a challenge</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #22252b; color: #eef0f4; font: 14px/1.45 'CH Inter', system-ui, sans-serif; padding: 20px; }
+h1 { font: 700 22px 'CH SpaceGrotesk', sans-serif; }
+.lead { color: #aab0bd; margin: 4px 0 14px; }
+.page { display: flex; gap: 28px; justify-content: center; align-items: flex-start; flex-wrap: wrap; }
+.controls { display: flex; flex-direction: column; gap: 6px; width: 240px; }
+.controls h2 { font-size: 12px; text-transform: uppercase; color: #aab0bd; margin-top: 10px; }
+.controls button { font: inherit; color: inherit; background: #333844; border: 1px solid #4a5061; border-radius: 8px; padding: 7px 12px; cursor: pointer; text-align: left; }
+.controls button.on { background: #eef0f4; color: #16181d; }
+.controls label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+
+.phone { width: 390px; height: 844px; border: 10px solid #0b0b0d; border-radius: 46px; overflow: hidden; position: relative; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--text); font-family: var(--body); box-shadow: 0 20px 60px #0008; }
+.status { display: flex; justify-content: space-between; padding: 8px 24px 0; font-size: 12px; color: var(--muted); }
+header { display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 16px; border-bottom: 1px solid var(--line); min-height: 64px; }
+header h2 { font: 700 19px var(--head); flex: 1; min-width: 0; }
+header .total { font: 700 14px var(--head); color: var(--hint); }
+header .back { margin-left: -12px; width: 44px; height: 48px; background: none; border: 0; color: var(--text); font-size: 20px; cursor: pointer; }
+main { flex: 1; overflow: auto; position: relative; padding: 0 16px 20px; }
+footer { padding: 10px 16px 18px; border-top: 1px solid var(--line); }
+
+button.fold { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.chev { display: inline-block; width: 20px; height: 20px; line-height: 20px; text-align: center; flex: none; color: var(--accent); font-size: 14px; transition: transform .22s ease-out; }
+[aria-expanded="true"] > .chev { transform: rotate(90deg); }
+.act { margin-top: 14px; }
+.act > .fold { flex-wrap: nowrap; align-items: flex-start; min-height: 56px; padding: 6px 0; }
+.act > .fold .chev { margin-top: 2px; }
+.acttext { flex: 1; min-width: 0; }
+.act h3 { font: 700 16px var(--head); }
+.actline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 12px; color: var(--muted); }
+.won { color: var(--hint); font-weight: 700; white-space: nowrap; }
+.meter { height: 6px; background: var(--line); border-radius: var(--radius); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--accent); }
+.chapter { display: flex; align-items: center; gap: 8px; margin-left: 40px; flex-wrap: wrap; }
+.chapter .fold { flex: 1; width: auto; min-width: 180px; min-height: 48px; font: 600 12px var(--head); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; flex-wrap: wrap; }
+.lesson { min-height: 48px; margin: 2px 0; padding: 0 14px; background: none; color: var(--text); border: 1px solid var(--line); border-radius: var(--btn); font: 600 13px var(--head); cursor: pointer; }
+.fade { animation: up .22s ease-out both; }
+
+.node { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 76px; padding: 8px 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.dot { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border: 2px solid var(--accent); border-radius: 50%; color: var(--accent); font: 700 17px var(--head); }
+.terminal .dot { border-radius: var(--radius); }
+.solved .dot { background: var(--accent); color: var(--on); }
+.info { flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 9px 12px; }
+.info b { display: block; font: 700 14px var(--head); }
+.info small { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+.stars { color: var(--hint); letter-spacing: 2px; }
+.locked { display: flex; gap: 14px; align-items: center; width: 100%; min-height: 56px; margin-top: 12px; padding: 12px; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted); font: 700 14px var(--head); }
+
+.primary, .secondary { width: 100%; min-height: 52px; padding: 6px 12px; border-radius: var(--btn); font: 700 15px var(--head); cursor: pointer; border: 0; background: var(--accent); color: var(--on); }
+.primary small { display: block; font: 400 12px var(--body); }
+.secondary { background: none; border: 1px solid var(--line); color: var(--text); }
+.stack { display: flex; flex-direction: column; gap: 8px; }
+.links { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 0 12px; }
+.link { min-height: 48px; padding: 0 8px; background: none; border: 0; color: var(--accent); font: 600 13px var(--head); cursor: pointer; }
+
+.tabs { display: flex; border-bottom: 1px solid var(--line); margin: 0 -16px; }
+.tabs span { flex: 1; text-align: center; padding: 12px 0; font: 600 13px var(--head); color: var(--muted); }
+.tabs span.on { color: var(--accent); border-bottom: 2px solid var(--accent); }
+pre { font: 13px/1.7 'CH JetBrainsMono', monospace; padding: 14px 0; white-space: pre-wrap; }
+.result { margin-top: 12px; padding: 12px; background: var(--surface); border-radius: var(--radius); }
+.result b { color: var(--accent); }
+.nextbar { display: flex; gap: 8px; margin-bottom: 8px; }
+.nextbar .secondary { width: auto; min-width: 88px; }
+.runrow { display: flex; gap: 10px; }
+
+.scrim { position: absolute; inset: 0; background: #000a; z-index: 5; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 88%; overflow: auto; z-index: 6; background: var(--surface); border-top: 1px solid var(--accent); border-radius: var(--radius) var(--radius) 0 0; padding: 16px 16px 14px; animation: up .22s ease-out; }
+.sheet h3 { font: 700 18px var(--head); text-align: center; }
+.big { display: flex; justify-content: center; gap: 14px; font-size: 48px; color: var(--hint); }
+.big span { animation: pop .5s cubic-bezier(.3,1.8,.5,1) both; }
+.big span.no { color: var(--line); animation: none; }
+.why { display: flex; gap: 10px; border-top: 1px solid var(--line); padding: 7px 0; }
+.why small { display: block; color: var(--muted); }
+.why i { font-style: normal; color: var(--accent); }
+.why.no i { color: var(--fail); }
+.sheet .stack { margin-top: 8px; }
+
+.terminal::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, #00000040 2px 3px); z-index: 9; }
+.terminal header h2::before { content: '> '; color: var(--accent); }
+.big200 .info b, .big200 .primary, .big200 .secondary, .big200 .why, .big200 .link { font-size: 26px; }
+.big200 .info small, .big200 .chapter .fold, .big200 .actline, .big200 .primary small, .big200 .why small, .big200 .lesson { font-size: 22px; }
+.big200 .act h3, .big200 header h2, .big200 .sheet h3 { font-size: 30px; }
+.big200 .nextbar, .big200 .runrow { flex-direction: column; }
+
+.relay { --bg:#0E1412; --surface:#16201C; --text:#E6F2EC; --muted:#8FA39A; --line:#26362F; --accent:#7CF29A; --on:#06210F; --hint:#FFB347; --fail:#FF6B8B; --radius:16px; --btn:26px; --head:'CH SpaceGrotesk', sans-serif; --body:'CH Inter', sans-serif; }
+.terminal { --bg:#030603; --surface:#08100A; --text:#C8FFD0; --muted:#5FA36C; --line:#17401F; --accent:#33FF66; --on:#001A06; --hint:#FFD23F; --fail:#FF5C5C; --radius:2px; --btn:2px; --head:'CH JetBrainsMono', monospace; --body:'CH JetBrainsMono', monospace; }
+.studio { --bg:#FAFAFC; --surface:#FFFFFF; --text:#171A22; --muted:#666D7E; --line:#E3E5EC; --accent:#4B45E5; --on:#FFFFFF; --hint:#9A5B00; --fail:#C02646; --radius:12px; --btn:12px; --head:'CH Inter', sans-serif; --body:'CH Inter', sans-serif; }
+
+@keyframes up { from { opacity: 0; transform: translateY(14px); } }
+@keyframes pop { from { transform: scale(0); } }
+.still * { animation: none !important; transition: none !important; }
+</style>
+</head>
+<body>
+<h1>Collapsing the map, and what comes after a challenge</h1>
+<p class="lead">Approved. Tap any act or chapter name to open or close it. Tap a node to "solve" it.</p>
+<div class="page">
+  <div class="controls">
+    <h2>Map</h2>
+    <button data-go="map">Act I cleared (folded away)</button>
+    <button data-go="early">Still in Act I</button>
+    <button data-go="chapters">Some chapters folded</button>
+    <h2>After solving</h2>
+    <button data-go="solved">3 stars</button>
+    <button data-go="two">2 stars</button>
+    <button data-go="closed">Panel closed (See tests)</button>
+    <button data-go="chapter">A new chapter opened</button>
+    <button data-go="actdone">The act is cleared</button>
+    <button data-go="last">Nothing left to solve</button>
+    <h2>Options</h2>
+    <label><input type="radio" name="th" value="terminal" checked> Hacker terminal</label>
+    <label><input type="radio" name="th" value="relay"> Overgrown Relay</label>
+    <label><input type="radio" name="th" value="studio"> Clean studio</label>
+    <label><input type="checkbox" id="es"> Spanish</label>
+    <label><input type="checkbox" id="large"> Large text</label>
+    <label><input type="checkbox" id="still"> Reduce motion</label>
+  </div>
+  <div class="phone terminal"></div>
+</div>
+
+<script>
+const L = {
+  en: { map:'Relay Map', act1:'Act I · Fundamentals', act2:'Act II · Objects', act3:'Act III · Craft', locked:'Locked', powered:(a,b)=>`${a} of ${b} powered`, soFar:a=>`${a} powered`, lesson:'Lesson', ready:'Ready', code:'Code', cont:'▶ Continue',
+    tabs:['Problem','Code','Tests','Output'], run:'▶ Run', submit:'✔ Submit', solved:'Node powered', next:'Next challenge ▶', toMap:'Back to the map', short:'Map', tests:'See tests', improve:'Improve for 3 stars',
+    newCh:'New chapter', see:'See what opened ▶', passed:'✔ All 8 tests passed',
+    s:[['All tests pass','Hidden ones too'],['Efficient','Under 50 steps'],['No hints','You solved it on your own']], hint:'You opened 1 hint' },
+  es: { map:'Mapa del repetidor', act1:'Acto I · Fundamentos', act2:'Acto II · Objetos', act3:'Acto III · Oficio', locked:'Bloqueado', powered:(a,b)=>`${a} de ${b} con energía`, soFar:a=>`${a} con energía`, lesson:'Lección', ready:'Listo', code:'Código', cont:'▶ Continuar',
+    tabs:['Reto','Código','Pruebas','Salida'], run:'▶ Ejecutar', submit:'✔ Entregar', solved:'Nodo con energía', next:'Siguiente reto ▶', toMap:'Volver al mapa', short:'Mapa', tests:'Ver pruebas', improve:'Mejorar a 3 estrellas',
+    newCh:'Capítulo nuevo', see:'Ver lo que se abrió ▶', passed:'✔ Las 8 pruebas pasaron',
+    s:[['Todas las pruebas pasan','También las ocultas'],['Eficiente','Menos de 50 pasos'],['Sin pistas','Lo resolviste por tu cuenta']], hint:'Abriste 1 pista' },
+};
+const ACT1 = [
+  ['output',['Output','Salida'],4],['variables',['Variables','Variables'],4],['conditionals',['Conditionals','Condicionales'],4],['loops',['Loops','Bucles'],4],['strings',['Strings','Textos'],4],
+  ['lists',['Lists','Listas'],4],['functions',['Functions','Funciones'],4],['grids',['Grids','Cuadrículas'],4],['maps',['Maps and search','Mapas y búsqueda'],4],['recursion',['Recursion','Recursión'],4]];
+const NAMES = { loops:[['Charge the node','Carga el nodo'],['Count the pulses','Cuenta los pulsos'],['Stop the overload','Frena la sobrecarga'],['Trickle charge','Carga lenta']],
+  strings:[['Loud and clear','Alto y claro'],['Call sign','Indicativo'],['Draw the line','Traza la línea'],['Decode the hum','Descifra el zumbido']],
+  errors:[['Safe charge','Carga segura'],['Decode the reading','Descifra la lectura'],['Fault report','Informe de fallos'],['Salvage the log','Rescata el registro']] };
+
+let lang=0, t=L.en, state='map', open={}, solved={};
+const $ = s => document.querySelector(s), phone = $('.phone');
+const name = (ch,i) => NAMES[ch]?.[i]?.[lang] ?? [`Challenge ${i+1}`,`Reto ${i+1}`][lang];
+
+function setup(s) {
+  state = s; open = {}; solved = {};
+  if (s==='early' || s==='chapters') {
+    ['output','variables','conditionals'].forEach(c => solved[c]=4); solved.loops=1; open.act1=true;
+    if (s==='chapters') ['output','variables','conditionals'].forEach(c => open[c]=false);
+  } else { ACT1.forEach(c => solved[c[0]]=4); solved.errors=1; open.act1=false; open.act2=true; }
+}
+
+function chapterHtml(id, label, count) {
+  const done = solved[id]||0, isOpen = open[id] !== false;
+  let h = `<div class="chapter"><button class="fold" data-fold="${id}" aria-expanded="${isOpen}"><span class="chev">▸</span>${label}<span class="won">★ ${done*3}/${count*3}</span></button><button class="lesson">${t.lesson}</button></div>`;
+  if (isOpen) for (let i=0;i<count;i++) {
+    const ok = i<done;
+    h += `<button class="node fade ${ok?'solved':''}" data-node><span class="dot">${ok?'✔':i+1}</span><span class="info"><b>${name(id,i)}</b><small><span>${t.code}</span>${ok?'<span class="stars">★★★</span>':`<span>${t.ready}</span>`}</small></span></button>`;
+  }
+  return h;
+}
+function actHtml(key, title, chapters, cleared) {
+  const done = chapters.reduce((s,c)=>s+(solved[c[0]]||0),0), all = chapters.reduce((s,c)=>s+c[2],0), isOpen = !!open[key];
+  let h = `<section class="act"><button class="fold" data-fold="${key}" aria-expanded="${isOpen}"><span class="chev">▸</span><span class="acttext"><h3>${title}</h3><span class="actline"><span class="won">★ ${done*3}${cleared?'/'+all*3:''}</span><span>${cleared?t.powered(done,all):t.soFar(done)}</span></span></span></button><div class="meter"><i style="width:${done/all*100}%"></i></div>`;
+  if (isOpen) h += `<div class="fade">${chapters.map(c=>chapterHtml(c[0],c[1][lang],c[2])).join('')}</div>`;
+  return h + '</section>';
+}
+function mapScreen() {
+  const early = state==='early' || state==='chapters';
+  const act1 = early ? ACT1.slice(0,4) : ACT1;
+  const rest = early ? `<div class="locked">🔒 ${t.act2} · ${t.locked}</div>` : actHtml('act2', t.act2, [['errors',['Errors','Errores'],4]], false);
+  return `<div class="status"><span>9:41</span><span>▮▮▮</span></div><header><h2>${t.map}</h2><span class="total">★ ${Object.values(solved).reduce((a,b)=>a+b,0)*3}</span></header>
+    <main>${actHtml('act1', t.act1, act1, !early)}${rest}<div class="locked">🔒 ${t.act3} · ${t.locked}</div></main>
+    <footer><button class="primary" data-go2="solved">${t.cont}<small>${early ? name('loops',1) : name('errors',1)}</small></button></footer>`;
+}
+function workspace() {
+  const closed = state==='closed';
+  let h = `<div class="status"><span>9:41</span><span>▮▮▮</span></div><header><button class="back" data-go2="map" aria-label="${t.toMap}">←</button><h2>${name('strings',0)}</h2></header>
+  <main><div class="tabs">${t.tabs.map((x,i)=>`<span class="${i===(closed?2:1)?'on':''}">${x}</span>`).join('')}</div>
+  ${closed ? `<div class="result"><b>${t.passed}</b><br>shout("wake up") → "WAKE UP!"<br>shout("Relay") → "RELAY!"</div>` : `<pre>func shout(message)\n  return upper(message) + "!"\nend</pre>`}</main>
+  <footer>${closed ? `<div class="nextbar"><button class="secondary" data-go2="map">${t.short}</button><button class="primary" data-go2="solved">${t.next}</button></div>`:''}
+  <div class="runrow"><button class="secondary">${t.run}</button><button class="secondary">${t.submit}</button></div></footer>`;
+  if (closed) return h;
+
+  const two = state==='two';
+  let buttons;
+  if (state==='actdone') buttons = `<button class="primary" data-go2="map">${t.see}</button>`;
+  else if (state==='last') buttons = `<button class="primary" data-go2="map">${t.toMap}</button>`;
+  else {
+    const detail = state==='chapter' ? `${t.newCh} · ${['Lists','Listas'][lang]}` : name('strings',1);
+    buttons = `<button class="primary" data-go2="solved">${t.next}<small>${detail}</small></button><button class="secondary" data-go2="map">${t.toMap}</button>`;
+  }
+  const rows = t.s.map((r,i)=>{ const no = two && i===2; return `<div class="why ${no?'no':''}"><i>${no?'✘':'✔'}</i><div>${r[0]}<small>${no?t.hint:r[1]}</small></div></div>`; }).join('');
+  h += `<div class="scrim" data-go2="closed"></div><div class="sheet" role="dialog" aria-label="${t.solved}"><h3>${t.solved}</h3>
+    <div class="big" aria-hidden="true">${[0,1,2].map(i=> two&&i===2 ? '<span class="no">★</span>' : `<span style="animation-delay:${i*.09}s">★</span>`).join('')}</div>${rows}
+    <div class="stack">${buttons}<div class="links"><button class="link" data-go2="closed">${t.tests}</button>${two?`<button class="link" data-go2="closed">${t.improve}</button>`:''}</div></div></div>`;
+  return h;
+}
+function render() {
+  const onMap = ['map','early','chapters'].includes(state);
+  const top = $('main')?.scrollTop ?? 0;
+  phone.innerHTML = onMap ? mapScreen() : workspace();
+  if (onMap) $('main').scrollTop = top;
+  document.querySelectorAll('[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go===state));
+  phone.querySelectorAll('[data-fold]').forEach(b => b.onclick = () => { const k=b.dataset.fold; open[k] = b.getAttribute('aria-expanded')!=='true'; render(); });
+  phone.querySelectorAll('[data-go2]').forEach(b => b.onclick = () => go(b.dataset.go2));
+  phone.querySelectorAll('[data-node]').forEach(b => b.onclick = () => go('solved'));
+}
+function go(s) {
+  // Going to the map from a challenge keeps what the player had folded.
+  if (s==='map' && !['map','early','chapters'].includes(state)) { state = 'map'; if (!solved.output) setup('map'); }
+  else if (['map','early','chapters'].includes(s)) setup(s);
+  else state = s;
+  if (['map','early','chapters'].includes(s)) phone.innerHTML = '';
+  render();
+}
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+document.querySelectorAll('[name=th]').forEach(r => r.onchange = () => { phone.classList.remove('terminal','relay','studio'); phone.classList.add(r.value); });
+$('#es').onchange = e => { lang = e.target.checked?1:0; t = e.target.checked?L.es:L.en; render(); };
+$('#large').onchange = e => phone.classList.toggle('big200', e.target.checked);
+$('#still').onchange = e => document.body.classList.toggle('still', e.target.checked);
+
+const q = new URLSearchParams(location.search);
+if (q.has('es')) { $('#es').checked = true; lang = 1; t = L.es; }
+if (q.has('large')) { $('#large').checked = true; phone.classList.add('big200'); }
+if (q.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches) { $('#still').checked = true; document.body.classList.add('still'); }
+if (q.get('theme')) { const r = $(`[name=th][value=${q.get('theme')}]`); if (r) { r.checked = true; r.onchange(); } }
+setup('map');
+go(q.get('state') || 'map');
+</script>
+</body>
+</html>

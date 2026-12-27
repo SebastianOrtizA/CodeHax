@@ -66,6 +66,21 @@ data class MapChapter(
     val missing: Int get() = maxOf(0, (nodes.size * PERCENT_TO_PASS + 99) / 100 - solved)
 }
 
+/** Where a solved challenge leads. */
+sealed interface Onward {
+    /** @property newChapter nothing in its chapter has been solved yet */
+    data class Play(
+        val node: MapNode,
+        val newChapter: Boolean,
+    ) : Onward
+
+    /** An act or the whole map has just been finished, which the map shows. */
+    data object Celebrate : Onward
+
+    /** Nothing is left to play. */
+    data object Map : Onward
+}
+
 /** What happened on the map while the player was away from it. */
 data class MapChanges(
     /** Challenges solved for the first time. */
@@ -123,6 +138,26 @@ data class RelayMap(val chapters: List<MapChapter>) {
     fun blocker(): Pair<MapChapter, MapChapter>? {
         val first = chapters.indexOfFirst { !it.open }
         return if (first < 1) null else chapters[first - 1] to chapters[first]
+    }
+
+    /**
+     * Where to go once [id] is solved: the next challenge that can be played and is not solved, after
+     * this one or else before it.
+     *
+     * @param seen the map as the player last saw it
+     */
+    fun onward(
+        id: String,
+        seen: RelayMap,
+    ): Onward {
+        val changes = changesSince(seen)
+        if (changes.clearedAct != null || changes.restored) return Onward.Celebrate
+        val at = nodes.indexOfFirst { it.id == id }
+        val next =
+            (nodes.drop(at + 1) + nodes.take(maxOf(at, 0))).firstOrNull { it.open && !it.solved }
+                ?: return Onward.Map
+        val chapter = chapters.first { next in it.nodes }
+        return Onward.Play(next, newChapter = chapter.solved == 0)
     }
 
     fun changesSince(before: RelayMap): MapChanges {

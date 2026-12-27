@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import codehax.content.Onward
 import codehax.content.Principle
 import codehax.design.BottomPanel
 import codehax.design.CodeFont
@@ -76,6 +77,9 @@ fun ReviewScreen(
     theme: ThemeId,
     onThemeChange: (ThemeId) -> Unit,
     onBack: () -> Unit,
+    /** Where the challenge leads once solved; null until that is known. */
+    onward: Onward? = null,
+    onNext: () -> Unit = {},
 ) {
     val style = LocalStyle.current
     var picking by rememberSaveable { mutableStateOf(false) }
@@ -97,11 +101,13 @@ fun ReviewScreen(
                 }
                 Code(state, onEvent, showTask = cramped, Modifier.weight(1f).offset(x = shake.value.dp))
                 Note(state, Modifier.heightIn(max = noteHeight))
-                Footer(state, onEvent)
+                Footer(state, onEvent, onward, onNext, onBack)
             }
             if (state.effect == Effect.PASSED) Celebration { onEvent(ReviewEvent.EffectShown) }
             if (state.choosing) PrincipleSheet(state, onEvent)
-            if (state.starsOpen) ReviewStars(state, onClose = { onEvent(ReviewEvent.StarsClosed) }, onBack)
+            if (state.starsOpen) {
+                ReviewStars(state, onward ?: Onward.Map, { onEvent(ReviewEvent.StarsClosed) }, onNext, onBack)
+            }
         }
     }
     if (picking) ThemeSheet(theme, onThemeChange) { picking = false }
@@ -310,6 +316,9 @@ private fun verdict(
 private fun Footer(
     state: ReviewUiState,
     onEvent: (ReviewEvent) -> Unit,
+    onward: Onward?,
+    onNext: () -> Unit,
+    onMap: () -> Unit,
 ) {
     val style = LocalStyle.current
     val large = LocalDensity.current.fontScale > 1.3f
@@ -318,9 +327,14 @@ private fun Footer(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (state.solved) {
-            MainButton("★ " + stringResource(R.string.review_see_stars), Modifier.fillMaxWidth()) {
-                onEvent(ReviewEvent.ShowStars)
-            }
+            if (onward != null) OnwardBar(onward, onNext, onMap)
+            OutlinedButton(
+                onClick = { onEvent(ReviewEvent.ShowStars) },
+                shape = style.buttonShape,
+                border = BorderStroke(1.dp, style.colors.line),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = style.colors.hint),
+                modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp),
+            ) { Text("★ " + stringResource(R.string.review_see_stars), textAlign = TextAlign.Center) }
             return@Column
         }
         val hint: @Composable (Modifier) -> Unit = { modifier ->
@@ -440,8 +454,10 @@ private fun Choice(
 @Composable
 private fun ReviewStars(
     state: ReviewUiState,
+    onward: Onward,
     onClose: () -> Unit,
-    onContinue: () -> Unit,
+    onNext: () -> Unit,
+    onMap: () -> Unit,
 ) {
     val first = state.misses == 0
     val fine = state.review.principle == Principle.NONE
@@ -466,6 +482,8 @@ private fun ReviewStars(
             ),
         closeLabel = stringResource(R.string.review_see_code),
         onClose = onClose,
-        action = stringResource(R.string.review_continue) to onContinue,
+        onward = onward,
+        onNext = onNext,
+        onMap = onMap,
     )
 }

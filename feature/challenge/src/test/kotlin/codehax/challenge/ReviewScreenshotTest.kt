@@ -1,6 +1,8 @@
 package codehax.challenge
 
 import androidx.compose.material3.Surface
+import codehax.content.MapNode
+import codehax.content.Onward
 import codehax.content.Principle
 import codehax.design.CodeHaxTheme
 import codehax.design.ThemeId
@@ -40,6 +42,9 @@ class ReviewScreenshotTest {
 
     @Test fun solved() = capture("review_solved", solved)
 
+    @Test fun solvedOnward() =
+        capture("review_solved_onward", solved, onward = Onward.Play(MapNode(smell, 2, 0, true), false))
+
     @Test fun stars() = capture("review_stars", solved.copy(starsOpen = true, misses = 1), ThemeId.STUDIO)
 
     @Test fun startSpanish() = capture("review_start_es", start, spanish = true)
@@ -60,13 +65,14 @@ class ReviewScreenshotTest {
         theme: ThemeId = ThemeId.TERMINAL,
         spanish: Boolean = false,
         fontScale: Float = 1f,
+        onward: Onward? = null,
     ) {
         if (spanish) RuntimeEnvironment.setQualifiers("+es")
         RuntimeEnvironment.setFontScale(fontScale)
         val options = RoborazziOptions(compareOptions = RoborazziOptions.CompareOptions(changeThreshold = 0.01f))
         captureRoboImage("src/test/screenshots/$name.png", roborazziOptions = options) {
             CodeHaxTheme(theme, systemDark = false, reducedMotion = true) {
-                Surface { ReviewScreen(state, onEvent = {}, theme, onThemeChange = {}, onBack = {}) }
+                Surface { ReviewScreen(state, onEvent = {}, theme, onThemeChange = {}, onBack = {}, onward) }
             }
         }
     }

@@ -2,6 +2,8 @@ package codehax.challenge
 
 import androidx.compose.material3.Surface
 import androidx.compose.ui.text.input.TextFieldValue
+import codehax.content.MapNode
+import codehax.content.Onward
 import codehax.design.CodeHaxTheme
 import codehax.design.ThemeId
 import codehax.judge.IoJudge
@@ -94,6 +96,23 @@ class WorkspaceScreenshotTest {
             "    total += 0\n".repeat(8) +
             "  end\n  return total\nend"
 
+    private fun onward(newChapter: Boolean) = Onward.Play(MapNode(sumTo.challenge, 2, 0, true), newChapter)
+
+    @Test fun starsOnward() = capture("stars_onward", submitted(hints = 1, open = true), onward = onward(false))
+
+    @Test fun starsNewChapterSpanish() =
+        capture("stars_new_chapter_es", submitted(open = true), spanish = true, onward = onward(true))
+
+    @Test fun starsOnwardLargeText() =
+        capture("stars_onward_large_text", submitted(hints = 1, open = true), fontScale = 2f, onward = onward(false))
+
+    @Test fun starsActCleared() = capture("stars_act_cleared", submitted(open = true), onward = Onward.Celebrate)
+
+    @Test fun solvedOnward() = capture("solved_onward", submitted(), onward = onward(false))
+
+    @Test fun solvedOnwardStudioSpanish() =
+        capture("solved_onward_studio_es", submitted(), ThemeId.STUDIO, spanish = true, onward = onward(false))
+
     @Test fun submitPassed() = capture("submit_passed", submitted())
 
     @Test fun submitHiddenFailed() = capture("submit_hidden_failed", submitted(hardcoded))
@@ -176,6 +195,7 @@ class WorkspaceScreenshotTest {
         dark: Boolean = false,
         spanish: Boolean = false,
         fontScale: Float = 1f,
+        onward: Onward? = null,
     ) {
         if (spanish) RuntimeEnvironment.setQualifiers("+es")
         RuntimeEnvironment.setFontScale(fontScale)
@@ -183,7 +203,9 @@ class WorkspaceScreenshotTest {
         val options = RoborazziOptions(compareOptions = RoborazziOptions.CompareOptions(changeThreshold = 0.01f))
         captureRoboImage("src/test/screenshots/$name.png", roborazziOptions = options) {
             CodeHaxTheme(theme, systemDark = dark, reducedMotion = true) {
-                Surface { ChallengeWorkspaceScreen(state, onEvent = {}, theme, onThemeChange = {}, onBack = {}) }
+                Surface {
+                    ChallengeWorkspaceScreen(state, onEvent = {}, theme, onThemeChange = {}, onBack = {}, onward)
+                }
             }
         }
     }

@@ -55,4 +55,6 @@
     <string name="back_to_map">Back to the map</string>
     <string name="lesson">📖 Lesson</string>
     <string name="lesson_new">📖 Lesson · new</string>
+    <string name="map_expanded">Open</string>
+    <string name="map_collapsed">Closed</string>
 </resources>

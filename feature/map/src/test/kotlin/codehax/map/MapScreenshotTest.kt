@@ -24,6 +24,27 @@ class MapScreenshotTest {
     private val partway = RelayMap.of(CHALLENGES, solvedSoFar)
     private val done = RelayMap.of(CHALLENGES, CHALLENGES.associate { it.id to 3 })
 
+    private val actOne = RelayMap.of(CHALLENGES, CHALLENGES.filter { it.act == 1 }.associate { it.id to 3 })
+
+    @Test fun clearedActFolded() = screen("map_act_folded", MapUiState(actOne))
+
+    @Test fun clearedActOpened() = screen("map_act_opened", MapUiState(actOne), folds = mapOf("act 1" to true))
+
+    @Test fun chapterFolded() =
+        screen(
+            "map_chapter_folded",
+            MapUiState(partway),
+            folds = mapOf("act 1" to true, "chapter loops" to false),
+        )
+
+    @Test fun foldedLargeSpanish() =
+        screen(
+            "map_act_folded_large_es",
+            MapUiState(actOne),
+            spanish = true,
+            fontScale = 2f,
+        )
+
     @Test fun newPlayer() = screen("map_new", MapUiState(fresh))
 
     @Test fun lessons() =
@@ -88,8 +109,9 @@ class MapScreenshotTest {
         spanish: Boolean = false,
         fontScale: Float = 1f,
         lessons: Map<String, Boolean> = emptyMap(),
+        folds: Map<String, Boolean> = emptyMap(),
     ) = capture(name, theme, spanish, fontScale) {
-        RelayMapScreen(state, onEvent = {}, onOpen = {}, theme, onThemeChange = {}, lessons = lessons)
+        RelayMapScreen(state, onEvent = {}, onOpen = {}, theme, onThemeChange = {}, lessons = lessons, folds = folds)
     }
 
     private fun act(

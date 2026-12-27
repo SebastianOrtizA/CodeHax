@@ -105,4 +105,27 @@ class RelayMapTest {
         changes.clearedAct shouldBe null
         first(8).next shouldBe null
     }
+
+    @Test
+    fun `a solved challenge leads to the next one, in a chapter not started yet`() {
+        val next = first(4).onward(inOrder[3], first(3)) as Onward.Play
+        next.node.id shouldBe inOrder[4]
+        next.newChapter shouldBe true
+        // Within a chapter with something solved already, the chapter is not new.
+        (first(6).onward(inOrder[5], first(5)) as Onward.Play).newChapter shouldBe false
+    }
+
+    @Test
+    fun `with nothing after it, a challenge leads back to one skipped before`() {
+        val solved = map(inOrder[0], inOrder[1], inOrder[2], "act3_lsp_square_trap")
+        (solved.onward("act3_lsp_square_trap", solved) as Onward.Play).node.id shouldBe inOrder[3]
+    }
+
+    @Test
+    fun `finishing an act or the whole map leads to the map`() {
+        first(2).onward(inOrder[1], first(1)) shouldBe Onward.Celebrate
+        first(8).onward(inOrder[7], first(7)) shouldBe Onward.Celebrate
+        // Replaying once everything is solved has nothing to lead to.
+        first(8).onward(inOrder[7], first(8)) shouldBe Onward.Map
+    }
 }

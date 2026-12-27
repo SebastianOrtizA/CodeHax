@@ -69,7 +69,12 @@
         <item quantity="other">You opened %1$d hints</item>
     </plurals>
     <string name="see_tests">See tests</string>
-    <string name="improve">Keep improving</string>
+    <string name="improve">Improve for 3 stars</string>
+    <string name="challenge_next">Next challenge ▶</string>
+    <string name="challenge_new_chapter">New chapter · %1$s</string>
+    <string name="challenge_see_opened">See what opened ▶</string>
+    <string name="challenge_to_map">Back to the map</string>
+    <string name="challenge_map">Map</string>
     <string name="review_name_problem">Name the problem</string>
     <string name="review_which">What is wrong with those lines?</string>
     <string name="review_pick_one">Pick one.</string>
@@ -92,7 +97,6 @@
     <string name="review_correct">Correct: %1$s.</string>
     <string name="review_see_stars">See stars</string>
     <string name="review_see_code">See the code</string>
-    <string name="review_continue">Continue</string>
     <string name="review_star_correct">Correct answer</string>
     <string name="review_star_correct_detail">You found the lines and the principle</string>
     <string name="review_star_correct_fine">You saw that the code is fine</string>
