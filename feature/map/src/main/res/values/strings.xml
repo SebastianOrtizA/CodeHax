@@ -17,7 +17,7 @@
     </string-array>
     <string-array name="act_learn">
         <item>Values, loops and functions</item>
-        <item>Classes, private data and interfaces</item>
+        <item>Errors, classes and interfaces</item>
         <item>Clean code, testing and SOLID design</item>
         <item>Design patterns and when to use them</item>
         <item>Data structures, algorithms and architecture</item>

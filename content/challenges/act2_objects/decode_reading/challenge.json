@@ -1,0 +1,34 @@
+{
+  "id": "act2_decode_reading",
+  "act": 2,
+  "chapter": "errors",
+  "order": 1,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Decode the reading", "es": "Descifra la lectura" },
+  "description": {
+    "en": "A sensor sends each reading as text. Write `decode(text)`, which returns it as a number, or `0` if the text is not a number. `num(text)` turns text into a number, but it stops with an error when it can't.",
+    "es": "Un sensor envía cada lectura como texto. Escribe `decode(text)`, que la devuelve como número, o `0` si el texto no es un número. `num(text)` convierte un texto en número, pero se detiene con un error cuando no puede."
+  },
+  "story": { "en": "Moss on the antenna garbles some of the signal.", "es": "El musgo de la antena enreda parte de la señal." },
+  "topics": ["errors", "try"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "decode", "params": ["text"] },
+  "visibleTests": [
+    { "args": ["42"], "expected": 42 },
+    { "args": ["moss"], "expected": 0 }
+  ],
+  "hiddenTests": [
+    { "args": [""], "expected": 0, "category": { "en": "an empty text", "es": "un texto vacío" } },
+    { "args": ["-7"], "expected": -7, "category": { "en": "a number below zero", "es": "un número bajo cero" } },
+    { "args": ["3.5"], "expected": 3.5, "category": { "en": "a decimal number", "es": "un número decimal" } },
+    { "args": ["12x"], "expected": 0, "category": { "en": "digits followed by noise", "es": "cifras seguidas de ruido" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 50 } },
+  "hints": [
+    { "en": "You can't ask first whether a text is a number. Try it, and be ready for the error.", "es": "No puedes preguntar antes si un texto es un número. Inténtalo y prepárate para el error." },
+    { "en": "Put `return num(text)` inside `try`, and return 0 after `catch e`.", "es": "Pon `return num(text)` dentro de `try` y devuelve 0 tras `catch e`." },
+    { "en": "try\n  return ...\ncatch e\n  return ...\nend", "es": "try\n  return ...\ncatch e\n  return ...\nend" }
+  ]
+}

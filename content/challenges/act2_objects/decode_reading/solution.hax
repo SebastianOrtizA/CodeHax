@@ -1,0 +1,7 @@
+func decode(text)
+  try
+    return num(text)
+  catch e
+    return 0
+  end
+end

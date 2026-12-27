@@ -1,0 +1,11 @@
+func log_total(entries)
+  let total = 0
+  for entry in entries do
+    try
+      total += num(entry)
+    catch e
+      continue
+    end
+  end
+  return total
+end

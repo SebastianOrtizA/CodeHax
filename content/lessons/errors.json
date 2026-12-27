@@ -1,0 +1,51 @@
+{
+  "chapter": "errors",
+  "cards": [
+    {
+      "title": { "en": "Catch an error", "es": "Atrapa un error" },
+      "body": {
+        "en": "An **error** stops the program. Put the risky line inside `try`, and `catch` says what to do instead.",
+        "es": "Un **error** detiene el programa. Pon la línea arriesgada dentro de `try` y `catch` dice qué hacer en su lugar."
+      },
+      "tryIt": {
+        "code": "try\n  print(num(\"moss\"))\ncatch e\n  print(\"not a number\")\nend\nprint(\"still running\")",
+        "changes": [
+          { "label": { "en": "Give it a number", "es": "Darle un número" }, "code": "try\n  print(num(\"42\"))\ncatch e\n  print(\"not a number\")\nend\nprint(\"still running\")" },
+          { "label": { "en": "Take away the try", "es": "Quitar el try" }, "code": "print(num(\"moss\"))\nprint(\"still running\")", "fails": "E_BAD_ARGUMENT" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Raise your own", "es": "Lanza el tuyo" },
+      "body": {
+        "en": "When a value makes no sense, **throw** an error. The function stops there, and whoever called it can catch it.",
+        "es": "Cuando un valor no tiene sentido, **lanza** un error con `throw`. La función se detiene ahí y quien la llamó puede atraparlo."
+      },
+      "tryIt": {
+        "code": "func open(power)\n  if power == 0 then\n    throw Error(\"no power\")\n  end\n  print(\"open\")\nend\n\ntry\n  open(0)\ncatch e\n  print(e.message)\nend",
+        "changes": [
+          { "label": { "en": "Give it power", "es": "Darle energía" }, "code": "func open(power)\n  if power == 0 then\n    throw Error(\"no power\")\n  end\n  print(\"open\")\nend\n\ntry\n  open(5)\ncatch e\n  print(e.message)\nend" },
+          { "label": { "en": "Nobody catches it", "es": "Nadie lo atrapa" }, "code": "func open(power)\n  if power == 0 then\n    throw Error(\"no power\")\n  end\n  print(\"open\")\nend\n\nopen(0)", "fails": "E_UNCAUGHT" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Always finish", "es": "Termina siempre" },
+      "body": {
+        "en": "A `finally` block runs **either way**: after success and after an error. Use it for what must not be skipped.",
+        "es": "Un bloque `finally` se ejecuta **en ambos casos**: tras el éxito y tras un error. Úsalo para lo que no puede saltarse."
+      },
+      "tryIt": {
+        "code": "try\n  print(\"door open\")\n  throw Error(\"jammed\")\ncatch e\n  print(e.message)\nfinally\n  print(\"door closed\")\nend",
+        "changes": [
+          { "label": { "en": "Remove the jam", "es": "Quitar el atasco" }, "code": "try\n  print(\"door open\")\ncatch e\n  print(e.message)\nfinally\n  print(\"door closed\")\nend" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Catch an error so the program carries on", "es": "Atrapar un error para que el programa siga" },
+    { "en": "Throw an error when something is wrong", "es": "Lanzar un error cuando algo va mal" },
+    { "en": "Clean up with `finally`", "es": "Recoger con `finally`" }
+  ]
+}

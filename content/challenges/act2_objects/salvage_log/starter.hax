@@ -1,0 +1,4 @@
+# Add up the entries that are numbers
+func log_total(entries)
+  return 0
+end

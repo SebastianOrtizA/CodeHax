@@ -12,6 +12,7 @@ private val CHAPTER_NAMES =
         "grids" to R.string.chapter_grids,
         "maps" to R.string.chapter_maps,
         "recursion" to R.string.chapter_recursion,
+        "errors" to R.string.chapter_errors,
         "encapsulation" to R.string.chapter_encapsulation,
         "open_closed" to R.string.chapter_open_closed,
         "testing" to R.string.chapter_testing,

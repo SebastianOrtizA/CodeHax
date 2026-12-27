@@ -1,0 +1,34 @@
+{
+  "id": "act2_salvage_log",
+  "act": 2,
+  "chapter": "errors",
+  "order": 3,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Salvage the log", "es": "Rescata el registro" },
+  "description": {
+    "en": "`entries` is a list of texts from an old log. Write `log_total(entries)`, which adds up the entries that are numbers and skips the rest. One bad entry must not stop the others.",
+    "es": "`entries` es una lista de textos de un registro antiguo. Escribe `log_total(entries)`, que suma las entradas que son números y salta las demás. Una entrada mala no debe detener las otras."
+  },
+  "story": { "en": "Half the log is damaged. The other half is still worth reading.", "es": "La mitad del registro está dañada. La otra mitad aún merece leerse." },
+  "topics": ["errors", "loops"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "log_total", "params": ["entries"] },
+  "visibleTests": [
+    { "args": [["5", "10"]], "expected": 15 },
+    { "args": [["5", "???", "7"]], "expected": 12 }
+  ],
+  "hiddenTests": [
+    { "args": [[]], "expected": 0, "category": { "en": "an empty log", "es": "un registro vacío" } },
+    { "args": [["moss", "fern"]], "expected": 0, "category": { "en": "nothing but noise", "es": "solo ruido" } },
+    { "args": [["x", "4", "4"]], "expected": 8, "category": { "en": "a bad entry at the start", "es": "una entrada mala al principio" } },
+    { "args": [["2.5", "", "-1"]], "expected": 1.5, "category": { "en": "decimals and negative numbers", "es": "decimales y negativos" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 100 } },
+  "hints": [
+    { "en": "Where the `try` goes decides what an error skips: one entry, or all the rest.", "es": "Dónde pongas el `try` decide qué salta un error: una entrada o todas las demás." },
+    { "en": "Put the `try` inside the `for` loop, around the line that adds one entry.", "es": "Pon el `try` dentro del bucle `for`, alrededor de la línea que suma una entrada." },
+    { "en": "for entry in entries do\n  try\n    total += ...\n  catch e\n    continue\n  end\nend", "es": "for entry in entries do\n  try\n    total += ...\n  catch e\n    continue\n  end\nend" }
+  ]
+}

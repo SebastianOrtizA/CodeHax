@@ -39,6 +39,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import codehax.content.Challenge
+import codehax.content.Curriculum
 import codehax.content.MapNode
 import codehax.design.LocalReducedMotion
 import codehax.design.LocalStyle
@@ -93,7 +95,7 @@ internal fun NodeRow(
     val colors = LocalStyle.current.colors
     val locked = !node.open
     val title = if (language() == "es") node.challenge.title.es else node.challenge.title.en
-    val type = stringResource(typeName(node.challenge.type))
+    val type = stringResource(typeName(node.challenge))
     val status =
         when {
             node.solved -> stringResource(R.string.node_stars, node.stars)
@@ -158,14 +160,20 @@ private fun NodeCard(
     }
 }
 
-private fun typeName(type: String): Int =
-    when (type) {
-        "api" -> R.string.type_api
+/** An api challenge is about objects only once the player has met classes. */
+private fun typeName(challenge: Challenge): Int =
+    when (challenge.type) {
+        "api" -> if (beforeClasses(challenge.chapter)) R.string.type_io else R.string.type_api
         "refactor" -> R.string.type_refactor
         "tdd" -> R.string.type_tdd
         "review" -> R.string.type_review
         else -> R.string.type_io
     }
+
+private fun beforeClasses(chapter: String): Boolean {
+    val chapters = Curriculum.chapters
+    return chapters.indexOf(chapter) < chapters.indexOf("classes")
+}
 
 /** Grows past its size and settles back. */
 private fun pop(time: Float): Float = 1f + 0.35f * sin(time * PI.toFloat()) - 0.7f * (1f - part(time, 0f, 0.5f))

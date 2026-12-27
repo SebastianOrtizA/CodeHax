@@ -1,0 +1,9 @@
+func add_charge(level, amount)
+  if amount < 0 then
+    throw Error("negative")
+  end
+  if level + amount > 100 then
+    throw Error("overload")
+  end
+  return level + amount
+end

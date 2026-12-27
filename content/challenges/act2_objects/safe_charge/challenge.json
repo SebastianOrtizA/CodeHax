@@ -1,0 +1,32 @@
+{
+  "id": "act2_safe_charge",
+  "act": 2,
+  "chapter": "errors",
+  "order": 2,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "Refuse the overload", "es": "Rechaza la sobrecarga" },
+  "description": {
+    "en": "Write `add_charge(level, amount)`, which returns `level + amount`. A cell holds 100 at most: if the result would be higher, throw an error with the message `\"overload\"`. If `amount` is below zero, throw one with the message `\"negative\"`.",
+    "es": "Escribe `add_charge(level, amount)`, que devuelve `level + amount`. Una celda admite 100 como máximo: si el resultado fuera mayor, lanza un error con el mensaje `\"overload\"`. Si `amount` es menor que cero, lanza uno con el mensaje `\"negative\"`."
+  },
+  "story": { "en": "A silent overfill cracked the last cell. This one must complain.", "es": "Un exceso silencioso rajó la última celda. Esta tiene que quejarse." },
+  "topics": ["errors", "throw"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(add_charge(50, 10)).toBe(60)" },
+    { "script": "expect(fn() -> add_charge(90, 20)).toThrow()" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(add_charge(60, 40)).toBe(100)", "category": { "en": "filling it exactly", "es": "llenarla justo" } },
+    { "script": "expect(add_charge(30, 0)).toBe(30)", "category": { "en": "adding nothing", "es": "no añadir nada" } },
+    { "script": "let message = \"\"\ntry\n  add_charge(100, 1)\ncatch e\n  message = e.message\nend\nexpect(message).toBe(\"overload\")", "category": { "en": "the message when it is too full", "es": "el mensaje cuando no cabe" } },
+    { "script": "let message = \"\"\ntry\n  add_charge(50, -5)\ncatch e\n  message = e.message\nend\nexpect(message).toBe(\"negative\")", "category": { "en": "an amount below zero", "es": "una cantidad bajo cero" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Check what is wrong before you add. A function that throws goes no further.", "es": "Comprueba lo que está mal antes de sumar. Una función que lanza un error no sigue." },
+    { "en": "`throw Error(\"overload\")` stops the function with that message.", "es": "`throw Error(\"overload\")` detiene la función con ese mensaje." },
+    { "en": "if amount < 0 then\n  throw Error(...)\nend\nif ... then\n  throw Error(...)\nend\nreturn level + amount", "es": "if amount < 0 then\n  throw Error(...)\nend\nif ... then\n  throw Error(...)\nend\nreturn level + amount" }
+  ]
+}

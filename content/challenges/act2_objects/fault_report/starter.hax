@@ -1,0 +1,14 @@
+func check(level)
+  if level == 0 then
+    throw Error("empty")
+  end
+  if level > 100 then
+    throw Error("overload")
+  end
+  return "ok"
+end
+
+# Check every level and collect what each one says
+func report(levels)
+  return []
+end

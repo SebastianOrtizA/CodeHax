@@ -17,7 +17,7 @@
     </string-array>
     <string-array name="act_learn">
         <item>Valores, bucles y funciones</item>
-        <item>Clases, datos privados e interfaces</item>
+        <item>Errores, clases e interfaces</item>
         <item>Código limpio, pruebas y diseño SOLID</item>
         <item>Patrones de diseño y cuándo usarlos</item>
         <item>Estructuras de datos, algoritmos y arquitectura</item>

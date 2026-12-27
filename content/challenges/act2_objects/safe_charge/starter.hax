@@ -1,0 +1,4 @@
+# Add the amount, but refuse an overload or a negative amount
+func add_charge(level, amount)
+  return level + amount
+end

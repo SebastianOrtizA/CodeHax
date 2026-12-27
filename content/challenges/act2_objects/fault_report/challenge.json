@@ -1,0 +1,34 @@
+{
+  "id": "act2_fault_report",
+  "act": 2,
+  "chapter": "errors",
+  "order": 4,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "The fault report", "es": "El informe de fallos" },
+  "description": {
+    "en": "`check(level)` is written for you: it returns `\"ok\"`, or throws an error that says what is wrong. Write `report(levels)`, which checks every level and returns a list with `\"ok\"` or the error's message for each one, in order.",
+    "es": "`check(level)` ya está escrita: devuelve `\"ok\"`, o lanza un error que dice qué pasa. Escribe `report(levels)`, que comprueba cada nivel y devuelve una lista con `\"ok\"` o el mensaje del error de cada uno, en orden."
+  },
+  "story": { "en": "The repair crew needs the whole list, not just the first failure.", "es": "El equipo de reparación necesita la lista entera, no solo el primer fallo." },
+  "topics": ["errors", "lists"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "report", "params": ["levels"] },
+  "visibleTests": [
+    { "args": [[50, 0]], "expected": ["ok", "empty"] },
+    { "args": [[120, 80]], "expected": ["overload", "ok"] }
+  ],
+  "hiddenTests": [
+    { "args": [[]], "expected": [], "category": { "en": "no levels", "es": "ningún nivel" } },
+    { "args": [[100, 101]], "expected": ["ok", "overload"], "category": { "en": "the edge of full", "es": "el borde de lleno" } },
+    { "args": [[0, 0, 1]], "expected": ["empty", "empty", "ok"], "category": { "en": "several faults in a row", "es": "varios fallos seguidos" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "list", "len": [1, 8], "of": { "type": "int", "range": [0, 130] } }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 200 } },
+  "hints": [
+    { "en": "Every level adds exactly one text to the list, whether the check succeeds or not.", "es": "Cada nivel añade exactamente un texto a la lista, salga bien la comprobación o no." },
+    { "en": "`push` what `check` returns inside `try`, and `push` `e.message` inside `catch e`.", "es": "Haz `push` de lo que devuelve `check` dentro de `try`, y de `e.message` dentro de `catch e`." },
+    { "en": "for level in levels do\n  try\n    push(results, ...)\n  catch e\n    push(results, ...)\n  end\nend", "es": "for level in levels do\n  try\n    push(results, ...)\n  catch e\n    push(results, ...)\n  end\nend" }
+  ]
+}
