@@ -1,0 +1,3 @@
+# A beacon knows its name
+class Beacon
+end

@@ -1,0 +1,15 @@
+class Counter
+  count = 0
+
+  func add(n)
+    self.count += n
+  end
+
+  func total()
+    return self.count
+  end
+
+  func reset()
+    self.count = 0
+  end
+end

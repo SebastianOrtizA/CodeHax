@@ -1,0 +1,4 @@
+# Keep track of the drones
+class Squad
+  names = []
+end

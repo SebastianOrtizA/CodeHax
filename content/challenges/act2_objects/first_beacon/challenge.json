@@ -1,0 +1,31 @@
+{
+  "id": "act2_first_beacon",
+  "act": 2,
+  "chapter": "classes",
+  "order": 1,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "The first beacon", "es": "La primera baliza" },
+  "description": {
+    "en": "Build a `Beacon` class. `Beacon(name)` keeps the name in a field called `name`. `call()` returns the name followed by `\" online\"`.",
+    "es": "Crea una clase `Beacon`. `Beacon(name)` guarda el nombre en un campo llamado `name`. `call()` devuelve el nombre seguido de `\" online\"`."
+  },
+  "story": { "en": "Each beacon must answer with its own name.", "es": "Cada baliza debe responder con su propio nombre." },
+  "topics": ["classes", "init"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let b = Beacon(\"north\")\nexpect(b.name).toBe(\"north\")" },
+    { "script": "expect(Beacon(\"north\").call()).toBe(\"north online\")" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(Beacon(\"moss\").call()).toBe(\"moss online\")", "category": { "en": "another name", "es": "otro nombre" } },
+    { "script": "let a = Beacon(\"a\")\nlet b = Beacon(\"b\")\nexpect(a.call()).toBe(\"a online\")\nexpect(b.call()).toBe(\"b online\")", "category": { "en": "two beacons at once", "es": "dos balizas a la vez" } },
+    { "script": "let b = Beacon(\"east\")\nb.name = \"west\"\nexpect(b.call()).toBe(\"west online\")", "category": { "en": "a beacon that is renamed", "es": "una baliza que cambia de nombre" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "A field is declared inside the class, and `init` fills it when the object is made.", "es": "Un campo se declara dentro de la clase e `init` lo rellena al crear el objeto." },
+    { "en": "Inside a method, write `self.name` to reach this object's name.", "es": "Dentro de un método, escribe `self.name` para llegar al nombre de este objeto." },
+    { "en": "class Beacon\n  name = \"\"\n  init(name)\n    self.name = name\n  end\n  func call()\n    return ...\n  end\nend", "es": "class Beacon\n  name = \"\"\n  init(name)\n    self.name = name\n  end\n  func call()\n    return ...\n  end\nend" }
+  ]
+}

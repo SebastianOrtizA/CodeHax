@@ -1,0 +1,17 @@
+class Squad
+  names = []
+
+  func join(name)
+    if not contains(self.names, name) then
+      push(self.names, name)
+    end
+  end
+
+  func size()
+    return len(self.names)
+  end
+
+  func roll_call()
+    return join(self.names, ", ")
+  end
+end

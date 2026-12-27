@@ -1,0 +1,14 @@
+class Tank
+  amount = 0
+
+  init(amount)
+    self.amount = amount
+  end
+
+  func pour(other, n)
+    let moved = min(n, self.amount)
+    self.amount -= moved
+    other.amount += moved
+    return moved
+  end
+end

@@ -18,6 +18,7 @@
     <string name="chapter_recursion">Recursión</string>
     <string name="chapter_errors">Errores</string>
     <string name="chapter_functional">Funciones como valores</string>
+    <string name="chapter_classes">Clases y objetos</string>
     <string name="chapter_encapsulation">Encapsulamiento</string>
     <string name="chapter_open_closed">Abierto/Cerrado</string>
     <string name="chapter_testing">Pruebas</string>

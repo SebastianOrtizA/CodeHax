@@ -14,6 +14,7 @@ private val CHAPTER_NAMES =
         "recursion" to R.string.chapter_recursion,
         "errors" to R.string.chapter_errors,
         "functional" to R.string.chapter_functional,
+        "classes" to R.string.chapter_classes,
         "encapsulation" to R.string.chapter_encapsulation,
         "open_closed" to R.string.chapter_open_closed,
         "testing" to R.string.chapter_testing,

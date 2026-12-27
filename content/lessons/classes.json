@@ -1,0 +1,52 @@
+{
+  "chapter": "classes",
+  "cards": [
+    {
+      "title": { "en": "A mould for objects", "es": "Un molde para objetos" },
+      "body": {
+        "en": "A **class** describes a kind of thing. Calling it, as in `Drone()`, makes a new **object**. Its values are called **fields**.",
+        "es": "Una **clase** describe un tipo de cosa. Al llamarla, como en `Drone()`, se crea un **objeto** nuevo. Sus valores se llaman **campos**."
+      },
+      "tryIt": {
+        "code": "class Drone\n  power = 5\nend\n\nlet d = Drone()\nprint(d.power)",
+        "changes": [
+          { "label": { "en": "Make two", "es": "Crear dos" }, "code": "class Drone\n  power = 5\nend\n\nlet a = Drone()\nlet b = Drone()\na.power = 9\nprint(a.power)\nprint(b.power)" },
+          { "label": { "en": "Ask for a field it lacks", "es": "Pedir un campo que no tiene" }, "code": "class Drone\n  power = 5\nend\n\nlet d = Drone()\nprint(d.colour)", "fails": "E_NO_SUCH_MEMBER" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Born with values", "es": "Nace con valores" },
+      "body": {
+        "en": "`init` runs when an object is made, and gets what you pass to the class. `self` is **this** object, the one being made.",
+        "es": "`init` se ejecuta al crear un objeto y recibe lo que le pasas a la clase. `self` es **este** objeto, el que se está creando."
+      },
+      "tryIt": {
+        "code": "class Drone\n  name = \"\"\n  init(name)\n    self.name = name\n  end\nend\n\nlet d = Drone(\"sprig\")\nprint(d.name)",
+        "changes": [
+          { "label": { "en": "Another name", "es": "Otro nombre" }, "code": "class Drone\n  name = \"\"\n  init(name)\n    self.name = name\n  end\nend\n\nlet d = Drone(\"fern\")\nprint(d.name)" },
+          { "label": { "en": "Print the object", "es": "Imprimir el objeto" }, "code": "class Drone\n  name = \"\"\n  init(name)\n    self.name = name\n  end\nend\n\nprint(Drone(\"sprig\"))" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "What it can do", "es": "Lo que sabe hacer" },
+      "body": {
+        "en": "A function inside a class is a **method**. Call it on an object with a dot. It reaches that object's fields through `self`.",
+        "es": "Una función dentro de una clase es un **método**. Llámalo sobre un objeto con un punto. Llega a los campos de ese objeto con `self`."
+      },
+      "tryIt": {
+        "code": "class Drone\n  power = 5\n  func fly()\n    self.power -= 1\n    print(\"power left: \" + str(self.power))\n  end\nend\n\nlet d = Drone()\nd.fly()\nd.fly()",
+        "changes": [
+          { "label": { "en": "Fly a second drone", "es": "Volar un segundo dron" }, "code": "class Drone\n  power = 5\n  func fly()\n    self.power -= 1\n    print(\"power left: \" + str(self.power))\n  end\nend\n\nlet a = Drone()\nlet b = Drone()\na.fly()\nb.fly()" },
+          { "label": { "en": "Forget self", "es": "Olvidar self" }, "code": "class Drone\n  power = 5\n  func fly()\n    print(power)\n  end\nend\n\nDrone().fly()", "fails": "E_UNDEFINED_VAR" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Make objects from a class", "es": "Crear objetos a partir de una clase" },
+    { "en": "Set them up with `init` and `self`", "es": "Prepararlos con `init` y `self`" },
+    { "en": "Give them methods", "es": "Darles métodos" }
+  ]
+}

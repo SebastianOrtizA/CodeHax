@@ -1,0 +1,32 @@
+{
+  "id": "act2_pulse_counter",
+  "act": 2,
+  "chapter": "classes",
+  "order": 2,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "The pulse counter", "es": "El contador de pulsos" },
+  "description": {
+    "en": "Build a `Counter` class. `Counter()` starts at zero. `add(n)` adds `n` to the count, `total()` returns the count, and `reset()` takes it back to zero. Each counter keeps its own count.",
+    "es": "Crea una clase `Counter`. `Counter()` empieza en cero. `add(n)` suma `n` a la cuenta, `total()` devuelve la cuenta y `reset()` la devuelve a cero. Cada contador lleva su propia cuenta."
+  },
+  "story": { "en": "The pulses must be counted, and no counter may forget.", "es": "Hay que contar los pulsos y ningún contador puede olvidarse." },
+  "topics": ["classes", "state"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let c = Counter()\nc.add(3)\nc.add(4)\nexpect(c.total()).toBe(7)" },
+    { "script": "let c = Counter()\nc.add(5)\nc.reset()\nexpect(c.total()).toBe(0)" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(Counter().total()).toBe(0)", "category": { "en": "a new counter", "es": "un contador nuevo" } },
+    { "script": "let a = Counter()\nlet b = Counter()\na.add(2)\nb.add(9)\nexpect(a.total()).toBe(2)\nexpect(b.total()).toBe(9)", "category": { "en": "two counters at once", "es": "dos contadores a la vez" } },
+    { "script": "let c = Counter()\nc.add(5)\nc.reset()\nc.add(1)\nexpect(c.total()).toBe(1)", "category": { "en": "counting after a reset", "es": "contar después de reiniciar" } },
+    { "script": "let c = Counter()\nc.add(8)\nexpect(c.total()).toBe(8)\nexpect(c.total()).toBe(8)", "category": { "en": "asking twice", "es": "preguntar dos veces" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "The count has to outlive each call, so it belongs in a field, not in a `let`.", "es": "La cuenta tiene que sobrevivir a cada llamada, así que va en un campo y no en un `let`." },
+    { "en": "A field can start with a value, such as `count = 0`. The methods read and change `self.count`.", "es": "Un campo puede empezar con un valor, como `count = 0`. Los métodos leen y cambian `self.count`." },
+    { "en": "class Counter\n  count = 0\n  func add(n)\n    ...\n  end\n  func total()\n    ...\n  end\n  func reset()\n    ...\n  end\nend", "es": "class Counter\n  count = 0\n  func add(n)\n    ...\n  end\n  func total()\n    ...\n  end\n  func reset()\n    ...\n  end\nend" }
+  ]
+}

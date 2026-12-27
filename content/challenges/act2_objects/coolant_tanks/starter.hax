@@ -1,0 +1,12 @@
+# Move coolant between tanks
+class Tank
+  amount = 0
+
+  init(amount)
+    self.amount = amount
+  end
+
+  func pour(other, n)
+    return 0
+  end
+end

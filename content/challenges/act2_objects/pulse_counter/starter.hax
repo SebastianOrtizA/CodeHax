@@ -1,0 +1,4 @@
+# Count the pulses
+class Counter
+  count = 0
+end

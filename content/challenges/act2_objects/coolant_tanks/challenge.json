@@ -1,0 +1,32 @@
+{
+  "id": "act2_coolant_tanks",
+  "act": 2,
+  "chapter": "classes",
+  "order": 4,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "The coolant tanks", "es": "Los tanques de refrigerante" },
+  "description": {
+    "en": "Build a `Tank` class. `Tank(amount)` keeps the coolant in a field called `amount`. `pour(other, n)` moves `n` from this tank into the tank `other`. A tank cannot give more than it has: if `n` is too much, move all that is left. It returns how much was moved.",
+    "es": "Crea una clase `Tank`. `Tank(amount)` guarda el refrigerante en un campo llamado `amount`. `pour(other, n)` pasa `n` de este tanque al tanque `other`. Un tanque no puede dar más de lo que tiene: si `n` es demasiado, pasa todo lo que quede. Devuelve cuánto se ha pasado."
+  },
+  "story": { "en": "The core is overheating. Move the coolant without spilling a drop.", "es": "El núcleo se calienta. Mueve el refrigerante sin derramar ni una gota." },
+  "topics": ["classes", "objects"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let a = Tank(50)\nlet b = Tank(10)\nexpect(a.pour(b, 20)).toBe(20)\nexpect(a.amount).toBe(30)\nexpect(b.amount).toBe(30)" },
+    { "script": "let a = Tank(5)\nlet b = Tank(0)\nexpect(a.pour(b, 9)).toBe(5)\nexpect(a.amount).toBe(0)\nexpect(b.amount).toBe(5)" }
+  ],
+  "hiddenTests": [
+    { "script": "let a = Tank(0)\nlet b = Tank(7)\nexpect(a.pour(b, 3)).toBe(0)\nexpect(b.amount).toBe(7)", "category": { "en": "pouring from an empty tank", "es": "verter desde un tanque vacío" } },
+    { "script": "let a = Tank(8)\nlet b = Tank(1)\nexpect(a.pour(b, 8)).toBe(8)\nexpect(a.amount).toBe(0)\nexpect(b.amount).toBe(9)", "category": { "en": "pouring everything", "es": "verterlo todo" } },
+    { "script": "let a = Tank(20)\nlet b = Tank(20)\nb.pour(a, 5)\nexpect(a.amount).toBe(25)\nexpect(b.amount).toBe(15)", "category": { "en": "pouring the other way", "es": "verter en el otro sentido" } },
+    { "script": "let a = Tank(10)\nlet b = Tank(0)\nlet c = Tank(0)\na.pour(b, 4)\nb.pour(c, 3)\nexpect(a.amount).toBe(6)\nexpect(b.amount).toBe(1)\nexpect(c.amount).toBe(3)", "category": { "en": "a line of three tanks", "es": "una fila de tres tanques" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "`other` is a tank too, so it has its own `amount` that you can change.", "es": "`other` también es un tanque, así que tiene su propio `amount`, que puedes cambiar." },
+    { "en": "First work out how much can really move: `n`, or less if this tank has less. `min` does that.", "es": "Primero calcula cuánto se puede pasar de verdad: `n`, o menos si este tanque tiene menos. `min` sirve para eso." },
+    { "en": "let moved = min(n, self.amount)\nself.amount -= ...\nother.amount += ...\nreturn moved", "es": "let moved = min(n, self.amount)\nself.amount -= ...\nother.amount += ...\nreturn moved" }
+  ]
+}

@@ -1,0 +1,11 @@
+class Beacon
+  name = ""
+
+  init(name)
+    self.name = name
+  end
+
+  func call()
+    return self.name + " online"
+  end
+end

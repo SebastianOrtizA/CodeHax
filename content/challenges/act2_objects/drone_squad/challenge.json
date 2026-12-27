@@ -1,0 +1,32 @@
+{
+  "id": "act2_drone_squad",
+  "act": 2,
+  "chapter": "classes",
+  "order": 3,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "The drone squad", "es": "El escuadrón de drones" },
+  "description": {
+    "en": "Build a `Squad` class. `Squad()` starts with no drones. `join(name)` adds a drone, unless the squad already has that name. `size()` returns how many there are, and `roll_call()` returns the names in the order they joined, separated by `\", \"`.",
+    "es": "Crea una clase `Squad`. `Squad()` empieza sin drones. `join(name)` añade un dron, salvo que el escuadrón ya tenga ese nombre. `size()` devuelve cuántos hay y `roll_call()` devuelve los nombres en el orden en que entraron, separados por `\", \"`."
+  },
+  "story": { "en": "Sprig's friends are waking up. Keep a list of who is here.", "es": "Los amigos de Sprig despiertan. Lleva la lista de quién está." },
+  "topics": ["classes", "lists"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let s = Squad()\ns.join(\"sprig\")\ns.join(\"fern\")\nexpect(s.size()).toBe(2)\nexpect(s.roll_call()).toBe(\"sprig, fern\")" },
+    { "script": "let s = Squad()\ns.join(\"sprig\")\ns.join(\"sprig\")\nexpect(s.size()).toBe(1)" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(Squad().size()).toBe(0)\nexpect(Squad().roll_call()).toBe(\"\")", "category": { "en": "an empty squad", "es": "un escuadrón vacío" } },
+    { "script": "let s = Squad()\ns.join(\"moss\")\nexpect(s.roll_call()).toBe(\"moss\")", "category": { "en": "a squad of one", "es": "un escuadrón de uno" } },
+    { "script": "let a = Squad()\nlet b = Squad()\na.join(\"ivy\")\nexpect(b.size()).toBe(0)", "category": { "en": "two squads at once", "es": "dos escuadrones a la vez" } },
+    { "script": "let s = Squad()\ns.join(\"a\")\ns.join(\"b\")\ns.join(\"a\")\ns.join(\"c\")\nexpect(s.roll_call()).toBe(\"a, b, c\")", "category": { "en": "a name that comes back later", "es": "un nombre que vuelve más tarde" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "A field can hold a list. Every squad gets a new one of its own.", "es": "Un campo puede guardar una lista. Cada escuadrón recibe una nueva y propia." },
+    { "en": "Before you `push`, ask whether the list already `contains` the name. `join` also puts a list of texts together.", "es": "Antes de hacer `push`, pregunta con `contains` si la lista ya tiene el nombre. La función `join` une una lista de textos." },
+    { "en": "class Squad\n  names = []\n  func join(name)\n    if not contains(self.names, name) then\n      ...\n    end\n  end\nend", "es": "class Squad\n  names = []\n  func join(name)\n    if not contains(self.names, name) then\n      ...\n    end\n  end\nend" }
+  ]
+}
