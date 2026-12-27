@@ -1,0 +1,7 @@
+func label(name: text, count: number): text
+  return name + " x" + str(count)
+end
+
+func heavy(weight: number, limit: number): bool
+  return weight > limit
+end

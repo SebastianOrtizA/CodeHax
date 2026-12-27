@@ -1,0 +1,40 @@
+{
+  "id": "act2_wrong_labels",
+  "act": 2,
+  "chapter": "optionals",
+  "order": 4,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "The wrong labels", "es": "Las etiquetas erróneas" },
+  "description": { "en": "This program will not even start: some types say the wrong thing. Run it, read each error and fix the type, not the code under it. `highest` takes a list of sensors.", "es": "Este programa ni siquiera arranca: algunos tipos dicen lo que no es. Ejecútalo, lee cada error y corrige el tipo, no el código de debajo. `highest` recibe una lista de sensores." },
+  "story": { "en": "Someone relabelled the control room in the dark.", "es": "Alguien volvió a etiquetar la sala de control a oscuras." },
+  "topics": ["types", "interfaces"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(report(Thermo())).toBe(\"thermo: 21\")" },
+    { "script": "expect(highest([Geiger(), Thermo()])).toBe(21)" },
+    { "script": "expect(Alarm().check(Thermo())).toBe(true)" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(report(Geiger())).toBe(\"geiger: 7\")", "category": { "en": "another sensor", "es": "otro sensor" } },
+    { "script": "expect(highest([])).toBe(0)", "category": { "en": "no sensors", "es": "sin sensores" } },
+    { "script": "expect(Alarm().check(Geiger())).toBe(false)", "category": { "en": "a quiet reading", "es": "una lectura tranquila" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class Baro implements Sensor\n  func name(): text\n    return \"baro\"\n  end\n  func read(): number\n    return 99\n  end\nend",
+      "script": "expect(report(Baro())).toBe(\"baro: 99\")\nexpect(highest([Thermo(), Baro()])).toBe(99)\nexpect(Alarm().check(Baro())).toBe(true)",
+      "category": { "en": "a sensor you have not seen", "es": "un sensor que no has visto" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "allTyped", "message": "rule.allTyped" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Each error names a line and the two types that disagree.", "es": "Cada error señala una línea y los dos tipos que no coinciden." },
+    { "en": "For each one, ask what the value really is: joined words, a sensor, a limit to compare with, a yes or no.", "es": "En cada uno, pregunta qué es el valor en realidad: palabras unidas, un sensor, un límite con el que comparar, un sí o un no." },
+    { "en": "There are four wrong types: two results, one list and one field.", "es": "Hay cuatro tipos erróneos: dos resultados, una lista y un campo." }
+  ]
+}

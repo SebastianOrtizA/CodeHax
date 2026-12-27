@@ -1,0 +1,31 @@
+{
+  "id": "act2_crate_labels",
+  "act": 2,
+  "chapter": "optionals",
+  "order": 1,
+  "version": 1,
+  "type": "refactor",
+  "title": { "en": "Label the crates", "es": "Etiqueta las cajas" },
+  "description": { "en": "This code works, but nothing says what goes in. Give every parameter and every returned value a type: `number`, `text` or `bool`. Do not change what the code does.", "es": "Este código funciona, pero nada dice qué recibe. Pon un tipo a cada parámetro y a cada valor devuelto: `number`, `text` o `bool`. No cambies lo que hace el código." },
+  "story": { "en": "A crate marked \"stuff\" has been leaking for a week.", "es": "Una caja marcada como «cosas» lleva una semana goteando." },
+  "topics": ["types", "functions"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(label(\"bolt\", 3)).toBe(\"bolt x3\")" },
+    { "script": "expect(heavy(12, 10)).toBe(true)" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(label(\"nut\", 0)).toBe(\"nut x0\")", "category": { "en": "an empty crate", "es": "una caja vacía" } },
+    { "script": "expect(heavy(10, 10)).toBe(false)", "category": { "en": "exactly at the limit", "es": "justo en el límite" } },
+    { "script": "expect(heavy(2.5, 2)).toBe(true)", "category": { "en": "a decimal weight", "es": "un peso con decimales" } }
+  ],
+  "rules": [
+    { "rule": "allTyped", "message": "rule.allTyped" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "A type goes after a colon: `name: text`. The returned type goes after the `)`.", "es": "El tipo va después de dos puntos: `name: text`. El tipo devuelto va después del `)`." },
+    { "en": "Look at what each value is: a name is `text`, a count is `number`, and a comparison gives a `bool`.", "es": "Mira qué es cada valor: un nombre es `text`, una cantidad es `number` y una comparación da un `bool`." },
+    { "en": "func label(name: ..., count: ...): ...\n  ...\nend", "es": "func label(name: ..., count: ...): ...\n  ...\nend" }
+  ]
+}

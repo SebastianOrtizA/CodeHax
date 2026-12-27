@@ -1,0 +1,72 @@
+{
+  "chapter": "optionals",
+  "cards": [
+    {
+      "title": { "en": "Say what goes in", "es": "Di qué entra" },
+      "body": {
+        "en": "A **type** after a colon says what a parameter holds: `n: number`. Hax checks it **before** the program runs, so a wrong value stops it before anything is printed.",
+        "es": "Un **tipo** tras dos puntos dice qué guarda un parámetro: `n: number`. Hax lo comprueba **antes** de ejecutar, así que un valor erróneo lo detiene antes de imprimir nada."
+      },
+      "tryIt": {
+        "code": "func double(n: number)\n  return n * 2\nend\n\nprint(\"start\")\nprint(double(4))",
+        "changes": [
+          { "label": { "en": "Pass a text", "es": "Pasar un texto" }, "code": "func double(n: number)\n  return n * 2\nend\n\nprint(\"start\")\nprint(double(\"4\"))", "fails": "E_WRONG_TYPE" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "And what comes out", "es": "Y qué sale" },
+      "body": {
+        "en": "The type after the `)` is what the function **returns**. The types are `number`, `text`, `bool`, `list`, `map` and the names of your classes and interfaces.",
+        "es": "El tipo que va tras el `)` es lo que la función **devuelve**. Los tipos son `number`, `text`, `bool`, `list`, `map` y los nombres de tus clases e interfaces."
+      },
+      "tryIt": {
+        "code": "func label(n: number): text\n  return \"#\" + str(n)\nend\n\nprint(label(7))",
+        "changes": [
+          { "label": { "en": "Return the number itself", "es": "Devolver el número tal cual" }, "code": "func label(n: number): text\n  return n\nend\n\nprint(label(7))", "fails": "E_WRONG_TYPE" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "What is inside", "es": "Qué hay dentro" },
+      "body": {
+        "en": "`list<number>` is a list that holds only numbers, and `map<text, number>` has text keys and number values.",
+        "es": "`list<number>` es una lista que solo guarda números, y `map<text, number>` tiene claves de texto y valores numéricos."
+      },
+      "tryIt": {
+        "code": "let weights: list<number> = [4, 6]\npush(weights, 5)\nprint(sum(weights))",
+        "changes": [
+          { "label": { "en": "Push a word", "es": "Meter una palabra" }, "code": "let weights: list<number> = [4, 6]\npush(weights, \"five\")\nprint(sum(weights))", "fails": "E_WRONG_TYPE" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Only what was promised", "es": "Solo lo prometido" },
+      "body": {
+        "en": "A value typed as an interface offers **only** its methods, even if the object has more. So the code cannot lean on one particular class.",
+        "es": "Un valor con el tipo de una interfaz ofrece **solo** sus métodos, aunque el objeto tenga más. Así el código no puede depender de una clase concreta."
+      },
+      "tryIt": {
+        "code": "interface Speaker\n  func say(): text\nend\n\nclass Radio implements Speaker\n  volume = 3\n\n  func say(): text\n    return \"hello\"\n  end\nend\n\nfunc greet(s: Speaker)\n  print(s.say())\nend\n\ngreet(Radio())",
+        "changes": [
+          { "label": { "en": "Reach for the volume", "es": "Pedir el volumen" }, "code": "interface Speaker\n  func say(): text\nend\n\nclass Radio implements Speaker\n  volume = 3\n\n  func say(): text\n    return \"hello\"\n  end\nend\n\nfunc greet(s: Speaker)\n  print(s.volume)\nend\n\ngreet(Radio())", "fails": "E_NO_SUCH_MEMBER" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "They are optional", "es": "Son opcionales" },
+      "body": {
+        "en": "Without a type, anything fits and nothing is checked. `nil` fits **every** type. Write types where others hand values in: they explain your code and catch mistakes early.",
+        "es": "Sin tipo, todo vale y nada se comprueba. `nil` vale para **cualquier** tipo. Pon tipos donde otros te entregan valores: explican tu código y cazan los errores pronto."
+      },
+      "tryIt": {
+        "code": "let owner: text = nil\nprint(owner)\nowner = \"Ada\"\nprint(owner)"
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Type parameters, results and fields", "es": "Poner tipo a parámetros, resultados y campos" },
+    { "en": "Say what a list or map holds", "es": "Decir qué guarda una lista o un mapa" },
+    { "en": "Read a type error before the program runs", "es": "Leer un error de tipos antes de ejecutar" }
+  ]
+}

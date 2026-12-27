@@ -1,0 +1,32 @@
+{
+  "id": "act2_typed_tank",
+  "act": 2,
+  "chapter": "optionals",
+  "order": 3,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "The typed tank", "es": "El tanque con tipos" },
+  "description": { "en": "Write `Tank(capacity)`, which starts empty. `fill(amount)` adds water but never passes the capacity. `read()` returns how much is inside and `full()` whether there is room left: `true` when there is none. Type every field, parameter and result, and keep the fields private.", "es": "Escribe `Tank(capacity)`, que empieza vacío. `fill(amount)` añade agua sin pasar nunca de la capacidad. `read()` devuelve cuánta hay y `full()` dice si ya no cabe más: `true` cuando no queda sitio. Pon tipo a cada campo, parámetro y resultado, y deja los campos privados." },
+  "story": { "en": "The greenhouse tank overflowed twice before breakfast.", "es": "El tanque del invernadero se ha desbordado dos veces antes del desayuno." },
+  "topics": ["types", "classes", "encapsulation"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let t = Tank(10)\nt.fill(4)\nexpect(t.read()).toBe(4)\nexpect(t.full()).toBe(false)" },
+    { "script": "let t = Tank(10)\nt.fill(25)\nexpect(t.read()).toBe(10)\nexpect(t.full()).toBe(true)" }
+  ],
+  "hiddenTests": [
+    { "script": "let t = Tank(5)\nexpect(t.read()).toBe(0)\nexpect(t.full()).toBe(false)", "category": { "en": "a new tank", "es": "un tanque nuevo" } },
+    { "script": "let t = Tank(8)\nt.fill(5)\nt.fill(3)\nexpect(t.full()).toBe(true)\nt.fill(1)\nexpect(t.read()).toBe(8)", "category": { "en": "filling in steps", "es": "llenar por partes" } },
+    { "script": "let a = Tank(9)\nlet b = Tank(9)\na.fill(2)\nexpect(b.read()).toBe(0)", "category": { "en": "two tanks", "es": "dos tanques" } }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "allTyped", "message": "rule.allTyped" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "A field is typed like a parameter: `private level: number = 0`.", "es": "Un campo lleva tipo igual que un parámetro: `private level: number = 0`." },
+    { "en": "`fill` returns nothing, so it needs no result type. `min(a, b)` keeps the level within the capacity.", "es": "`fill` no devuelve nada, así que no necesita tipo de resultado. `min(a, b)` mantiene el nivel dentro de la capacidad." },
+    { "en": "class Tank\n  private capacity: number\n  private level: number = 0\n\n  init(capacity: number)\n    ...\n  end\n\n  func fill(amount: number)\n    ...\n  end\n\n  func read(): number\n    ...\n  end\n\n  func full(): bool\n    ...\n  end\nend", "es": "class Tank\n  private capacity: number\n  private level: number = 0\n\n  init(capacity: number)\n    ...\n  end\n\n  func fill(amount: number)\n    ...\n  end\n\n  func read(): number\n    ...\n  end\n\n  func full(): bool\n    ...\n  end\nend" }
+  ]
+}

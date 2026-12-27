@@ -1,0 +1,7 @@
+func label(name, count)
+  return name + " x" + str(count)
+end
+
+func heavy(weight, limit)
+  return weight > limit
+end

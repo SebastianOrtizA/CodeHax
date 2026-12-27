@@ -40,6 +40,30 @@ class RuleEngineTest {
     }
 
     @Test
+    fun everyMissingAnnotationIsNamed() {
+        val source =
+            """
+            class A
+              private x = 0
+              init(x: number)
+                self.x = x
+              end
+              func f(y, z: number)
+                return y
+              end
+            end
+            func g()
+              let h = fn(a)
+                return a
+              end
+              print(h(1))
+            end
+            """.trimIndent()
+        val violations = RuleEngine.check(Hax.compile(source).program, "allTyped")
+        assertEquals(listOf("A.x", "A.f(y)", "A.f(): …"), violations.map { it.args["name"] })
+    }
+
+    @Test
     fun anUnknownRuleIsAMistakeInTheChallenge() {
         assertFailsWith<IllegalArgumentException> { RuleEngine.check(Hax.compile("").program, "nope") }
     }

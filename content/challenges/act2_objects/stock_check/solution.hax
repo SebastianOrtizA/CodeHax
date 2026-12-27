@@ -1,0 +1,13 @@
+func total(weights: list<number>): number
+  return sum(weights)
+end
+
+func missing(stock: map<text, number>): list<text>
+  let names = []
+  for name in stock do
+    if stock[name] == 0 then
+      push(names, name)
+    end
+  end
+  return names
+end

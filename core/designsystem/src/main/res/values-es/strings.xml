@@ -23,6 +23,7 @@
     <string name="chapter_inheritance">Herencia</string>
     <string name="chapter_interfaces">Interfaces</string>
     <string name="chapter_composition">Composición</string>
+    <string name="chapter_optionals">Tipos opcionales</string>
     <string name="chapter_open_closed">Abierto/Cerrado</string>
     <string name="chapter_testing">Pruebas</string>
     <string name="chapter_liskov">Sustitución de Liskov</string>

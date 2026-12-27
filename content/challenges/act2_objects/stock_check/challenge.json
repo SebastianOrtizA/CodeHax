@@ -1,0 +1,32 @@
+{
+  "id": "act2_stock_check",
+  "act": 2,
+  "chapter": "optionals",
+  "order": 2,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "Stock check", "es": "Inventario" },
+  "description": { "en": "Write `total(weights)`, the sum of a `list<number>`, and `missing(stock)`, which takes a `map<text, number>` and returns a `list<text>` of the names whose count is 0, in order. Give every parameter and result its type.", "es": "Escribe `total(weights)`, la suma de una `list<number>`, y `missing(stock)`, que recibe un `map<text, number>` y devuelve una `list<text>` con los nombres cuya cantidad es 0, en orden. Pon tipo a cada parámetro y resultado." },
+  "story": { "en": "The storeroom list mixes weights, names and the odd shopping note.", "es": "La lista del almacén mezcla pesos, nombres y alguna nota de la compra." },
+  "topics": ["types", "lists", "maps"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(total([4, 6, 5])).toBe(15)" },
+    { "script": "expect(missing({\"fuse\": 0, \"wire\": 3, \"lens\": 0})).toBe([\"fuse\", \"lens\"])" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(total([])).toBe(0)", "category": { "en": "no crates", "es": "sin cajas" } },
+    { "script": "expect(total([2.5, 2.5])).toBe(5)", "category": { "en": "decimal weights", "es": "pesos con decimales" } },
+    { "script": "expect(missing({\"wire\": 3})).toBe([])", "category": { "en": "nothing missing", "es": "no falta nada" } },
+    { "script": "expect(missing({})).toBe([])", "category": { "en": "an empty stock", "es": "un almacén vacío" } }
+  ],
+  "rules": [
+    { "rule": "allTyped", "message": "rule.allTyped" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "The type of the items goes between `<` and `>`: `list<number>`.", "es": "El tipo de los elementos va entre `<` y `>`: `list<number>`." },
+    { "en": "`for name in stock` walks the keys of a map. Keep the names whose `stock[name]` is 0.", "es": "`for name in stock` recorre las claves de un mapa. Guarda los nombres cuyo `stock[name]` sea 0." },
+    { "en": "func total(weights: list<number>): number\n  ...\nend\n\nfunc missing(stock: map<text, number>): list<text>\n  ...\nend", "es": "func total(weights: list<number>): number\n  ...\nend\n\nfunc missing(stock: map<text, number>): list<text>\n  ...\nend" }
+  ]
+}

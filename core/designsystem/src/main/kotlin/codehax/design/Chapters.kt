@@ -19,6 +19,7 @@ private val CHAPTER_NAMES =
         "inheritance" to R.string.chapter_inheritance,
         "interfaces" to R.string.chapter_interfaces,
         "composition" to R.string.chapter_composition,
+        "optionals" to R.string.chapter_optionals,
         "open_closed" to R.string.chapter_open_closed,
         "testing" to R.string.chapter_testing,
         "liskov" to R.string.chapter_liskov,

@@ -1,0 +1,44 @@
+interface Sensor
+  func name(): text
+  func read(): number
+end
+
+class Thermo implements Sensor
+  func name(): text
+    return "thermo"
+  end
+  func read(): number
+    return 21
+  end
+end
+
+class Geiger implements Sensor
+  func name(): text
+    return "geiger"
+  end
+  func read(): number
+    return 7
+  end
+end
+
+func report(sensor: Sensor): text
+  return sensor.name() + ": " + str(sensor.read())
+end
+
+func highest(sensors: list<Sensor>): number
+  let best = 0
+  for s in sensors do
+    best = max(best, s.read())
+  end
+  return best
+end
+
+class Alarm
+  private limit: number = 20
+
+  func check(sensor: Sensor): bool
+    return sensor.read() > self.limit
+  end
+end
+
+print(highest([Thermo(), Geiger()]))

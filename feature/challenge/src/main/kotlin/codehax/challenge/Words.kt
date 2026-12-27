@@ -93,6 +93,7 @@ internal fun barWords(challenge: Challenge): List<String> {
 internal fun barExtras(challenge: Challenge): List<String> =
     when {
         challenge.chapter == "functional" -> listOf("map(", "filter(", "reduce(")
+        challenge.chapter == "optionals" -> listOf(": number", ": text", "list<")
         challenge.type == "refactor" -> listOf("sum(", "max(", "filter(")
         challenge.type == "tdd" -> listOfNotNull(challenge.signature?.let { "${it.name}(" }, ".toBe(")
         else -> emptyList()

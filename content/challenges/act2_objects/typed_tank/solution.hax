@@ -1,0 +1,20 @@
+class Tank
+  private capacity: number
+  private level: number = 0
+
+  init(capacity: number)
+    self.capacity = capacity
+  end
+
+  func fill(amount: number)
+    self.level = min(self.level + amount, self.capacity)
+  end
+
+  func read(): number
+    return self.level
+  end
+
+  func full(): bool
+    return self.level == self.capacity
+  end
+end
