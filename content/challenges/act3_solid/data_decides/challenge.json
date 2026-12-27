@@ -1,0 +1,31 @@
+{
+  "id": "act3_data_decides",
+  "act": 3,
+  "chapter": "refactoring",
+  "order": 3,
+  "version": 1,
+  "type": "refactor",
+  "title": { "en": "Let the data decide", "es": "Que decidan los datos" },
+  "description": { "en": "`fare(kind, km)` has one branch for each kind of transport, and every branch does the same sum. Keep the prices in a map and do the sum once. An unknown kind still costs 0.", "es": "`fare(kind, km)` tiene una rama por cada tipo de transporte y todas hacen la misma cuenta. Guarda los precios en un mapa y haz la cuenta una sola vez. Un tipo desconocido sigue costando 0." },
+  "story": { "en": "A new line opens every week, and the chain of `elif`s keeps growing.", "es": "Cada semana se abre una línea nueva y la cadena de `elif` no para de crecer." },
+  "topics": ["refactoring", "maps"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(fare(\"bus\", 10)).toBe(20)" },
+    { "script": "expect(fare(\"taxi\", 3)).toBe(15)" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(fare(\"train\", 4)).toBe(12)\nexpect(fare(\"boat\", 2)).toBe(8)", "category": { "en": "the other kinds", "es": "los otros tipos" } },
+    { "script": "expect(fare(\"rocket\", 9)).toBe(0)", "category": { "en": "an unknown kind", "es": "un tipo desconocido" } }
+  ],
+  "rules": [
+    { "rule": "maxCyclomatic", "message": "rule.maxCyclomatic", "params": { "max": 2 } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "What is the only thing that changes from branch to branch?", "es": "¿Qué es lo único que cambia de una rama a otra?" },
+    { "en": "A map can go from each kind to its price. `has` tells you whether a kind is in it.", "es": "Un mapa puede ir de cada tipo a su precio. `has` dice si un tipo está en él." },
+    { "en": "let rates = {\"bus\": 2, ...}\n\nfunc fare(kind, km)\n  if has(rates, kind) then\n    ...\n  end\n  return 0\nend", "es": "let rates = {\"bus\": 2, ...}\n\nfunc fare(kind, km)\n  if has(rates, kind) then\n    ...\n  end\n  return 0\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 60 } }
+}

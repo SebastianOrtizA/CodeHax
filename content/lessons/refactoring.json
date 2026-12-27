@@ -1,0 +1,41 @@
+{
+  "chapter": "refactoring",
+  "cards": [
+    {
+      "title": { "en": "Same result, better code", "es": "Mismo resultado, mejor código" },
+      "body": { "en": "**Refactoring** changes how code is written without changing what it does. Check before and after that the answers stay the same.", "es": "**Refactorizar** es cambiar cómo está escrito el código sin cambiar lo que hace. Comprueba antes y después que las respuestas son las mismas." },
+      "tryIt": {
+        "code": "func double(n)\n  return n + n\nend\n\nexpect(double(4)).toBe(8)\nprint(\"still right\")",
+        "changes": [
+          { "label": { "en": "Write it another way", "es": "Escribirlo de otra forma" }, "code": "func double(n)\n  return n * 2\nend\n\nexpect(double(4)).toBe(8)\nprint(\"still right\")" },
+          { "label": { "en": "Break it", "es": "Romperlo" }, "code": "func double(n)\n  return n * n\nend\n\nexpect(double(4)).toBe(8)\nprint(\"still right\")", "fails": "E_EXPECT_FAILED" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Extract a function", "es": "Extrae una función" },
+      "body": { "en": "When a few lines answer one question, move them into a function named after the question.", "es": "Cuando unas líneas responden una pregunta, llévalas a una función con el nombre de esa pregunta." },
+      "compare": {
+        "before": { "code": "func bill(prices)\n  let total = 0\n  for price in prices do\n    total += price\n  end\n  return \"total \" + str(total)\nend", "note": { "en": "Adding and writing are tangled.", "es": "Sumar y escribir están mezclados." } },
+        "after": { "code": "func total(prices)\n  return sum(prices)\nend\n\nfunc bill(prices)\n  return \"total \" + str(total(prices))\nend", "note": { "en": "Each function does one thing.", "es": "Cada función hace una sola cosa." } }
+      }
+    },
+    {
+      "title": { "en": "Let data decide", "es": "Que decidan los datos" },
+      "body": { "en": "A chain of `elif`s that only picks a value is often a **map** in disguise.", "es": "Una cadena de `elif` que solo elige un valor suele ser un **mapa** disfrazado." },
+      "compare": {
+        "before": { "code": "func price(kind)\n  if kind == \"child\" then\n    return 5\n  elif kind == \"adult\" then\n    return 10\n  end\n  return 0\nend", "note": { "en": "Each new kind adds two lines of logic.", "es": "Cada tipo nuevo añade dos líneas de lógica." } },
+        "after": { "code": "let prices = {\"child\": 5, \"adult\": 10}\n\nfunc price(kind)\n  if has(prices, kind) then\n    return prices[kind]\n  end\n  return 0\nend", "note": { "en": "A new kind is one more entry.", "es": "Un tipo nuevo es una entrada más." } }
+      }
+    },
+    {
+      "title": { "en": "One step at a time", "es": "Paso a paso" },
+      "body": { "en": "Make a small change, run it, and only then make the next. When something breaks you know which change did it.", "es": "Haz un cambio pequeño, ejecútalo y solo entonces haz el siguiente. Si algo se rompe, sabrás qué cambio fue." }
+    }
+  ],
+  "summary": [
+    { "en": "Change the shape, not the behaviour", "es": "Cambiar la forma, no el comportamiento" },
+    { "en": "Extract functions with a clear job", "es": "Extraer funciones con un trabajo claro" },
+    { "en": "Replace long chains with data", "es": "Sustituir cadenas largas por datos" }
+  ]
+}

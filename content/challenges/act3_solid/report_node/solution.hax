@@ -1,0 +1,21 @@
+class Readings
+  private values = []
+
+  init(values)
+    self.values = values
+  end
+
+  func total()
+    return sum(self.values)
+  end
+
+  func highest()
+    return max(self.values)
+  end
+end
+
+class ReportWriter
+  func text(readings)
+    return "total " + str(readings.total()) + ", high " + str(readings.highest())
+  end
+end

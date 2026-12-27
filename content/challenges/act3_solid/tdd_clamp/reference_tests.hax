@@ -1,0 +1,8 @@
+test "inside"
+  expect(clamp(5, 0, 10)).toBe(5)
+end
+
+test "outside"
+  expect(clamp(-3, 0, 10)).toBe(0)
+  expect(clamp(14, 0, 10)).toBe(10)
+end

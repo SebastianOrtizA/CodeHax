@@ -1,0 +1,35 @@
+{
+  "id": "act3_discount_rack",
+  "act": 3,
+  "chapter": "open_closed",
+  "order": 3,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "Discount rack", "es": "El estante de ofertas" },
+  "description": { "en": "`Discount` asks for `apply(price)`. Write `NoDiscount()`, `HalfPrice()` and `FlatOff(amount)` (never under 0), and `checkout(prices, discount)`, which adds up the discounted prices. New offers must not change `checkout`.", "es": "`Discount` pide `apply(price)`. Escribe `NoDiscount()`, `HalfPrice()` y `FlatOff(amount)` (nunca por debajo de 0), y `checkout(prices, discount)`, que suma los precios rebajados. Las ofertas nuevas no deben cambiar `checkout`." },
+  "story": { "en": "The shop invents a new offer every Friday.", "es": "La tienda inventa una oferta nueva cada viernes." },
+  "topics": ["open_closed", "interfaces"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(checkout([10, 20], NoDiscount())).toBe(30)" },
+    { "script": "expect(checkout([10, 20], HalfPrice())).toBe(15)\nexpect(checkout([10, 20], FlatOff(5))).toBe(20)" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(checkout([], HalfPrice())).toBe(0)", "category": { "en": "an empty basket", "es": "una cesta vacía" } },
+    { "script": "expect(checkout([3, 10], FlatOff(5))).toBe(5)", "category": { "en": "an offer bigger than a price", "es": "una oferta mayor que un precio" } }
+  ],
+  "extensionTests": [
+    { "inject": "class Capped implements Discount\n  func apply(price: number): number\n    return min(price, 8)\n  end\nend", "script": "expect(checkout([5, 20], Capped())).toBe(13)", "category": { "en": "an offer you have not seen", "es": "una oferta que no has visto" } }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noTypeSwitch", "message": "rule.noTypeSwitch" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "`checkout` should not care which offer it holds.", "es": "A `checkout` no le debe importar qué oferta tiene." },
+    { "en": "Each class knows its own price rule. `checkout` calls `apply` on every price.", "es": "Cada clase sabe su propia regla. `checkout` llama a `apply` con cada precio." },
+    { "en": "func checkout(prices: list<number>, discount: Discount): number\n  return sum(map(prices, fn(price) -> ...))\nend", "es": "func checkout(prices: list<number>, discount: Discount): number\n  return sum(map(prices, fn(price) -> ...))\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 140 } }
+}

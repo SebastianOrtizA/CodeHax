@@ -1,0 +1,35 @@
+{
+  "chapter": "liskov",
+  "cards": [
+    {
+      "title": { "en": "Keep the promise", "es": "Cumple la promesa" },
+      "body": { "en": "The **L** in SOLID, named after Barbara Liskov: wherever the parent works, a child must work too.", "es": "La **L** de SOLID, por Barbara Liskov: donde funciona el padre, el hijo también debe funcionar." }
+    },
+    {
+      "title": { "en": "A child that lets you down", "es": "Un hijo que te falla" },
+      "body": { "en": "If code trusts every `Bird` to move, one that throws breaks it.", "es": "Si el código confía en que todo `Bird` se mueve, uno que lanza un error lo rompe." },
+      "tryIt": {
+        "code": "class Bird\n  func move()\n    return \"flies\"\n  end\nend\n\nclass Fish extends Bird\n  func move()\n    throw Error(\"cannot fly\")\n  end\nend\n\nprint(Bird().move())",
+        "changes": [
+          { "label": { "en": "Use the child instead", "es": "Usar el hijo" }, "code": "class Bird\n  func move()\n    return \"flies\"\n  end\nend\n\nclass Fish extends Bird\n  func move()\n    throw Error(\"cannot fly\")\n  end\nend\n\nprint(Fish().move())", "fails": "E_UNCAUGHT" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Promise only what all can do", "es": "Promete solo lo que todos pueden" },
+      "body": { "en": "Ask for the thing they really share. Each class then keeps the promise in its own way.", "es": "Pide lo que de verdad comparten. Cada clase cumple la promesa a su manera." },
+      "tryIt": {
+        "code": "interface Mover\n  func move(): text\nend\n\nclass Bird implements Mover\n  func move(): text\n    return \"flies\"\n  end\nend\n\nclass Fish implements Mover\n  func move(): text\n    return \"swims\"\n  end\nend\n\nfor mover in [Bird(), Fish()] do\n  print(mover.move())\nend"
+      }
+    },
+    {
+      "title": { "en": "Do not ask for more", "es": "No pidas más" },
+      "body": { "en": "A child also breaks the promise when it demands more than the parent did, such as refusing values the parent accepted.", "es": "Un hijo también rompe la promesa cuando exige más que el padre, por ejemplo al rechazar valores que el padre aceptaba." }
+    }
+  ],
+  "summary": [
+    { "en": "A child must keep its parent's promises", "es": "Un hijo debe cumplir las promesas de su padre" },
+    { "en": "Watch for methods that only throw", "es": "Vigilar los métodos que solo lanzan errores" },
+    { "en": "Share an interface instead of extending", "es": "Compartir una interfaz en vez de extender" }
+  ]
+}

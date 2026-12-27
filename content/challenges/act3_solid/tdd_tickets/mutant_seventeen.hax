@@ -1,0 +1,10 @@
+func ticketPrice(age)
+  if age < 5 then
+    return 0
+  elif age < 17 then
+    return 5
+  elif age >= 65 then
+    return 6
+  end
+  return 10
+end

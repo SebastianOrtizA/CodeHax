@@ -1,0 +1,21 @@
+interface Sensor
+  func read(): number
+end
+
+class HardwareSensor implements Sensor
+  func read(): number
+    return 20
+  end
+end
+
+class Alarm
+  private sensor: Sensor
+
+  init(sensor: Sensor)
+    self.sensor = sensor
+  end
+
+  func isRinging(): bool
+    return self.sensor.read() > 50
+  end
+end

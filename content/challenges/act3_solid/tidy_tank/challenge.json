@@ -1,0 +1,33 @@
+{
+  "id": "act3_tidy_tank",
+  "act": 3,
+  "chapter": "refactoring",
+  "order": 4,
+  "version": 1,
+  "type": "refactor",
+  "title": { "en": "Tidy the tank", "es": "Ordena el depósito" },
+  "description": { "en": "`Tank` repeats itself: `fill` and `drain` both keep the level between 0 and the capacity, and `report` works out the percentage twice. Move each repeated piece into one method, and keep what the tank does.", "es": "`Tank` se repite: `fill` y `drain` mantienen el nivel entre 0 y la capacidad, y `report` calcula el porcentaje dos veces. Lleva cada trozo repetido a un solo método y mantén lo que hace el depósito." },
+  "story": { "en": "The tank overflowed once. The fix went into only one of its methods.", "es": "El depósito se desbordó una vez. El arreglo solo llegó a uno de sus métodos." },
+  "topics": ["refactoring", "classes"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let tank = Tank(50)\ntank.fill(25)\nexpect(tank.report()).toBe(\"ok 50%\")" },
+    { "script": "let tank = Tank(50)\ntank.fill(5)\nexpect(tank.report()).toBe(\"low 10%\")" }
+  ],
+  "hiddenTests": [
+    { "script": "let tank = Tank(50)\ntank.fill(80)\nexpect(tank.report()).toBe(\"ok 100%\")", "category": { "en": "filling past the top", "es": "llenar de más" } },
+    { "script": "let tank = Tank(50)\ntank.fill(10)\ntank.drain(30)\nexpect(tank.report()).toBe(\"low 0%\")", "category": { "en": "draining past empty", "es": "vaciar de más" } },
+    { "script": "let tank = Tank(10)\ntank.fill(2)\nexpect(tank.report()).toBe(\"ok 20%\")", "category": { "en": "a level on the limit", "es": "un nivel en el límite" } }
+  ],
+  "rules": [
+    { "rule": "noDuplication", "message": "rule.noDuplication" },
+    { "rule": "maxMethodLines", "message": "rule.maxMethodLines", "params": { "max": 5 } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Find the lines you could swap between methods without anyone noticing.", "es": "Busca las líneas que podrías cambiar entre métodos sin que nadie lo notara." },
+    { "en": "A private method can keep the level in range. A variable can hold the percentage.", "es": "Un método privado puede mantener el nivel en su rango. Una variable puede guardar el porcentaje." },
+    { "en": "private func set(level)\n  self.level = max(0, min(self.capacity, level))\nend", "es": "private func set(level)\n  self.level = max(0, min(self.capacity, level))\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 140 } }
+}

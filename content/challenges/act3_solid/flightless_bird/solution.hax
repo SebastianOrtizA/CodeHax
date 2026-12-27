@@ -1,0 +1,23 @@
+interface Bird
+  func name(): text
+end
+
+interface Flyer
+  func fly(): text
+end
+
+class Sparrow implements Bird, Flyer
+  func name(): text
+    return "sparrow"
+  end
+
+  func fly(): text
+    return "flap"
+  end
+end
+
+class Penguin implements Bird
+  func name(): text
+    return "penguin"
+  end
+end

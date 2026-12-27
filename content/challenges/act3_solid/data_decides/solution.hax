@@ -1,0 +1,8 @@
+let rates = {"bus": 2, "taxi": 5, "train": 3, "boat": 4}
+
+func fare(kind, km)
+  if has(rates, kind) then
+    return rates[kind] * km
+  end
+  return 0
+end

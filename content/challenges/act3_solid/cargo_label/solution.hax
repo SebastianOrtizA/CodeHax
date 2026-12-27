@@ -1,0 +1,21 @@
+class Cargo
+  private weights = []
+
+  func add(weight)
+    push(self.weights, weight)
+  end
+
+  func count()
+    return len(self.weights)
+  end
+
+  func total()
+    return sum(self.weights)
+  end
+end
+
+class CargoLabel
+  func text(cargo)
+    return str(cargo.count()) + " crates, " + str(cargo.total()) + " kg"
+  end
+end

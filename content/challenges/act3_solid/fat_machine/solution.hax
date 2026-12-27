@@ -1,0 +1,27 @@
+interface Printer
+  func printPage(page: text): text
+end
+
+interface Scanner
+  func scan(): text
+end
+
+class SimplePrinter implements Printer
+  func printPage(page: text): text
+    return "printed " + page
+  end
+end
+
+class Copier implements Printer, Scanner
+  func printPage(page: text): text
+    return "printed " + page
+  end
+
+  func scan(): text
+    return "scan"
+  end
+end
+
+func printAll(printers: list<Printer>, page: text): list<text>
+  return map(printers, fn(printer) -> printer.printPage(page))
+end

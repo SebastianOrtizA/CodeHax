@@ -1,0 +1,30 @@
+{
+  "id": "act3_tdd_tickets",
+  "act": 3,
+  "chapter": "testing",
+  "order": 3,
+  "version": 1,
+  "type": "tdd",
+  "title": { "en": "On the edge", "es": "En el límite" },
+  "description": { "en": "`ticketPrice(age)` is 0 under 5 years old, 5 under 18, 6 from 65, and 10 for everyone else. Bugs hide where one price turns into the next. Write tests that catch them.", "es": "`ticketPrice(age)` es 0 antes de los 5 años, 5 antes de los 18, 6 a partir de los 65 y 10 para los demás. Los errores se esconden donde un precio pasa al siguiente. Escribe pruebas que los cacen." },
+  "story": { "en": "Someone who turned 18 today was charged the wrong price.", "es": "A alguien que hoy cumplía 18 le cobraron mal." },
+  "topics": ["testing", "boundaries"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "ticketPrice", "params": ["age"] },
+  "referenceTests": "reference_tests.hax",
+  "mutants": [
+    { "file": "mutant_five.hax", "category": { "en": "the youngest limit", "es": "el límite de los más pequeños" } },
+    { "file": "mutant_adult.hax", "category": { "en": "the limit for adults", "es": "el límite de los adultos" } },
+    { "file": "mutant_senior.hax", "category": { "en": "the senior limit", "es": "el límite de los mayores" } },
+    { "file": "mutant_young.hax", "category": { "en": "a child just under 5", "es": "un niño a punto de cumplir 5" } },
+    { "file": "mutant_seventeen.hax", "category": { "en": "a teenager just under 18", "es": "un joven a punto de cumplir 18" } },
+    { "file": "mutant_sixtyfour.hax", "category": { "en": "an adult just under 65", "es": "un adulto a punto de cumplir 65" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Where does the price change? Those ages are the interesting ones.", "es": "¿Dónde cambia el precio? Esas son las edades interesantes." },
+    { "en": "At each change, test the age on both sides of it.", "es": "En cada cambio, prueba la edad a ambos lados." },
+    { "en": "expect(ticketPrice(4)).toBe(0)\nexpect(ticketPrice(5)).toBe(5)", "es": "expect(ticketPrice(4)).toBe(0)\nexpect(ticketPrice(5)).toBe(5)" }
+  ],
+  "stars": { "quality": { "maxTokens": 90 } }
+}

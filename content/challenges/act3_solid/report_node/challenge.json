@@ -1,0 +1,32 @@
+{
+  "id": "act3_report_node",
+  "act": 3,
+  "chapter": "single_responsibility",
+  "order": 1,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "Report Node", "es": "El nodo de informes" },
+  "description": { "en": "`Report` keeps the readings, does the maths **and** writes the text. Split it: `Readings(values)` has `total()` and `highest()`, and `ReportWriter()` has `text(readings)`, which returns `total 16, high 9`.", "es": "`Report` guarda las lecturas, hace las cuentas **y** escribe el texto. Divídelo: `Readings(values)` tiene `total()` y `highest()`, y `ReportWriter()` tiene `text(readings)`, que devuelve `total 16, high 9`." },
+  "story": { "en": "Changing one word of the report broke the maths.", "es": "Cambiar una palabra del informe rompió las cuentas." },
+  "topics": ["single_responsibility", "classes"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let readings = Readings([3, 9, 4])\nexpect(readings.total()).toBe(16)\nexpect(readings.highest()).toBe(9)" },
+    { "script": "expect(ReportWriter().text(Readings([3, 9, 4]))).toBe(\"total 16, high 9\")" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(ReportWriter().text(Readings([5]))).toBe(\"total 5, high 5\")", "category": { "en": "a single reading", "es": "una sola lectura" } },
+    { "script": "let a = Readings([1, 2])\nlet b = Readings([10, 20])\nexpect(a.total()).toBe(3)\nexpect(b.highest()).toBe(20)", "category": { "en": "two sets of readings", "es": "dos grupos de lecturas" } }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "maxMethodsPerClass", "message": "rule.maxMethodsPerClass", "params": { "max": 2 } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Why would this class change? Count the reasons.", "es": "¿Por qué cambiaría esta clase? Cuenta los motivos." },
+    { "en": "The numbers are one job, the words are another. The writer asks the readings for what it needs.", "es": "Los números son un trabajo y las palabras, otro. El escritor pide a las lecturas lo que necesita." },
+    { "en": "class ReportWriter\n  func text(readings)\n    return \"total \" + str(readings.total()) + ...\n  end\nend", "es": "class ReportWriter\n  func text(readings)\n    return \"total \" + str(readings.total()) + ...\n  end\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 90 } }
+}

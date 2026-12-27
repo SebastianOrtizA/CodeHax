@@ -1,0 +1,64 @@
+interface Sensor
+  func read(): number
+end
+
+interface Notifier
+  func send(message: text)
+end
+
+class Panel implements Sensor
+  private output: number
+
+  init(output: number)
+    self.output = output
+  end
+
+  func read(): number
+    return self.output
+  end
+end
+
+class Log implements Notifier
+  private lines: list<text> = []
+
+  func send(message: text)
+    push(self.lines, message)
+  end
+
+  func messages(): list<text>
+    return self.lines
+  end
+end
+
+class Grid
+  private sensors: list<Sensor>
+
+  init(sensors: list<Sensor>)
+    self.sensors = sensors
+  end
+
+  func total(): number
+    return sum(map(self.sensors, fn(sensor) -> sensor.read()))
+  end
+end
+
+class Station
+  private grid: Grid
+  private notifier: Notifier
+  private limit: number
+
+  init(grid: Grid, notifier: Notifier, limit: number)
+    self.grid = grid
+    self.notifier = notifier
+    self.limit = limit
+  end
+
+  func check(): bool
+    let total = self.grid.total()
+    if total <= self.limit then
+      return false
+    end
+    self.notifier.send("overload " + str(total))
+    return true
+  end
+end

@@ -1,0 +1,9 @@
+# withdraw is already written. Test it.
+
+test "takes the amount"
+  expect(withdraw(100, 30)).toBe(70)
+end
+
+test "refuses too much"
+  expect(fn() -> withdraw(100, 500)).toThrow()
+end

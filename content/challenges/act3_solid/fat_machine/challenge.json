@@ -1,0 +1,34 @@
+{
+  "id": "act3_fat_machine",
+  "act": 3,
+  "chapter": "interface_segregation",
+  "order": 1,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "The do-everything machine", "es": "La máquina que lo hace todo" },
+  "description": { "en": "`Machine` forces a plain printer to pretend it can scan. Split it into `Printer` (`printPage(page)`) and `Scanner` (`scan()`). `SimplePrinter` only prints, `Copier` does both, and `printAll(printers, page)` returns what each one printed.", "es": "`Machine` obliga a una impresora sencilla a fingir que escanea. Divídela en `Printer` (`printPage(page)`) y `Scanner` (`scan()`). `SimplePrinter` solo imprime, `Copier` hace las dos cosas y `printAll(printers, page)` devuelve lo que imprimió cada una." },
+  "story": { "en": "The old printer keeps being asked to scan.", "es": "A la vieja impresora le siguen pidiendo que escanee." },
+  "topics": ["interface_segregation", "interfaces"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(printAll([SimplePrinter(), Copier()], \"a\")).toBe([\"printed a\", \"printed a\"])" },
+    { "script": "expect(Copier().scan()).toBe(\"scan\")" }
+  ],
+  "hiddenTests": [
+    { "script": "let printer: any = SimplePrinter()\nexpect(fn() -> printer.scan()).toThrow()", "category": { "en": "a printer that only prints", "es": "una impresora que solo imprime" } },
+    { "script": "expect(printAll([], \"a\")).toBe([])", "category": { "en": "no printers", "es": "ninguna impresora" } }
+  ],
+  "extensionTests": [
+    { "inject": "class Plotter implements Printer\n  func printPage(page: text): text\n    return \"plotted \" + page\n  end\nend", "script": "expect(printAll([Plotter()], \"map\")).toBe([\"plotted map\"])", "category": { "en": "a machine that can only print", "es": "una máquina que solo imprime" } }
+  ],
+  "rules": [
+    { "rule": "maxInterfaceMethods", "message": "rule.maxInterfaceMethods", "params": { "max": 1 } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Which methods does `printAll` really use?", "es": "¿Qué métodos usa de verdad `printAll`?" },
+    { "en": "Make one interface for each ability. A class can implement two: `implements Printer, Scanner`.", "es": "Haz una interfaz por cada habilidad. Una clase puede implementar dos: `implements Printer, Scanner`." },
+    { "en": "interface Printer\n  func printPage(page: text): text\nend\n\ninterface Scanner\n  func scan(): text\nend", "es": "interface Printer\n  func printPage(page: text): text\nend\n\ninterface Scanner\n  func scan(): text\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 120 } }
+}

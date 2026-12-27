@@ -68,6 +68,21 @@ class RuleEngineTest {
         assertFailsWith<IllegalArgumentException> { RuleEngine.check(Hax.compile("").program, "nope") }
     }
 
+    @Test
+    fun wideInterfacesAreNamed() {
+        val source = "interface A\n  func f()\n  func g()\nend"
+        assertTrue(measured("maxInterfaceMethods", 2, source).isEmpty())
+        assertEquals("A", measured("maxInterfaceMethods", 1, source).single()["name"])
+    }
+
+    @Test
+    fun classesThatBuildTheirOwnPartsAreReported() {
+        val source =
+            "class Part\nend\nclass Bad extends Error\nend\nclass Box\n  func f()\n" +
+                "    throw Bad(\"no\")\n  end\n  func g()\n    return Part()\n  end\nend\nlet p = Part()"
+        assertEquals(listOf(mapOf("class" to "Box", "made" to "Part")), broken("noConstructionInClasses", source))
+    }
+
     private fun broken(
         rule: String,
         source: String,

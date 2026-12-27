@@ -1,0 +1,34 @@
+{
+  "id": "act3_flightless_bird",
+  "act": 3,
+  "chapter": "liskov",
+  "order": 2,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "The bird that cannot fly", "es": "El ave que no vuela" },
+  "description": { "en": "`Penguin` extends `Sparrow`, so it claims to fly, then throws when asked. Fix it: both are a `Bird` with a `name()`, and only the sparrow is a `Flyer`. A penguin has no `fly` at all.", "es": "`Penguin` extiende `Sparrow`, así que dice que vuela y luego lanza un error. Arréglalo: ambos son un `Bird` con `name()` y solo el gorrión es un `Flyer`. Un pingüino no tiene `fly`." },
+  "story": { "en": "The survey drone asked every bird to take off. One crashed the program.", "es": "El dron pidió a todas las aves que despegaran. Una tumbó el programa." },
+  "topics": ["liskov_substitution", "interfaces"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(Sparrow().fly()).toBe(\"flap\")" },
+    { "script": "expect(Penguin().name()).toBe(\"penguin\")" }
+  ],
+  "hiddenTests": [
+    { "script": "let birds: list<Bird> = [Sparrow(), Penguin()]\nexpect(birds[1].name()).toBe(\"penguin\")", "category": { "en": "birds together", "es": "aves juntas" } },
+    { "script": "let bird: any = Penguin()\nexpect(fn() -> bird.fly()).toThrow()", "category": { "en": "a penguin that does not fly", "es": "un pingüino que no vuela" } }
+  ],
+  "contracts": [
+    { "of": "Flyer", "args": [], "script": "expect(subject.fly() != \"\").toBe(true)" }
+  ],
+  "rules": [
+    { "rule": "noTypeSwitch", "message": "rule.noTypeSwitch" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Can a penguin do everything a sparrow promises?", "es": "¿Puede un pingüino hacer todo lo que promete un gorrión?" },
+    { "en": "Stop extending `Sparrow`. A penguin only needs to be a `Bird`.", "es": "Deja de extender `Sparrow`. A un pingüino le basta con ser un `Bird`." },
+    { "en": "class Penguin implements Bird\n  func name(): text\n    ...\n  end\nend", "es": "class Penguin implements Bird\n  func name(): text\n    ...\n  end\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 70 } }
+}

@@ -1,0 +1,20 @@
+# Split this class into Readings and ReportWriter.
+class Report
+  private values = []
+
+  init(values)
+    self.values = values
+  end
+
+  func total()
+    return sum(self.values)
+  end
+
+  func highest()
+    return max(self.values)
+  end
+
+  func text()
+    return "total " + str(self.total()) + ", high " + str(self.highest())
+  end
+end

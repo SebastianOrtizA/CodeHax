@@ -1,0 +1,36 @@
+{
+  "id": "act3_message_filters",
+  "act": 3,
+  "chapter": "open_closed",
+  "order": 4,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "Message filters", "es": "Filtros de mensajes" },
+  "description": { "en": "`Filter` asks for `allows(message)`. Write `LongerThan(size)` and `Mentions(word)`, and `keep(messages, filters)`, which returns the messages that **every** filter allows.", "es": "`Filter` pide `allows(message)`. Escribe `LongerThan(size)` y `Mentions(word)`, y `keep(messages, filters)`, que devuelve los mensajes que **todos** los filtros permiten." },
+  "story": { "en": "The inbox is full of noise, and the noise keeps changing.", "es": "La bandeja está llena de ruido, y el ruido no para de cambiar." },
+  "topics": ["open_closed", "interfaces"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(keep([\"hi\", \"hello relay\"], [LongerThan(3)])).toBe([\"hello relay\"])" },
+    { "script": "expect(keep([\"relay up\", \"relay\", \"up\"], [LongerThan(5), Mentions(\"up\")])).toBe([\"relay up\"])" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(keep([\"a\", \"b\"], [])).toBe([\"a\", \"b\"])", "category": { "en": "no filters at all", "es": "ningún filtro" } },
+    { "script": "expect(keep([], [Mentions(\"a\")])).toBe([])", "category": { "en": "no messages", "es": "ningún mensaje" } },
+    { "script": "expect(keep([\"abc\"], [LongerThan(3)])).toBe([])", "category": { "en": "a length on the limit", "es": "una longitud en el límite" } }
+  ],
+  "extensionTests": [
+    { "inject": "class Exactly implements Filter\n  func allows(message: text): bool\n    return message == \"ok\"\n  end\nend", "script": "expect(keep([\"ok\", \"no\", \"ok\"], [Exactly()])).toBe([\"ok\", \"ok\"])", "category": { "en": "a filter you have not seen", "es": "un filtro que no has visto" } }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noTypeSwitch", "message": "rule.noTypeSwitch" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "A message stays only if no filter says no.", "es": "Un mensaje se queda solo si ningún filtro dice que no." },
+    { "en": "Write a helper that asks every filter about one message, then use `filter` on the list.", "es": "Escribe una función que pregunte a todos los filtros por un mensaje y usa `filter` en la lista." },
+    { "en": "func allowedByAll(message: text, filters: list<Filter>): bool\n  ...\nend\n\nfunc keep(messages, filters)\n  return filter(messages, fn(message) -> ...)\nend", "es": "func allowedByAll(message: text, filters: list<Filter>): bool\n  ...\nend\n\nfunc keep(messages, filters)\n  return filter(messages, fn(message) -> ...)\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 180 } }
+}

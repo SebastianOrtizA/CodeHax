@@ -1,0 +1,29 @@
+class Account
+  private money: number
+
+  init(money: number)
+    self.money = money
+  end
+
+  func balance(): number
+    return self.money
+  end
+
+  func deposit(amount: number)
+    self.money += amount
+  end
+
+  func withdraw(amount: number): bool
+    if amount > self.money then
+      return false
+    end
+    self.money -= amount
+    return true
+  end
+end
+
+class SavingsAccount extends Account
+  func addInterest()
+    self.deposit(self.balance() // 10)
+  end
+end

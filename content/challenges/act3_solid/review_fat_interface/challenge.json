@@ -1,0 +1,24 @@
+{
+  "id": "act3_review_fat_interface",
+  "act": 3,
+  "chapter": "interface_segregation",
+  "order": 4,
+  "version": 1,
+  "type": "review",
+  "title": { "en": "Forced to pretend", "es": "Obligado a fingir" },
+  "description": { "en": "One class is forced to offer something it cannot do. Tap the line of the interface that causes it.", "es": "Una clase está obligada a ofrecer algo que no puede hacer. Toca la línea de la interfaz que lo provoca." },
+  "story": { "en": "The solar panel has a button that only raises errors.", "es": "El panel solar tiene un botón que solo lanza errores." },
+  "topics": ["interface_segregation"],
+  "review": {
+    "code": "interface Device\n  func power()\n  func refuel()\nend\n\nclass Generator implements Device\n  func power()\n    return 50\n  end\n  func refuel()\n    return \"fuel in\"\n  end\nend\n\nclass SolarPanel implements Device\n  func power()\n    return 20\n  end\n  func refuel()\n    throw Error(\"no tank\")\n  end\nend",
+    "answerLines": [3],
+    "principle": "ISP",
+    "nudge": { "en": "Does every `Device` really need everything it asks for?", "es": "¿De verdad necesita todo `Device` lo que se le pide?" },
+    "explanation": { "en": "`refuel` does not fit every device. Moved to its own interface, a solar panel would not have to fake it.", "es": "`refuel` no sirve para todos los aparatos. En su propia interfaz, el panel solar no tendría que fingirlo." }
+  },
+  "hints": [
+    { "en": "Which class has a method that only complains?", "es": "¿Qué clase tiene un método que solo protesta?" },
+    { "en": "Find the line in the interface that forced that method to exist.", "es": "Busca la línea de la interfaz que obligó a crear ese método." },
+    { "en": "The principle: many small interfaces beat one big one.", "es": "El principio: mejor varias interfaces pequeñas que una grande." }
+  ]
+}

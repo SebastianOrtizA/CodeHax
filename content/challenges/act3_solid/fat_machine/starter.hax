@@ -1,0 +1,28 @@
+interface Machine
+  func printPage(page: text): text
+  func scan(): text
+end
+
+class SimplePrinter implements Machine
+  func printPage(page: text): text
+    return "printed " + page
+  end
+
+  func scan(): text
+    throw Error("this printer cannot scan")
+  end
+end
+
+class Copier implements Machine
+  func printPage(page: text): text
+    return "printed " + page
+  end
+
+  func scan(): text
+    return "scan"
+  end
+end
+
+func printAll(printers: list<Machine>, page: text): list<text>
+  return map(printers, fn(printer) -> printer.printPage(page))
+end

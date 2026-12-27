@@ -1,6 +1,7 @@
 package codehax.analysis
 
 import codehax.lang.AstPrinter
+import codehax.lang.Call
 import codehax.lang.ClassDecl
 import codehax.lang.Expr
 import codehax.lang.FloatLit
@@ -9,6 +10,7 @@ import codehax.lang.ForRange
 import codehax.lang.FuncDecl
 import codehax.lang.Ident
 import codehax.lang.IntLit
+import codehax.lang.InterfaceDecl
 import codehax.lang.Lambda
 import codehax.lang.Let
 import codehax.lang.Program
@@ -38,6 +40,7 @@ object RuleEngine {
             "clearNames" to ::clearNames,
             "noMagicNumbers" to ::noMagicNumbers,
             "noDuplication" to ::noDuplication,
+            "noConstructionInClasses" to ::noConstructionInClasses,
         )
 
     /** Rules that ask for a number to stay at or under the parameter `max`. */
@@ -46,6 +49,7 @@ object RuleEngine {
             "maxMethodLines" to ::maxMethodLines,
             "maxMethodsPerClass" to ::maxMethodsPerClass,
             "maxCyclomatic" to ::maxCyclomatic,
+            "maxInterfaceMethods" to ::maxInterfaceMethods,
         )
 
     val names: Set<String> get() = rules.keys + limits.keys
@@ -78,6 +82,11 @@ object RuleEngine {
         program: Program,
         max: Int,
     ): List<Violation> = over(program.body.filterIsInstance<ClassDecl>().map { it.name to it.methods.size }, max)
+
+    private fun maxInterfaceMethods(
+        program: Program,
+        max: Int,
+    ): List<Violation> = over(program.body.filterIsInstance<InterfaceDecl>().map { it.name to it.methods.size }, max)
 
     private fun over(
         measured: List<Pair<String, Int>>,
@@ -189,6 +198,28 @@ object RuleEngine {
             .map { (first, second) ->
                 Violation(mapOf("first" to "${first.span.line}", "line" to "${second.span.line}"))
             }
+    }
+
+    /**
+     * A class is given the objects it works with: none of its code creates one of the program's
+     * classes. Errors are the exception, as they are made where they are thrown.
+     */
+    private fun noConstructionInClasses(program: Program): List<Violation> {
+        val classes = program.body.filterIsInstance<ClassDecl>().associateBy { it.name }
+
+        fun isError(name: String): Boolean =
+            name == "Error" || classes[name]?.superclass?.let { isError(it.name) } == true
+
+        return classes.values.flatMap { cls ->
+            cls
+                .walk()
+                .filterIsInstance<Call>()
+                .mapNotNull { (it.callee as? Ident)?.name }
+                .filter { it in classes && !isError(it) }
+                .distinct()
+                .map { Violation(mapOf("class" to cls.name, "made" to it)) }
+                .toList()
+        }
     }
 
     /** Any use of the built-in `type`: whatever is done with the answer, it ties the code to the types it knows. */

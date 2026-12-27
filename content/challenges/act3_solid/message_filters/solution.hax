@@ -1,0 +1,40 @@
+interface Filter
+  func allows(message: text): bool
+end
+
+class LongerThan implements Filter
+  private size: number
+
+  init(size: number)
+    self.size = size
+  end
+
+  func allows(message: text): bool
+    return len(message) > self.size
+  end
+end
+
+class Mentions implements Filter
+  private word: text
+
+  init(word: text)
+    self.word = word
+  end
+
+  func allows(message: text): bool
+    return contains(message, self.word)
+  end
+end
+
+func allowedByAll(message: text, filters: list<Filter>): bool
+  for filter_ in filters do
+    if not filter_.allows(message) then
+      return false
+    end
+  end
+  return true
+end
+
+func keep(messages: list<text>, filters: list<Filter>): list<text>
+  return filter(messages, fn(message) -> allowedByAll(message, filters))
+end

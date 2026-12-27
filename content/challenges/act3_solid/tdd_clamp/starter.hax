@@ -1,0 +1,5 @@
+# clamp is already written. Test it.
+
+test "a value inside the range"
+  expect(clamp(5, 0, 10)).toBe(5)
+end

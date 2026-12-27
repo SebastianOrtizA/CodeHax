@@ -1,0 +1,28 @@
+class Tank
+  private capacity = 0
+  private level = 0
+
+  init(capacity)
+    self.capacity = capacity
+  end
+
+  func fill(amount)
+    self.set(self.level + amount)
+  end
+
+  func drain(amount)
+    self.set(self.level - amount)
+  end
+
+  func report()
+    let percent = round(self.level * 100 / self.capacity)
+    if percent < 20 then
+      return "low " + str(percent) + "%"
+    end
+    return "ok " + str(percent) + "%"
+  end
+
+  private func set(level)
+    self.level = max(0, min(self.capacity, level))
+  end
+end

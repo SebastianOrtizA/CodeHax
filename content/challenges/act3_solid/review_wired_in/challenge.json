@@ -1,0 +1,24 @@
+{
+  "id": "act3_review_wired_in",
+  "act": 3,
+  "chapter": "dependency_inversion",
+  "order": 4,
+  "version": 1,
+  "type": "review",
+  "title": { "en": "Wired in", "es": "Soldado por dentro" },
+  "description": { "en": "`Notifier` can only ever send by radio. Tap the line that ties it down.", "es": "`Notifier` solo podrá enviar por radio. Toca la línea que lo ata." },
+  "story": { "en": "The radio is broken, and the warnings are stuck with it.", "es": "La radio está rota y los avisos se han quedado con ella." },
+  "topics": ["dependency_inversion"],
+  "review": {
+    "code": "class Radio\n  func send(text)\n    print(\"radio: \" + text)\n  end\nend\n\nclass Notifier\n  private channel = nil\n\n  init()\n    self.channel = Radio()\n  end\n\n  func warn(text)\n    self.channel.send(\"warning \" + text)\n  end\nend",
+    "answerLines": [11],
+    "principle": "DIP",
+    "nudge": { "en": "How would you send a warning by another channel?", "es": "¿Cómo enviarías un aviso por otro canal?" },
+    "explanation": { "en": "`Notifier` creates the `Radio` itself. Given a channel through `init`, it would work with any of them.", "es": "`Notifier` crea él mismo la `Radio`. Si recibiera un canal en `init`, serviría con cualquiera." }
+  },
+  "hints": [
+    { "en": "Which line decides what the channel is?", "es": "¿Qué línea decide cuál es el canal?" },
+    { "en": "Look for the place where a class creates what it depends on.", "es": "Busca dónde una clase crea aquello de lo que depende." },
+    { "en": "The principle: depend on abstractions, and receive them.", "es": "El principio: depende de abstracciones y recíbelas." }
+  ]
+}

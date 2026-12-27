@@ -1,0 +1,10 @@
+func receipt(prices)
+  let total = 0
+  for price in prices do
+    total += price
+  end
+  if total > 100 then
+    total -= 10
+  end
+  return "total: " + str(total)
+end

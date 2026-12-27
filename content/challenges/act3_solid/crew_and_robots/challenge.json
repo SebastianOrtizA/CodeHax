@@ -1,0 +1,34 @@
+{
+  "id": "act3_crew_and_robots",
+  "act": 3,
+  "chapter": "interface_segregation",
+  "order": 3,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "Crew and robots", "es": "Personas y robots" },
+  "description": { "en": "Robots work but do not eat. Write interfaces `Workable` (`work()`) and `Eater` (`eat()`), classes `Human` (both) and `Robot`, and the functions `shift(workers)` and `lunch(eaters)`, which return what each one says: `digs`, `eats`, `welds`.", "es": "Los robots trabajan pero no comen. Escribe las interfaces `Workable` (`work()`) y `Eater` (`eat()`), las clases `Human` (las dos) y `Robot`, y las funciones `shift(workers)` y `lunch(eaters)`, que devuelven lo que dice cada uno: `digs`, `eats`, `welds`." },
+  "story": { "en": "The canteen queue has a welding robot in it.", "es": "En la cola del comedor hay un robot soldador." },
+  "topics": ["interface_segregation", "interfaces"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(shift([Human(), Robot()])).toBe([\"digs\", \"welds\"])" },
+    { "script": "expect(lunch([Human()])).toBe([\"eats\"])" }
+  ],
+  "hiddenTests": [
+    { "script": "let robot: any = Robot()\nexpect(fn() -> robot.eat()).toThrow()", "category": { "en": "a robot that never eats", "es": "un robot que nunca come" } },
+    { "script": "expect(shift([])).toBe([])", "category": { "en": "an empty shift", "es": "un turno vacío" } }
+  ],
+  "extensionTests": [
+    { "inject": "class Ox implements Workable\n  func work(): text\n    return \"pulls\"\n  end\nend\n\nclass Cat implements Eater\n  func eat(): text\n    return \"nibbles\"\n  end\nend", "script": "expect(shift([Ox()])).toBe([\"pulls\"])\nexpect(lunch([Cat()])).toBe([\"nibbles\"])", "category": { "en": "newcomers with one ability", "es": "recién llegados con una sola habilidad" } }
+  ],
+  "rules": [
+    { "rule": "maxInterfaceMethods", "message": "rule.maxInterfaceMethods", "params": { "max": 1 } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Two abilities, so two interfaces.", "es": "Dos habilidades, así que dos interfaces." },
+    { "en": "`Robot` implements only `Workable`, and `lunch` accepts only `Eater`s.", "es": "`Robot` implementa solo `Workable` y `lunch` acepta solo `Eater`." },
+    { "en": "class Human implements Workable, Eater\n  ...\nend", "es": "class Human implements Workable, Eater\n  ...\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 140 } }
+}

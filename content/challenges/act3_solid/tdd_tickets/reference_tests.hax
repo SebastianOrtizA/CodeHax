@@ -1,0 +1,8 @@
+test "where the prices change"
+  expect(ticketPrice(4)).toBe(0)
+  expect(ticketPrice(5)).toBe(5)
+  expect(ticketPrice(17)).toBe(5)
+  expect(ticketPrice(18)).toBe(10)
+  expect(ticketPrice(64)).toBe(10)
+  expect(ticketPrice(65)).toBe(6)
+end

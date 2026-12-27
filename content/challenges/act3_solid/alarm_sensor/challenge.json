@@ -1,0 +1,34 @@
+{
+  "id": "act3_alarm_sensor",
+  "act": 3,
+  "chapter": "dependency_inversion",
+  "order": 1,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "Alarm Sensor", "es": "El sensor de alarma" },
+  "description": { "en": "`Alarm` builds its own `HardwareSensor`, so it cannot be tried with anything else. Make it receive any `Sensor` through `init`. `isRinging()` is `true` when the reading is over 50.", "es": "`Alarm` crea su propio `HardwareSensor`, así que no se puede probar con otra cosa. Haz que reciba cualquier `Sensor` en `init`. `isRinging()` es `true` cuando la lectura pasa de 50." },
+  "story": { "en": "Testing the alarm means setting something on fire.", "es": "Probar la alarma exige prender fuego a algo." },
+  "topics": ["dependency_inversion", "interfaces"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(Alarm(HardwareSensor()).isRinging()).toBe(false)" }
+  ],
+  "hiddenTests": [
+    { "script": "let a = Alarm(HardwareSensor())\nlet b = Alarm(HardwareSensor())\nexpect(a.isRinging() or b.isRinging()).toBe(false)", "category": { "en": "two alarms", "es": "dos alarmas" } }
+  ],
+  "extensionTests": [
+    { "inject": "class Fire implements Sensor\n  func read(): number\n    return 90\n  end\nend", "script": "expect(Alarm(Fire()).isRinging()).toBe(true)", "category": { "en": "a fake fire", "es": "un incendio de mentira" } },
+    { "inject": "class Fixed implements Sensor\n  func read(): number\n    return 50\n  end\nend", "script": "expect(Alarm(Fixed()).isRinging()).toBe(false)", "category": { "en": "a reading on the limit", "es": "una lectura en el límite" } }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noConstructionInClasses", "message": "rule.noConstructionInClasses" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Who should decide which sensor the alarm uses?", "es": "¿Quién debería decidir qué sensor usa la alarma?" },
+    { "en": "Take the sensor as a parameter of `init`, typed as `Sensor`, and keep it.", "es": "Recibe el sensor como parámetro de `init`, de tipo `Sensor`, y guárdalo." },
+    { "en": "class Alarm\n  private sensor: Sensor\n\n  init(sensor: Sensor)\n    ...\n  end\n  ...\nend", "es": "class Alarm\n  private sensor: Sensor\n\n  init(sensor: Sensor)\n    ...\n  end\n  ...\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 70 } }
+}

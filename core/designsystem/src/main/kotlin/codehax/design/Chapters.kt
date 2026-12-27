@@ -21,10 +21,14 @@ private val CHAPTER_NAMES =
         "composition" to R.string.chapter_composition,
         "optionals" to R.string.chapter_optionals,
         "clean_code" to R.string.chapter_clean_code,
+        "single_responsibility" to R.string.chapter_single_responsibility,
         "open_closed" to R.string.chapter_open_closed,
         "testing" to R.string.chapter_testing,
         "liskov" to R.string.chapter_liskov,
         "refactoring" to R.string.chapter_refactoring,
+        "interface_segregation" to R.string.chapter_interface_segregation,
+        "dependency_inversion" to R.string.chapter_dependency_inversion,
+        "boss" to R.string.chapter_boss,
     )
 
 /** The string resource naming a chapter, or null if it has none yet. */

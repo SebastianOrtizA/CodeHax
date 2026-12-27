@@ -1,0 +1,5 @@
+# ticketPrice is already written. Test it.
+
+test "an adult"
+  expect(ticketPrice(30)).toBe(10)
+end

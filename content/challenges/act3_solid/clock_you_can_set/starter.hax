@@ -1,0 +1,5 @@
+interface Clock
+  func hour(): number
+end
+
+# Add FixedClock and Greeter here.

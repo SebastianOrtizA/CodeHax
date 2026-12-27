@@ -1,0 +1,32 @@
+interface Store
+  func save(line: text)
+  func all(): list<text>
+end
+
+class MemoryStore implements Store
+  private lines: list<text> = []
+
+  func save(line: text)
+    push(self.lines, line)
+  end
+
+  func all(): list<text>
+    return self.lines
+  end
+end
+
+class Journal
+  private store: Store
+
+  init(store: Store)
+    self.store = store
+  end
+
+  func record(line: text)
+    self.store.save(line)
+  end
+
+  func count(): number
+    return len(self.store.all())
+  end
+end

@@ -1,0 +1,29 @@
+{
+  "id": "act3_tdd_withdraw",
+  "act": 3,
+  "chapter": "testing",
+  "order": 4,
+  "version": 1,
+  "type": "tdd",
+  "title": { "en": "Say no", "es": "Di que no" },
+  "description": { "en": "`withdraw(balance, amount)` returns what is left. It must throw an error when the amount is 0 or less, or more than the balance. Test what it does **and** what it refuses, with `toThrow`.", "es": "`withdraw(balance, amount)` devuelve lo que queda. Debe lanzar un error si la cantidad es 0 o menos, o mayor que el saldo. Prueba lo que hace **y** lo que rechaza, con `toThrow`." },
+  "story": { "en": "The energy bank is handing out more than it holds.", "es": "El banco de energía está entregando más de lo que tiene." },
+  "topics": ["testing", "errors"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "withdraw", "params": ["balance", "amount"] },
+  "referenceTests": "reference_tests.hax",
+  "mutants": [
+    { "file": "mutant_all_of_it.hax", "category": { "en": "taking everything", "es": "sacarlo todo" } },
+    { "file": "mutant_zero.hax", "category": { "en": "taking nothing", "es": "sacar cero" } },
+    { "file": "mutant_negative.hax", "category": { "en": "a negative amount", "es": "una cantidad negativa" } },
+    { "file": "mutant_overdraw.hax", "category": { "en": "one more than there is", "es": "uno más de lo que hay" } },
+    { "file": "mutant_silent.hax", "category": { "en": "refusing in silence", "es": "rechazar en silencio" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "List what must work and what must be refused.", "es": "Haz una lista de lo que debe funcionar y lo que debe rechazarse." },
+    { "en": "The limits are 0 and the whole balance. Try a negative amount too.", "es": "Los límites son 0 y todo el saldo. Prueba también una cantidad negativa." },
+    { "en": "expect(fn() -> withdraw(100, 0)).toThrow()", "es": "expect(fn() -> withdraw(100, 0)).toThrow()" }
+  ],
+  "stars": { "quality": { "maxTokens": 100 } }
+}

@@ -1,0 +1,10 @@
+func discounted(total)
+  if total > 100 then
+    return total - 10
+  end
+  return total
+end
+
+func receipt(prices)
+  return "total: " + str(discounted(sum(prices)))
+end

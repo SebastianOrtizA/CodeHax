@@ -1,0 +1,35 @@
+class Tank
+  private capacity = 0
+  private level = 0
+
+  init(capacity)
+    self.capacity = capacity
+  end
+
+  func fill(amount)
+    self.level += amount
+    if self.level > self.capacity then
+      self.level = self.capacity
+    end
+    if self.level < 0 then
+      self.level = 0
+    end
+  end
+
+  func drain(amount)
+    self.level -= amount
+    if self.level > self.capacity then
+      self.level = self.capacity
+    end
+    if self.level < 0 then
+      self.level = 0
+    end
+  end
+
+  func report()
+    if round(self.level * 100 / self.capacity) < 20 then
+      return "low " + str(round(self.level * 100 / self.capacity)) + "%"
+    end
+    return "ok " + str(round(self.level * 100 / self.capacity)) + "%"
+  end
+end

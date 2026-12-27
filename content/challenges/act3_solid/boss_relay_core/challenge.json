@@ -1,0 +1,40 @@
+{
+  "id": "act3_boss_relay_core",
+  "act": 3,
+  "chapter": "boss",
+  "order": 1,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "The Relay Core", "es": "El núcleo del repetidor" },
+  "description": { "en": "One class did everything. Rebuild it. `Grid(sensors)` has `total()`, the sum of all readings. `Station(grid, notifier, limit)` has `check()`, which sends `overload 120` through the notifier when the total is over the limit, and returns whether it did. Write `Panel(output)` (a `Sensor`) and `Log()` (a `Notifier` with `messages()`).", "es": "Una clase lo hacía todo. Reconstrúyela. `Grid(sensors)` tiene `total()`, la suma de todas las lecturas. `Station(grid, notifier, limit)` tiene `check()`, que envía `overload 120` por el notificador cuando el total pasa del límite, y devuelve si lo hizo. Escribe `Panel(output)` (un `Sensor`) y `Log()` (un `Notifier` con `messages()`)." },
+  "story": { "en": "The heart of the relay is one tangled class. Untangle it and the whole network blooms.", "es": "El corazón del repetidor es una sola clase enredada. Desenrédala y toda la red florecerá." },
+  "topics": ["solid", "interfaces"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let log = Log()\nlet station = Station(Grid([Panel(70), Panel(50)]), log, 100)\nexpect(station.check()).toBe(true)\nexpect(log.messages()).toBe([\"overload 120\"])" },
+    { "script": "let log = Log()\nexpect(Station(Grid([Panel(10)]), log, 100).check()).toBe(false)\nexpect(log.messages()).toBe([])" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(Grid([]).total()).toBe(0)", "category": { "en": "a grid with no sensors", "es": "una red sin sensores" } },
+    { "script": "let log = Log()\nexpect(Station(Grid([Panel(100)]), log, 100).check()).toBe(false)", "category": { "en": "a total on the limit", "es": "un total en el límite" } }
+  ],
+  "extensionTests": [
+    { "inject": "class Wind implements Sensor\n  func read(): number\n    return 33\n  end\nend", "script": "expect(Grid([Wind(), Panel(2)]).total()).toBe(35)", "category": { "en": "a new kind of sensor", "es": "un sensor nuevo" } },
+    { "inject": "class Siren implements Notifier\n  private count = 0\n  func send(message: text)\n    self.count += 1\n  end\n  func heard(): number\n    return self.count\n  end\nend", "script": "let siren = Siren()\nStation(Grid([Panel(5)]), siren, 1).check()\nexpect(siren.heard()).toBe(1)", "category": { "en": "a new way to warn", "es": "una forma nueva de avisar" } }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noTypeSwitch", "message": "rule.noTypeSwitch" },
+    { "rule": "noConstructionInClasses", "message": "rule.noConstructionInClasses" },
+    { "rule": "maxInterfaceMethods", "message": "rule.maxInterfaceMethods", "params": { "max": 1 } },
+    { "rule": "maxMethodsPerClass", "message": "rule.maxMethodsPerClass", "params": { "max": 2 } },
+    { "rule": "maxMethodLines", "message": "rule.maxMethodLines", "params": { "max": 6 } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "List the jobs of the old class. Each gets a class of its own.", "es": "Haz una lista de los trabajos de la clase antigua. Cada uno tendrá su propia clase." },
+    { "en": "Nothing creates its own parts: the sensors, the grid and the notifier all arrive through `init`.", "es": "Nada crea sus propias piezas: los sensores, la red y el notificador llegan por `init`." },
+    { "en": "class Station\n  private grid: Grid\n  private notifier: Notifier\n  private limit: number\n  ...\nend", "es": "class Station\n  private grid: Grid\n  private notifier: Notifier\n  private limit: number\n  ...\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 250 } }
+}

@@ -1,0 +1,32 @@
+{
+  "chapter": "interface_segregation",
+  "cards": [
+    {
+      "title": { "en": "Small promises", "es": "Promesas pequeñas" },
+      "body": { "en": "The **I** in SOLID: no class should be forced to have methods it has no use for.", "es": "La **I** de SOLID: ninguna clase debe verse obligada a tener métodos que no necesita." }
+    },
+    {
+      "title": { "en": "Split a wide interface", "es": "Divide una interfaz ancha" },
+      "body": { "en": "One interface for each ability. A class can implement as many as it really has.", "es": "Una interfaz por cada habilidad. Una clase puede implementar tantas como tenga de verdad." },
+      "compare": {
+        "before": { "code": "interface Machine\n  func printPage(): text\n  func scan(): text\nend", "note": { "en": "A plain printer would have to fake `scan`.", "es": "Una impresora sencilla tendría que fingir `scan`." } },
+        "after": { "code": "interface Printer\n  func printPage(): text\nend\n\ninterface Scanner\n  func scan(): text\nend", "note": { "en": "Each class picks what it can do.", "es": "Cada clase elige lo que sabe hacer." } }
+      }
+    },
+    {
+      "title": { "en": "Ask for what you use", "es": "Pide lo que usas" },
+      "body": { "en": "A function typed with a small interface can only use that part, and accepts many more objects.", "es": "Una función que pide una interfaz pequeña solo puede usar esa parte, y acepta muchos más objetos." },
+      "tryIt": {
+        "code": "interface Printer\n  func printPage(): text\nend\n\ninterface Scanner\n  func scan(): text\nend\n\nclass Copier implements Printer, Scanner\n  func printPage(): text\n    return \"page\"\n  end\n\n  func scan(): text\n    return \"image\"\n  end\nend\n\nfunc run(printer: Printer)\n  print(printer.printPage())\nend\n\nrun(Copier())",
+        "changes": [
+          { "label": { "en": "Try to scan there", "es": "Intentar escanear ahí" }, "code": "interface Printer\n  func printPage(): text\nend\n\ninterface Scanner\n  func scan(): text\nend\n\nclass Copier implements Printer, Scanner\n  func printPage(): text\n    return \"page\"\n  end\n\n  func scan(): text\n    return \"image\"\n  end\nend\n\nfunc run(printer: Printer)\n  print(printer.scan())\nend\n\nrun(Copier())", "fails": "E_NO_SUCH_MEMBER" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Keep interfaces small", "es": "Mantener las interfaces pequeñas" },
+    { "en": "Never force a class to fake a method", "es": "No obligar a una clase a fingir un método" },
+    { "en": "Ask only for what you use", "es": "Pedir solo lo que se usa" }
+  ]
+}

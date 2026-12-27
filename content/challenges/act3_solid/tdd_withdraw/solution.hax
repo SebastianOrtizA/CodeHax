@@ -1,0 +1,6 @@
+func withdraw(balance, amount)
+  if amount <= 0 or amount > balance then
+    throw Error("not allowed")
+  end
+  return balance - amount
+end

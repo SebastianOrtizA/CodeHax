@@ -25,6 +25,10 @@
     <string name="chapter_composition">Composition</string>
     <string name="chapter_optionals">Optional types</string>
     <string name="chapter_clean_code">Clean code</string>
+    <string name="chapter_single_responsibility">Single Responsibility</string>
+    <string name="chapter_interface_segregation">Interface Segregation</string>
+    <string name="chapter_dependency_inversion">Dependency Inversion</string>
+    <string name="chapter_boss">Final mission</string>
     <string name="chapter_open_closed">Open/Closed</string>
     <string name="chapter_testing">Testing</string>
     <string name="chapter_liskov">Liskov Substitution</string>

@@ -1,0 +1,35 @@
+class Scores
+  private values = []
+
+  func add(value)
+    push(self.values, value)
+  end
+
+  func all()
+    return copy(self.values)
+  end
+
+  func best()
+    return max(self.values)
+  end
+end
+
+class ScoreBoard
+  func show(scores)
+    return "best: " + str(scores.best())
+  end
+end
+
+class ScoreStore
+  func save(scores)
+    return join(map(scores.all(), str), ",")
+  end
+
+  func load(text)
+    let scores = Scores()
+    for part in split(text, ",") do
+      scores.add(int(part))
+    end
+    return scores
+  end
+end

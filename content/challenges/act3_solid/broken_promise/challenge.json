@@ -1,0 +1,33 @@
+{
+  "id": "act3_broken_promise",
+  "act": 3,
+  "chapter": "liskov",
+  "order": 3,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "The broken promise", "es": "La promesa rota" },
+  "description": { "en": "`Account.withdraw` returns `false` when there is not enough. `SavingsAccount` throws instead, and refuses to go under 50, which nobody expects. Make it keep the promise of its parent, and keep `addInterest()`, which adds a tenth of the balance.", "es": "`Account.withdraw` devuelve `false` cuando no hay suficiente. `SavingsAccount` lanza un error y además no deja bajar de 50, cosa que nadie espera. Haz que cumpla la promesa de su padre y conserva `addInterest()`, que suma una décima parte del saldo." },
+  "story": { "en": "The payment run works for every account but one.", "es": "Los pagos funcionan con todas las cuentas menos con una." },
+  "topics": ["liskov_substitution", "inheritance"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let savings = SavingsAccount(100)\nsavings.addInterest()\nexpect(savings.balance()).toBe(110)" },
+    { "script": "let account = Account(100)\nexpect(account.withdraw(500)).toBe(false)" }
+  ],
+  "hiddenTests": [
+    { "script": "let savings = SavingsAccount(100)\nexpect(savings.withdraw(100)).toBe(true)\nexpect(savings.balance()).toBe(0)", "category": { "en": "emptying the savings", "es": "vaciar los ahorros" } }
+  ],
+  "contracts": [
+    { "of": "Account", "args": ["100"], "script": "expect(subject.withdraw(80)).toBe(true)\nexpect(subject.balance()).toBe(20)\nexpect(subject.withdraw(500)).toBe(false)\nexpect(subject.balance()).toBe(20)" }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Code that works with any `Account` must work with a `SavingsAccount` too.", "es": "El código que sirve para cualquier `Account` debe servir también para un `SavingsAccount`." },
+    { "en": "A child may add abilities, but should not demand more than its parent. Does it need its own `withdraw`?", "es": "Un hijo puede añadir habilidades, pero no debe exigir más que su padre. ¿Necesita su propio `withdraw`?" },
+    { "en": "class SavingsAccount extends Account\n  func addInterest()\n    ...\n  end\nend", "es": "class SavingsAccount extends Account\n  func addInterest()\n    ...\n  end\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 110 } }
+}

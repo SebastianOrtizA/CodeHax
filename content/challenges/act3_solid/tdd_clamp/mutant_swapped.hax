@@ -1,0 +1,8 @@
+func clamp(value, low, high)
+  if value < low then
+    return high
+  elif value > high then
+    return low
+  end
+  return value
+end

@@ -1,0 +1,33 @@
+{
+  "id": "act3_split_station",
+  "act": 3,
+  "chapter": "single_responsibility",
+  "order": 4,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "Split the station", "es": "Divide la estación" },
+  "description": { "en": "Write three classes. `Scores()` has `add(n)`, `all()` and `best()`. `ScoreBoard()` has `show(scores)`, returning `best: 9`. `ScoreStore()` has `save(scores)`, returning `3,9`, and `load(text)`, returning a `Scores` again.", "es": "Escribe tres clases. `Scores()` tiene `add(n)`, `all()` y `best()`. `ScoreBoard()` tiene `show(scores)`, que devuelve `best: 9`. `ScoreStore()` tiene `save(scores)`, que devuelve `3,9`, y `load(text)`, que devuelve de nuevo un `Scores`." },
+  "story": { "en": "Points, screen and disk were all wired into one box.", "es": "Los puntos, la pantalla y el disco iban en una sola caja." },
+  "topics": ["single_responsibility", "classes"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let scores = Scores()\nscores.add(3)\nscores.add(9)\nexpect(ScoreBoard().show(scores)).toBe(\"best: 9\")" },
+    { "script": "let scores = Scores()\nscores.add(3)\nscores.add(9)\nexpect(ScoreStore().save(scores)).toBe(\"3,9\")" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(ScoreStore().load(\"4,12,7\").best()).toBe(12)", "category": { "en": "loading a saved text", "es": "cargar un texto guardado" } },
+    { "script": "let store = ScoreStore()\nexpect(store.save(store.load(\"5\"))).toBe(\"5\")", "category": { "en": "saving and loading again", "es": "guardar y volver a cargar" } },
+    { "script": "let scores = Scores()\nscores.add(1)\nlet seen = scores.all()\npush(seen, 100)\nexpect(scores.best()).toBe(1)", "category": { "en": "keeping the list safe", "es": "proteger la lista" } }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "maxMethodsPerClass", "message": "rule.maxMethodsPerClass", "params": { "max": 3 } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Three jobs: keeping points, showing them and turning them into text.", "es": "Tres trabajos: guardar puntos, mostrarlos y convertirlos en texto." },
+    { "en": "`map(list, str)`, `join` and `split` do most of the storing. `all()` can return a `copy`.", "es": "`map(list, str)`, `join` y `split` hacen casi todo el guardado. `all()` puede devolver una `copy`." },
+    { "en": "class ScoreStore\n  func save(scores)\n    return join(map(scores.all(), str), \",\")\n  end\n  ...\nend", "es": "class ScoreStore\n  func save(scores)\n    return join(map(scores.all(), str), \",\")\n  end\n  ...\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 140 } }
+}

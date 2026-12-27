@@ -1,0 +1,9 @@
+interface Readable
+  func level(): number
+end
+
+interface Chargeable
+  func charge(amount: number)
+end
+
+# Add Battery, lowest and topUp here.

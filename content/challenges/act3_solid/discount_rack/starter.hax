@@ -1,0 +1,5 @@
+interface Discount
+  func apply(price: number): number
+end
+
+# Add the offers and checkout here.

@@ -1,0 +1,35 @@
+{
+  "id": "act3_clock_you_can_set",
+  "act": 3,
+  "chapter": "dependency_inversion",
+  "order": 3,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "A clock you can set", "es": "Un reloj que puedas ajustar" },
+  "description": { "en": "Write `Greeter(clock)`. Its `greet()` returns `good morning` before hour 12, `good afternoon` before 20, and `good evening` after that. Write a `FixedClock(hour)` too, so any hour can be tried.", "es": "Escribe `Greeter(clock)`. Su `greet()` devuelve `good morning` antes de las 12, `good afternoon` antes de las 20 y `good evening` después. Escribe también un `FixedClock(hour)` para poder probar cualquier hora." },
+  "story": { "en": "Nobody wants to wait until evening to test the evening message.", "es": "Nadie quiere esperar a la noche para probar el mensaje de la noche." },
+  "topics": ["dependency_inversion", "testing"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(Greeter(FixedClock(8)).greet()).toBe(\"good morning\")" },
+    { "script": "expect(Greeter(FixedClock(15)).greet()).toBe(\"good afternoon\")" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(Greeter(FixedClock(22)).greet()).toBe(\"good evening\")", "category": { "en": "late in the day", "es": "al final del día" } },
+    { "script": "expect(Greeter(FixedClock(12)).greet()).toBe(\"good afternoon\")\nexpect(Greeter(FixedClock(20)).greet()).toBe(\"good evening\")", "category": { "en": "hours on the limits", "es": "horas en los límites" } }
+  ],
+  "extensionTests": [
+    { "inject": "class Ticking implements Clock\n  private now = 10\n  func hour(): number\n    self.now += 1\n    return self.now\n  end\nend", "script": "let greeter = Greeter(Ticking())\nexpect(greeter.greet()).toBe(\"good morning\")\nexpect(greeter.greet()).toBe(\"good afternoon\")", "category": { "en": "a clock that moves", "es": "un reloj que avanza" } }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noConstructionInClasses", "message": "rule.noConstructionInClasses" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "The greeter asks the clock for the hour; it never keeps its own.", "es": "El saludo pide la hora al reloj; nunca guarda la suya." },
+    { "en": "Ask the clock inside `greet`, once, and compare that number.", "es": "Pregunta al reloj dentro de `greet`, una vez, y compara ese número." },
+    { "en": "func greet(): text\n  let now = self.clock.hour()\n  ...\nend", "es": "func greet(): text\n  let now = self.clock.hour()\n  ...\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 110 } }
+}

@@ -1,0 +1,10 @@
+test "allowed"
+  expect(withdraw(100, 30)).toBe(70)
+  expect(withdraw(100, 100)).toBe(0)
+end
+
+test "refused"
+  expect(fn() -> withdraw(100, 101)).toThrow()
+  expect(fn() -> withdraw(100, 0)).toThrow()
+  expect(fn() -> withdraw(100, -5)).toThrow()
+end

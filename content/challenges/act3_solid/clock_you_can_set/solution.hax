@@ -1,0 +1,33 @@
+interface Clock
+  func hour(): number
+end
+
+class FixedClock implements Clock
+  private now: number
+
+  init(now: number)
+    self.now = now
+  end
+
+  func hour(): number
+    return self.now
+  end
+end
+
+class Greeter
+  private clock: Clock
+
+  init(clock: Clock)
+    self.clock = clock
+  end
+
+  func greet(): text
+    let now = self.clock.hour()
+    if now < 12 then
+      return "good morning"
+    elif now < 20 then
+      return "good afternoon"
+    end
+    return "good evening"
+  end
+end

@@ -1,0 +1,34 @@
+{
+  "id": "act3_only_what_it_needs",
+  "act": 3,
+  "chapter": "interface_segregation",
+  "order": 2,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "Only what it needs", "es": "Solo lo que necesita" },
+  "description": { "en": "`Battery(start)` is `Readable` and `Chargeable`. Write it, then `lowest(items)`, which returns the smallest level of anything readable, and `topUp(items, amount)`, which charges anything chargeable.", "es": "`Battery(start)` es `Readable` y `Chargeable`. Escríbela, y luego `lowest(items)`, que devuelve el nivel más bajo de cualquier cosa legible, y `topUp(items, amount)`, que carga cualquier cosa cargable." },
+  "story": { "en": "The dashboard only reads. It should not be able to charge anything.", "es": "El panel solo lee. No debería poder cargar nada." },
+  "topics": ["interface_segregation", "interfaces"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(lowest([Battery(7), Battery(3)])).toBe(3)" },
+    { "script": "let battery = Battery(2)\ntopUp([battery], 5)\nexpect(battery.level()).toBe(7)" }
+  ],
+  "hiddenTests": [
+    { "script": "let a = Battery(1)\nlet b = Battery(9)\ntopUp([a, b], 10)\nexpect(lowest([a, b])).toBe(11)", "category": { "en": "charging several", "es": "cargar varias" } }
+  ],
+  "extensionTests": [
+    { "inject": "class Thermometer implements Readable\n  func level(): number\n    return 2\n  end\nend", "script": "expect(lowest([Battery(5), Thermometer()])).toBe(2)", "category": { "en": "something that can only be read", "es": "algo que solo se puede leer" } }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "maxInterfaceMethods", "message": "rule.maxInterfaceMethods", "params": { "max": 1 } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Each function should ask for the smallest interface that is enough.", "es": "Cada función debe pedir la interfaz más pequeña que le baste." },
+    { "en": "`lowest` takes a `list<Readable>` and `topUp` a `list<Chargeable>`.", "es": "`lowest` recibe una `list<Readable>` y `topUp` una `list<Chargeable>`." },
+    { "en": "func lowest(items: list<Readable>): number\n  return min(map(items, fn(item) -> item.level()))\nend", "es": "func lowest(items: list<Readable>): number\n  return min(map(items, fn(item) -> item.level()))\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 140 } }
+}

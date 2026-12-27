@@ -1,0 +1,32 @@
+{
+  "chapter": "dependency_inversion",
+  "cards": [
+    {
+      "title": { "en": "Turn it around", "es": "Dale la vuelta" },
+      "body": { "en": "The **D** in SOLID: important code should depend on **what** something does, not on **which** class does it.", "es": "La **D** de SOLID: el código importante debe depender de **qué** hace algo, no de **qué clase** lo hace." }
+    },
+    {
+      "title": { "en": "Do not build your own parts", "es": "No fabriques tus piezas" },
+      "body": { "en": "A class that creates what it needs is stuck with it. Let it receive the part instead. This is **dependency injection**.", "es": "Una clase que crea lo que necesita se queda atada a ello. Mejor que lo reciba. Esto es **inyección de dependencias**." },
+      "compare": {
+        "before": { "code": "class Battery\nend\n\nclass Lamp\n  private source = Battery()\nend", "note": { "en": "This lamp works with a battery and nothing else.", "es": "Esta lámpara solo funciona con pilas." } },
+        "after": { "code": "interface Power\nend\n\nclass Lamp\n  private source: Power\n\n  init(source: Power)\n    self.source = source\n  end\nend", "note": { "en": "This lamp takes any kind of power.", "es": "Esta lámpara acepta cualquier fuente." } }
+      }
+    },
+    {
+      "title": { "en": "Plug in another", "es": "Enchufa otra" },
+      "body": { "en": "Because `Lamp` only knows `Power`, a new source needs no change to it. Tests use the same door to pass in a fake.", "es": "Como `Lamp` solo conoce `Power`, una fuente nueva no la cambia. Las pruebas usan la misma puerta para pasar un sustituto." },
+      "tryIt": {
+        "code": "interface Power\n  func volts(): number\nend\n\nclass Battery implements Power\n  func volts(): number\n    return 9\n  end\nend\n\nclass Lamp\n  private source: Power\n\n  init(source: Power)\n    self.source = source\n  end\n\n  func glow(): text\n    return \"glow at \" + str(self.source.volts())\n  end\nend\n\nprint(Lamp(Battery()).glow())",
+        "changes": [
+          { "label": { "en": "Use solar power", "es": "Usar energía solar" }, "code": "interface Power\n  func volts(): number\nend\n\nclass Battery implements Power\n  func volts(): number\n    return 9\n  end\nend\n\nclass Lamp\n  private source: Power\n\n  init(source: Power)\n    self.source = source\n  end\n\n  func glow(): text\n    return \"glow at \" + str(self.source.volts())\n  end\nend\n\nclass Solar implements Power\n  func volts(): number\n    return 12\n  end\nend\n\nprint(Lamp(Solar()).glow())" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Depend on interfaces, not on classes", "es": "Depender de interfaces, no de clases" },
+    { "en": "Receive what you need through `init`", "es": "Recibir lo necesario por `init`" },
+    { "en": "Swap in a fake to test", "es": "Poner un sustituto para probar" }
+  ]
+}

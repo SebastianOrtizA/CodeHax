@@ -1,0 +1,5 @@
+interface Filter
+  func allows(message: text): bool
+end
+
+# Add the filters and keep here.

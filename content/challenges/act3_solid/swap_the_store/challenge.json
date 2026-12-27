@@ -1,0 +1,34 @@
+{
+  "id": "act3_swap_the_store",
+  "act": 3,
+  "chapter": "dependency_inversion",
+  "order": 2,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "Swap the store", "es": "Cambia el almacén" },
+  "description": { "en": "Write `MemoryStore()`, a `Store` that keeps lines in a list, and `Journal(store)`, whose `record(line)` saves a line and whose `count()` returns how many the store holds. The journal must work with any store.", "es": "Escribe `MemoryStore()`, un `Store` que guarda líneas en una lista, y `Journal(store)`, cuyo `record(line)` guarda una línea y cuyo `count()` devuelve cuántas tiene el almacén. El diario debe funcionar con cualquier almacén." },
+  "story": { "en": "The disk will be replaced. The journal should not notice.", "es": "Van a cambiar el disco. El diario no debería enterarse." },
+  "topics": ["dependency_inversion", "interfaces"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let journal = Journal(MemoryStore())\njournal.record(\"a\")\njournal.record(\"b\")\nexpect(journal.count()).toBe(2)" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(Journal(MemoryStore()).count()).toBe(0)", "category": { "en": "an empty journal", "es": "un diario vacío" } },
+    { "script": "let store = MemoryStore()\nJournal(store).record(\"x\")\nexpect(store.all()).toBe([\"x\"])", "category": { "en": "what reaches the store", "es": "lo que llega al almacén" } }
+  ],
+  "extensionTests": [
+    { "inject": "class Loud implements Store\n  private lines: list<text> = []\n  func save(line: text)\n    push(self.lines, upper(line))\n  end\n  func all(): list<text>\n    return self.lines\n  end\nend", "script": "let store = Loud()\nJournal(store).record(\"hi\")\nexpect(store.all()).toBe([\"HI\"])", "category": { "en": "a store you have not seen", "es": "un almacén que no has visto" } }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noConstructionInClasses", "message": "rule.noConstructionInClasses" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "The journal depends on what a store can do, not on which store it is.", "es": "El diario depende de lo que sabe hacer un almacén, no de cuál es." },
+    { "en": "`Journal` receives the store in `init` and only calls `save` and `all`.", "es": "`Journal` recibe el almacén en `init` y solo llama a `save` y `all`." },
+    { "en": "class Journal\n  private store: Store\n\n  init(store: Store)\n    ...\n  end\n  ...\nend", "es": "class Journal\n  private store: Store\n\n  init(store: Store)\n    ...\n  end\n  ...\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 130 } }
+}

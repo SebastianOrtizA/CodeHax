@@ -1,0 +1,24 @@
+{
+  "id": "act3_review_two_jobs",
+  "act": 3,
+  "chapter": "single_responsibility",
+  "order": 3,
+  "version": 1,
+  "type": "review",
+  "title": { "en": "Two jobs", "es": "Dos trabajos" },
+  "description": { "en": "One method in this class does not belong to it. Tap its header line.", "es": "Hay un método en esta clase que no le corresponde. Toca su línea de cabecera." },
+  "story": { "en": "The pilot class somehow knows how to print.", "es": "La clase del piloto sabe, de algún modo, imprimir." },
+  "topics": ["single_responsibility"],
+  "review": {
+    "code": "class Pilot\n  private name = \"\"\n  private hours = 0\n\n  init(name)\n    self.name = name\n  end\n\n  func fly(time)\n    self.hours += time\n  end\n\n  func printBadge()\n    print(\"== \" + upper(self.name) + \" ==\")\n  end\nend",
+    "answerLines": [13],
+    "principle": "SRP",
+    "nudge": { "en": "If the badge gets a new design, which class would you open?", "es": "Si la tarjeta cambia de diseño, ¿qué clase abrirías?" },
+    "explanation": { "en": "A pilot changes when flying changes. Drawing badges is another reason to change, so it belongs in a class of its own.", "es": "Un piloto cambia cuando cambia la forma de volar. Dibujar tarjetas es otro motivo para cambiar, así que va en su propia clase." }
+  },
+  "hints": [
+    { "en": "Read the method names. Which one is not about being a pilot?", "es": "Lee los nombres de los métodos. ¿Cuál no trata de pilotar?" },
+    { "en": "Look for the code that draws something on screen.", "es": "Busca el código que dibuja algo en pantalla." },
+    { "en": "The principle: one class, one reason to change.", "es": "El principio: una clase, un solo motivo para cambiar." }
+  ]
+}

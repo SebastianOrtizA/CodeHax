@@ -1,0 +1,31 @@
+interface Workable
+  func work(): text
+end
+
+interface Eater
+  func eat(): text
+end
+
+class Human implements Workable, Eater
+  func work(): text
+    return "digs"
+  end
+
+  func eat(): text
+    return "eats"
+  end
+end
+
+class Robot implements Workable
+  func work(): text
+    return "welds"
+  end
+end
+
+func shift(workers: list<Workable>): list<text>
+  return map(workers, fn(worker) -> worker.work())
+end
+
+func lunch(eaters: list<Eater>): list<text>
+  return map(eaters, fn(eater) -> eater.eat())
+end

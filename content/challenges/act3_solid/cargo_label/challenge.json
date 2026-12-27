@@ -1,0 +1,31 @@
+{
+  "id": "act3_cargo_label",
+  "act": 3,
+  "chapter": "single_responsibility",
+  "order": 2,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "Keep it, show it", "es": "Guardar y mostrar" },
+  "description": { "en": "Write `Cargo()`, which keeps crates: `add(weight)`, `count()` and `total()`. Then write `CargoLabel()`, whose `text(cargo)` returns `2 crates, 9 kg`. The cargo must know nothing about labels.", "es": "Escribe `Cargo()`, que guarda cajas: `add(weight)`, `count()` y `total()`. Luego escribe `CargoLabel()`, cuyo `text(cargo)` devuelve `2 crates, 9 kg`. La carga no debe saber nada de etiquetas." },
+  "story": { "en": "The labels are about to be redesigned. The cargo list is not.", "es": "Van a rediseñar las etiquetas. La lista de carga, no." },
+  "topics": ["single_responsibility", "classes"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let cargo = Cargo()\ncargo.add(4)\ncargo.add(5)\nexpect(cargo.total()).toBe(9)\nexpect(CargoLabel().text(cargo)).toBe(\"2 crates, 9 kg\")" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(CargoLabel().text(Cargo())).toBe(\"0 crates, 0 kg\")", "category": { "en": "an empty hold", "es": "una bodega vacía" } },
+    { "script": "let a = Cargo()\nlet b = Cargo()\na.add(7)\nexpect(a.count()).toBe(1)\nexpect(b.count()).toBe(0)", "category": { "en": "two holds apart", "es": "dos bodegas separadas" } }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "maxMethodsPerClass", "message": "rule.maxMethodsPerClass", "params": { "max": 3 } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "One class remembers, the other writes.", "es": "Una clase recuerda y la otra escribe." },
+    { "en": "Give each `Cargo` its own private list. The label only asks for the count and the total.", "es": "Da a cada `Cargo` su propia lista privada. La etiqueta solo pide la cuenta y el total." },
+    { "en": "class Cargo\n  private weights = []\n\n  func add(weight)\n    ...\n  end\n  ...\nend", "es": "class Cargo\n  private weights = []\n\n  func add(weight)\n    ...\n  end\n  ...\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 90 } }
+}

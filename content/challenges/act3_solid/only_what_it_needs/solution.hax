@@ -1,0 +1,33 @@
+interface Readable
+  func level(): number
+end
+
+interface Chargeable
+  func charge(amount: number)
+end
+
+class Battery implements Readable, Chargeable
+  private stored: number
+
+  init(start: number)
+    self.stored = start
+  end
+
+  func level(): number
+    return self.stored
+  end
+
+  func charge(amount: number)
+    self.stored += amount
+  end
+end
+
+func lowest(items: list<Readable>): number
+  return min(map(items, fn(item) -> item.level()))
+end
+
+func topUp(items: list<Chargeable>, amount: number)
+  for item in items do
+    item.charge(amount)
+  end
+end

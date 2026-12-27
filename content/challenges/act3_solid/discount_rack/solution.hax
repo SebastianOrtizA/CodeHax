@@ -1,0 +1,31 @@
+interface Discount
+  func apply(price: number): number
+end
+
+class NoDiscount implements Discount
+  func apply(price: number): number
+    return price
+  end
+end
+
+class HalfPrice implements Discount
+  func apply(price: number): number
+    return price / 2
+  end
+end
+
+class FlatOff implements Discount
+  private amount: number
+
+  init(amount: number)
+    self.amount = amount
+  end
+
+  func apply(price: number): number
+    return max(0, price - self.amount)
+  end
+end
+
+func checkout(prices: list<number>, discount: Discount): number
+  return sum(map(prices, fn(price) -> discount.apply(price)))
+end

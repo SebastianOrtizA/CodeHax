@@ -1,0 +1,32 @@
+{
+  "chapter": "single_responsibility",
+  "cards": [
+    {
+      "title": { "en": "One reason to change", "es": "Un solo motivo para cambiar" },
+      "body": { "en": "The **S** in SOLID: a class should have **one job**. If two different people could ask you to change it for different reasons, it has two.", "es": "La **S** de SOLID: una clase debe tener **un solo trabajo**. Si dos personas pueden pedirte cambiarla por motivos distintos, tiene dos." }
+    },
+    {
+      "title": { "en": "Split the jobs", "es": "Separa los trabajos" },
+      "body": { "en": "Keeping a note and drawing it on screen are different jobs.", "es": "Guardar una nota y dibujarla en pantalla son trabajos distintos." },
+      "compare": {
+        "before": { "code": "class Note\n  private body = \"\"\n\n  func write(body)\n    self.body = body\n  end\n\n  func show()\n    print(\"* \" + self.body)\n  end\nend", "note": { "en": "A new look means editing the note itself.", "es": "Cambiar el aspecto obliga a tocar la nota." } },
+        "after": { "code": "class Note\n  private body = \"\"\n\n  func write(body)\n    self.body = body\n  end\n\n  func read()\n    return self.body\n  end\nend\n\nclass Screen\n  func show(note)\n    print(\"* \" + note.read())\n  end\nend", "note": { "en": "The screen can change and the note stays as it is.", "es": "La pantalla puede cambiar y la nota sigue igual." } }
+      }
+    },
+    {
+      "title": { "en": "Objects working together", "es": "Objetos que colaboran" },
+      "body": { "en": "One object asks another for what it needs through its methods.", "es": "Un objeto pide a otro lo que necesita mediante sus métodos." },
+      "tryIt": {
+        "code": "class Note\n  private body = \"\"\n\n  func write(body)\n    self.body = body\n  end\n\n  func read()\n    return self.body\n  end\nend\n\nclass Screen\n  func show(note)\n    print(\"* \" + note.read())\n  end\nend\n\nlet note = Note()\nnote.write(\"hi\")\nScreen().show(note)",
+        "changes": [
+          { "label": { "en": "Add a louder screen", "es": "Añadir una pantalla que grita" }, "code": "class Note\n  private body = \"\"\n\n  func write(body)\n    self.body = body\n  end\n\n  func read()\n    return self.body\n  end\nend\n\nclass Screen\n  func show(note)\n    print(\"* \" + note.read())\n  end\nend\n\nclass Shout\n  func show(note)\n    print(upper(note.read()))\n  end\nend\n\nlet note = Note()\nnote.write(\"hi\")\nShout().show(note)" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Give each class one reason to change", "es": "Dar a cada clase un solo motivo para cambiar" },
+    { "en": "Separate keeping data from showing it", "es": "Separar guardar datos de mostrarlos" },
+    { "en": "Let small objects work together", "es": "Hacer que objetos pequeños trabajen juntos" }
+  ]
+}

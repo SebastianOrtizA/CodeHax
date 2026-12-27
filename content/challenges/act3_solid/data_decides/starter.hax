@@ -1,0 +1,12 @@
+func fare(kind, km)
+  if kind == "bus" then
+    return km * 2
+  elif kind == "taxi" then
+    return km * 5
+  elif kind == "train" then
+    return km * 3
+  elif kind == "boat" then
+    return km * 4
+  end
+  return 0
+end

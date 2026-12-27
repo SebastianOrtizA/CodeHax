@@ -1,0 +1,6 @@
+func withdraw(balance, amount)
+  if amount <= 0 or amount > balance then
+    return balance
+  end
+  return balance - amount
+end

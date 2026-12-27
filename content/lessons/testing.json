@@ -1,0 +1,48 @@
+{
+  "chapter": "testing",
+  "cards": [
+    {
+      "title": { "en": "Ask the code", "es": "Pregúntale al código" },
+      "body": { "en": "A **test** says what a call should give. `expect(x).toBe(y)` stops with an error when they differ.", "es": "Una **prueba** dice qué debe dar una llamada. `expect(x).toBe(y)` se detiene con un error cuando no coinciden." },
+      "tryIt": {
+        "code": "func half(n)\n  return n / 2\nend\n\nexpect(half(8)).toBe(4)\nprint(\"passed\")",
+        "changes": [
+          { "label": { "en": "Expect the wrong thing", "es": "Esperar algo erróneo" }, "code": "func half(n)\n  return n / 2\nend\n\nexpect(half(8)).toBe(5)\nprint(\"passed\")", "fails": "E_EXPECT_FAILED" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Test blocks", "es": "Bloques de prueba" },
+      "body": { "en": "A `test` block groups expectations under a name. Running the program skips it; the test runner runs each one on its own.", "es": "Un bloque `test` agrupa comprobaciones bajo un nombre. Al ejecutar el programa se salta; el ejecutor de pruebas lanza cada uno por separado." },
+      "compare": {
+        "before": { "code": "func half(n)\n  return n / 2\nend\n\nprint(half(8))", "note": { "en": "You have to read the output and judge it yourself.", "es": "Tienes que leer la salida y juzgarla tú." } },
+        "after": { "code": "func half(n)\n  return n / 2\nend\n\ntest \"half of an even number\"\n  expect(half(8)).toBe(4)\nend", "note": { "en": "The test judges, every time, in the same way.", "es": "La prueba juzga, siempre del mismo modo." } }
+      }
+    },
+    {
+      "title": { "en": "Look at the edges", "es": "Mira los bordes" },
+      "body": { "en": "Bugs love **limits**: 0, an empty list, the exact number where the rule changes. Test each side of it.", "es": "A los errores les encantan los **límites**: 0, una lista vacía, el número justo donde cambia la regla. Prueba a cada lado." },
+      "tryIt": {
+        "code": "func adult(age)\n  return age > 18\nend\n\nexpect(adult(30)).toBe(true)\nprint(\"passed\")",
+        "changes": [
+          { "label": { "en": "Try exactly 18", "es": "Probar justo 18" }, "code": "func adult(age)\n  return age > 18\nend\n\nexpect(adult(18)).toBe(true)\nprint(\"passed\")", "fails": "E_EXPECT_FAILED" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Errors are behaviour too", "es": "Los errores también son comportamiento" },
+      "body": { "en": "`toThrow` checks that code refuses something. Wrap the call in `fn() -> ...` so that the test can make it.", "es": "`toThrow` comprueba que el código rechaza algo. Envuelve la llamada en `fn() -> ...` para que la prueba la haga." },
+      "tryIt": {
+        "code": "func take(n)\n  if n < 0 then\n    throw Error(\"negative\")\n  end\n  return n\nend\n\nexpect(fn() -> take(-1)).toThrow()\nprint(\"refused\")",
+        "changes": [
+          { "label": { "en": "Give it a good value", "es": "Darle un valor válido" }, "code": "func take(n)\n  if n < 0 then\n    throw Error(\"negative\")\n  end\n  return n\nend\n\nexpect(fn() -> take(1)).toThrow()\nprint(\"refused\")", "fails": "E_EXPECT_FAILED" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Say what should happen with `expect`", "es": "Decir qué debe pasar con `expect`" },
+    { "en": "Test the limits, not just the middle", "es": "Probar los límites, no solo el centro" },
+    { "en": "Test that bad input is refused", "es": "Probar que se rechazan las entradas malas" }
+  ]
+}

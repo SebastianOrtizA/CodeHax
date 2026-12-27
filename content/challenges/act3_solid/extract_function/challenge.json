@@ -1,0 +1,33 @@
+{
+  "id": "act3_extract_function",
+  "act": 3,
+  "chapter": "refactoring",
+  "order": 2,
+  "version": 1,
+  "type": "refactor",
+  "title": { "en": "Pull it out", "es": "Sácalo fuera" },
+  "description": { "en": "`receipt(prices)` adds the prices, takes 10 off when the sum is over 100, and writes the total. Extract the adding and the discount into functions of their own, without changing what `receipt` returns.", "es": "`receipt(prices)` suma los precios, resta 10 si la suma pasa de 100 y escribe el total. Extrae la suma y el descuento a funciones propias sin cambiar lo que devuelve `receipt`." },
+  "story": { "en": "The till works. Nobody wants to be the one who changes it.", "es": "La caja funciona. Nadie quiere ser quien la toque." },
+  "topics": ["refactoring", "functions"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(receipt([20, 30])).toBe(\"total: 50\")" },
+    { "script": "expect(receipt([80, 40])).toBe(\"total: 110\")" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(receipt([])).toBe(\"total: 0\")", "category": { "en": "nothing bought", "es": "nada comprado" } },
+    { "script": "expect(receipt([100])).toBe(\"total: 100\")", "category": { "en": "a sum on the limit", "es": "una suma en el límite" } },
+    { "script": "expect(receipt([101])).toBe(\"total: 91\")", "category": { "en": "just over the limit", "es": "justo por encima del límite" } }
+  ],
+  "rules": [
+    { "rule": "maxMethodLines", "message": "rule.maxMethodLines", "params": { "max": 4 } },
+    { "rule": "maxCyclomatic", "message": "rule.maxCyclomatic", "params": { "max": 2 } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Which lines answer the question \"how much after the discount\"?", "es": "¿Qué líneas responden a «cuánto es con el descuento»?" },
+    { "en": "The built-in `sum` adds a list. The discount can be a function that takes the sum.", "es": "La función `sum` suma una lista. El descuento puede ser una función que reciba la suma." },
+    { "en": "func discounted(total)\n  ...\nend\n\nfunc receipt(prices)\n  return \"total: \" + str(discounted(sum(prices)))\nend", "es": "func discounted(total)\n  ...\nend\n\nfunc receipt(prices)\n  return \"total: \" + str(discounted(sum(prices)))\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 50 } }
+}

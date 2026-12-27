@@ -1,0 +1,26 @@
+interface Sensor
+  func read(): number
+end
+
+interface Notifier
+  func send(message: text)
+end
+
+# The old core. Replace it with Panel, Log, Grid and Station.
+class RelayCore
+  private outputs = []
+  private messages = []
+
+  func addPanel(output)
+    push(self.outputs, output)
+  end
+
+  func check(limit)
+    let total = sum(self.outputs)
+    if total > limit then
+      push(self.messages, "overload " + str(total))
+      return true
+    end
+    return false
+  end
+end

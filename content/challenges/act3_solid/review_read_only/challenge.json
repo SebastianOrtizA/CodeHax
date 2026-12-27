@@ -1,0 +1,24 @@
+{
+  "id": "act3_review_read_only",
+  "act": 3,
+  "chapter": "liskov",
+  "order": 4,
+  "version": 1,
+  "type": "review",
+  "title": { "en": "Read only", "es": "Solo lectura" },
+  "description": { "en": "Code that saves any `Document` will crash on one of them. Tap the lines that cause it.", "es": "El código que guarda cualquier `Document` fallará con uno de ellos. Toca las líneas que lo provocan." },
+  "story": { "en": "The autosave stops at the same file every night.", "es": "El autoguardado se para cada noche en el mismo archivo." },
+  "topics": ["liskov_substitution"],
+  "review": {
+    "code": "class Document\n  private body = \"\"\n\n  func read()\n    return self.body\n  end\n\n  func write(body)\n    self.body = body\n  end\nend\n\nclass Manual extends Document\n  func write(body)\n    throw Error(\"read only\")\n  end\nend",
+    "answerLines": [14, 15],
+    "principle": "LSP",
+    "nudge": { "en": "What does code expect when it calls `write` on a `Document`?", "es": "¿Qué espera el código al llamar a `write` en un `Document`?" },
+    "explanation": { "en": "A `Manual` is used as a `Document` but cannot be written to. The child takes back a promise its parent made.", "es": "Un `Manual` se usa como un `Document` pero no se puede escribir en él. El hijo retira una promesa que hizo su padre." }
+  },
+  "hints": [
+    { "en": "Compare what the parent promises with what the child does.", "es": "Compara lo que promete el padre con lo que hace el hijo." },
+    { "en": "Look for a method that refuses to do its job.", "es": "Busca un método que se niegue a hacer su trabajo." },
+    { "en": "The principle: a child must be usable wherever its parent is.", "es": "El principio: un hijo debe poder usarse donde se use su padre." }
+  ]
+}

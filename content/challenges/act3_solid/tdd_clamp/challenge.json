@@ -1,0 +1,28 @@
+{
+  "id": "act3_tdd_clamp",
+  "act": 3,
+  "chapter": "testing",
+  "order": 2,
+  "version": 1,
+  "type": "tdd",
+  "title": { "en": "Stay in range", "es": "Dentro del rango" },
+  "description": { "en": "`clamp(value, low, high)` returns `value`, unless it is under `low` (then `low`) or over `high` (then `high`). You cannot see its code. Write tests that pass on correct code and fail on any broken copy.", "es": "`clamp(value, low, high)` devuelve `value`, salvo que esté por debajo de `low` (entonces `low`) o por encima de `high` (entonces `high`). No puedes ver su código. Escribe pruebas que pasen con el código correcto y fallen con cualquier copia estropeada." },
+  "story": { "en": "The valve controller swears it never leaves its range.", "es": "El control de la válvula jura que nunca se sale de su rango." },
+  "topics": ["testing", "tdd"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "clamp", "params": ["value", "low", "high"] },
+  "referenceTests": "reference_tests.hax",
+  "mutants": [
+    { "file": "mutant_no_low.hax", "category": { "en": "values under the range", "es": "valores por debajo del rango" } },
+    { "file": "mutant_no_high.hax", "category": { "en": "values over the range", "es": "valores por encima del rango" } },
+    { "file": "mutant_swapped.hax", "category": { "en": "which end is returned", "es": "qué extremo se devuelve" } },
+    { "file": "mutant_middle.hax", "category": { "en": "values inside the range", "es": "valores dentro del rango" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "A value can be in three places compared with a range.", "es": "Un valor puede estar en tres sitios respecto a un rango." },
+    { "en": "Test one value inside, one under and one over.", "es": "Prueba un valor dentro, uno por debajo y uno por encima." },
+    { "en": "test \"under\"\n  expect(clamp(-3, 0, 10)).toBe(...)\nend", "es": "test \"por debajo\"\n  expect(clamp(-3, 0, 10)).toBe(...)\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 70 } }
+}
