@@ -1,0 +1,33 @@
+{
+  "id": "act2_access_lock",
+  "act": 2,
+  "chapter": "encapsulation",
+  "order": 2,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "The access lock", "es": "El cerrojo de acceso" },
+  "description": {
+    "en": "Build a `Lock` class. `Lock(code)` keeps a secret code. `open(guess)` returns `true` if the guess is right, and `false` if not. Three wrong guesses in a row jam the lock: from then on `open` returns `false`, even for the right code. A right guess starts the count again. `jammed()` says whether the lock is jammed. Every field must be private.",
+    "es": "Crea una clase `Lock`. `Lock(code)` guarda un código secreto. `open(guess)` devuelve `true` si el intento es correcto y `false` si no. Tres intentos fallidos seguidos atascan el cerrojo: desde entonces `open` devuelve `false`, incluso con el código correcto. Un acierto reinicia la cuenta. `jammed()` dice si el cerrojo está atascado. Todos los campos deben ser privados."
+  },
+  "story": { "en": "Someone is guessing codes at the relay door.", "es": "Alguien está probando códigos en la puerta del repetidor." },
+  "topics": ["classes", "encapsulation", "invariants"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let l = Lock(\"moss\")\nexpect(l.open(\"fern\")).toBe(false)\nexpect(l.open(\"moss\")).toBe(true)" },
+    { "script": "let l = Lock(\"moss\")\nl.open(\"a\")\nl.open(\"b\")\nl.open(\"c\")\nexpect(l.jammed()).toBe(true)\nexpect(l.open(\"moss\")).toBe(false)" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(Lock(\"x\").jammed()).toBe(false)", "category": { "en": "a new lock", "es": "un cerrojo nuevo" } },
+    { "script": "let l = Lock(\"x\")\nl.open(\"a\")\nl.open(\"b\")\nexpect(l.jammed()).toBe(false)\nexpect(l.open(\"x\")).toBe(true)", "category": { "en": "two wrong guesses", "es": "dos intentos fallidos" } },
+    { "script": "let l = Lock(\"x\")\nl.open(\"a\")\nl.open(\"b\")\nl.open(\"x\")\nl.open(\"c\")\nl.open(\"d\")\nexpect(l.jammed()).toBe(false)", "category": { "en": "a right guess in between", "es": "un acierto entre medias" } },
+    { "script": "let a = Lock(\"x\")\nlet b = Lock(\"y\")\na.open(\"1\")\na.open(\"2\")\na.open(\"3\")\nexpect(b.jammed()).toBe(false)\nexpect(b.open(\"y\")).toBe(true)", "category": { "en": "two locks at once", "es": "dos cerrojos a la vez" } }
+  ],
+  "rules": [{ "rule": "noPublicFields", "message": "rule.noPublicFields" }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "The lock must remember two things: the code, and how many guesses in a row have been wrong.", "es": "El cerrojo debe recordar dos cosas: el código y cuántos intentos seguidos han fallado." },
+    { "en": "In `open`, check first whether the lock is jammed. Then a right guess sets the count to zero and a wrong one adds to it.", "es": "En `open`, mira primero si está atascado. Después, un acierto pone la cuenta a cero y un fallo la aumenta." },
+    { "en": "func open(guess)\n  if self.jammed() then\n    return false\n  end\n  if guess == self.code then\n    ...\n  end\n  ...\nend", "es": "func open(guess)\n  if self.jammed() then\n    return false\n  end\n  if guess == self.code then\n    ...\n  end\n  ...\nend" }
+  ]
+}

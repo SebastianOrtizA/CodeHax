@@ -1,0 +1,12 @@
+# Move energy between vaults
+class Vault
+  private energy = 0
+
+  init(amount)
+    self.energy = amount
+  end
+
+  func send(other, n)
+    return false
+  end
+end

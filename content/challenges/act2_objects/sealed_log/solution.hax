@@ -1,0 +1,13 @@
+class Log
+  private lines = []
+
+  func add(entry)
+    if entry != "" then
+      push(self.lines, entry)
+    end
+  end
+
+  func entries()
+    return copy(self.lines)
+  end
+end

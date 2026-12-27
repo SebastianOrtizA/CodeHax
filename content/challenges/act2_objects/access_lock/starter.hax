@@ -1,0 +1,16 @@
+# A lock that gives up on guessers
+class Lock
+  private code = ""
+
+  init(code)
+    self.code = code
+  end
+
+  func open(guess)
+    return guess == self.code
+  end
+
+  func jammed()
+    return false
+  end
+end

@@ -1,0 +1,12 @@
+# This log leaks
+class Log
+  lines = []
+
+  func add(entry)
+    push(self.lines, entry)
+  end
+
+  func entries()
+    return self.lines
+  end
+end

@@ -1,0 +1,33 @@
+{
+  "id": "act2_sealed_log",
+  "act": 2,
+  "chapter": "encapsulation",
+  "order": 3,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "The sealed log", "es": "El registro sellado" },
+  "description": {
+    "en": "The `Log` class leaks: anyone can rewrite its history. Fix it. `add(entry)` adds an entry, unless it is empty text. `entries()` returns the entries in order, and changing the list it returns must not change the log. The field must be private.",
+    "es": "La clase `Log` tiene una fuga: cualquiera puede reescribir su historia. Arréglala. `add(entry)` añade una entrada, salvo que sea un texto vacío. `entries()` devuelve las entradas en orden, y cambiar la lista que devuelve no debe cambiar el registro. El campo debe ser privado."
+  },
+  "story": { "en": "A record that anyone can edit is not a record.", "es": "Un registro que cualquiera puede editar no es un registro." },
+  "topics": ["classes", "encapsulation", "lists"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let log = Log()\nlog.add(\"boot\")\nlog.add(\"\")\nlog.add(\"ping\")\nexpect(log.entries()).toBe([\"boot\", \"ping\"])" },
+    { "script": "let log = Log()\nlog.add(\"boot\")\nlet seen = log.entries()\npush(seen, \"fake\")\nexpect(log.entries()).toBe([\"boot\"])" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(Log().entries()).toBe([])", "category": { "en": "a new log", "es": "un registro nuevo" } },
+    { "script": "let log = Log()\nlog.add(\"boot\")\nlet seen = log.entries()\nseen[0] = \"fake\"\nexpect(log.entries()).toBe([\"boot\"])", "category": { "en": "rewriting an entry", "es": "reescribir una entrada" } },
+    { "script": "let log = Log()\nlet seen = log.entries()\npush(seen, \"fake\")\nexpect(log.entries()).toBe([])", "category": { "en": "tampering with an empty log", "es": "manipular un registro vacío" } },
+    { "script": "let a = Log()\nlet b = Log()\na.add(\"one\")\nexpect(b.entries()).toBe([])", "category": { "en": "two logs at once", "es": "dos registros a la vez" } }
+  ],
+  "rules": [{ "rule": "noPublicFields", "message": "rule.noPublicFields" }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "There are two ways in: the field itself, and the list that `entries` hands out.", "es": "Hay dos formas de entrar: el propio campo y la lista que entrega `entries`." },
+    { "en": "Mark the field `private`, and return `copy` of the list instead of the list.", "es": "Marca el campo como `private` y devuelve `copy` de la lista en vez de la lista." },
+    { "en": "private lines = []\n\nfunc add(entry)\n  if entry != \"\" then\n    ...\n  end\nend\n\nfunc entries()\n  return ...\nend", "es": "private lines = []\n\nfunc add(entry)\n  if entry != \"\" then\n    ...\n  end\nend\n\nfunc entries()\n  return ...\nend" }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "act2_energy_vault",
+  "act": 2,
+  "chapter": "encapsulation",
+  "order": 4,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "The energy vaults", "es": "Las bóvedas de energía" },
+  "description": {
+    "en": "Build a `Vault` class. `Vault(amount)` stores that much energy, and `balance()` returns it. `send(other, n)` moves `n` into the vault `other` and returns `true`. If `n` is zero or less, or more than this vault holds, nothing moves and it returns `false`. Every field must be private: energy must only move through `send`.",
+    "es": "Crea una clase `Vault`. `Vault(amount)` guarda esa energía y `balance()` la devuelve. `send(other, n)` pasa `n` a la bóveda `other` y devuelve `true`. Si `n` es cero o menos, o más de lo que tiene esta bóveda, no se mueve nada y devuelve `false`. Todos los campos deben ser privados: la energía solo puede moverse con `send`."
+  },
+  "story": { "en": "Not one spark may appear from nowhere, or vanish.", "es": "Ni una chispa puede aparecer de la nada ni desaparecer." },
+  "topics": ["classes", "encapsulation", "invariants"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let a = Vault(50)\nlet b = Vault(10)\nexpect(a.send(b, 20)).toBe(true)\nexpect(a.balance()).toBe(30)\nexpect(b.balance()).toBe(30)" },
+    { "script": "let a = Vault(5)\nlet b = Vault(0)\nexpect(a.send(b, 9)).toBe(false)\nexpect(a.balance()).toBe(5)\nexpect(b.balance()).toBe(0)" }
+  ],
+  "hiddenTests": [
+    { "script": "let a = Vault(8)\nlet b = Vault(1)\nexpect(a.send(b, 8)).toBe(true)\nexpect(a.balance()).toBe(0)\nexpect(b.balance()).toBe(9)", "category": { "en": "sending everything", "es": "enviarlo todo" } },
+    { "script": "let a = Vault(8)\nlet b = Vault(8)\nexpect(a.send(b, -3)).toBe(false)\nexpect(a.balance()).toBe(8)\nexpect(b.balance()).toBe(8)", "category": { "en": "a negative amount", "es": "una cantidad negativa" } },
+    { "script": "let a = Vault(8)\nlet b = Vault(8)\nexpect(a.send(b, 0)).toBe(false)", "category": { "en": "sending nothing", "es": "no enviar nada" } },
+    { "script": "let a = Vault(10)\nlet b = Vault(0)\nlet c = Vault(0)\na.send(b, 4)\nb.send(c, 3)\nexpect(a.balance()).toBe(6)\nexpect(b.balance()).toBe(1)\nexpect(c.balance()).toBe(3)", "category": { "en": "a line of three vaults", "es": "una fila de tres bóvedas" } }
+  ],
+  "rules": [{ "rule": "noPublicFields", "message": "rule.noPublicFields" }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Check everything that would make the move wrong before you change either vault.", "es": "Comprueba todo lo que haría incorrecto el envío antes de cambiar ninguna bóveda." },
+    { "en": "`private` hides a field from code outside the class. `other` is a `Vault` too, so inside `send` you can still change its field.", "es": "`private` oculta un campo al código de fuera de la clase. `other` también es un `Vault`, así que dentro de `send` puedes cambiar su campo." },
+    { "en": "func send(other, n)\n  if n <= 0 or n > self.energy then\n    return false\n  end\n  ...\n  return true\nend", "es": "func send(other, n)\n  if n <= 0 or n > self.energy then\n    return false\n  end\n  ...\n  return true\nend" }
+  ]
+}

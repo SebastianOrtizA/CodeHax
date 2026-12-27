@@ -1,0 +1,24 @@
+class Lock
+  private code = ""
+  private misses = 0
+
+  init(code)
+    self.code = code
+  end
+
+  func open(guess)
+    if self.jammed() then
+      return false
+    end
+    if guess == self.code then
+      self.misses = 0
+      return true
+    end
+    self.misses += 1
+    return false
+  end
+
+  func jammed()
+    return self.misses >= 3
+  end
+end

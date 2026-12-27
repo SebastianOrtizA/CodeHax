@@ -1,0 +1,51 @@
+{
+  "chapter": "encapsulation",
+  "cards": [
+    {
+      "title": { "en": "Keep it inside", "es": "Que no salga" },
+      "body": {
+        "en": "A **private** field can only be used by the code inside its class. Everyone else has to ask through a method.",
+        "es": "Un campo **private** solo lo puede usar el código de su clase. Los demás tienen que pedirlo mediante un método."
+      },
+      "tryIt": {
+        "code": "class Cell\n  private charge = 5\n  func level()\n    return self.charge\n  end\nend\n\nprint(Cell().level())",
+        "changes": [
+          { "label": { "en": "Reach in from outside", "es": "Meter la mano desde fuera" }, "code": "class Cell\n  private charge = 5\n  func level()\n    return self.charge\n  end\nend\n\nlet c = Cell()\nprint(c.charge)", "fails": "E_PRIVATE_MEMBER" },
+          { "label": { "en": "Change it from outside", "es": "Cambiarlo desde fuera" }, "code": "class Cell\n  private charge = 5\n  func level()\n    return self.charge\n  end\nend\n\nlet c = Cell()\nc.charge = 900\nprint(c.level())", "fails": "E_PRIVATE_MEMBER" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "A rule that always holds", "es": "Una regla que siempre se cumple" },
+      "body": {
+        "en": "If only the methods can change a field, they can guard a rule about it, such as \"never below zero\". Such a rule is an **invariant**.",
+        "es": "Si solo los métodos pueden cambiar un campo, pueden vigilar una regla sobre él, como \"nunca menos de cero\". Esa regla es un **invariante**."
+      },
+      "tryIt": {
+        "code": "class Cell\n  private charge = 5\n  func spend(n)\n    if n <= self.charge then\n      self.charge -= n\n    end\n    return self.charge\n  end\nend\n\nprint(Cell().spend(3))",
+        "changes": [
+          { "label": { "en": "Spend too much", "es": "Gastar de más" }, "code": "class Cell\n  private charge = 5\n  func spend(n)\n    if n <= self.charge then\n      self.charge -= n\n    end\n    return self.charge\n  end\nend\n\nprint(Cell().spend(8))" },
+          { "label": { "en": "Remove the guard", "es": "Quitar la vigilancia" }, "code": "class Cell\n  private charge = 5\n  func spend(n)\n    self.charge -= n\n    return self.charge\n  end\nend\n\nprint(Cell().spend(8))" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Hand out copies", "es": "Entrega copias" },
+      "body": {
+        "en": "A method that returns a private list hands over the list itself, and whoever gets it can change it. `copy` gives them one of their own.",
+        "es": "Un método que devuelve una lista privada entrega la lista misma, y quien la recibe puede cambiarla. `copy` le da una propia."
+      },
+      "tryIt": {
+        "code": "class Crew\n  private names = [\"sprig\"]\n  func all()\n    return self.names\n  end\nend\n\nlet crew = Crew()\nlet list = crew.all()\npush(list, \"intruder\")\nprint(crew.all())",
+        "changes": [
+          { "label": { "en": "Return a copy", "es": "Devolver una copia" }, "code": "class Crew\n  private names = [\"sprig\"]\n  func all()\n    return copy(self.names)\n  end\nend\n\nlet crew = Crew()\nlet list = crew.all()\npush(list, \"intruder\")\nprint(crew.all())" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Hide fields with `private`", "es": "Ocultar campos con `private`" },
+    { "en": "Guard invariants in methods", "es": "Vigilar invariantes en los métodos" },
+    { "en": "Return copies of private lists", "es": "Devolver copias de las listas privadas" }
+  ]
+}
