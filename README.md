@@ -53,3 +53,17 @@ Needs the Android SDK; put its path in `local.properties` (`sdk.dir=...`).
 ./gradlew recordRoborazziDebug     # save new screenshots after a deliberate change
 ```
 Screen design starts as a mockup in `docs/design/mockups/`. In Claude Code, `/ui-builder <what you want>` runs that workflow.
+
+## Release build
+Google Play takes an app bundle signed with your upload key. Create the key once, outside this folder, and keep a copy of it and its password somewhere safe:
+```
+keytool -genkeypair -v -keystore C:/keys/codehax-upload.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000
+```
+Then create `keystore.properties` next to this file. Git ignores it.
+```
+storeFile=C:/keys/codehax-upload.jks
+storePassword=...
+keyAlias=upload
+keyPassword=...
+```
+`./gradlew :app:bundleRelease` writes `app/build/outputs/bundle/release/app-release.aab`. Raise `versionCode` in `app/build.gradle.kts` before each upload.

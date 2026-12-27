@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -18,8 +20,22 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    // The upload key stays out of the repository. Without it, release builds come out unsigned.
+    val keystore = rootProject.file("keystore.properties")
+    if (keystore.exists()) {
+        val values = Properties().apply { keystore.reader().use { load(it) } }
+
+        fun value(name: String) = requireNotNull(values.getProperty(name)) { "keystore.properties has no $name" }
+        signingConfigs.create("upload") {
+            storeFile = rootProject.file(value("storeFile"))
+            storePassword = value("storePassword")
+            keyAlias = value("keyAlias")
+            keyPassword = value("keyPassword")
+        }
+    }
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("upload")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

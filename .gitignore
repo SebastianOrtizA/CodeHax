@@ -7,3 +7,6 @@ local.properties
 *.aab
 .kotlin/
 .tools/
+keystore.properties
+*.jks
+*.keystore
