@@ -73,6 +73,7 @@
     <string name="challenge_next">Next challenge ▶</string>
     <string name="challenge_new_chapter">New chapter · %1$s</string>
     <string name="challenge_see_opened">See what opened ▶</string>
+    <string name="challenge_see_region">See the restored region ▶</string>
     <string name="challenge_to_map">Back to the map</string>
     <string name="challenge_map">Map</string>
     <string name="review_name_problem">Name the problem</string>

@@ -20,6 +20,11 @@ sealed interface Moment {
     ) : Moment
 
     data object Restored : Moment
+
+    /** The boss mission of [act] has been solved. */
+    data class RegionRestored(
+        val act: Int,
+    ) : Moment
 }
 
 data class MapUiState(
@@ -83,10 +88,12 @@ class MapViewModel(
                 if (before == null || before == map) return@update it.copy(map = map)
                 val changes = map.changesSince(before)
                 val cleared = changes.clearedAct
+                val region = changes.restoredRegion
                 val moment =
                     when {
                         changes.restored -> Moment.Restored
                         cleared != null -> Moment.ActUnlocked(cleared)
+                        region != null -> Moment.RegionRestored(region)
                         else -> null
                     }
                 val opened =

@@ -16,3 +16,13 @@ private val SIDE =
 private val FUNCTIONS = CHALLENGES.first { it.id == "act1_sum_to" }.copy(id = "functions", chapter = "functions")
 
 internal val WITH_SIDE = CHALLENGES + FUNCTIONS + SIDE
+
+private val BOSSES =
+    File("../../content/challenges")
+        .walkTopDown()
+        .filter { it.name == ChallengeLoader.FILE_NAME }
+        .map { ChallengeLoader.parse(it.readText()) }
+        .filter { Curriculum.boss(it.chapter) != null }
+        .toList()
+
+internal val WITH_BOSS = CHALLENGES + BOSSES

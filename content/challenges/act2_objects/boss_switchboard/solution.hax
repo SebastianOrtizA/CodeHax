@@ -1,0 +1,46 @@
+interface Device
+  func name(): text
+  func draw(): number
+end
+
+class Lamp implements Device
+  func name(): text
+    return "lamp"
+  end
+  func draw(): number
+    return 5
+  end
+end
+
+class Pump implements Device
+  func name(): text
+    return "pump"
+  end
+  func draw(): number
+    return 40
+  end
+end
+
+class Switchboard
+  private limit: number
+  private devices: list<Device> = []
+
+  init(limit: number)
+    self.limit = limit
+  end
+
+  func plug(device: Device)
+    if self.load() + device.draw() > self.limit then
+      throw Error("overload")
+    end
+    push(self.devices, device)
+  end
+
+  func load(): number
+    return sum(map(self.devices, fn(device) -> device.draw()))
+  end
+
+  func names(): list<text>
+    return map(self.devices, fn(device) -> device.name())
+  end
+end

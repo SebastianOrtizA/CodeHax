@@ -36,6 +36,7 @@ private fun OnwardButton(
             when (onward) {
                 is Onward.Play -> R.string.challenge_next
                 Onward.Celebrate -> R.string.challenge_see_opened
+                Onward.Region -> R.string.challenge_see_region
                 Onward.Map -> R.string.challenge_to_map
             },
         )

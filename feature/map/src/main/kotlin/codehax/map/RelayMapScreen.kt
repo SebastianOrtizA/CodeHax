@@ -132,6 +132,15 @@ private sealed interface Item {
         override val key = node.id
     }
 
+    /** The optional mission under the chapters of its act. */
+    data class Boss(
+        val boss: MapChapter,
+        /** Still drawn locked. */
+        val locked: Boolean,
+    ) : Item {
+        override val key = boss.id
+    }
+
     /** The side missions before any of them has opened. */
     data class ShutSide(
         val nodes: List<MapNode>,
@@ -205,6 +214,11 @@ private fun items(
                         powered = it.solved
                     }
                 }
+            }
+            // Once it is open, folding the act away does not hide it.
+            map.boss(act)?.let { boss ->
+                val locked = shut(boss)
+                if (actOpen || !locked) add(Item.Boss(boss, locked))
             }
         }
         addSide(map.side, opening, folds)
@@ -300,6 +314,7 @@ fun RelayMapScreen(
                 is Item.Act -> item.nodes.any { it.id == id }
                 is Item.Chapter -> item.chapter.nodes.any { it.id == id }
                 is Item.Node -> item.node.id == id
+                is Item.Boss -> item.boss.nodes.any { it.id == id }
                 is Item.Shut -> item.chapter.nodes.any { it.id == id }
                 is Item.ShutAct -> item.nodes.any { it.id == id }
                 is Item.ShutSide -> item.nodes.any { it.id == id }
@@ -311,7 +326,7 @@ fun RelayMapScreen(
     LaunchedEffect(map != null) {
         // A new player starts at the top, where the story is.
         // Side missions are far below the main path, so the map goes back down to the one just left.
-        val side = from?.takeIf { id -> map?.sideNodes?.any { it.id == id } == true }
+        val side = from?.takeIf { id -> map?.let { it.sideNodes + it.bossNodes }?.any { it.id == id } == true }
         val target =
             changes.solved.firstOrNull() ?: side ?: map?.takeIf { it.stars > 0 }?.next?.id
                 ?: return@LaunchedEffect
@@ -416,7 +431,7 @@ fun RelayMapScreen(
                 goTo = id
             }
         }
-        if (momentShown && map != null) MomentOverlay(moment!!, map) { onEvent(MapEvent.MomentClosed) }
+        if (momentShown && map != null) MomentOverlay(moment!!, map, onOpen) { onEvent(MapEvent.MomentClosed) }
     }
     if (picking) SettingsSheet(theme, onThemeChange) { picking = false }
 }
@@ -435,15 +450,40 @@ private suspend fun LazyListState.show(
 private fun MomentOverlay(
     moment: Moment,
     map: RelayMap,
+    onOpen: (String) -> Unit,
     onClose: () -> Unit,
 ) {
     when (moment) {
         is Moment.ActUnlocked ->
             Playback(ACT_UNLOCK_MS) { time, skip ->
                 val nodes = map.nodes.filter { it.challenge.act == moment.cleared }
-                ActUnlockedScreen(moment.cleared, nodes, time, skip, onClose)
+                val boss =
+                    map
+                        .boss(moment.cleared)
+                        ?.nodes
+                        ?.single()
+                        ?.takeIf { it.open && !it.solved }
+                val tryBoss =
+                    boss?.let {
+                        {
+                            onClose()
+                            onOpen(it.id)
+                        }
+                    }
+                ActUnlockedScreen(moment.cleared, nodes, time, skip, onClose, tryBoss)
             }
         Moment.Restored -> Playback(RESTORED_MS) { time, skip -> RestoredScreen(map.nodes, time, skip, onClose) }
+        is Moment.RegionRestored ->
+            Playback(REGION_MS) { time, skip ->
+                val nodes = map.nodes.filter { it.challenge.act == moment.act }
+                val stars =
+                    map
+                        .boss(moment.act)
+                        ?.nodes
+                        ?.single()
+                        ?.stars ?: 0
+                RegionRestoredScreen(moment.act, nodes.size, stars, time, skip, onClose)
+            }
     }
 }
 
@@ -470,7 +510,7 @@ private fun Header(
         )
         if (map != null) {
             // Only what has been won: a total would tell how many challenges there are.
-            Stars(map.nodes + map.sideNodes, MaterialTheme.typography.titleSmall, total = false)
+            Stars(map.nodes + map.sideNodes + map.bossNodes, MaterialTheme.typography.titleSmall, total = false)
         }
         if (onToolkit != null) {
             val label = if (toolkitNew) R.string.map_toolkit_new else R.string.map_toolkit
@@ -583,6 +623,12 @@ private fun MapList(
                             next = item.node.id == map.next?.id || item.node.id in nextInTracks,
                             poweredIn = item.poweredIn,
                         ) { onNode(item.node) }
+                    is Item.Boss ->
+                        BossCard(
+                            item.boss,
+                            item.locked,
+                            unlock = if (item.boss.nodes.any { it.id in unlocked }) unlock else 0f,
+                        ) { onNode(item.boss.nodes.single()) }
                     is Item.ShutSide -> ShutSideRow { onShutTrack(map.side.first().id) }
                     is Item.Side -> SideHeader(item.tracks)
                     is Item.Track -> {

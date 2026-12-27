@@ -72,6 +72,16 @@ class MapViewModelTest {
     }
 
     @Test
+    fun solvingABossMissionRestoresItsRegion() {
+        solve("act1_sum_to")
+        solve("act1_count_vowels")
+        val model = MapViewModel(WITH_BOSS, store)
+        shown(model)
+        solve("act1_boss_night_watch")
+        assertEquals(Moment.RegionRestored(1), shown(model).moment)
+    }
+
+    @Test
     fun theFirstLookAnimatesNothing() {
         solve("act1_sum_to")
         val state = shown(MapViewModel(CHALLENGES, store))

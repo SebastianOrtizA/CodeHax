@@ -72,4 +72,16 @@
     <string name="map_side_new">New side mission: %1$s</string>
     <string name="map_side_new_many">New side missions: %1$s</string>
     <string name="map_side_show">Show</string>
+    <string name="map_boss">Boss mission</string>
+    <string name="map_boss_optional">Optional</string>
+    <string name="map_boss_locked">Opens when every Act %1$s chapter is passed</string>
+    <string name="map_boss_about">One program that uses all of Act %1$s</string>
+    <string name="map_boss_stars">%1$d of 3 stars</string>
+    <string name="region_restored">Region restored</string>
+    <string-array name="region_texts">
+        <item>The whole panel field answers again.</item>
+        <item>Every machine on the relay runs again.</item>
+    </string-array>
+    <string name="act_boss_opened">A boss mission also opened. It is optional.</string>
+    <string name="act_boss_try">Try the Act %1$s boss mission</string>
 </resources>

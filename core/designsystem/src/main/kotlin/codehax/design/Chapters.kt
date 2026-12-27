@@ -29,6 +29,8 @@ private val CHAPTER_NAMES =
         "interface_segregation" to R.string.chapter_interface_segregation,
         "dependency_inversion" to R.string.chapter_dependency_inversion,
         "boss" to R.string.chapter_boss,
+        "boss_basics" to R.string.chapter_boss_mission,
+        "boss_objects" to R.string.chapter_boss_mission,
         "series" to R.string.track_series,
         "binary" to R.string.track_binary,
         "ciphers" to R.string.track_ciphers,

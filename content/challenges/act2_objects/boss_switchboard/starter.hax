@@ -1,0 +1,6 @@
+interface Device
+  func name(): text
+  func draw(): number
+end
+
+# Write Lamp, Pump and Switchboard.

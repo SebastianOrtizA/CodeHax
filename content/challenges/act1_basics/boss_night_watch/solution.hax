@@ -1,0 +1,39 @@
+func total(readings)
+  let result = 0
+  for reading in readings do
+    result += reading
+  end
+  return result
+end
+
+func dead(readings)
+  let count = 0
+  for reading in readings do
+    if reading == 0 then
+      count += 1
+    end
+  end
+  return count
+end
+
+func report(names, field)
+  let lines = []
+  let best = ""
+  let highest = -1
+  for i from 0 to len(names) - 1 do
+    let sum_of_row = total(field[i])
+    let line = names[i] + ": " + str(sum_of_row)
+    if dead(field[i]) > 0 then
+      line += ", " + str(dead(field[i])) + " dead"
+    end
+    push(lines, line)
+    if sum_of_row > highest then
+      best = names[i]
+      highest = sum_of_row
+    end
+  end
+  if len(names) > 0 then
+    push(lines, "best: " + best)
+  end
+  return lines
+end

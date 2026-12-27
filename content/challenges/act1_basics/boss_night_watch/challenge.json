@@ -1,0 +1,34 @@
+{
+  "id": "act1_boss_night_watch",
+  "act": 1,
+  "chapter": "boss_basics",
+  "order": 1,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "The night watch", "es": "La guardia nocturna" },
+  "description": {
+    "en": "The night watch needs a report. Write `report(names, field)`. `field` has one list of readings for each name in `names`. A reading of `0` is a dead panel.\n\nReturn a list of texts:\n- one line for each row: its name and its total, like `south: 15`\n- add `, 1 dead` (with the count) when the row has dead panels\n- last, `best: ` and the name of the row with the highest total. If two are level, the first one wins.\n\nWith no rows, return an empty list.",
+    "es": "La guardia nocturna necesita un informe. Escribe `report(names, field)`. `field` tiene una lista de lecturas por cada nombre de `names`. Una lectura de `0` es un panel muerto.\n\nDevuelve una lista de textos:\n- una línea por fila: su nombre y su total, como `south: 15`\n- añade `, 1 dead` (con la cantidad) si la fila tiene paneles muertos\n- al final, `best: ` y el nombre de la fila con el total más alto. Si dos empatan, gana la primera.\n\nSin filas, devuelve una lista vacía."
+  },
+  "story": { "en": "Bring the whole panel field back before nightfall.", "es": "Recupera todo el campo de paneles antes de que anochezca." },
+  "topics": ["loops", "lists", "strings", "functions", "grids"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "report", "params": ["names", "field"] },
+  "visibleTests": [
+    { "args": [["north", "south"], [[4, 0, 7], [5, 5, 5]]], "expected": ["north: 11, 1 dead", "south: 15", "best: south"] },
+    { "args": [["east"], [[2, 3]]], "expected": ["east: 5", "best: east"] }
+  ],
+  "hiddenTests": [
+    { "args": [[], []], "expected": [], "category": { "en": "no rows at all", "es": "ninguna fila" } },
+    { "args": [["a", "b"], [[3, 3], [6]]], "expected": ["a: 6", "b: 6", "best: a"], "category": { "en": "two rows level", "es": "dos filas empatadas" } },
+    { "args": [["dark", "dim"], [[0, 0, 0], [0]]], "expected": ["dark: 0, 3 dead", "dim: 0, 1 dead", "best: dark"], "category": { "en": "every panel dead", "es": "todos los paneles muertos" } },
+    { "args": [["w", "x", "y", "z"], [[1], [9, 0, 9, 0], [], [17]]], "expected": ["w: 1", "x: 18, 2 dead", "y: 0", "z: 17", "best: x"], "category": { "en": "rows of different lengths", "es": "filas de distinta longitud" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 2000 } },
+  "hints": [
+    { "en": "Split the work: one function adds up a row, another counts its dead panels.", "es": "Reparte el trabajo: una función suma una fila y otra cuenta sus paneles muertos." },
+    { "en": "Walk the rows by position, so that `names[i]` and `field[i]` go together. While you do, remember the best total so far and whose it was.", "es": "Recorre las filas por posición, para que `names[i]` y `field[i]` vayan juntos. Mientras, recuerda el mejor total hasta ahora y de quién era." },
+    { "en": "let lines = []\nfor i from 0 to len(names) - 1 do\n  let line = names[i] + \": \" + str(total(field[i]))\n  ...\n  push(lines, line)\nend", "es": "let lines = []\nfor i from 0 to len(names) - 1 do\n  let line = names[i] + \": \" + str(total(field[i]))\n  ...\n  push(lines, line)\nend" }
+  ]
+}

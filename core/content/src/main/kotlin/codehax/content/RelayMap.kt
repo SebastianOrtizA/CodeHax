@@ -6,6 +6,16 @@ data class SideTrack(
     val after: String,
 )
 
+/**
+ * The optional mission that closes an act. It opens once every chapter of that act is passed.
+ *
+ * @property after the last chapter of its act
+ */
+data class Boss(
+    val id: String,
+    val after: String,
+)
+
 /** The chapters in the order they are played. A chapter with no challenge yet is left off the map. */
 object Curriculum {
     /** The side missions, in the order the map lists them. */
@@ -24,8 +34,13 @@ object Curriculum {
 
     fun sideTrack(id: String): SideTrack? = side.firstOrNull { it.id == id }
 
-    /** How far along the main path [chapter] is met; a side track counts as the chapter it follows. */
-    fun position(chapter: String): Int = chapters.indexOf(sideTrack(chapter)?.after ?: chapter)
+    /** The boss missions that can be skipped; the last act ends in a chapter of the main path instead. */
+    val bosses: List<Boss> = listOf(Boss("boss_basics", "recursion"), Boss("boss_objects", "optionals"))
+
+    fun boss(id: String): Boss? = bosses.firstOrNull { it.id == id }
+
+    /** How far along the main path [chapter] is met; side tracks and bosses count as the chapter they follow. */
+    fun position(chapter: String): Int = chapters.indexOf(sideTrack(chapter)?.after ?: boss(chapter)?.after ?: chapter)
 
     val chapters: List<String> =
         listOf(
@@ -104,6 +119,9 @@ sealed interface Onward {
     /** An act or the whole map has just been finished, which the map shows. */
     data object Celebrate : Onward
 
+    /** A boss mission has just been solved, and the map shows its region restored. */
+    data object Region : Onward
+
     /** Nothing is left to play. */
     data object Map : Onward
 }
@@ -118,25 +136,34 @@ data class MapChanges(
     val clearedAct: Int? = null,
     /** The last challenge has just been solved. */
     val restored: Boolean = false,
+    /** The act whose boss mission has just been solved. */
+    val restoredRegion: Int? = null,
 )
 
 /**
  * @property chapters the main path
  * @property side the side missions, which never count towards opening a chapter or finishing the map
+ * @property bosses the boss missions, which count for stars and nothing else
  */
 data class RelayMap(
     val chapters: List<MapChapter>,
     val side: List<MapChapter> = emptyList(),
+    val bosses: List<MapChapter> = emptyList(),
 ) {
     /** The challenges of the main path. */
     val nodes: List<MapNode> = chapters.flatMap { it.nodes }
 
     val sideNodes: List<MapNode> = side.flatMap { it.nodes }
 
-    /** Side missions add to the stars won. */
-    val stars: Int get() = (nodes + sideNodes).sumOf { it.stars }
+    val bossNodes: List<MapNode> = bosses.flatMap { it.nodes }
 
-    val maxStars: Int get() = (nodes.size + sideNodes.size) * 3
+    /** Every challenge on the map, optional ones included. */
+    private val all: List<MapNode> get() = nodes + sideNodes + bossNodes
+
+    /** Side and boss missions add to the stars won. */
+    val stars: Int get() = all.sumOf { it.stars }
+
+    val maxStars: Int get() = all.size * 3
 
     val complete: Boolean get() = nodes.all { it.solved }
 
@@ -154,11 +181,13 @@ data class RelayMap(
                 ?: nodes.firstOrNull(playable)
         }
 
-    fun node(id: String): MapNode? = (nodes + sideNodes).firstOrNull { it.id == id }
+    fun boss(act: Int): MapChapter? = bosses.firstOrNull { it.act == act }
+
+    fun node(id: String): MapNode? = all.firstOrNull { it.id == id }
 
     /** The chapter or side track that holds the challenge [id]. */
     fun chapterOf(id: String): MapChapter? =
-        (chapters + side).firstOrNull { chapter -> chapter.nodes.any { it.id == id } }
+        (chapters + side + bosses).firstOrNull { chapter -> chapter.nodes.any { it.id == id } }
 
     /** The main chapter that has to be passed for [track] to open. */
     fun chapterBefore(track: MapChapter): MapChapter? {
@@ -171,7 +200,7 @@ data class RelayMap(
      * be seen opening.
      */
     fun opening(unlocked: List<String>): Set<String> =
-        (chapters + side)
+        (chapters + side + bosses)
             .filter { chapter -> !chapter.shut && chapter.nodes.all { !it.open || it.id in unlocked } }
             .mapTo(mutableSetOf()) { it.id }
 
@@ -209,19 +238,20 @@ data class RelayMap(
         seen: RelayMap,
     ): Onward {
         val changes = changesSince(seen)
+        if (changes.restoredRegion != null) return Onward.Region
         if (changes.clearedAct != null || changes.restored) return Onward.Celebrate
-        val path = side.firstOrNull { track -> track.nodes.any { it.id == id } }?.nodes ?: nodes
+        val path = (side + bosses).firstOrNull { track -> track.nodes.any { it.id == id } }?.nodes ?: nodes
         val at = path.indexOfFirst { it.id == id }
         val next =
             (path.drop(at + 1) + path.take(maxOf(at, 0))).firstOrNull { it.open && !it.solved }
                 ?: return Onward.Map
-        val chapter = (chapters + side).first { next in it.nodes }
+        val chapter = (chapters + side + bosses).first { next in it.nodes }
         return Onward.Play(next, newChapter = chapter.solved == 0)
     }
 
     fun changesSince(before: RelayMap): MapChanges {
-        val solved = (nodes + sideNodes).filter { it.solved && before.node(it.id)?.solved == false }
-        val unlocked = (nodes + sideNodes).filter { it.open && before.node(it.id)?.open == false }
+        val solved = all.filter { it.solved && before.node(it.id)?.solved == false }
+        val unlocked = all.filter { it.open && before.node(it.id)?.open == false }
         // Only the main path leaves an act behind.
         val left = solved.filter { it in nodes }.maxOfOrNull { it.challenge.act }
         val reached = unlocked.filter { it in nodes }.maxOfOrNull { it.challenge.act }
@@ -231,6 +261,7 @@ data class RelayMap(
             unlocked = unlocked.map { it.id },
             clearedAct = left?.takeIf { !restored && reached != null && reached > it },
             restored = restored,
+            restoredRegion = bosses.firstOrNull { boss -> boss.nodes.any { it in solved } }?.act,
         )
     }
 
@@ -244,7 +275,8 @@ data class RelayMap(
             bestStars: Map<String, Int>,
             skippedActs: Set<Int> = emptySet(),
         ): RelayMap {
-            val (optional, main) = challenges.partition { Curriculum.sideTrack(it.chapter) != null }
+            val (optional, path) = challenges.partition { Curriculum.sideTrack(it.chapter) != null }
+            val (missions, main) = path.partition { Curriculum.boss(it.chapter) != null }
             val byChapter =
                 main
                     .sortedWith(compareBy({ Curriculum.chapters.indexOf(it.chapter) }, { it.order }))
@@ -276,7 +308,15 @@ data class RelayMap(
                         }
                     MapChapter(track.id, inTrack.first().act, passed, nodes)
                 }
-            return RelayMap(chapters, side)
+            val bosses =
+                missions.sortedBy { it.act }.map { challenge ->
+                    val act = chapters.filter { it.act == challenge.act }
+                    val passed = act.isNotEmpty() && act.all { it.open && it.missing == 0 }
+                    val stars = bestStars[challenge.id] ?: 0
+                    val node = MapNode(challenge, 1, stars, passed || stars > 0)
+                    MapChapter(challenge.chapter, challenge.act, passed, listOf(node))
+                }
+            return RelayMap(chapters, side, bosses)
         }
     }
 }

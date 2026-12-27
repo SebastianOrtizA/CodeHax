@@ -39,6 +39,7 @@
     <string name="chapter_interface_segregation">Interface Segregation</string>
     <string name="chapter_dependency_inversion">Dependency Inversion</string>
     <string name="chapter_boss">Final mission</string>
+    <string name="chapter_boss_mission">Boss mission</string>
     <string name="chapter_open_closed">Open/Closed</string>
     <string name="chapter_testing">Testing</string>
     <string name="chapter_liskov">Liskov Substitution</string>

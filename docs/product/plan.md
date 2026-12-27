@@ -309,7 +309,7 @@ Updated 2026-12-26. Acts I–III and the story between chapters are on `main`. E
    - Code size changes only code; the rest of the text follows the phone.
    - Sound and haptics switches come with step 6, when there is something for them to control.
    - Built on `settings` and tried on the emulator.
-5. **Boss missions** to close Acts I and II.
+5. **Boss missions** to close Acts I and II. Done: one optional challenge per act ("The night watch", "The switchboard"), opening with the next act; solving it shows "Region restored". Mockup: `docs/design/mockups/boss-missions.html`.
 6. **Feel and accessibility:** sound, haptics, a TalkBack and large-text pass.
 7. **Release hardening:** R8, encrypted challenge content, editor benchmark, closed beta.
 

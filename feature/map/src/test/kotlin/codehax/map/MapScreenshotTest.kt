@@ -179,6 +179,41 @@ class MapScreenshotTest {
 
     @Test fun restoredSpanish() = restored("restored_es", RESTORED_MS.toFloat(), spanish = true)
 
+    private val bossShut = RelayMap.of(WITH_BOSS, emptyMap())
+    private val bossOpen =
+        RelayMap.of(WITH_BOSS, CHALLENGES.filter { it.act == 1 }.associate { it.id to 3 })
+    private val bossSolved =
+        RelayMap.of(
+            WITH_BOSS,
+            CHALLENGES.filter { it.act == 1 }.associate { it.id to 3 } + ("act1_boss_night_watch" to 2),
+        )
+
+    @Test fun bossLocked() = screen("map_boss_locked", MapUiState(bossShut))
+
+    @Test fun bossFolded() = screen("map_boss_folded", MapUiState(bossOpen))
+
+    @Test fun bossSolvedStudio() =
+        screen("map_boss_solved_large_es", MapUiState(bossSolved), ThemeId.STUDIO, spanish = true, fontScale = 2f)
+
+    @Test fun actUnlockedWithBoss() =
+        capture("act_unlocked_boss_es", ThemeId.TERMINAL, true, 1f) {
+            val nodes = partway.nodes.filter { it.challenge.act == 1 }
+            ActUnlockedScreen(1, nodes, ACT_UNLOCK_MS.toFloat(), onSkip = {}, onEnter = {}, onBoss = {})
+        }
+
+    @Test fun regionRestored() = region("region_restored", ThemeId.TERMINAL)
+
+    @Test fun regionRestoredLargeSpanish() = region("region_restored_large_es", ThemeId.RELAY, true, 2f)
+
+    private fun region(
+        name: String,
+        theme: ThemeId,
+        spanish: Boolean = false,
+        fontScale: Float = 1f,
+    ) = capture(name, theme, spanish, fontScale) {
+        RegionRestoredScreen(1, 24, 2, REGION_MS.toFloat(), onSkip = {}, onDone = {})
+    }
+
     private fun screen(
         name: String,
         state: MapUiState,

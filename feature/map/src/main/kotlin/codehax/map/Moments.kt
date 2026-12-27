@@ -1,8 +1,10 @@
 package codehax.map
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -20,10 +22,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -43,6 +48,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -72,6 +78,8 @@ internal fun ActUnlockedScreen(
     time: Float,
     onSkip: () -> Unit,
     onEnter: () -> Unit,
+    /** Goes to the boss mission of the act just left; null when there is none to offer. */
+    onBoss: (() -> Unit)? = null,
 ) {
     val colors = LocalStyle.current.colors
     val names = stringArrayResource(R.array.act_names)
@@ -123,7 +131,31 @@ internal fun ActUnlockedScreen(
                     textAlign = TextAlign.Center,
                 )
             }
+            if (onBoss != null) {
+                Text(
+                    stringResource(R.string.act_boss_opened),
+                    Modifier.padding(top = 12.dp).then(rise(time, 3200f)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                )
+            }
             MomentButton(stringResource(R.string.enter_act, entered), time >= 3200f, rise(time, 3200f), onEnter)
+            if (onBoss != null) {
+                val colors = LocalStyle.current.colors
+                OutlinedButton(
+                    onClick = onBoss,
+                    enabled = time >= 3200f,
+                    shape = LocalStyle.current.buttonShape,
+                    border = BorderStroke(1.dp, colors.hint),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.hint),
+                    modifier =
+                        Modifier
+                            .padding(top = 8.dp)
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 52.dp)
+                            .then(rise(time, 3200f)),
+                ) { Text(stringResource(R.string.act_boss_try, number), textAlign = TextAlign.Center) }
+            }
         }
     }
 }
@@ -166,6 +198,84 @@ internal fun RestoredScreen(
             }
             MomentButton(stringResource(R.string.back_to_map), time >= 3900f, rise(time, 3900f), onDone)
         }
+    }
+}
+
+/** A boss mission is solved: the nodes of its act light up and a seal lands on them. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun RegionRestoredScreen(
+    act: Int,
+    count: Int,
+    stars: Int,
+    time: Float,
+    onSkip: () -> Unit,
+    onDone: () -> Unit,
+) {
+    val colors = LocalStyle.current.colors
+    MomentFrame(
+        title = stringResource(R.string.region_restored),
+        time = time,
+        burstAt = 2000f,
+        onSkip = onSkip,
+        onBack = onDone,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Kicker(stringResource(R.string.map_boss), rise(time, 150f))
+            val many = count > FEW_TICKS
+            val step = minOf(180f, 1200f / maxOf(count, 1))
+            val gap = if (many) 6.dp else 12.dp
+            FlowRow(
+                Modifier.padding(top = 12.dp).clearAndSetSemantics {},
+                horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(gap),
+            ) {
+                repeat(count) {
+                    Tick(true, part(time, 300f + it * step, 700f + it * step), if (many) 22.dp else 30.dp)
+                }
+            }
+        }
+        Seal(part(time, 1600f, 2000f))
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(rise(time, 2200f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Heading(stringResource(R.string.region_restored), Modifier, accent = true)
+                Text(
+                    stringArrayResource(R.array.region_texts)[act - 1],
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                )
+                val spoken = stringResource(R.string.map_boss_stars, stars)
+                Text(
+                    "★".repeat(stars) + "☆".repeat(3 - stars),
+                    Modifier.padding(top = 8.dp).semantics { contentDescription = spoken },
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = colors.hint,
+                )
+            }
+            MomentButton(stringResource(R.string.back_to_map), time >= 2500f, rise(time, 2500f), onDone)
+        }
+    }
+}
+
+/** A double ring with a check mark, coming down on the region. */
+@Composable
+private fun Seal(time: Float) {
+    val colors = LocalStyle.current.colors
+    Box(
+        Modifier
+            .padding(vertical = 16.dp)
+            .size(140.dp)
+            .graphicsLayer {
+                alpha = time
+                scaleX = 2f - time
+                scaleY = scaleX
+            }.border(2.dp, colors.hint, CircleShape)
+            .padding(6.dp)
+            .border(1.dp, colors.hint, CircleShape)
+            .clearAndSetSemantics {},
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(painterResource(DesignR.drawable.ic_check), null, Modifier.size(72.dp), tint = colors.hint)
     }
 }
 
@@ -420,3 +530,4 @@ private fun DrawScope.sparks(
 
 internal val ACT_UNLOCK_MS = DurationTokens.actUnlockMs
 internal val RESTORED_MS = DurationTokens.relayRestoredMs
+internal val REGION_MS = DurationTokens.regionRestoredMs

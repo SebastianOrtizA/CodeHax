@@ -1,0 +1,43 @@
+{
+  "id": "act2_boss_switchboard",
+  "act": 2,
+  "chapter": "boss_objects",
+  "order": 1,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "The switchboard", "es": "La centralita" },
+  "description": {
+    "en": "Rebuild the switchboard. Every device follows `interface Device`, with `name()` and `draw()`.\n- Write `Lamp` (named `lamp`, draws 5) and `Pump` (named `pump`, draws 40).\n- `Switchboard(limit)` has `plug(device)`, `load()`, the total draw, and `names()`, the names in the order plugged.\n- `plug` throws `Error(\"overload\")` when the load would pass the limit, and the device stays unplugged.\n- A new kind of device must work without changing your code.",
+    "es": "Reconstruye la centralita. Cada aparato cumple `interface Device`, con `name()` y `draw()`.\n- Escribe `Lamp` (se llama `lamp`, consume 5) y `Pump` (se llama `pump`, consume 40).\n- `Switchboard(limit)` tiene `plug(device)`, `load()`, el consumo total, y `names()`, los nombres en el orden en que se enchufaron.\n- `plug` lanza `Error(\"overload\")` si la carga pasaría del límite, y el aparato no se enchufa.\n- Un aparato nuevo debe funcionar sin cambiar tu código."
+  },
+  "story": { "en": "Every machine on the relay runs through this one board.", "es": "Todas las máquinas del repetidor pasan por esta centralita." },
+  "topics": ["interfaces", "classes", "errors", "encapsulation"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let board = Switchboard(50)\nboard.plug(Pump())\nboard.plug(Lamp())\nexpect(board.load()).toBe(45)\nexpect(board.names()).toBe([\"pump\", \"lamp\"])" },
+    { "script": "let board = Switchboard(10)\nexpect(fn() -> board.plug(Pump())).toThrow()\nexpect(board.load()).toBe(0)" }
+  ],
+  "hiddenTests": [
+    { "script": "let board = Switchboard(100)\nexpect(board.load()).toBe(0)\nexpect(board.names()).toBe([])", "category": { "en": "nothing plugged in", "es": "nada enchufado" } },
+    { "script": "let board = Switchboard(10)\nboard.plug(Lamp())\nboard.plug(Lamp())\nexpect(board.load()).toBe(10)", "category": { "en": "a load exactly on the limit", "es": "una carga justo en el límite" } },
+    { "script": "let board = Switchboard(44)\nboard.plug(Pump())\nlet said = \"\"\ntry\n  board.plug(Lamp())\ncatch e\n  said = e.message\nend\nexpect(said).toBe(\"overload\")\nexpect(board.names()).toBe([\"pump\"])", "category": { "en": "the board after an overload", "es": "la centralita tras una sobrecarga" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class Heater implements Device\n  func name(): text\n    return \"heater\"\n  end\n  func draw(): number\n    return 25\n  end\nend",
+      "script": "let board = Switchboard(30)\nboard.plug(Heater())\nboard.plug(Lamp())\nexpect(board.load()).toBe(30)\nexpect(board.names()).toBe([\"heater\", \"lamp\"])",
+      "category": { "en": "a new kind of device", "es": "un aparato nuevo" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noTypeSwitch", "message": "rule.noTypeSwitch" }
+  ],
+  "referenceSolution": "solution.hax",
+  "stars": { "quality": { "maxTokens": 220 } },
+  "hints": [
+    { "en": "`Lamp` and `Pump` each implement `Device`. The board only needs to keep a list of devices.", "es": "`Lamp` y `Pump` implementan `Device`. La centralita solo necesita guardar una lista de aparatos." },
+    { "en": "Before plugging, add the new draw to the current load. If it passes the limit, `throw` and leave the list alone.", "es": "Antes de enchufar, suma el consumo nuevo a la carga actual. Si pasa del límite, usa `throw` y no toques la lista." },
+    { "en": "class Switchboard\n  private limit: number\n  private devices: list<Device> = []\n  init(limit: number)\n  ...\n  func plug(device: Device)\n    ...\n  end\nend", "es": "class Switchboard\n  private limit: number\n  private devices: list<Device> = []\n  init(limit: number)\n  ...\n  func plug(device: Device)\n    ...\n  end\nend" }
+  ]
+}
