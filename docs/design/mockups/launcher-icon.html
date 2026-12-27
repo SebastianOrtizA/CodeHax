@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeHax launcher icon</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #1c1c1f; color: #eee; font-family: Inter, sans-serif; display: flex; flex-wrap: wrap; gap: 32px; padding: 24px; align-items: flex-start; }
+  aside { width: 330px; }
+  h1 { font-size: 18px; margin-bottom: 12px; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #999; margin: 18px 0 8px; }
+  button { font: inherit; font-size: 13px; background: #2c2c31; color: #eee; border: 1px solid #44444b; border-radius: 6px; padding: 8px 10px; margin: 0 4px 6px 0; cursor: pointer; }
+  button[aria-pressed="true"] { background: #eee; color: #111; }
+  p.note { font-size: 13px; line-height: 1.5; color: #bbb; }
+  label { font-size: 13px; }
+
+  .phone { width: 390px; height: 844px; border-radius: 40px; overflow: hidden; position: relative; border: 8px solid #000; box-sizing: content-box; }
+  .screen { position: absolute; inset: 0; display: none; }
+  .screen.on { display: block; }
+  .wall { background: linear-gradient(160deg, #35506b, #6d5a73 55%, #b47c62); }
+  .clock { text-align: center; padding-top: 80px; font-size: 64px; font-weight: 300; }
+  .grid { position: absolute; bottom: 40px; left: 0; right: 0; display: grid; grid-template-columns: repeat(4, 1fr); row-gap: 26px; justify-items: center; padding: 0 12px; }
+  .app { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; text-shadow: 0 1px 3px #0008; }
+  .other { width: 60px; height: 60px; border-radius: 50%; }
+  .themed { background: #101418; }
+  .themed .other { background: #2b3a4a !important; }
+
+  .store { background: #fff; color: #1f1f1f; padding: 60px 20px; }
+  .store .head { display: flex; gap: 16px; align-items: center; }
+  .store h3 { font-size: 22px; }
+  .store small { color: #01875f; font-size: 13px; }
+  .store .install { background: #01875f; color: #fff; text-align: center; border-radius: 8px; padding: 10px; margin: 20px 0; font-weight: 600; }
+  .result { display: flex; gap: 12px; align-items: center; margin-top: 16px; font-size: 13px; }
+  .block { height: 150px; border-radius: 10px; background: #eee; margin-top: 16px; }
+
+  .splash { display: none; align-items: center; justify-content: center; }
+  .splash.on { display: flex; }
+  .splash svg { animation: open 450ms cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes open { from { transform: scale(.45); opacity: 0; } }
+  .still .splash svg { animation: none; }
+
+  .sheet { display: flex; gap: 18px; align-items: flex-end; margin-top: 10px; }
+  .sheet div { text-align: center; font-size: 11px; color: #999; }
+</style>
+</head>
+<body>
+
+<div class="phone" id="phone">
+  <div class="screen wall" data-view="home">
+    <div class="clock">9:41</div>
+    <div class="grid" id="homeGrid"></div>
+  </div>
+  <div class="screen themed" data-view="themed">
+    <div class="clock" style="color:#bcd3ee">9:41</div>
+    <div class="grid" id="themedGrid"></div>
+  </div>
+  <div class="screen store" data-view="store">
+    <div class="head"><span id="storeIcon"></span><div><h3>CodeHax</h3><small>Your developer name</small></div></div>
+    <div class="install">Install</div>
+    <div class="block"></div>
+    <div class="result"><span id="smallIcon"></span><div><b>CodeHax</b><br>Learn to program by playing</div></div>
+  </div>
+  <div class="screen splash" data-view="splash"><span id="splashIcon"></span></div>
+</div>
+
+<aside>
+  <h1>Launcher icon</h1>
+  <h2>Design</h2>
+  <div id="designs"></div>
+  <p class="note" id="about"></p>
+  <h2>Where you see it</h2>
+  <div id="views"></div>
+  <h2>Icon shape (each phone picks one)</h2>
+  <div id="shapes"></div>
+  <h2>Small sizes</h2>
+  <div class="sheet" id="sizes"></div>
+  <h2>Motion</h2>
+  <label><input type="checkbox" id="still"> Reduce motion</label>
+</aside>
+
+<script>
+// Android draws on a 108 x 108 canvas, shows the middle 72 x 72 and only
+// guarantees the circle of radius 33 around (54, 54). Sprig stays inside it;
+// the code behind runs to the edges, because it may be cut anywhere.
+
+// Columns of real Hax. The same every time, so what you approve is what ships.
+function code() {
+  const words = ["func", "let", "end", "if", ">_", "for", "0x1F", "print", "{ }", "true", "==", "while", "try", "101", "return", "self", "[ ]", "->"];
+  let out = `<g font-family="'JetBrains Mono', monospace" font-size="5.2" font-weight="700" fill="#33FF66">`;
+  let n = 0;
+  for (let col = 0; col < 6; col++) {
+    const x = 17 + col * 13;
+    for (let row = 0; row < 13; row++) {
+      n = (n * 7 + col * 3 + row + 5) % 97;
+      // Each column fades upwards, like text falling down a screen.
+      const fade = (0.14 + ((row + col * 5) % 13) / 13 * 0.42).toFixed(2);
+      out += `<text x="${x}" y="${20 + row * 6.2 + (col % 2) * 3}" opacity="${fade}">${words[n % words.length].replace(/>/g, "&gt;")}</text>`;
+    }
+  }
+  return out + "</g>";
+}
+
+// A leaf that works as a rotor blade, from the hub at (0,0) out to the left.
+const leaf = (fill, vein) => `
+  <path d="M0 0C-5 -8 -17 -9 -23 -2C-17 6 -6 6 0 0Z" fill="${fill}"/>
+  <path d="M-1 0Q-11 -2 -20 -2M-7 -1l-4 -3M-12 -2l-4 -3M-8 -1l-4 3" fill="none" stroke="${vein}" stroke-width=".8" stroke-linecap="round"/>`;
+
+const eyes = {
+  // Wide open, looking at you.
+  curious: `
+    <circle cx="54" cy="59" r="9.5" fill="url(#ID-eye)"/>
+    <circle cx="54" cy="59" r="4.6" fill="#04180A"/>
+    <circle cx="57" cy="56" r="2.6" fill="#fff"/>
+    <circle cx="51" cy="62.5" r="1.1" fill="#fff" opacity=".8"/>`,
+  // Lids down, a prompt where the pupil was: working on something.
+  hacker: `
+    <circle cx="54" cy="59" r="9.5" fill="url(#ID-eye)"/>
+    <path d="M49.5 57l4.5 4-4.5 4M55.5 65h5" fill="none" stroke="#04180A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M42 48H66V53.5L42 57.5Z" fill="#2C4A3A"/>
+    <path d="M42 57.5 66 53.5" stroke="#7CF29A" stroke-width="1.6"/>`,
+  // Closed in a grin: a challenge just got solved.
+  happy: `
+    <path d="M46.5 62Q54 50 61.5 62" fill="none" stroke="#7CF29A" stroke-width="4" stroke-linecap="round"/>`,
+};
+
+function sprigArt(mood, extra) {
+  return `
+    <defs>
+      <radialGradient id="ID-shell" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#5C7A6B"/><stop offset="1" stop-color="#1B2A23"/></radialGradient>
+      <radialGradient id="ID-eye" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#D9FFE3"/><stop offset=".55" stop-color="#5CF787"/><stop offset="1" stop-color="#139A3C"/></radialGradient>
+      <radialGradient id="ID-glow"><stop offset="0" stop-color="#000" stop-opacity=".95"/><stop offset=".6" stop-color="#000" stop-opacity=".8"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle cx="54" cy="56" r="31" fill="url(#ID-glow)"/>
+    <ellipse cx="54" cy="81" rx="9" ry="2.6" fill="#33FF66" opacity=".45"/>
+    <g transform="translate(46 43) rotate(14)">${leaf("#4FBF6F", "#1F5C36")}</g>
+    <g transform="translate(62 43) scale(-1 1) rotate(14)">${leaf("#4FBF6F", "#1F5C36")}</g>
+    <path d="M54 41C54 36 56 33 55 30" fill="none" stroke="#7CF29A" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="55" cy="28.5" r="6" fill="#FFB347" opacity=".25"/>
+    <circle cx="55" cy="28.5" r="3.3" fill="#FFB347"/>
+    <circle cx="56" cy="27.5" r="1" fill="#fff"/>
+    <circle cx="35" cy="60" r="4.5" fill="#2C4A3A" stroke="#7CF29A" stroke-width="1.4"/>
+    <circle cx="73" cy="60" r="4.5" fill="#2C4A3A" stroke="#7CF29A" stroke-width="1.4"/>
+    <circle cx="54" cy="59" r="19" fill="url(#ID-shell)" stroke="#7CF29A" stroke-width="1.8"/>
+    <circle cx="54" cy="59" r="13" fill="#06100A" stroke="#88A897" stroke-width="1.6"/>
+    ${eyes[mood]}
+    <path d="M36.5 52C37 46 43 42 47 42C46 45 49 45 51 42.5C51 46 46 46 45 49C43 47 41 52 36.5 52Z" fill="#8BE05A"/>
+    <circle cx="41" cy="47" r="1.3" fill="#C9F59A"/><circle cx="46" cy="44" r="1" fill="#C9F59A"/>
+    <g fill="#88A897"><circle cx="68" cy="67" r="1.2"/><circle cx="64.5" cy="71.5" r="1.2"/></g>
+    ${extra}`;
+}
+
+// One colour, no code behind: what Android tints for themed icons.
+function sprigMono(mood, c, back) {
+  const eye = {
+    curious: `<circle cx="54" cy="59" r="8" fill="${c}"/><circle cx="57" cy="56" r="2.6" fill="${back}"/>`,
+    hacker: `<path d="M48 56l5.5 4.5-5.5 4.5M56 65h6" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`,
+    happy: `<path d="M46.5 62Q54 50 61.5 62" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`,
+  }[mood];
+  return `
+    <g transform="translate(46 43) rotate(14)">${leaf(c, back)}</g>
+    <g transform="translate(62 43) scale(-1 1) rotate(14)">${leaf(c, back)}</g>
+    <path d="M54 41C54 36 56 33 55 30" fill="none" stroke="${c}" stroke-width="2.4"/>
+    <circle cx="55" cy="28.5" r="3.6" fill="${c}"/>
+    <circle cx="54" cy="59" r="18" fill="${back}" stroke="${c}" stroke-width="3.4"/>
+    ${eye}`;
+}
+
+const keyboard = `
+  <rect x="40" y="75" width="28" height="8" rx="2" fill="#10201A" stroke="#7CF29A" stroke-width="1"/>
+  <path d="M43 77.6h22M45 80.4h18" stroke="#33FF66" stroke-width="1.6" stroke-dasharray="2 1.6"/>
+  <g fill="#5C7A6B" stroke="#7CF29A" stroke-width="1"><ellipse cx="42" cy="74" rx="4" ry="3.2"/><ellipse cx="66" cy="74" rx="4" ry="3.2"/></g>`;
+
+const sparkle = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -5Q.8 -.8 5 0Q.8 .8 0 5Q-.8 .8 -5 0Q-.8 -.8 0 -5Z" fill="#FFE08A"/>`;
+
+const sprigDesign = (name, about, mood, extra = "") => ({
+  name,
+  about,
+  bg: "#020502",
+  fg: code() + sprigArt(mood, extra),
+  mono: (c, back) => sprigMono(mood, c, back),
+});
+
+const designs = {
+  curious: sprigDesign("D · Curious", "Sprig in front of falling Hax code: leaf rotors, moss on its shell, a big eye on you. Friendly and clear.", "curious"),
+  hacker: sprigDesign("E · Hacker", "Lids lowered, a prompt in the eye and a tiny keyboard. The most personality, and the most detail to lose when small. Approved: this is the app icon.", "hacker", keyboard),
+  happy: sprigDesign("F · Solved!", "Grinning, with sparks: the moment a challenge passes. The most cheerful, a little more childish.", "happy", sparkle(33, 72, 1) + sparkle(76, 44, 0.8) + sparkle(72, 76, 0.6)),
+};
+
+const shapes = { circle: "50%", squircle: "32%", rounded: "18%", teardrop: "50% 50% 8% 50%" };
+const views = { home: "Home screen", themed: "Themed icons", store: "Play Store", splash: "Opening the app" };
+
+const params = new URLSearchParams(location.search);
+const pick = (key, table, first) => (table[params.get(key)] ? params.get(key) : first);
+const state = {
+  design: pick("state", designs, "hacker"),
+  view: pick("view", views, "home"),
+  shape: pick("shape", shapes, "circle"),
+};
+
+let drawn = 0;
+function svg(size, radius, opts = {}) {
+  const d = designs[state.design];
+  let inner;
+  if (opts.mono) {
+    inner = `<rect width="108" height="108" fill="${opts.back}"/>` + d.mono(opts.ink, opts.back);
+  } else {
+    inner = `<rect width="108" height="108" fill="${d.bg}"/>`;
+    if (d.lines) {
+      for (let y = 19; y < 90; y += 4) inner += `<rect y="${y}" width="108" height="1" fill="#33FF66" opacity=".07"/>`;
+    }
+    inner += d.fg;
+  }
+  inner = inner.replace(/ID-/g, "g" + ++drawn + "-"); // each copy needs its own gradients
+  return `<svg width="${size}" height="${size}" viewBox="18 18 72 72" role="img" aria-label="CodeHax icon" style="border-radius:${radius};flex:none;display:block">${inner}</svg>`;
+}
+
+function grid(themed) {
+  const radius = shapes[state.shape];
+  const colors = ["#e9a23b", "#3b82c4", "#5aa469", "#c45b6d", "#8e7cc3", "#4aa3a2", "#d97d4a"];
+  let out = colors.map((c) => `<div class="app"><div class="other" style="background:${c};border-radius:${radius}"></div>&nbsp;</div>`);
+  const icon = svg(60, radius, themed ? { mono: true, ink: "#bcd3ee", back: "#2b3a4a" } : {});
+  out.splice(5, 0, `<div class="app">${icon}CodeHax</div>`);
+  return out.join("");
+}
+
+function buttons(id, table, key, label) {
+  const box = document.getElementById(id);
+  box.innerHTML = "";
+  for (const k of Object.keys(table)) {
+    const b = document.createElement("button");
+    b.textContent = label(k);
+    b.setAttribute("aria-pressed", state[key] === k);
+    b.onclick = () => { state[key] = k; draw(); };
+    box.append(b);
+  }
+}
+
+function draw() {
+  buttons("designs", designs, "design", (k) => designs[k].name);
+  buttons("views", views, "view", (k) => views[k]);
+  buttons("shapes", shapes, "shape", (k) => k);
+  document.getElementById("about").textContent = designs[state.design].about;
+  document.getElementById("homeGrid").innerHTML = grid(false);
+  document.getElementById("themedGrid").innerHTML = grid(true);
+  document.getElementById("storeIcon").innerHTML = svg(80, "20%");
+  document.getElementById("smallIcon").innerHTML = svg(40, "20%");
+  document.getElementById("splashIcon").innerHTML = svg(160, shapes[state.shape]);
+  document.querySelector('[data-view="splash"]').style.background = designs[state.design].bg;
+  document.getElementById("sizes").innerHTML = [96, 48, 36, 24]
+    .map((s) => `<div>${svg(s, shapes[state.shape])}<br>${s} px</div>`).join("");
+  for (const el of document.querySelectorAll(".screen")) el.classList.toggle("on", el.dataset.view === state.view);
+}
+
+const still = document.getElementById("still");
+still.checked = matchMedia("(prefers-reduced-motion: reduce)").matches || params.has("still");
+const motion = () => document.body.classList.toggle("still", still.checked);
+still.onchange = motion;
+motion();
+draw();
+</script>
+</body>
+</html>
