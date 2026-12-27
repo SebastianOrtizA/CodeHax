@@ -1,0 +1,12 @@
+# A drone that can also look around
+class Drone
+  private tag = ""
+
+  init(tag)
+    self.tag = tag
+  end
+
+  func hello()
+    return "drone " + self.tag
+  end
+end

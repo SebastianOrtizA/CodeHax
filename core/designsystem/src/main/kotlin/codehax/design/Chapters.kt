@@ -16,6 +16,7 @@ private val CHAPTER_NAMES =
         "functional" to R.string.chapter_functional,
         "classes" to R.string.chapter_classes,
         "encapsulation" to R.string.chapter_encapsulation,
+        "inheritance" to R.string.chapter_inheritance,
         "open_closed" to R.string.chapter_open_closed,
         "testing" to R.string.chapter_testing,
         "liskov" to R.string.chapter_liskov,

@@ -1,0 +1,32 @@
+{
+  "id": "act2_loud_alarm",
+  "act": 2,
+  "chapter": "inheritance",
+  "order": 3,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "The loud alarm", "es": "La alarma ruidosa" },
+  "description": {
+    "en": "Build two louder alarms without repeating any words. `UrgentAlarm` extends `Alarm`, and its `message()` is `URGENT: ` before the plain message. `Siren` extends `UrgentAlarm`, and adds `!!!` after the urgent one. Use `super` to get the message of the class above.",
+    "es": "Crea dos alarmas más ruidosas sin repetir palabras. `UrgentAlarm` extiende `Alarm`, y su `message()` es `URGENT: ` delante del mensaje normal. `Siren` extiende `UrgentAlarm` y añade `!!!` detrás del urgente. Usa `super` para obtener el mensaje de la clase de arriba."
+  },
+  "story": { "en": "The old alarm is too quiet to wake anyone.", "es": "La vieja alarma suena demasiado baja para despertar a nadie." },
+  "topics": ["classes", "inheritance", "super"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(UrgentAlarm(\"dock\").message()).toBe(\"URGENT: alarm at dock\")" },
+    { "script": "expect(Siren(\"dock\").message()).toBe(\"URGENT: alarm at dock!!!\")" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(Alarm(\"core\").message()).toBe(\"alarm at core\")", "category": { "en": "the plain alarm", "es": "la alarma normal" } },
+    { "script": "let all: list<Alarm> = [Siren(\"a\"), UrgentAlarm(\"b\")]\nexpect(all[0].message()).toBe(\"URGENT: alarm at a!!!\")\nexpect(all[1].message()).toBe(\"URGENT: alarm at b\")", "category": { "en": "alarms used together", "es": "alarmas usadas juntas" } },
+    { "script": "let u: UrgentAlarm = Siren(\"x\")\nexpect(u.message()).toBe(\"URGENT: alarm at x!!!\")", "category": { "en": "a siren is an urgent alarm", "es": "una sirena es una alarma urgente" } }
+  ],
+  "rules": [{ "rule": "noPublicFields", "message": "rule.noPublicFields" }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "`super.message()` runs the parent's version, and you can add to what it returns.", "es": "`super.message()` ejecuta la versión de la clase padre, y puedes añadir cosas a lo que devuelve." },
+    { "en": "`Siren` builds on `UrgentAlarm`, not on `Alarm`, so its `super.message()` already says `URGENT`.", "es": "`Siren` se apoya en `UrgentAlarm`, no en `Alarm`, así que su `super.message()` ya dice `URGENT`." },
+    { "en": "class UrgentAlarm extends Alarm\n  func message()\n    return \"URGENT: \" + ...\n  end\nend", "es": "class UrgentAlarm extends Alarm\n  func message()\n    return \"URGENT: \" + ...\n  end\nend" }
+  ]
+}

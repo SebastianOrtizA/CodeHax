@@ -1,0 +1,31 @@
+{
+  "id": "act2_fast_charger",
+  "act": 2,
+  "chapter": "inheritance",
+  "order": 2,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "The fast charger", "es": "El cargador rápido" },
+  "description": {
+    "en": "A `Charger` gives `rate()` units of energy each hour, and `charge(hours)` works out the total. Build `FastCharger`, with a rate of 5, and `SlowCharger`, with a rate of 1. Both extend `Charger`. **Override** only what is different.",
+    "es": "Un `Charger` da `rate()` unidades de energía cada hora, y `charge(hours)` calcula el total. Crea `FastCharger`, con un ritmo de 5, y `SlowCharger`, con un ritmo de 1. Las dos extienden `Charger`. **Redefine** solo lo que cambia."
+  },
+  "story": { "en": "The docking bay has sockets of three kinds.", "es": "La bahía de atraque tiene tomas de tres tipos." },
+  "topics": ["classes", "inheritance", "overriding"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(FastCharger().charge(3)).toBe(15)" },
+    { "script": "expect(SlowCharger().charge(3)).toBe(3)" }
+  ],
+  "hiddenTests": [
+    { "script": "let all: list<Charger> = [Charger(), FastCharger(), SlowCharger()]\nlet total = 0\nfor c in all do\n  total += c.charge(2)\nend\nexpect(total).toBe(16)", "category": { "en": "all three kinds together", "es": "los tres tipos juntos" } },
+    { "script": "expect(FastCharger().charge(0)).toBe(0)", "category": { "en": "no time at all", "es": "ningún tiempo" } },
+    { "script": "expect(Charger().charge(4)).toBe(8)\nexpect(FastCharger().rate()).toBe(5)\nexpect(SlowCharger().rate()).toBe(1)", "category": { "en": "each rate", "es": "cada ritmo" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "`charge` calls `self.rate()`, so it uses whichever `rate` the object has.", "es": "`charge` llama a `self.rate()`, así que usa el `rate` que tenga el objeto." },
+    { "en": "A method with the same name in the subclass replaces the parent's. You do not need to write `charge` again.", "es": "Un método con el mismo nombre en la subclase sustituye al de la clase padre. No hace falta escribir `charge` otra vez." },
+    { "en": "class FastCharger extends Charger\n  func rate()\n    ...\n  end\nend", "es": "class FastCharger extends Charger\n  func rate()\n    ...\n  end\nend" }
+  ]
+}

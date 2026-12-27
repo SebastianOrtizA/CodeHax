@@ -1,0 +1,12 @@
+# Alarms that add to what the plain one says
+class Alarm
+  private place = ""
+
+  init(place)
+    self.place = place
+  end
+
+  func message()
+    return "alarm at " + self.place
+  end
+end

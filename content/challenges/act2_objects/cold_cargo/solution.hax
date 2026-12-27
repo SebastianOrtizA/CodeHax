@@ -1,0 +1,35 @@
+# Cargo that must be kept cold
+class Cargo
+  private tag = ""
+  private weight = 0
+
+  init(label, weight)
+    self.tag = label
+    self.weight = weight
+  end
+
+  func label()
+    return self.tag
+  end
+
+  func fee()
+    return self.weight * 2
+  end
+end
+
+class ColdCargo extends Cargo
+  private temp = 0
+
+  init(label, weight, degrees)
+    super.init(label, weight)
+    self.temp = degrees
+  end
+
+  func degrees()
+    return self.temp
+  end
+
+  func fee()
+    return super.fee() + 10
+  end
+end

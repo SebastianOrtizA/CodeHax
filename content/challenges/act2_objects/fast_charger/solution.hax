@@ -1,0 +1,22 @@
+# Chargers that differ only in speed
+class Charger
+  func rate()
+    return 2
+  end
+
+  func charge(hours)
+    return self.rate() * hours
+  end
+end
+
+class FastCharger extends Charger
+  func rate()
+    return 5
+  end
+end
+
+class SlowCharger extends Charger
+  func rate()
+    return 1
+  end
+end

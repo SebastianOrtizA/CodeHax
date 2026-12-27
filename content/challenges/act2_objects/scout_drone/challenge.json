@@ -1,0 +1,32 @@
+{
+  "id": "act2_scout_drone",
+  "act": 2,
+  "chapter": "inheritance",
+  "order": 1,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "The scout drone", "es": "El dron explorador" },
+  "description": {
+    "en": "`Drone` is already written. Build a `Scout` class that **extends** it, so a scout can do all a drone does. Add a method `report(place)` that returns the drone's `hello()`, then ` sees `, then the place: `drone ash sees water`.",
+    "es": "`Drone` ya está escrita. Crea una clase `Scout` que la **extienda**, para que un explorador haga todo lo que hace un dron. Añade un método `report(place)` que devuelva el `hello()` del dron, luego ` sees ` y luego el lugar: `drone ash sees water`."
+  },
+  "story": { "en": "One drone must go ahead and describe what it finds.", "es": "Un dron debe adelantarse y describir lo que encuentre." },
+  "topics": ["classes", "inheritance"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(Scout(\"ash\").hello()).toBe(\"drone ash\")" },
+    { "script": "expect(Scout(\"ash\").report(\"water\")).toBe(\"drone ash sees water\")" }
+  ],
+  "hiddenTests": [
+    { "script": "let d: Drone = Scout(\"elm\")\nexpect(d.hello()).toBe(\"drone elm\")", "category": { "en": "a scout used as a drone", "es": "un explorador usado como dron" } },
+    { "script": "let a = Scout(\"a\")\nlet b = Scout(\"b\")\nexpect(a.report(\"rust\")).toBe(\"drone a sees rust\")\nexpect(b.report(\"moss\")).toBe(\"drone b sees moss\")", "category": { "en": "two scouts at once", "es": "dos exploradores a la vez" } },
+    { "script": "expect(Drone(\"oak\").hello()).toBe(\"drone oak\")", "category": { "en": "a plain drone", "es": "un dron corriente" } }
+  ],
+  "rules": [{ "rule": "noPublicFields", "message": "rule.noPublicFields" }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "`class Scout extends Drone` gives a scout the drone's `init` and `hello` for free.", "es": "`class Scout extends Drone` le da gratis al explorador el `init` y el `hello` del dron." },
+    { "en": "`tag` is private to `Drone`, so ask for the greeting with `self.hello()` instead.", "es": "`tag` es privado de `Drone`, así que pide el saludo con `self.hello()`." },
+    { "en": "class Scout extends Drone\n  func report(place)\n    return self.hello() + ...\n  end\nend", "es": "class Scout extends Drone\n  func report(place)\n    return self.hello() + ...\n  end\nend" }
+  ]
+}

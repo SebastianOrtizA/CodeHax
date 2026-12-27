@@ -1,0 +1,24 @@
+# Alarms that add to what the plain one says
+class Alarm
+  private place = ""
+
+  init(place)
+    self.place = place
+  end
+
+  func message()
+    return "alarm at " + self.place
+  end
+end
+
+class UrgentAlarm extends Alarm
+  func message()
+    return "URGENT: " + super.message()
+  end
+end
+
+class Siren extends UrgentAlarm
+  func message()
+    return super.message() + "!!!"
+  end
+end

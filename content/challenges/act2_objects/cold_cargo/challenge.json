@@ -1,0 +1,32 @@
+{
+  "id": "act2_cold_cargo",
+  "act": 2,
+  "chapter": "inheritance",
+  "order": 4,
+  "version": 1,
+  "type": "api",
+  "title": { "en": "The cold cargo", "es": "La carga fría" },
+  "description": {
+    "en": "Build `ColdCargo`, which extends `Cargo`. `ColdCargo(label, weight, degrees)` keeps everything a cargo does, plus a temperature that `degrees()` returns. Its `fee()` is the normal fee **plus 10**. Let `Cargo` set up its own fields, and keep every field private.",
+    "es": "Crea `ColdCargo`, que extiende `Cargo`. `ColdCargo(label, weight, degrees)` guarda todo lo de una carga y además una temperatura que devuelve `degrees()`. Su `fee()` es la tarifa normal **más 10**. Deja que `Cargo` prepare sus propios campos y mantén privados todos los campos."
+  },
+  "story": { "en": "The seed crates will spoil unless someone keeps them cold.", "es": "Las cajas de semillas se estropearán si nadie las mantiene frías." },
+  "topics": ["classes", "inheritance", "super"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let c = ColdCargo(\"seeds\", 3, -4)\nexpect(c.label()).toBe(\"seeds\")\nexpect(c.degrees()).toBe(-4)" },
+    { "script": "expect(ColdCargo(\"seeds\", 3, -4).fee()).toBe(16)" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(ColdCargo(\"air\", 0, 1).fee()).toBe(10)", "category": { "en": "weightless cargo", "es": "carga sin peso" } },
+    { "script": "let all: list<Cargo> = [Cargo(\"rope\", 5), ColdCargo(\"ice\", 5, 0)]\nexpect(all[0].fee()).toBe(10)\nexpect(all[1].fee()).toBe(20)\nexpect(all[1].label()).toBe(\"ice\")", "category": { "en": "both kinds together", "es": "los dos tipos juntos" } },
+    { "script": "let a = ColdCargo(\"a\", 1, -1)\nlet b = ColdCargo(\"b\", 2, -2)\nexpect(a.degrees()).toBe(-1)\nexpect(a.fee()).toBe(12)\nexpect(b.degrees()).toBe(-2)\nexpect(b.fee()).toBe(14)", "category": { "en": "two cold crates", "es": "dos cajas frías" } }
+  ],
+  "rules": [{ "rule": "noPublicFields", "message": "rule.noPublicFields" }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "`ColdCargo` needs an `init` of its own, and the parent's is then not called for you.", "es": "`ColdCargo` necesita su propio `init`, y entonces el del padre no se llama solo." },
+    { "en": "Start `init` with `super.init(label, weight)`. In `fee`, add to `super.fee()` rather than working the fee out again.", "es": "Empieza `init` con `super.init(label, weight)`. En `fee`, suma a `super.fee()` en vez de volver a calcular la tarifa." },
+    { "en": "init(label, weight, degrees)\n  super.init(label, weight)\n  self.temp = ...\nend", "es": "init(label, weight, degrees)\n  super.init(label, weight)\n  self.temp = ...\nend" }
+  ]
+}

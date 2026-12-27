@@ -1,0 +1,63 @@
+{
+  "chapter": "inheritance",
+  "cards": [
+    {
+      "title": { "en": "Start from what works", "es": "Parte de lo que funciona" },
+      "body": {
+        "en": "`extends` makes a new class from an old one. The **subclass** gets the fields and methods of its **parent**, and can add its own.",
+        "es": "`extends` crea una clase nueva a partir de otra. La **subclase** recibe los campos y métodos de su clase **padre**, y puede añadir los suyos."
+      },
+      "tryIt": {
+        "code": "class Drone\n  func hello()\n    return \"beep\"\n  end\nend\n\nclass Scout extends Drone\n  func look()\n    return \"moss\"\n  end\nend\n\nlet s = Scout()\nprint(s.hello())\nprint(s.look())",
+        "changes": [
+          { "label": { "en": "Ask the parent for more", "es": "Pedir más al padre" }, "code": "class Drone\n  func hello()\n    return \"beep\"\n  end\nend\n\nclass Scout extends Drone\n  func look()\n    return \"moss\"\n  end\nend\n\nprint(Drone().look())", "fails": "E_NO_SUCH_MEMBER" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Say it differently", "es": "Dilo de otra forma" },
+      "body": {
+        "en": "A method with the same name as the parent's **overrides** it. Even the parent's own code then calls the new one.",
+        "es": "Un método con el mismo nombre que el del padre lo **redefine**. Hasta el código del padre llama entonces al nuevo."
+      },
+      "tryIt": {
+        "code": "class Drone\n  func sound()\n    return \"beep\"\n  end\n  func greet()\n    print(self.sound())\n  end\nend\n\nclass Tug extends Drone\n  func sound()\n    return \"honk\"\n  end\nend\n\nDrone().greet()\nTug().greet()",
+        "changes": [
+          { "label": { "en": "Stop overriding", "es": "Dejar de redefinir" }, "code": "class Drone\n  func sound()\n    return \"beep\"\n  end\n  func greet()\n    print(self.sound())\n  end\nend\n\nclass Tug extends Drone\nend\n\nDrone().greet()\nTug().greet()" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Ask the parent", "es": "Pregunta al padre" },
+      "body": {
+        "en": "`super.method()` runs the parent's version, so you can add to it instead of copying it.",
+        "es": "`super.method()` ejecuta la versión del padre, para que puedas añadirle algo en vez de copiarla."
+      },
+      "tryIt": {
+        "code": "class Log\n  func line(msg)\n    return msg\n  end\nend\n\nclass Loud extends Log\n  func line(msg)\n    return super.line(msg) + \"!\"\n  end\nend\n\nprint(Loud().line(\"wake\"))",
+        "changes": [
+          { "label": { "en": "Use `self` instead", "es": "Usar `self`" }, "code": "class Log\n  func line(msg)\n    return msg\n  end\nend\n\nclass Loud extends Log\n  func line(msg)\n    return self.line(msg) + \"!\"\n  end\nend\n\nprint(Loud().line(\"wake\"))", "fails": "E_RECURSION_DEPTH" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Set up the parent", "es": "Prepara al padre" },
+      "body": {
+        "en": "A subclass with its own `init` must call `super.init(...)`, or the parent's fields are never set. Its **private** fields stay private, even from the subclass.",
+        "es": "Una subclase con su propio `init` debe llamar a `super.init(...)`, o los campos del padre no se preparan. Sus campos **private** siguen siendo privados, incluso para la subclase."
+      },
+      "tryIt": {
+        "code": "class Crate\n  private label = \"?\"\n  init(label)\n    self.label = label\n  end\n  func name()\n    return self.label\n  end\nend\n\nclass Cold extends Crate\n  init(label)\n    super.init(label)\n  end\nend\n\nprint(Cold(\"seeds\").name())",
+        "changes": [
+          { "label": { "en": "Forget `super.init`", "es": "Olvidar `super.init`" }, "code": "class Crate\n  private label = \"?\"\n  init(label)\n    self.label = label\n  end\n  func name()\n    return self.label\n  end\nend\n\nclass Cold extends Crate\n  init(label)\n  end\nend\n\nprint(Cold(\"seeds\").name())" },
+          { "label": { "en": "Touch the private field", "es": "Tocar el campo privado" }, "code": "class Crate\n  private label = \"?\"\n  init(label)\n    self.label = label\n  end\nend\n\nclass Cold extends Crate\n  func peek()\n    return self.label\n  end\nend\n\nprint(Cold(\"seeds\").peek())", "fails": "E_PRIVATE_MEMBER" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Build on a class with `extends`", "es": "Ampliar una clase con `extends`" },
+    { "en": "Override only what differs", "es": "Redefinir solo lo que cambia" },
+    { "en": "Reuse the parent with `super`", "es": "Reutilizar al padre con `super`" }
+  ]
+}

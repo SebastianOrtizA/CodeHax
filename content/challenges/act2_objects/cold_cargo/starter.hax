@@ -1,0 +1,18 @@
+# Cargo that must be kept cold
+class Cargo
+  private tag = ""
+  private weight = 0
+
+  init(label, weight)
+    self.tag = label
+    self.weight = weight
+  end
+
+  func label()
+    return self.tag
+  end
+
+  func fee()
+    return self.weight * 2
+  end
+end

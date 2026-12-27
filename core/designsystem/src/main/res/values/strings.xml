@@ -20,6 +20,7 @@
     <string name="chapter_functional">Functions as values</string>
     <string name="chapter_classes">Classes and objects</string>
     <string name="chapter_encapsulation">Encapsulation</string>
+    <string name="chapter_inheritance">Inheritance</string>
     <string name="chapter_open_closed">Open/Closed</string>
     <string name="chapter_testing">Testing</string>
     <string name="chapter_liskov">Liskov Substitution</string>
