@@ -35,4 +35,5 @@ include(
     ":feature:story",
     ":feature:toolkit",
     ":app",
+    ":benchmark",
 )

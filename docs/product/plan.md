@@ -181,7 +181,7 @@ app/
 core/lang      (JVM)  lexer, parser, AST, resolver, type checker, interpreter, built-ins, limits
 core/analysis  (JVM)  NEW: metrics (method length, method count, complexity, coupling) + design-rule engine
 core/judge     (JVM)  runner, comparators, generators, script/contract/extension tests, mutation testing, stars
-core/content   (JVM)  challenge models (multi-file), bundle loader, decryption
+core/content   (JVM)  challenge models (multi-file), bundle loader
 core/i18n      (JVM)  error and rule messages en/es
 core/data      (Android) Room, DataStore, repositories, SyncEngine (does nothing in v1)
 core/designsystem, core/editor (Android)  editor, file drawer, outline, class diagram
@@ -276,7 +276,7 @@ The challenge JSON is the revision 1 schema with these additions:
 **Anti-cheating defenses, in layers:**
 - Generated tests each run, for io challenges.
 - Extension and contract tests that *add* new code, which a hardcoded answer can't predict.
-- An AES-GCM encrypted `content.bin`, R8, and an obfuscated key.
+- R8. Content is not encrypted, as this repository is public.
 - Hidden test data never appears in the UI.
 - `bannedBuiltins`, which blocks shortcut built-ins.
 
@@ -290,7 +290,7 @@ The challenge JSON is the revision 1 schema with these additions:
 - A `SyncEngine` interface as the hook for cloud sync later.
 
 ## Remaining work, in order
-Updated 2026-12-26. Acts I–III and the story between chapters are on `main`. Each step gets its own branch off `main`, and is tried on the emulator before the next one starts. New screens go through `/ui-builder`: an HTML mockup first, then Compose. All text is in English and Spanish.
+Updated 2026-12-27. Steps 1–6 are on `main`. Each step gets its own branch off `main`, and is tried on the emulator before the next one starts. New screens go through `/ui-builder`: an HTML mockup first, then Compose. All text is in English and Spanish.
 
 1. **Side missions** (`side-missions`). Optional classic algorithms and data structures, in their own foldable section on the map.
    - Tracks, and the chapter each opens after: Series and Binary (Functions) · Codes and ciphers (Maps) · Sorting, Searching, Networks and Puzzles (Recursion) · Linked lists and Trees (Optional types). 36 challenges and 9 lessons.
@@ -311,8 +311,11 @@ Updated 2026-12-26. Acts I–III and the story between chapters are on `main`. E
    - Built on `settings` and tried on the emulator.
 5. **Boss missions** to close Acts I and II. Done: one optional challenge per act ("The night watch", "The switchboard"), opening with the next act; solving it shows "Region restored". Mockup: `docs/design/mockups/boss-missions.html`.
 6. **Feel and accessibility:** sound, haptics, a TalkBack and large-text pass.
-   - Sound and vibration built on `feel`, with a switch for each in Settings; the sounds are generated, one voice per theme. Mockup: `docs/design/mockups/sound-and-vibration.html`. The TalkBack and large-text pass is still to do.
-7. **Release hardening:** R8, encrypted challenge content, editor benchmark, closed beta.
+   - Sound and vibration built on `feel`, with a switch for each in Settings; the sounds are generated, one voice per theme. Mockup: `docs/design/mockups/sound-and-vibration.html`. The TalkBack and large-text pass is done too.
+7. **Release hardening** (`release-hardening`): R8, editor benchmark, closed beta.
+   - R8 and resource shrinking are on for release builds, and CI builds one.
+   - Challenge content is not encrypted: this repository is public, so its solutions and hidden tests can be read there anyway.
+   - `:benchmark` times typing and scrolling in the editor: `.\gradlew.bat :benchmark:connectedBenchmarkAndroidTest`. On a Xiaomi 15, typing and scrolling keep up at 60 lines, the length of the longest program in the game; typing runs slightly late at 150 and badly at 500. The editor stays as it is for v1. A low-end phone has not been tried.
 
 Then v1.1 and v1.2, as in Stage 7 below.
 
@@ -349,7 +352,6 @@ Rough total to the MVP beta is **about 30 weeks for one developer**. Each stage 
   - for refactor challenges, the starter breaks at least one rule;
   - every reference test suite kills all of its mutants;
   - every en/es key exists.
-  - Then it encrypts the content.
 - 8 sample challenges, at least one per type.
 - *Done when:* the content compiler fails CI when a challenge is bad.
 
@@ -378,7 +380,7 @@ Rough total to the MVP beta is **about 30 weeks for one developer**. Each stage 
 - All in en/es, reviewed by a native Spanish speaker and by a senior developer (to check the SOLID content is correct).
 - Animations, haptics, sound, and the custom keyboard.
 - An accessibility pass.
-- Roborazzi screenshot tests, a Macrobenchmark of the editor, and R8 with encryption turned on.
+- Roborazzi screenshot tests, a Macrobenchmark of the editor, and R8 turned on.
 - Playtests with each persona, especially the junior developer for Act III.
 - *Done when:* a closed beta is on the Play internal track, crash-free sessions are above 99.5%, and the funnel for each act is measured.
 

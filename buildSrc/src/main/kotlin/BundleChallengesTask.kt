@@ -12,8 +12,8 @@ import java.io.File
 /**
  * Puts every challenge and lesson, and the story, into the app's assets, with a list of their folders in `challenges/index.txt`.
  * A reference solution goes in only when the judge needs it: to work out generated tests, or as the
- * code a tdd challenge tests, along with its mutants. It is readable there until the content is
- * encrypted, which has to happen before the app is published.
+ * code a tdd challenge tests, along with its mutants. Content is not encrypted: the repository is
+ * public, so it can be read there anyway.
  */
 abstract class BundleChallengesTask : DefaultTask() {
     @get:InputDirectory
