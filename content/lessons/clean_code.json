@@ -1,0 +1,70 @@
+{
+  "chapter": "clean_code",
+  "cards": [
+    {
+      "title": { "en": "Code is read", "es": "El código se lee" },
+      "body": {
+        "en": "Code is read far more often than it is written. A good **name** says what a value holds, so nobody has to guess.",
+        "es": "El código se lee muchas más veces de las que se escribe. Un buen **nombre** dice qué guarda un valor, así nadie tiene que adivinar."
+      },
+      "compare": {
+        "before": {
+          "code": "func f(a, b)\n  return a * b\nend",
+          "note": { "en": "What is it for? What would you pass in?", "es": "¿Para qué sirve? ¿Qué le pasarías?" }
+        },
+        "after": {
+          "code": "func floorArea(width, length)\n  return width * length\nend",
+          "note": { "en": "The same code, and now it explains itself.", "es": "El mismo código, y ahora se explica solo." }
+        }
+      }
+    },
+    {
+      "title": { "en": "Name your numbers", "es": "Pon nombre a tus números" },
+      "body": {
+        "en": "A bare number is a riddle. Give it a name with `let`: the code says why it is there, and there is one place to change it.",
+        "es": "Un número suelto es un acertijo. Dale un nombre con `let`: el código dice por qué está ahí y hay un solo sitio donde cambiarlo."
+      },
+      "tryIt": {
+        "code": "let seats = 8\n\nfunc buses(people)\n  return ceil(people / seats)\nend\n\nprint(buses(20))",
+        "changes": [
+          { "label": { "en": "Bigger buses", "es": "Autobuses más grandes" }, "code": "let seats = 20\n\nfunc buses(people)\n  return ceil(people / seats)\nend\n\nprint(buses(20))" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Say it once", "es": "Dilo una sola vez" },
+      "body": {
+        "en": "Copied code has to be fixed in every copy. Put it in a function and call that.",
+        "es": "El código copiado hay que arreglarlo en cada copia. Mételo en una función y llámala."
+      },
+      "compare": {
+        "before": {
+          "code": "print(\"== \" + upper(\"fuel\") + \" ==\")\nprint(\"== \" + upper(\"water\") + \" ==\")",
+          "note": { "en": "Change the frame and you edit every line.", "es": "Si cambias el marco, editas todas las líneas." }
+        },
+        "after": {
+          "code": "func heading(word)\n  return \"== \" + upper(word) + \" ==\"\nend\n\nprint(heading(\"fuel\"))\nprint(heading(\"water\"))",
+          "note": { "en": "The frame is written in one place.", "es": "El marco está escrito en un solo sitio." }
+        }
+      }
+    },
+    {
+      "title": { "en": "Small and flat", "es": "Corto y plano" },
+      "body": {
+        "en": "A function should do **one job**. A `return` as soon as you know the answer keeps `if`s from piling up inside each other.",
+        "es": "Una función debe hacer **un solo trabajo**. Un `return` en cuanto sepas la respuesta evita que los `if` se apilen unos dentro de otros."
+      },
+      "tryIt": {
+        "code": "func ticket(age)\n  if age < 5 then\n    return \"free\"\n  end\n  if age < 18 then\n    return \"half\"\n  end\n  return \"full\"\nend\n\nprint(ticket(12))",
+        "changes": [
+          { "label": { "en": "A grown-up", "es": "Una persona adulta" }, "code": "func ticket(age)\n  if age < 5 then\n    return \"free\"\n  end\n  if age < 18 then\n    return \"half\"\n  end\n  return \"full\"\nend\n\nprint(ticket(30))" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Name things for what they hold", "es": "Nombrar las cosas por lo que guardan" },
+    { "en": "Replace bare numbers and copies", "es": "Sustituir números sueltos y copias" },
+    { "en": "Keep functions small and flat", "es": "Mantener las funciones cortas y planas" }
+  ]
+}

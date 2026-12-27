@@ -1,0 +1,11 @@
+func fuelLabel(litres, capacity)
+  return "fuel " + str(round(litres * 100 / capacity)) + "%"
+end
+
+func waterLabel(litres, capacity)
+  return "water " + str(round(litres * 100 / capacity)) + "%"
+end
+
+func airLabel(litres, capacity)
+  return "air " + str(round(litres * 100 / capacity)) + "%"
+end

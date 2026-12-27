@@ -1,0 +1,17 @@
+func gateAnswer(level, power, sealed)
+  let answer = ""
+  if sealed then
+    answer = "sealed"
+  else
+    if power < 20 then
+      answer = "no power"
+    else
+      if level >= 3 then
+        answer = "open"
+      else
+        answer = "denied"
+      end
+    end
+  end
+  return answer
+end

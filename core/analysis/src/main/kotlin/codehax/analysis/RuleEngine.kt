@@ -1,14 +1,32 @@
 package codehax.analysis
 
+import codehax.lang.AstPrinter
 import codehax.lang.ClassDecl
+import codehax.lang.Expr
+import codehax.lang.FloatLit
+import codehax.lang.ForIn
+import codehax.lang.ForRange
 import codehax.lang.FuncDecl
 import codehax.lang.Ident
+import codehax.lang.IntLit
 import codehax.lang.Lambda
+import codehax.lang.Let
 import codehax.lang.Program
 import codehax.lang.Return
+import codehax.lang.Unary
 
 /** One place where a program breaks a rule. [args] fill the placeholders of the rule's message. */
 data class Violation(val args: Map<String, String>)
+
+/** The shortest name that says something, and the short ones everybody reads. */
+private const val CLEAR_LENGTH = 3
+private val SHORT_NAMES = setOf("i", "id")
+
+/** The smallest expression, counted in its parts, that is worth a name of its own. */
+private const val REPEATABLE_SIZE = 5
+
+/** Numbers that need no name. */
+private val PLAIN_NUMBERS = setOf(0.0, 1.0)
 
 /** Design rules a challenge can ask of the player's code, checked on the AST without running it. */
 object RuleEngine {
@@ -17,6 +35,9 @@ object RuleEngine {
             "noPublicFields" to ::noPublicFields,
             "noTypeSwitch" to ::noTypeSwitch,
             "allTyped" to ::allTyped,
+            "clearNames" to ::clearNames,
+            "noMagicNumbers" to ::noMagicNumbers,
+            "noDuplication" to ::noDuplication,
         )
 
     /** Rules that ask for a number to stay at or under the parameter `max`. */
@@ -102,6 +123,72 @@ object RuleEngine {
                 .flatMap { it.walk().toList() }
                 .toSet()
         return nodes.any { it is Return && it.value != null && it !in inLambdas }
+    }
+
+    /**
+     * Functions, classes, fields, parameters and variables. Lambda parameters and the name of a
+     * caught error are left alone: they live for a line or two.
+     */
+    private fun clearNames(program: Program): List<Violation> =
+        program
+            .nodes()
+            .flatMap { node ->
+                when (node) {
+                    is Let -> listOf(node.name)
+                    is ForIn -> listOf(node.variable)
+                    is ForRange -> listOf(node.variable)
+                    is FuncDecl -> listOf(node.name) + node.params
+                    is ClassDecl -> listOf(node.name) + node.fields.map { it.name }
+                    else -> emptyList()
+                }
+            }.filter { it.length < CLEAR_LENGTH && it !in SHORT_NAMES }
+            .distinct()
+            .map { Violation(mapOf("name" to it)) }
+            .toList()
+
+    /** A number is named when it is the whole value of a variable or of a field. */
+    private fun noMagicNumbers(program: Program): List<Violation> {
+        val named =
+            program
+                .nodes()
+                .flatMap { node ->
+                    when (node) {
+                        is Let -> listOf(node.value)
+                        is ClassDecl -> node.fields.mapNotNull { it.default }
+                        else -> emptyList()
+                    }
+                }.map { if (it is Unary) it.operand else it }
+                .toSet()
+        return program
+            .nodes()
+            .filter { it !in named }
+            .mapNotNull { node ->
+                val value =
+                    when (node) {
+                        is IntLit -> node.value.toString().takeIf { node.value.toDouble() !in PLAIN_NUMBERS }
+                        is FloatLit -> node.value.toString().takeIf { node.value !in PLAIN_NUMBERS }
+                        else -> null
+                    }
+                value?.let { Violation(mapOf("value" to it, "line" to "${node.span.line}")) }
+            }.toList()
+    }
+
+    /** The same expression written twice. Of one repeated inside another, only the outer one is reported. */
+    private fun noDuplication(program: Program): List<Violation> {
+        val repeated =
+            program
+                .nodes()
+                .filterIsInstance<Expr>()
+                .filter { it.walk().count() >= REPEATABLE_SIZE }
+                .groupBy { AstPrinter.print(it) }
+                .values
+                .filter { it.size > 1 }
+        val inside = repeated.flatten().flatMap { it.walk().drop(1).toList() }.toSet()
+        return repeated
+            .filterNot { copies -> copies.all { it in inside } }
+            .map { (first, second) ->
+                Violation(mapOf("first" to "${first.span.line}", "line" to "${second.span.line}"))
+            }
     }
 
     /** Any use of the built-in `type`: whatever is done with the answer, it ties the code to the types it knows. */

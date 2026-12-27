@@ -1,0 +1,32 @@
+{
+  "id": "act3_say_it_once",
+  "act": 3,
+  "chapter": "clean_code",
+  "order": 3,
+  "version": 1,
+  "type": "refactor",
+  "title": { "en": "Say it once", "es": "Dilo una sola vez" },
+  "description": {
+    "en": "Three tank labels work out the percentage in the same way. If it changes, all three must change. Write that calculation once, and keep what `fuelLabel`, `waterLabel` and `airLabel` return.",
+    "es": "Tres etiquetas de depósitos calculan el porcentaje de la misma forma. Si cambia, hay que cambiar las tres. Escribe ese cálculo una sola vez y mantén lo que devuelven `fuelLabel`, `waterLabel` y `airLabel`."
+  },
+  "story": { "en": "Someone fixed the fuel label. The other two are still wrong.", "es": "Alguien arregló la etiqueta del combustible. Las otras dos siguen mal." },
+  "topics": ["clean_code", "duplication"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(fuelLabel(20, 80)).toBe(\"fuel 25%\")" },
+    { "script": "expect(waterLabel(1, 3)).toBe(\"water 33%\")" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(airLabel(50, 50)).toBe(\"air 100%\")", "category": { "en": "a full tank", "es": "un depósito lleno" } },
+    { "script": "expect(fuelLabel(0, 40)).toBe(\"fuel 0%\")", "category": { "en": "an empty tank", "es": "un depósito vacío" } }
+  ],
+  "rules": [{ "rule": "noDuplication", "message": "rule.noDuplication" }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "What is the same in the three functions, and what is different?", "es": "¿Qué tienen igual las tres funciones y qué cambia?" },
+    { "en": "Move what is the same into a new function, and call it from each label.", "es": "Lleva lo que se repite a una función nueva y llámala desde cada etiqueta." },
+    { "en": "func percentText(litres, capacity)\n  ...\nend\n\nfunc fuelLabel(litres, capacity)\n  return \"fuel \" + percentText(litres, capacity)\nend", "es": "func percentText(litres, capacity)\n  ...\nend\n\nfunc fuelLabel(litres, capacity)\n  return \"fuel \" + percentText(litres, capacity)\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 80 } }
+}

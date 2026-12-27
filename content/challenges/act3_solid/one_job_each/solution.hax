@@ -1,0 +1,16 @@
+func levelAnswer(level)
+  if level >= 3 then
+    return "open"
+  end
+  return "denied"
+end
+
+func gateAnswer(level, power, sealed)
+  if sealed then
+    return "sealed"
+  end
+  if power < 20 then
+    return "no power"
+  end
+  return levelAnswer(level)
+end

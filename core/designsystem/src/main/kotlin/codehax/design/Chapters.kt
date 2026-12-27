@@ -20,6 +20,7 @@ private val CHAPTER_NAMES =
         "interfaces" to R.string.chapter_interfaces,
         "composition" to R.string.chapter_composition,
         "optionals" to R.string.chapter_optionals,
+        "clean_code" to R.string.chapter_clean_code,
         "open_closed" to R.string.chapter_open_closed,
         "testing" to R.string.chapter_testing,
         "liskov" to R.string.chapter_liskov,

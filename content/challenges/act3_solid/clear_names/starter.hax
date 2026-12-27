@@ -1,0 +1,9 @@
+func fittingWeight(c, l)
+  let t = 0
+  for x in c do
+    if x <= l then
+      t += x
+    end
+  end
+  return t
+end

@@ -1,0 +1,32 @@
+{
+  "id": "act3_magic_numbers",
+  "act": 3,
+  "chapter": "clean_code",
+  "order": 2,
+  "version": 1,
+  "type": "refactor",
+  "title": { "en": "Numbers with names", "es": "Números con nombre" },
+  "description": {
+    "en": "`shippingCost(weight)` charges 3 for each kilo, and 15 more when the weight is over 20. Those numbers say nothing on their own. Give each one a name with `let`, and use the names.",
+    "es": "`shippingCost(weight)` cobra 3 por cada kilo, y 15 más cuando el peso pasa de 20. Esos números no dicen nada por sí solos. Ponle nombre a cada uno con `let` y usa los nombres."
+  },
+  "story": { "en": "The prices change tomorrow. Which 3 is the price?", "es": "Mañana cambian los precios. ¿Cuál de los 3 es el precio?" },
+  "topics": ["clean_code", "naming"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(shippingCost(10)).toBe(30)" },
+    { "script": "expect(shippingCost(30)).toBe(105)" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(shippingCost(20)).toBe(60)", "category": { "en": "a weight on the limit", "es": "un peso en el límite" } },
+    { "script": "expect(shippingCost(21)).toBe(78)", "category": { "en": "just over the limit", "es": "justo por encima del límite" } }
+  ],
+  "rules": [{ "rule": "noMagicNumbers", "message": "rule.noMagicNumbers" }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "What does each number stand for: a limit, a price, a fee?", "es": "¿Qué representa cada número: un límite, un precio, un recargo?" },
+    { "en": "Declare them above the function. The price appears twice, but needs only one name.", "es": "Decláralos encima de la función. El precio aparece dos veces, pero basta con un nombre." },
+    { "en": "let pricePerKilo = 3\n...\n\nfunc shippingCost(weight)\n  ...\nend", "es": "let precioPorKilo = 3\n...\n\nfunc shippingCost(weight)\n  ...\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 40 } }
+}

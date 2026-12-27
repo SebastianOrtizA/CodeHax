@@ -1,0 +1,6 @@
+func shippingCost(weight)
+  if weight > 20 then
+    return weight * 3 + 15
+  end
+  return weight * 3
+end

@@ -1,0 +1,32 @@
+{
+  "id": "act3_clear_names",
+  "act": 3,
+  "chapter": "clean_code",
+  "order": 1,
+  "version": 1,
+  "type": "refactor",
+  "title": { "en": "Say what you mean", "es": "Di lo que quieres decir" },
+  "description": {
+    "en": "`fittingWeight` works, but nobody can tell what `c`, `l`, `t` and `x` are. It adds up the weight of the crates that are not heavier than the limit. Rename them without changing what it returns.",
+    "es": "`fittingWeight` funciona, pero nadie sabe qué son `c`, `l`, `t` y `x`. Suma el peso de las cajas que no pesan más que el límite. Cambia sus nombres sin cambiar lo que devuelve."
+  },
+  "story": { "en": "The last engineer left in a hurry, and so did the vowels.", "es": "El último ingeniero se fue con prisa, y las palabras con él." },
+  "topics": ["clean_code", "naming"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(fittingWeight([4, 12, 6], 10)).toBe(10)" },
+    { "script": "expect(fittingWeight([3, 3], 5)).toBe(6)" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(fittingWeight([], 5)).toBe(0)", "category": { "en": "no crates", "es": "ninguna caja" } },
+    { "script": "expect(fittingWeight([5, 6], 5)).toBe(5)", "category": { "en": "a crate right on the limit", "es": "una caja justo en el límite" } }
+  ],
+  "rules": [{ "rule": "clearNames", "message": "rule.clearNames" }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "For each letter, ask what it holds, and use that as its name.", "es": "Pregúntate qué guarda cada letra y usa eso como nombre." },
+    { "en": "A list takes a plural name, and one item of it the singular.", "es": "Una lista lleva un nombre en plural y cada elemento, en singular." },
+    { "en": "func fittingWeight(crates, limit)\n  let total = 0\n  ...\nend", "es": "func fittingWeight(cajas, limite)\n  let total = 0\n  ...\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 35 } }
+}

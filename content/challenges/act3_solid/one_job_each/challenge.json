@@ -1,0 +1,36 @@
+{
+  "id": "act3_one_job_each",
+  "act": 3,
+  "chapter": "clean_code",
+  "order": 4,
+  "version": 1,
+  "type": "refactor",
+  "title": { "en": "One job each", "es": "Un trabajo cada una" },
+  "description": {
+    "en": "`gateAnswer(level, power, sealed)` hides its answer under three nested `if`s. Make it short and flat: return as soon as you know the answer, and give the level check a function of its own.",
+    "es": "`gateAnswer(level, power, sealed)` esconde la respuesta bajo tres `if` anidados. Hazla corta y plana: devuelve en cuanto sepas la respuesta y dale su propia función a la comprobación del nivel."
+  },
+  "story": { "en": "The gate opens, sometimes. Nobody can follow why.", "es": "La puerta se abre, a veces. Nadie consigue entender por qué." },
+  "topics": ["clean_code", "functions"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(gateAnswer(5, 50, false)).toBe(\"open\")" },
+    { "script": "expect(gateAnswer(5, 50, true)).toBe(\"sealed\")\nexpect(gateAnswer(5, 10, false)).toBe(\"no power\")" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(gateAnswer(3, 20, false)).toBe(\"open\")", "category": { "en": "values on the limits", "es": "valores en los límites" } },
+    { "script": "expect(gateAnswer(2, 20, false)).toBe(\"denied\")", "category": { "en": "a low level", "es": "un nivel bajo" } },
+    { "script": "expect(gateAnswer(1, 0, true)).toBe(\"sealed\")", "category": { "en": "several problems at once", "es": "varios problemas a la vez" } }
+  ],
+  "rules": [
+    { "rule": "maxMethodLines", "message": "rule.maxMethodLines", "params": { "max": 6 } },
+    { "rule": "maxCyclomatic", "message": "rule.maxCyclomatic", "params": { "max": 3 } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "A `return` inside an `if` leaves at once, so no `else` is needed after it.", "es": "Un `return` dentro de un `if` sale enseguida, así que no hace falta `else` después." },
+    { "en": "Deal with `sealed` and the power first. What is left is only about the level.", "es": "Resuelve primero `sealed` y la energía. Lo que queda depende solo del nivel." },
+    { "en": "func levelAnswer(level)\n  ...\nend\n\nfunc gateAnswer(level, power, sealed)\n  if sealed then\n    return \"sealed\"\n  end\n  ...\nend", "es": "func levelAnswer(level)\n  ...\nend\n\nfunc gateAnswer(level, power, sealed)\n  if sealed then\n    return \"sealed\"\n  end\n  ...\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 50 } }
+}

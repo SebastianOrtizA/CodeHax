@@ -68,6 +68,32 @@ class RuleEngineTest {
         assertFailsWith<IllegalArgumentException> { RuleEngine.check(Hax.compile("").program, "nope") }
     }
 
+    private fun broken(
+        rule: String,
+        source: String,
+    ) = RuleEngine.check(Hax.compile(source.trimIndent()).program, rule).map { it.args }
+
+    @Test
+    fun shortNamesAreReportedOnce() {
+        val source =
+            "func add(a, id)\n  for i from 1 to 3 do\n    print(a + i + id)\n  end\n" +
+                "  return map([a], fn(x) -> x)\nend"
+        assertEquals(listOf(mapOf("name" to "a")), broken("clearNames", source))
+    }
+
+    @Test
+    fun numbersNeedANameUnlessTheyArePlain() {
+        val source = "let limit = 20\nlet floor = -5\nfunc f(x)\n  return x * 3 + limit + 1\nend"
+        assertEquals(listOf(mapOf("value" to "3", "line" to "4")), broken("noMagicNumbers", source))
+    }
+
+    @Test
+    fun onlyTheOutermostRepeatedCalculationIsReported() {
+        val source = "func f(a, b)\n  print(str(a * b + 1))\n  return str(a * b + 1)\nend"
+        assertEquals(listOf(mapOf("first" to "2", "line" to "3")), broken("noDuplication", source))
+        assertTrue(broken("noDuplication", "func f(a, b)\n  return max(a, b) + max(b, a)\nend").isEmpty())
+    }
+
     private fun measured(
         rule: String,
         max: Int,

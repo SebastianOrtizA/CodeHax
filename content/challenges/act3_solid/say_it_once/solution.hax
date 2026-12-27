@@ -1,0 +1,15 @@
+func percentText(litres, capacity)
+  return str(round(litres * 100 / capacity)) + "%"
+end
+
+func fuelLabel(litres, capacity)
+  return "fuel " + percentText(litres, capacity)
+end
+
+func waterLabel(litres, capacity)
+  return "water " + percentText(litres, capacity)
+end
+
+func airLabel(litres, capacity)
+  return "air " + percentText(litres, capacity)
+end

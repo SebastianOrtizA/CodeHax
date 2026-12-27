@@ -1,0 +1,9 @@
+func fittingWeight(crates, limit)
+  let total = 0
+  for weight in crates do
+    if weight <= limit then
+      total += weight
+    end
+  end
+  return total
+end

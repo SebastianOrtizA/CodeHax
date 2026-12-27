@@ -1,0 +1,10 @@
+let heavyOver = 20
+let pricePerKilo = 3
+let heavyFee = 15
+
+func shippingCost(weight)
+  if weight > heavyOver then
+    return weight * pricePerKilo + heavyFee
+  end
+  return weight * pricePerKilo
+end
