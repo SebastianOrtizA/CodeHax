@@ -208,7 +208,10 @@ internal fun validate(
     }
 
     require(lesson.chapter == fileName, "the file must be named after its chapter, `${lesson.chapter}`")
-    require(lesson.chapter in Curriculum.chapters, "there is no chapter `${lesson.chapter}`")
+    require(
+        lesson.chapter in Curriculum.chapters || Curriculum.sideTrack(lesson.chapter) != null,
+        "there is no chapter `${lesson.chapter}`",
+    )
     require(lesson.cards.isNotEmpty() && lesson.summary.isNotEmpty(), "a lesson needs cards and a summary")
     val texts =
         lesson.summary +

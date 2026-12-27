@@ -62,4 +62,11 @@
     <string name="map_collapsed">Closed</string>
     <string name="map_story">Transmissions</string>
     <string name="map_story_new">Transmissions, new</string>
+    <string name="map_side_missions">Side missions</string>
+    <string name="map_side_about">Optional. Classic puzzles to sharpen your skills.</string>
+    <string name="map_side_solved">%1$d of %2$d solved</string>
+    <string name="map_side_opens_after">Opens after %1$s</string>
+    <string name="map_side_new">New side mission: %1$s</string>
+    <string name="map_side_new_many">New side missions: %1$s</string>
+    <string name="map_side_show">Show</string>
 </resources>

@@ -289,6 +289,26 @@ The challenge JSON is the revision 1 schema with these additions:
 - Stable challenge ids, so progress survives content updates.
 - A `SyncEngine` interface as the hook for cloud sync later.
 
+## Remaining work, in order
+Updated 2026-12-26. Acts I–III and the story between chapters are on `main`. Each step gets its own branch off `main`, and is tried on the emulator before the next one starts. New screens go through `/ui-builder`: an HTML mockup first, then Compose. All text is in English and Spanish.
+
+1. **Side missions** (`side-missions`). Optional classic algorithms and data structures, in their own foldable section on the map.
+   - Tracks, and the chapter each opens after: Series and Binary (Functions) · Codes and ciphers (Maps) · Sorting, Searching, Networks and Puzzles (Recursion) · Linked lists and Trees (Optional types). 36 challenges and 9 lessons.
+   - First Series, Binary, Ciphers and Sorting, to try on the emulator; then the other five.
+   - They never count towards the 70%, an act or "Relay restored". Their stars add to the total. "Next" stays in the track, then goes to the map.
+   - ★2 uses a step limit with a large hidden input, so the faster algorithm earns it. `bannedBuiltins` blocks shortcuts.
+2. **Reusable tools** (`toolkit`). The player saves one function or small class and uses it with `import`.
+   - Opens after Functions. Checked on save: at most 12 lines, complexity 5, 4 parameters, 5 methods; compiles alone; unique name.
+   - A tool built before a challenge was first opened costs a flat 5 pieces; one built or changed after counts in full. Not available in `tdd` and `review` challenges.
+   - Needs `import` in `core/lang`, a Room migration that keeps progress, and a `feature/toolkit` module.
+3. **Onboarding:** pick English or Spanish, then a short tutorial that can't be failed. Placement test to skip Act I.
+4. **Settings:** switch language while the app runs, theme, font size, sound and haptics.
+5. **Boss missions** to close Acts I and II.
+6. **Feel and accessibility:** sound, haptics, a TalkBack and large-text pass.
+7. **Release hardening:** R8, encrypted challenge content, editor benchmark, closed beta.
+
+Then v1.1 and v1.2, as in Stage 7 below.
+
 ## Implementation stages
 Rough total to the MVP beta is **about 30 weeks for one developer**. Each stage ends with something that runs.
 

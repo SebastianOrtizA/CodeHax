@@ -1,0 +1,40 @@
+func merge(left, right)
+  let out = []
+  let a = 0
+  let b = 0
+  while a < len(left) and b < len(right) do
+    if right[b] < left[a] then
+      push(out, right[b])
+      b += 1
+    else
+      push(out, left[a])
+      a += 1
+    end
+  end
+  while a < len(left) do
+    push(out, left[a])
+    a += 1
+  end
+  while b < len(right) do
+    push(out, right[b])
+    b += 1
+  end
+  return out
+end
+
+func merge_sort(values)
+  if len(values) < 2 then
+    return values
+  end
+  let middle = len(values) // 2
+  let left = []
+  let right = []
+  for i from 0 to len(values) - 1 do
+    if i < middle then
+      push(left, values[i])
+    else
+      push(right, values[i])
+    end
+  end
+  return merge(merge_sort(left), merge_sort(right))
+end

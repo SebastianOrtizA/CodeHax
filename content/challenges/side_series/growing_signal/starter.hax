@@ -1,0 +1,4 @@
+# Return the value at position n of 0, 1, 1, 2, 3, 5...
+func growing_signal(n)
+  return 0
+end

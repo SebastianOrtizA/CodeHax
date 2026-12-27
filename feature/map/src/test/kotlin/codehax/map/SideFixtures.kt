@@ -1,0 +1,18 @@
+package codehax.map
+
+import codehax.content.ChallengeLoader
+import codehax.content.Curriculum
+import java.io.File
+
+private val SIDE =
+    File("../../content/challenges")
+        .walkTopDown()
+        .filter { it.name == ChallengeLoader.FILE_NAME }
+        .map { ChallengeLoader.parse(it.readText()) }
+        .filter { Curriculum.sideTrack(it.chapter) != null }
+        .toList()
+
+/** Stands in for the functions chapter, which opens the first side tracks. */
+private val FUNCTIONS = CHALLENGES.first { it.id == "act1_sum_to" }.copy(id = "functions", chapter = "functions")
+
+internal val WITH_SIDE = CHALLENGES + FUNCTIONS + SIDE

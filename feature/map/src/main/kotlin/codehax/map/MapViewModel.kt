@@ -29,6 +29,8 @@ data class MapUiState(
     /** What is new since the map was last shown, and still has to be animated. */
     val changes: MapChanges = MapChanges(),
     val moment: Moment? = null,
+    /** The side tracks that have opened and that the player has not been taken to. */
+    val newTracks: List<String> = emptyList(),
 )
 
 sealed interface MapEvent {
@@ -38,6 +40,9 @@ sealed interface MapEvent {
     data object Animated : MapEvent
 
     data object MomentClosed : MapEvent
+
+    /** The player asked to see the new side tracks, or went to one. */
+    data object TracksSeen : MapEvent
 }
 
 class MapViewModel(
@@ -52,6 +57,7 @@ class MapViewModel(
             MapEvent.Shown -> load()
             MapEvent.Animated -> mutableState.update { it.copy(changes = MapChanges()) }
             MapEvent.MomentClosed -> mutableState.update { it.copy(moment = null) }
+            MapEvent.TracksSeen -> mutableState.update { it.copy(newTracks = emptyList()) }
         }
     }
 
@@ -81,7 +87,17 @@ class MapViewModel(
                         cleared != null -> Moment.ActUnlocked(cleared)
                         else -> null
                     }
-                it.copy(map = map, changes = changes, moment = moment)
+                val opened =
+                    map.side.filter { track ->
+                        track.open &&
+                            before.side.any { t -> t.id == track.id && !t.open }
+                    }
+                it.copy(
+                    map = map,
+                    changes = changes,
+                    moment = moment,
+                    newTracks = (it.newTracks + opened.map { track -> track.id }).distinct(),
+                )
             }
         }
     }

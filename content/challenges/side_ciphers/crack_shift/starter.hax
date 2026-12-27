@@ -1,0 +1,4 @@
+# Try every shift until word shows up
+func crack_shift(secret, word)
+  return secret
+end

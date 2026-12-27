@@ -1,0 +1,15 @@
+func pulse_pattern(n)
+  let sounds = []
+  for i from 1 to n do
+    if i % 15 == 0 then
+      push(sounds, "pingpong")
+    elif i % 3 == 0 then
+      push(sounds, "ping")
+    elif i % 5 == 0 then
+      push(sounds, "pong")
+    else
+      push(sounds, str(i))
+    end
+  end
+  return sounds
+end

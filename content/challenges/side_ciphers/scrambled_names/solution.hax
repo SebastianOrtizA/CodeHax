@@ -1,0 +1,15 @@
+func count_letters(word)
+  let counts = {}
+  for letter in word do
+    if has(counts, letter) then
+      counts[letter] += 1
+    else
+      counts[letter] = 1
+    end
+  end
+  return counts
+end
+
+func scrambled_names(a, b)
+  return count_letters(a) == count_letters(b)
+end

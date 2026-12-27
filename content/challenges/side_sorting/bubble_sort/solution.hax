@@ -1,0 +1,15 @@
+func bubble_sort(values)
+  let swapped = true
+  while swapped do
+    swapped = false
+    for i from 1 to len(values) - 1 do
+      if values[i] < values[i - 1] then
+        let held = values[i]
+        values[i] = values[i - 1]
+        values[i - 1] = held
+        swapped = true
+      end
+    end
+  end
+  return values
+end

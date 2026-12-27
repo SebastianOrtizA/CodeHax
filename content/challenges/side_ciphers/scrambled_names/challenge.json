@@ -1,0 +1,33 @@
+{
+  "id": "side_ciphers_scrambled_names",
+  "act": 1,
+  "chapter": "ciphers",
+  "order": 2,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Scrambled names", "es": "Nombres revueltos" },
+  "description": { "en": "Two names match if one is the other with its letters in another order. Write `scrambled_names(a, b)`, which returns `true` when both use exactly the same letters, each the same number of times. Count them: `sort` is not available here.", "es": "Dos nombres coinciden si uno es el otro con las letras en otro orden. Escribe `scrambled_names(a, b)`, que devuelve `true` cuando ambos usan exactamente las mismas letras, cada una las mismas veces. Cuéntalas: aquí no hay `sort`." },
+  "story": { "en": "M. scrambled the node names. Match them back.", "es": "M. revolvió los nombres de los nodos. Emparéjalos." },
+  "topics": ["maps", "anagrams"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "scrambled_names", "params": ["a", "b"] },
+  "bannedBuiltins": ["sort"],
+  "visibleTests": [
+    { "args": ["relay", "early"], "expected": true },
+    { "args": ["node", "done"], "expected": true },
+    { "args": ["port", "root"], "expected": false }
+  ],
+  "hiddenTests": [
+    { "args": ["", ""], "expected": true, "category": { "en": "two empty names", "es": "dos nombres vacíos" } },
+    { "args": ["aab", "abb"], "expected": false, "category": { "en": "same letters, different counts", "es": "las mismas letras, distintas veces" } },
+    { "args": ["ab", "abc"], "expected": false, "category": { "en": "different lengths", "es": "distinta longitud" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "text", "len": [0, 4] }, { "type": "text", "len": [0, 4] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 400 } },
+  "hints": [
+    { "en": "Count how many times each letter appears in each name.", "es": "Cuenta cuántas veces aparece cada letra en cada nombre." },
+    { "en": "A map from letter to count does it, and two maps can be compared with `==`.", "es": "Un mapa de letra a cantidad lo resuelve, y dos mapas se comparan con `==`." },
+    { "en": "let counts = {}\nfor letter in word do\n  if has(counts, letter) then\n    ...\n  end\nend", "es": "let counts = {}\nfor letter in word do\n  if has(counts, letter) then\n    ...\n  end\nend" }
+  ]
+}

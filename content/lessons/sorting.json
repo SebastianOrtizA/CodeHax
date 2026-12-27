@@ -1,0 +1,35 @@
+{
+  "chapter": "sorting",
+  "cards": [
+    {
+      "title": { "en": "Compare and swap", "es": "Compara e intercambia" },
+      "body": {
+        "en": "Sorting is built from two moves: **compare** two values and **swap** them if they are the wrong way round. A swap needs somewhere to hold one of them.",
+        "es": "Ordenar se hace con dos movimientos: **comparar** dos valores e **intercambiarlos** si están al revés. Un intercambio necesita dónde guardar uno."
+      },
+      "tryIt": {
+        "code": "let v = [2, 1]\nif v[1] < v[0] then\n  let held = v[0]\n  v[0] = v[1]\n  v[1] = held\nend\nprint(v)",
+        "changes": [
+          { "label": { "en": "Forget to hold one", "es": "Olvidar guardar uno" }, "code": "let v = [2, 1]\nv[0] = v[1]\nv[1] = v[0]\nprint(v)" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "How much work", "es": "Cuánto trabajo" },
+      "body": {
+        "en": "Swapping neighbours takes about **n × n** steps for n values. Splitting in half takes far fewer as the list grows. That is what **Big-O** describes: how work grows with size.",
+        "es": "Intercambiar vecinos cuesta unos **n × n** pasos para n valores. Partir por la mitad cuesta muchos menos cuando la lista crece. Eso describe la **notación O**: cómo crece el trabajo con el tamaño."
+      },
+      "tryIt": {
+        "code": "let n = 1000\nprint(n * n)\nlet halvings = 0\nwhile n > 1 do\n  n = n // 2\n  halvings += 1\nend\nprint(1000 * halvings)",
+        "changes": [
+          { "label": { "en": "A longer list", "es": "Una lista más larga" }, "code": "let n = 100000\nprint(n * n)\nlet halvings = 0\nwhile n > 1 do\n  n = n // 2\n  halvings += 1\nend\nprint(100000 * halvings)" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Swap two values without losing one", "es": "Intercambiar dos valores sin perder uno" },
+    { "en": "Say why some sorting methods are much faster", "es": "Explicar por qué unos métodos de ordenar son mucho más rápidos" }
+  ]
+}

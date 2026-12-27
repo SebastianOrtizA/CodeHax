@@ -1,0 +1,4 @@
+# Count the steps from n down to 1
+func long_climb(n)
+  return 0
+end

@@ -1,0 +1,9 @@
+func parity_bit(bits)
+  let ones = 0
+  for bit in bits do
+    if bit == "1" then
+      ones += 1
+    end
+  end
+  return bits + str(ones % 2)
+end

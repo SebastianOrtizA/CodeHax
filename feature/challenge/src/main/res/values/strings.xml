@@ -229,4 +229,5 @@
     <string name="word_nil">No value.</string>
     <string name="word_test">A named check of your code.</string>
     <string name="word_expect">Say what a result should be.</string>
+    <string name="challenge_side_mission">Side mission · %1$s</string>
 </resources>

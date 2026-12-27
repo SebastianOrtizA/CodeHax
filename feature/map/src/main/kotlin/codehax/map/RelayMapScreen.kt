@@ -40,6 +40,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -59,6 +60,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import codehax.content.Curriculum
 import codehax.content.MapChapter
 import codehax.content.MapNode
 import codehax.content.RelayMap
@@ -77,6 +79,7 @@ import codehax.design.part
 import codehax.design.scanlines
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import codehax.design.R as DesignR
 
 /** One line of the list. */
@@ -126,11 +129,42 @@ private sealed interface Item {
     ) : Item {
         override val key = node.id
     }
+
+    /** The side missions before any of them has opened. */
+    data class ShutSide(
+        val nodes: List<MapNode>,
+    ) : Item {
+        override val key = "shut side"
+    }
+
+    data class Side(
+        val tracks: List<MapChapter>,
+    ) : Item {
+        override val key = "side"
+    }
+
+    data class Track(
+        val track: MapChapter,
+        val open: Boolean,
+        /** Still drawn locked: it has nothing to play, or its padlock has yet to open. */
+        val shut: Boolean,
+    ) : Item {
+        override val key = trackKey(track.id)
+    }
+
+    /** The way into the lesson of an open track. */
+    data class TrackLesson(
+        val track: MapChapter,
+    ) : Item {
+        override val key = "lesson ${track.id}"
+    }
 }
 
 private fun actKey(number: Int) = "act $number"
 
 private fun chapterKey(id: String) = "chapter $id"
+
+private fun trackKey(id: String) = "track $id"
 
 private fun items(
     map: RelayMap,
@@ -170,7 +204,35 @@ private fun items(
                 }
             }
         }
+        addSide(map.side, opening, folds)
     }
+
+/** The side missions, under the acts: tracks start folded so that they do not bury the map. */
+private fun MutableList<Item>.addSide(
+    tracks: List<MapChapter>,
+    opening: Set<String>,
+    folds: Map<String, Boolean>,
+) {
+    if (tracks.isEmpty()) return
+
+    fun shut(track: MapChapter) = track.shut || track.id in opening
+    if (tracks.all(::shut)) {
+        add(Item.ShutSide(tracks.flatMap { it.nodes }))
+        return
+    }
+    add(Item.Side(tracks))
+    tracks.forEach { track ->
+        val open = !shut(track) && folds[trackKey(track.id)] == true
+        add(Item.Track(track, open, shut(track)))
+        if (!open) return@forEach
+        add(Item.TrackLesson(track))
+        var powered = false
+        track.nodes.forEach {
+            add(Item.Node(it, powered))
+            powered = it.solved
+        }
+    }
+}
 
 @Composable
 fun RelayMapScreen(
@@ -190,6 +252,8 @@ fun RelayMapScreen(
     onLog: (() -> Unit)? = null,
     /** Something in the log has not been seen. */
     unread: Boolean = false,
+    /** The challenge the player has just come from, if any. */
+    from: String? = null,
 ) {
     val style = LocalStyle.current
     var picking by rememberSaveable { mutableStateOf(false) }
@@ -207,12 +271,18 @@ fun RelayMapScreen(
     // The full-screen moment waits for the bloom, and the padlock waits for the moment.
     val momentShown = moment != null && clock.value >= bloomEnd
     val list = rememberLazyListState()
+    val scope = rememberCoroutineScope()
     // A new act has already been shown opening, full screen.
     val opening =
         map?.takeIf { changes.clearedAct == null && clock.value < end }?.opening(changes.unlocked).orEmpty()
     val items = map?.let { items(it, style.id == ThemeId.RELAY, opening, folds) }.orEmpty()
     // A challenge to scroll to once what hides it has been opened.
     var goTo by remember { mutableStateOf<String?>(null) }
+    // The locked side track the player asked about.
+    var lockedTrack by rememberSaveable { mutableStateOf<String?>(null) }
+    // The new side track being shown, whose padlock opens as the player watches.
+    var revealing by remember { mutableStateOf<String?>(null) }
+    val reveal = remember { Animatable(1f) }
 
     /** Where the node is, or the row that stands for it while it is locked or folded away. */
     fun indexOf(id: String) =
@@ -225,13 +295,18 @@ fun RelayMapScreen(
                 is Item.Node -> item.node.id == id
                 is Item.Shut -> item.chapter.nodes.any { it.id == id }
                 is Item.ShutAct -> item.nodes.any { it.id == id }
+                is Item.ShutSide -> item.nodes.any { it.id == id }
+                is Item.Track -> item.track.nodes.any { it.id == id }
+                is Item.Side, is Item.TrackLesson -> false
             }
         }
 
     LaunchedEffect(map != null) {
         // A new player starts at the top, where the story is.
+        // Side missions are far below the main path, so the map goes back down to the one just left.
+        val side = from?.takeIf { id -> map?.sideNodes?.any { it.id == id } == true }
         val target =
-            changes.solved.firstOrNull() ?: map?.takeIf { it.stars > 0 }?.next?.id
+            changes.solved.firstOrNull() ?: side ?: map?.takeIf { it.stars > 0 }?.next?.id
                 ?: return@LaunchedEffect
         // Where the middle is can only be told once the list has been measured.
         snapshotFlow { list.layoutInfo.viewportSize.height }.first { it > 0 }
@@ -257,10 +332,18 @@ fun RelayMapScreen(
         list.show(indexOf(id), animate = !still)
         goTo = null
     }
+    LaunchedEffect(revealing) {
+        val id = revealing ?: return@LaunchedEffect
+        list.show(items.indexOfFirst { it.key == trackKey(id) }, animate = !still)
+        if (!still) reveal.animateTo(1f, tween(DurationTokens.lockOpenMs, 0, LinearEasing))
+        onFold(trackKey(id), true)
+        revealing = null
+    }
 
     Surface(Modifier.fillMaxSize().scanlines(style), color = style.colors.bg) {
         // While something covers the map, a screen reader must not reach it.
-        val covered = if (momentShown || lockedOpen) Modifier.clearAndSetSemantics {} else Modifier
+        val covered =
+            if (momentShown || lockedOpen || lockedTrack != null) Modifier.clearAndSetSemantics {} else Modifier
         Column(Modifier.safeDrawingPadding().then(covered)) {
             Header(map, onLog, unread) { picking = true }
             HorizontalDivider(color = style.colors.line)
@@ -280,6 +363,8 @@ fun RelayMapScreen(
                             onLesson,
                             { lockedOpen = true },
                             onFold,
+                            revealing?.let { it to reveal.value },
+                            { lockedTrack = it },
                         ) { node ->
                             if (node.open) {
                                 onOpen(node.id)
@@ -290,6 +375,16 @@ fun RelayMapScreen(
                 }
             }
             HorizontalDivider(color = style.colors.line)
+            if (map != null && state.newTracks.isNotEmpty() && clock.value >= end) {
+                NewTracks(state.newTracks) {
+                    val first = state.newTracks.first()
+                    onEvent(MapEvent.TracksSeen)
+                    scope.launch {
+                        reveal.snapTo(if (still) 1f else 0f)
+                        revealing = first
+                    }
+                }
+            }
             Footer(map, state.failed, onOpen) { onEvent(MapEvent.Shown) }
         }
         if (lockedOpen && map != null) {
@@ -298,6 +393,17 @@ fun RelayMapScreen(
                 val chapter = map.chapters.first { chapter -> chapter.nodes.any { it.id == id } }
                 val act = map.chapters.filter { it.act == chapter.act }
                 // Back to how the map shows it, unless that is folded away.
+                onFold(actKey(chapter.act), true.takeIf { act.all { it.missing == 0 } })
+                onFold(chapterKey(chapter.id), null)
+                goTo = id
+            }
+        }
+        val asked = map?.side?.find { it.id == lockedTrack }
+        if (asked != null) {
+            WhyTrackLocked(map, asked, onClose = { lockedTrack = null }) { id ->
+                lockedTrack = null
+                val chapter = map.chapterOf(id) ?: return@WhyTrackLocked
+                val act = map.chapters.filter { it.act == chapter.act }
                 onFold(actKey(chapter.act), true.takeIf { act.all { it.missing == 0 } })
                 onFold(chapterKey(chapter.id), null)
                 goTo = id
@@ -355,7 +461,7 @@ private fun Header(
         )
         if (map != null) {
             // Only what has been won: a total would tell how many challenges there are.
-            Stars(map.nodes, MaterialTheme.typography.titleSmall, total = false)
+            Stars(map.nodes + map.sideNodes, MaterialTheme.typography.titleSmall, total = false)
         }
         if (onLog != null) LogButton(unread, onLog)
         ThemeButton(onTheme)
@@ -390,6 +496,9 @@ private fun MapList(
     onLesson: (String) -> Unit,
     onShut: () -> Unit,
     onFold: (String, Boolean?) -> Unit,
+    /** The side track being shown to the player, and how far its padlock has opened. */
+    revealing: Pair<String, Float>?,
+    onShutTrack: (String) -> Unit,
     onNode: (MapNode) -> Unit,
 ) {
     val colors = LocalStyle.current.colors
@@ -401,6 +510,7 @@ private fun MapList(
             (DurationTokens.nodeBloomMs + DurationTokens.lockOpenMs).toFloat(),
         )
     val still = LocalReducedMotion.current
+    val nextInTracks = map.side.mapNotNull { track -> track.nodes.firstOrNull { it.open && !it.solved }?.id }.toSet()
     LazyColumn(
         state = list,
         modifier = Modifier.fillMaxSize(),
@@ -447,9 +557,35 @@ private fun MapList(
                                 bloom = if (item.node.id in solved) bloom else 1f,
                                 unlock = if (item.node.id in unlocked) unlock else 1f,
                             ),
-                            next = item.node.id == map.next?.id,
+                            next = item.node.id == map.next?.id || item.node.id in nextInTracks,
                             poweredIn = item.poweredIn,
                         ) { onNode(item.node) }
+                    is Item.ShutSide -> ShutSideRow { onShutTrack(map.side.first().id) }
+                    is Item.Side -> SideHeader(item.tracks)
+                    is Item.Track -> {
+                        val shown = revealing?.takeIf { it.first == item.track.id }?.second
+                        val padlock =
+                            when {
+                                shown != null && shown < 1f -> shown
+                                item.shut -> if (item.track.shut) 0f else unlock
+                                else -> null
+                            }
+                        TrackRow(item.track, item.open, padlock, Curriculum.sideTrack(item.track.id)?.after) {
+                            if (item.shut) {
+                                onShutTrack(item.track.id)
+                            } else {
+                                onFold(item.key, true.takeIf { !item.open })
+                            }
+                        }
+                    }
+                    is Item.TrackLesson -> {
+                        val new = lessons[item.track.id]
+                        if (new != null) {
+                            Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.CenterEnd) {
+                                LessonButton(new) { onLesson(item.track.id) }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -457,7 +593,7 @@ private fun MapList(
 }
 
 @Composable
-private fun chapterName(id: String): String = chapterNameResource(id)?.let { stringResource(it) } ?: id
+internal fun chapterName(id: String): String = chapterNameResource(id)?.let { stringResource(it) } ?: id
 
 /**
  * The name of a chapter over its stars, with the way into its lesson always to their right.
@@ -644,7 +780,7 @@ private fun Chevron(open: Boolean) {
 
 /** The stars won among [nodes], and with [total] how many there are to win. */
 @Composable
-private fun Stars(
+internal fun Stars(
     nodes: List<MapNode>,
     textStyle: TextStyle,
     total: Boolean,
@@ -738,7 +874,7 @@ private fun Footer(
 }
 
 @Composable
-private fun MainButton(
+internal fun MainButton(
     text: String,
     detail: String?,
     enabled: Boolean = true,

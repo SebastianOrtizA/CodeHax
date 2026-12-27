@@ -1,0 +1,32 @@
+{
+  "id": "side_ciphers_squeeze",
+  "act": 1,
+  "chapter": "ciphers",
+  "order": 3,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Squeeze it", "es": "Comprímelo" },
+  "description": { "en": "Long runs waste space. Write `squeeze(text)`, which replaces each run of the same character with the character followed by the length of the run: `\"aaabcc\"` becomes `\"a3b1c2\"`.", "es": "Las repeticiones largas gastan espacio. Escribe `squeeze(text)`, que sustituye cada tramo del mismo carácter por el carácter seguido de la longitud del tramo: `\"aaabcc\"` queda `\"a3b1c2\"`." },
+  "story": { "en": "The log is too long to send. Make it smaller.", "es": "El registro es demasiado largo para enviarlo. Redúcelo." },
+  "topics": ["compression", "text"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "squeeze", "params": ["text"] },
+  "visibleTests": [
+    { "args": ["aaabcc"], "expected": "a3b1c2" },
+    { "args": ["zzzz"], "expected": "z4" }
+  ],
+  "hiddenTests": [
+    { "args": [""], "expected": "", "category": { "en": "an empty log", "es": "un registro vacío" } },
+    { "args": ["x"], "expected": "x1", "category": { "en": "a single character", "es": "un solo carácter" } },
+    { "args": ["aabaa"], "expected": "a2b1a2", "category": { "en": "a character that comes back", "es": "un carácter que vuelve" } },
+    { "args": ["oooooooooooo"], "expected": "o12", "category": { "en": "a run longer than nine", "es": "un tramo de más de nueve" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "text", "len": [1, 25] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 600 } },
+  "hints": [
+    { "en": "Count while the next character is the same.", "es": "Cuenta mientras el siguiente carácter sea igual." },
+    { "en": "A run ends at the last position, or when the next character is different.", "es": "Un tramo termina en la última posición, o cuando el siguiente carácter es distinto." },
+    { "en": "for i from 0 to len(text) - 1 do\n  count += 1\n  if i == len(text) - 1 or text[i] != text[i + 1] then\n    ...\n  end\nend", "es": "for i from 0 to len(text) - 1 do\n  count += 1\n  if i == len(text) - 1 or text[i] != text[i + 1] then\n    ...\n  end\nend" }
+  ]
+}

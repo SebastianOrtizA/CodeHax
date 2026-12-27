@@ -1,0 +1,4 @@
+# Return n in binary, as text
+func into_bits(n)
+  return ""
+end

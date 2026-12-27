@@ -1,0 +1,4 @@
+# Move each number left to where it belongs
+func insertion_sort(values)
+  return values
+end

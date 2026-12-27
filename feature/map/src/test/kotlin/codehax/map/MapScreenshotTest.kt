@@ -1,7 +1,11 @@
 package codehax.map
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import codehax.content.MapChanges
 import codehax.content.RelayMap
 import codehax.design.CodeHaxTheme
@@ -25,6 +29,50 @@ class MapScreenshotTest {
     private val done = RelayMap.of(CHALLENGES, CHALLENGES.associate { it.id to 3 })
 
     private val actOne = RelayMap.of(CHALLENGES, CHALLENGES.filter { it.act == 1 }.associate { it.id to 3 })
+
+    private val sideSolved =
+        listOf("act1_sum_to", "act1_count_vowels", "functions", "side_series_pulse_pattern", "side_binary_into_bits")
+    private val side = RelayMap.of(WITH_SIDE, sideSolved.associateWith { 3 })
+    private val actsFolded = mapOf("act 1" to false, "act 2" to false, "act 3" to false)
+
+    @Test fun sideTracks() = screen("map_side", MapUiState(side), folds = actsFolded)
+
+    @Test fun sideTrackOpened() =
+        screen(
+            "map_side_opened",
+            MapUiState(side),
+            lessons = mapOf("series" to true),
+            folds = actsFolded + ("track series" to true),
+        )
+
+    @Test fun sideTrackLargeSpanish() =
+        screen(
+            "map_side_large_es",
+            MapUiState(side),
+            spanish = true,
+            fontScale = 2f,
+            folds = actsFolded + ("track binary" to true),
+        )
+
+    @Test fun sideTracksStudio() = screen("map_side_studio", MapUiState(side), ThemeId.STUDIO, folds = actsFolded)
+
+    @Test fun sideNew() =
+        screen(
+            "map_side_new",
+            MapUiState(side, newTracks = listOf("series", "binary")),
+            folds = actsFolded,
+        )
+
+    @Test fun sideShut() = screen("map_side_shut", MapUiState(RelayMap.of(WITH_SIDE, emptyMap())), folds = actsFolded)
+
+    @Test fun sideRowsLargeSpanish() =
+        capture("map_side_rows_large_es", ThemeId.TERMINAL, true, 2f) {
+            Column(Modifier.padding(16.dp)) {
+                TrackRow(side.side.first(), open = false, unlock = null, after = "functions", onClick = {})
+                TrackRow(side.side.last(), open = false, unlock = 0f, after = "recursion", onClick = {})
+                NewTracks(listOf("series", "binary"), onShow = {})
+            }
+        }
 
     @Test fun clearedActFolded() = screen("map_act_folded", MapUiState(actOne))
 

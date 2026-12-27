@@ -1,0 +1,13 @@
+func shift_message(text, k)
+  let abc = "abcdefghijklmnopqrstuvwxyz"
+  let out = ""
+  for letter in text do
+    let at = index_of(abc, letter)
+    if at < 0 then
+      out += letter
+    else
+      out += abc[(at + k) % 26]
+    end
+  end
+  return out
+end

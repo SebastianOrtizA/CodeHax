@@ -1,0 +1,35 @@
+{
+  "chapter": "series",
+  "cards": [
+    {
+      "title": { "en": "A rule that repeats", "es": "Una regla que se repite" },
+      "body": {
+        "en": "A **series** is a list of numbers that follows a rule. A loop can follow the rule for you, and `%` tells you when a number divides another.",
+        "es": "Una **serie** es una lista de números que sigue una regla. Un bucle puede seguir la regla por ti, y `%` te dice cuándo un número divide a otro."
+      },
+      "tryIt": {
+        "code": "for i from 1 to 9 do\n  if i % 3 == 0 then\n    print(i)\n  end\nend",
+        "changes": [
+          { "label": { "en": "Multiples of 4", "es": "Múltiplos de 4" }, "code": "for i from 1 to 20 do\n  if i % 4 == 0 then\n    print(i)\n  end\nend" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Remember just enough", "es": "Recuerda lo justo" },
+      "body": {
+        "en": "Often the next value only needs the **last one or two**. Keep those and move them forward. It is far less work than starting again each time.",
+        "es": "A menudo el siguiente valor solo necesita **el último o los dos últimos**. Guárdalos y avánzalos. Es mucho menos trabajo que empezar de nuevo cada vez."
+      },
+      "tryIt": {
+        "code": "let value = 1\nrepeat 5 times\n  print(value)\n  value = value * 2\nend",
+        "changes": [
+          { "label": { "en": "Triple instead", "es": "Triplicar en su lugar" }, "code": "let value = 1\nrepeat 5 times\n  print(value)\n  value = value * 3\nend" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Use `%` to spot every third or fifth number", "es": "Usar `%` para detectar cada tercer o quinto número" },
+    { "en": "Keep only the values the next step needs", "es": "Guardar solo los valores que necesita el paso siguiente" }
+  ]
+}

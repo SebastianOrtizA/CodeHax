@@ -34,7 +34,7 @@ class RelayMapTest {
     @Test
     fun `challenges are on the map in curriculum order`() {
         map().nodes.map { it.id } shouldContainExactly inOrder
-        all.all { it.chapter in Curriculum.chapters }.shouldBeTrue()
+        all.all { Curriculum.position(it.chapter) >= 0 }.shouldBeTrue()
     }
 
     @Test
@@ -119,6 +119,48 @@ class RelayMapTest {
     fun `with nothing after it, a challenge leads back to one skipped before`() {
         val solved = map(inOrder[0], inOrder[1], inOrder[2], "act3_lsp_square_trap")
         (solved.onward("act3_lsp_square_trap", solved) as Onward.Play).node.id shouldBe inOrder[3]
+    }
+
+    // A side track that opens once "strings" is passed, played on a map that stands "strings" in for its chapter.
+    private val track = all.filter { it.chapter == "series" }.sortedBy { it.order }
+    private val functions = all.first { it.id == "act1_sum_to" }.copy(id = "functions", chapter = "functions")
+    private val later = functions.copy(id = "grids", chapter = "grids")
+
+    private fun withTrack(vararg solved: String) =
+        RelayMap.of(listOf(functions, later) + track, solved.associateWith { 3 })
+
+    @Test
+    fun `a side track opens once its chapter is passed`() {
+        withTrack().side.single().shut shouldBe true
+        withTrack("functions")
+            .side
+            .single()
+            .nodes
+            .all { it.open } shouldBe true
+    }
+
+    @Test
+    fun `side missions add stars and leave the main path alone`() {
+        val before = withTrack("functions")
+        val after = withTrack("functions", track[0].id)
+        after.next?.id shouldBe later.id
+        after.stars shouldBe before.stars + 3
+        after.nodes.map { it.id } shouldContainExactly listOf("functions", later.id)
+        withTrack("functions", later.id).complete shouldBe true
+        after.changesSince(before) shouldBe MapChanges(solved = listOf(track[0].id))
+    }
+
+    @Test
+    fun `a side mission leads on within its track, then to the map`() {
+        val one = withTrack("functions", track[0].id)
+        (one.onward(track[0].id, withTrack("functions")) as Onward.Play).node.id shouldBe track[1].id
+        val all = withTrack("functions", *track.map { it.id }.toTypedArray())
+        all.onward(track.last().id, all) shouldBe Onward.Map
+    }
+
+    @Test
+    fun `a lesson comes before the first challenge of a side track`() {
+        withTrack("functions").lessonBefore(track[0].id, setOf("series")) shouldBe "series"
     }
 
     @Test

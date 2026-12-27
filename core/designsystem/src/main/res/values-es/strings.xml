@@ -33,4 +33,8 @@
     <string name="chapter_testing">Pruebas</string>
     <string name="chapter_liskov">Sustitución de Liskov</string>
     <string name="chapter_refactoring">Refactorización</string>
+    <string name="track_series">Series</string>
+    <string name="track_binary">Binario</string>
+    <string name="track_ciphers">Códigos y cifrados</string>
+    <string name="track_sorting">Ordenación</string>
 </resources>

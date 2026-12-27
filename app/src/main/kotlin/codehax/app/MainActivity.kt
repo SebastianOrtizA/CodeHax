@@ -133,6 +133,8 @@ class MainActivity : ComponentActivity() {
                 // The chapter whose lesson is being read, and the challenge it leads into.
                 var reading by rememberSaveable { mutableStateOf<String?>(null) }
                 var target by rememberSaveable { mutableStateOf<String?>(null) }
+                // The last challenge looked at, which the map comes back to when it is a side mission.
+                var last by rememberSaveable { mutableStateOf<String?>(null) }
                 val read = { chapter: String, challenge: String ->
                     seen = seen + chapter
                     preferences.edit().putStringSet(SEEN_KEY, seen).apply()
@@ -196,6 +198,7 @@ class MainActivity : ComponentActivity() {
                             logOpen = false
                         }
                     } else if (current != null) {
+                        SideEffect { last = current.challenge.id }
                         val leave = { tell { playing = null } }
                         BackHandler(onBack = leave)
                         // The next challenge takes the place of the solved one with nothing left over from it.
@@ -219,6 +222,7 @@ class MainActivity : ComponentActivity() {
                             mapModel.state.value.map
                                 ?.node(leadsTo.id)
                                 ?.stars ?: 0
+                        SideEffect { last = leadsTo.id }
                         Read(lesson, LeadsTo(leadsTo.title, stars), theme, changeTheme, {
                             reading = null
                             playing = leadsTo.id
@@ -234,7 +238,7 @@ class MainActivity : ComponentActivity() {
                             changeTheme,
                             lessons = chaptersWithLesson.associateWith { it !in seen },
                             onLesson = { id ->
-                                state.map?.chapters?.find { it.id == id }?.let { chapter ->
+                                state.map?.let { it.chapters + it.side }?.find { it.id == id }?.let { chapter ->
                                     val node = chapter.nodes.firstOrNull { !it.solved } ?: chapter.nodes.first()
                                     read(id, node.id)
                                 }
@@ -242,6 +246,7 @@ class MainActivity : ComponentActivity() {
                             folds = folds,
                             onFold = fold,
                             onLog = { logOpen = true },
+                            from = last,
                             unread = state.map?.let { map -> story.unlocked(map).any { it.id !in told } } == true,
                         )
                     }

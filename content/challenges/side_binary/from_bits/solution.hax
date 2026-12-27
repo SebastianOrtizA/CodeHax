@@ -1,0 +1,10 @@
+func from_bits(bits)
+  let value = 0
+  for bit in bits do
+    value = value * 2
+    if bit == "1" then
+      value += 1
+    end
+  end
+  return value
+end

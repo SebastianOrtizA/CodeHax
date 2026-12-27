@@ -60,8 +60,7 @@ internal val WORDS =
     )
 
 /** An unknown chapter gets every word: better than hiding one the player needs. */
-private fun position(chapter: String) =
-    Curriculum.chapters.indexOf(chapter).takeIf { it >= 0 } ?: Curriculum.chapters.lastIndex
+private fun position(chapter: String) = Curriculum.position(chapter).takeIf { it >= 0 } ?: Curriculum.chapters.lastIndex
 
 /** The words taught by the time the player reaches this challenge. */
 internal fun learned(challenge: Challenge): List<Word> =

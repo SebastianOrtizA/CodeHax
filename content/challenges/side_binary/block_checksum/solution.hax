@@ -1,0 +1,9 @@
+func block_checksum(bytes)
+  let left = sum(bytes) % 256
+  let bits = ""
+  repeat 8 times
+    bits = str(left % 2) + bits
+    left = left // 2
+  end
+  return bits
+end

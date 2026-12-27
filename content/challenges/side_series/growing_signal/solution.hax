@@ -1,0 +1,10 @@
+func growing_signal(n)
+  let now = 0
+  let coming = 1
+  repeat n times
+    let following = now + coming
+    now = coming
+    coming = following
+  end
+  return now
+end

@@ -1,0 +1,30 @@
+{
+  "id": "side_binary_from_bits",
+  "act": 1,
+  "chapter": "binary",
+  "order": 2,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Back to numbers", "es": "De vuelta a números" },
+  "description": { "en": "Write `from_bits(bits)`, which takes a text of `0`s and `1`s and returns the number it stands for. `\"101\"` is 5.", "es": "Escribe `from_bits(bits)`, que recibe un texto de `0` y `1` y devuelve el número que representa. `\"101\"` es 5." },
+  "story": { "en": "The reply came back in bits. Read it.", "es": "La respuesta llegó en bits. Léela." },
+  "topics": ["binary", "loops"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "from_bits", "params": ["bits"] },
+  "visibleTests": [
+    { "args": ["101"], "expected": 5 },
+    { "args": ["1000"], "expected": 8 }
+  ],
+  "hiddenTests": [
+    { "args": ["0"], "expected": 0, "category": { "en": "zero", "es": "el cero" } },
+    { "args": ["0011"], "expected": 3, "category": { "en": "zeros in front", "es": "ceros delante" } },
+    { "args": ["1111111111"], "expected": 1023, "category": { "en": "a long word of ones", "es": "muchos unos seguidos" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 300 } },
+  "hints": [
+    { "en": "Read the bits from left to right, keeping the number so far.", "es": "Lee los bits de izquierda a derecha, guardando el número hasta ahora." },
+    { "en": "Each new bit doubles what you had, then adds itself.", "es": "Cada bit nuevo duplica lo que tenías y luego se suma." },
+    { "en": "let value = 0\nfor bit in bits do\n  value = value * 2\n  ...\nend", "es": "let value = 0\nfor bit in bits do\n  value = value * 2\n  ...\nend" }
+  ]
+}

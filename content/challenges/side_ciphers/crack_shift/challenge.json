@@ -1,0 +1,30 @@
+{
+  "id": "side_ciphers_crack_shift",
+  "act": 1,
+  "chapter": "ciphers",
+  "order": 4,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Crack the shift", "es": "Rompe el cifrado" },
+  "description": { "en": "A message was shifted by an unknown number of places, but you know a word it contains. Write `crack_shift(secret, word)`, which returns the original message. Only small letters were shifted.", "es": "Un mensaje se desplazó un número desconocido de puestos, pero sabes una palabra que contiene. Escribe `crack_shift(secret, word)`, que devuelve el mensaje original. Solo se desplazaron las minúsculas." },
+  "story": { "en": "No key this time. There are only 26 to try.", "es": "Esta vez no hay clave. Solo hay 26 que probar." },
+  "topics": ["ciphers", "brute force"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "crack_shift", "params": ["secret", "word"] },
+  "visibleTests": [
+    { "args": ["uhodb", "relay"], "expected": "relay" },
+    { "args": ["bpm vwlm qa wxmv", "open"], "expected": "the node is open" }
+  ],
+  "hiddenTests": [
+    { "args": ["hello", "hello"], "expected": "hello", "category": { "en": "never shifted", "es": "sin desplazar" } },
+    { "args": ["rllw aol rlf zhml!", "key"], "expected": "keep the key safe!", "category": { "en": "spaces and signs", "es": "espacios y signos" } },
+    { "args": ["abc", "zab"], "expected": "zab", "category": { "en": "a shift that wraps round", "es": "un desplazamiento que da la vuelta" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 8000 } },
+  "hints": [
+    { "en": "There are only 26 possible shifts. Try them all.", "es": "Solo hay 26 desplazamientos posibles. Pruébalos todos." },
+    { "en": "Write a function that undoes a shift of `k`, and use `contains` to spot the word.", "es": "Escribe una función que deshaga un desplazamiento de `k` y usa `contains` para ver la palabra." },
+    { "en": "for k from 0 to 25 do\n  let plain = unshift(secret, k)\n  if contains(plain, word) then\n    return plain\n  end\nend", "es": "for k from 0 to 25 do\n  let plain = unshift(secret, k)\n  if contains(plain, word) then\n    return plain\n  end\nend" }
+  ]
+}

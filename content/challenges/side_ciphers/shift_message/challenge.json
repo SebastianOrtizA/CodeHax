@@ -1,0 +1,31 @@
+{
+  "id": "side_ciphers_shift_message",
+  "act": 1,
+  "chapter": "ciphers",
+  "order": 1,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Shift the message", "es": "Desplaza el mensaje" },
+  "description": { "en": "A shift cipher moves every small letter `k` places along the alphabet, going back to `a` after `z`. Anything else stays as it is. Write `shift_message(text, k)`.", "es": "Un cifrado por desplazamiento mueve cada letra minúscula `k` puestos en el alfabeto, volviendo a la `a` después de la `z`. Lo demás no cambia. Escribe `shift_message(text, k)`." },
+  "story": { "en": "One of the oldest tricks for hiding a message.", "es": "Uno de los trucos más antiguos para ocultar un mensaje." },
+  "topics": ["ciphers", "text", "remainder"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "shift_message", "params": ["text", "k"] },
+  "visibleTests": [
+    { "args": ["abc", 1], "expected": "bcd" },
+    { "args": ["hi you!", 3], "expected": "kl brx!" }
+  ],
+  "hiddenTests": [
+    { "args": ["xyz", 3], "expected": "abc", "category": { "en": "past the end of the alphabet", "es": "más allá del final del alfabeto" } },
+    { "args": ["Relay 9", 0], "expected": "Relay 9", "category": { "en": "no shift", "es": "sin desplazamiento" } },
+    { "args": ["abz", 53], "expected": "bca", "category": { "en": "a shift longer than the alphabet", "es": "un desplazamiento mayor que el alfabeto" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "text", "len": [1, 20] }, { "type": "int", "range": [0, 60] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 600 } },
+  "hints": [
+    { "en": "Keep the alphabet in a text and find each letter in it.", "es": "Guarda el alfabeto en un texto y busca en él cada letra." },
+    { "en": "`index_of` gives -1 for what is not there. `% 26` goes round to the start.", "es": "`index_of` da -1 para lo que no está. `% 26` vuelve al principio." },
+    { "en": "let at = index_of(abc, letter)\nif at < 0 then\n  out += letter\nelse\n  out += abc[(at + k) % 26]\nend", "es": "let at = index_of(abc, letter)\nif at < 0 then\n  out += letter\nelse\n  out += abc[(at + k) % 26]\nend" }
+  ]
+}

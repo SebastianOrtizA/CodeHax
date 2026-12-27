@@ -1,0 +1,36 @@
+{
+  "chapter": "ciphers",
+  "cards": [
+    {
+      "title": { "en": "Letters have places", "es": "Las letras tienen posición" },
+      "body": {
+        "en": "Put the alphabet in a text and every letter has a **position**. `index_of` finds it, and `[ ]` reads the letter at a position. A **shift cipher** moves along by a fixed number.",
+        "es": "Pon el alfabeto en un texto y cada letra tiene una **posición**. `index_of` la encuentra, y `[ ]` lee la letra de una posición. Un **cifrado por desplazamiento** avanza un número fijo."
+      },
+      "tryIt": {
+        "code": "let abc = \"abcdefghijklmnopqrstuvwxyz\"\nlet at = index_of(abc, \"c\")\nprint(at)\nprint(abc[at + 3])",
+        "changes": [
+          { "label": { "en": "Go past z", "es": "Pasar de la z" }, "code": "let abc = \"abcdefghijklmnopqrstuvwxyz\"\nlet at = index_of(abc, \"y\")\nprint(at)\nprint(abc[(at + 3) % 26])" },
+          { "label": { "en": "Forget to go round", "es": "Olvidar dar la vuelta" }, "code": "let abc = \"abcdefghijklmnopqrstuvwxyz\"\nprint(abc[index_of(abc, \"y\") + 3])", "fails": "E_INDEX_OUT_OF_RANGE" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Count what you see", "es": "Cuenta lo que ves" },
+      "body": {
+        "en": "A **map** can count letters. Counting is how codes are compared, squeezed and broken.",
+        "es": "Un **mapa** puede contar letras. Contando se comparan, se comprimen y se rompen los códigos."
+      },
+      "tryIt": {
+        "code": "let counts = {}\nfor letter in \"noon\" do\n  if has(counts, letter) then\n    counts[letter] += 1\n  else\n    counts[letter] = 1\n  end\nend\nprint(counts)",
+        "changes": [
+          { "label": { "en": "Count another word", "es": "Contar otra palabra" }, "code": "let counts = {}\nfor letter in \"relay\" do\n  if has(counts, letter) then\n    counts[letter] += 1\n  else\n    counts[letter] = 1\n  end\nend\nprint(counts)" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Move letters along the alphabet, going round at the end", "es": "Mover letras por el alfabeto, dando la vuelta al final" },
+    { "en": "Count letters with a map", "es": "Contar letras con un mapa" }
+  ]
+}

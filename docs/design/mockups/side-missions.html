@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeHax: Side missions</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #22252b; color: #eef0f4; font: 14px/1.45 'CH Inter', system-ui, sans-serif; padding: 20px; }
+h1 { font: 700 22px 'CH SpaceGrotesk', sans-serif; }
+.lead { color: #aab0bd; margin: 4px 0 14px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 20px; }
+.controls button { font: inherit; color: inherit; background: #333844; border: 1px solid #4a5061; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+.controls button.on { background: #eef0f4; color: #16181d; }
+.controls label { display: flex; gap: 6px; align-items: center; margin-left: 10px; cursor: pointer; }
+.row { display: flex; justify-content: center; }
+
+.phone { width: 390px; height: 844px; border: 10px solid #0b0b0d; border-radius: 46px; overflow: hidden; position: relative; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--text); font-family: var(--body); box-shadow: 0 20px 60px #0008; }
+.status { display: flex; justify-content: space-between; padding: 8px 24px 0; font-size: 12px; color: var(--muted); }
+header { display: flex; align-items: center; gap: 10px; padding: 10px 16px 10px; border-bottom: 1px solid var(--line); }
+header h2 { font: 700 19px var(--head); flex: 1; min-width: 0; }
+header .total { font: 700 14px var(--head); color: var(--hint); white-space: nowrap; }
+.icon { width: 48px; height: 48px; flex: none; background: none; border: 0; color: var(--muted); font-size: 22px; cursor: pointer; }
+header .icon { margin-right: -10px; }
+main { flex: 1; overflow: auto; position: relative; padding: 6px 16px 20px; scroll-behavior: smooth; }
+
+.sprig { display: none; gap: 12px; align-items: center; margin: 10px 0 2px; }
+.relay .sprig { display: flex; }
+.sprig svg { flex: none; animation: hover 2.6s ease-in-out infinite; }
+.sprig div { background: var(--surface); border: 1px solid var(--line); border-radius: 16px 16px 16px 4px; padding: 10px 12px; font-size: 13px; }
+
+/* ---------- a region (one act) ---------- */
+.act { margin-top: 16px; }
+.acthead { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.acthead h3 { font: 700 16px var(--head); }
+.acthead span { font-size: 12px; color: var(--muted); }
+.meter { height: 6px; background: var(--line); border-radius: var(--radius); margin-top: 6px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--accent); transform-origin: left; transition: transform .8s .3s ease-out; }
+.chapter { font: 600 12px var(--head); color: var(--muted); margin-left: 64px; padding-top: 14px; position: relative; text-transform: uppercase; letter-spacing: .06em; }
+.chapter::before { content: ''; position: absolute; left: -41px; top: 0; bottom: 0; width: 2px; background: var(--line); }
+.chapter.powered::before { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+/* ---------- a node on the cable ---------- */
+.node { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 76px; padding: 8px 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; position: relative; }
+.node .dot { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 50%; background: var(--bg); position: relative; z-index: 1; color: var(--muted); font: 700 18px var(--head); transition: transform .1s; }
+.terminal .node .dot { border-radius: var(--radius); }
+.node:active .dot { transform: scale(.92); }
+.node::before, .node::after { content: ''; position: absolute; left: 23px; width: 2px; background: var(--line); }
+.node::before { top: 0; height: calc(50% - 24px); }
+.node::after { bottom: 0; height: calc(50% - 24px); }
+.node.powered-in::before, .node.powered-out::after { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.node .info { flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 9px 12px; }
+.node b { display: block; font: 700 14px var(--head); }
+.node small { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 8px; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.stars { color: var(--hint); letter-spacing: 2px; white-space: nowrap; }
+.stars s { color: var(--muted); text-decoration: none; }
+.node.open .dot { border-color: var(--accent); color: var(--accent); }
+.node.open .info { border-color: var(--accent); }
+.node.next .dot::after { content: ''; position: absolute; inset: -2px; border: 2px solid var(--accent); border-radius: inherit; animation: pulse 1.6s ease-out infinite; }
+.node.solved .dot { border-color: var(--accent); background: var(--accent); color: var(--on); }
+.relay .node.solved .dot { box-shadow: 0 0 18px var(--accent); }
+.node.locked .dot { border-style: dashed; }
+.node.locked .info { background: none; border-style: dashed; }
+.node.locked b { color: var(--muted); }
+.lock { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+.node.blooming .dot { animation: pop .6s cubic-bezier(.3,1.8,.5,1); }
+/* A newly opened node: the lock rattles, its shackle swings open, then the number takes its place. --at is when it starts. */
+.node.unlocking .dot { animation: unseal .9s var(--at) both; }
+.node.unlocking .info { animation: unseal-card .9s var(--at) both; }
+.node.unlocking.next .dot::after { opacity: 0; animation: pulse 1.6s calc(var(--at) + .9s) ease-out infinite; }
+.dot .padlock, .dot .number { grid-area: 1 / 1; display: grid; place-items: center; }
+.padlock { width: 26px; height: 26px; overflow: visible; }
+.unlocking .padlock { animation: rattle .9s var(--at) both; }
+.unlocking .shackle { transform-origin: 16px 11px; animation: swing .9s var(--at) both; }
+.unlocking .number { animation: reveal .9s var(--at) both; }
+.unlocking .was, .unlocking .now { grid-area: 1 / 1; text-align: right; }
+.unlocking .swap { display: grid; }
+.unlocking .was { animation: gone .9s var(--at) both; }
+.unlocking .now { animation: reveal-text .9s var(--at) both; }
+.still .padlock, .still .was { display: none !important; }
+.petal { position: absolute; left: 19px; top: calc(50% - 8px); width: 10px; height: 16px; border-radius: 50%; background: var(--accent); pointer-events: none; z-index: 2; animation: petal 1s ease-out both; }
+.terminal .petal { border-radius: 0; width: 6px; }
+
+/* ---------- locked chapters and acts ---------- */
+.closed { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 56px; background: none; border: 0; color: var(--muted); font: inherit; text-align: left; cursor: pointer; position: relative; }
+.closed::before { content: ''; position: absolute; left: 23px; top: 0; bottom: 0; width: 2px; background: var(--line); }
+.closed .dot { width: 32px; height: 32px; margin: 0 8px; flex: none; display: grid; place-items: center; border: 2px dashed var(--line); border-radius: 50%; background: var(--bg); position: relative; z-index: 1; }
+.terminal .closed .dot { border-radius: var(--radius); }
+.closed b { flex: 1; min-width: 0; font: 600 12px var(--head); text-transform: uppercase; letter-spacing: .06em; }
+.closed em { font-style: normal; font-size: 12px; }
+.closed .dot .lock { width: 20px; height: 20px; }
+.closed.opening .dot { animation: unseal .9s both; }
+.closed.opening .shackle { transform-origin: 16px 11px; animation: swing .9s both; }
+.closed.opening .lock { animation: shake-lock .9s both; }
+.shut { display: flex; gap: 14px; align-items: center; width: 100%; min-height: 72px; margin-top: 12px; padding: 12px; background: none; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted); font: inherit; text-align: left; cursor: pointer; }
+.shut b { display: block; font: 700 15px var(--head); color: var(--text); }
+.shut small { display: block; font-size: 12px; margin-top: 2px; }
+.shut .lock { flex: none; }
+.more { margin-left: 64px; padding: 6px 0; font-size: 12px; color: var(--muted); }
+.appear { animation: up .22s ease-out both; animation-delay: var(--in); }
+.big200 .closed b, .big200 .closed em, .big200 .shut small, .big200 .more { font-size: 22px; }
+.big200 .shut b { font-size: 26px; }
+.big200 .closed { flex-wrap: wrap; row-gap: 0; padding: 8px 0; }
+.big200 .closed em { width: 100%; padding-left: 64px; }
+.cine .earned { flex-wrap: wrap; justify-content: center; gap: 6px; }
+.cine .earned i { width: 22px; height: 22px; font-size: 12px; }
+@keyframes shake-lock { 8% { transform: rotate(-14deg); } 16% { transform: rotate(12deg); } 24% { transform: rotate(-8deg); } 32% { transform: none; } }
+
+.acthead h3 { width: 100%; }
+.acthead > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; width: 100%; }
+.won { color: var(--hint); font-weight: 700; margin-left: 8px; }
+.acthead .won { margin-left: 0; font-size: 14px; }
+.big200 .acthead .won { font-size: 22px; }
+
+/* ---------- loading and error ---------- */
+.ghost { height: 56px; margin: 20px 0 0 64px; background: var(--surface); border-radius: var(--radius); animation: breathe 1.2s ease-in-out infinite; }
+.message { text-align: center; padding: 90px 20px 0; }
+.message .big { font-size: 40px; color: var(--fail); }
+.message h3 { font: 700 17px var(--head); margin: 8px 0; }
+.message p { color: var(--muted); }
+
+/* ---------- bottom ---------- */
+footer { padding: 10px 16px 18px; border-top: 1px solid var(--line); }
+.main, .ghostbtn { width: 100%; min-height: 52px; padding: 6px 12px; border-radius: var(--btn); font: 700 15px var(--head); cursor: pointer; border: 0; background: var(--accent); color: var(--on); }
+.main small { display: block; font: 400 12px var(--body); }
+.relay .main { box-shadow: 0 0 22px #7cf29a66; }
+.ghostbtn { background: none; border: 1px solid var(--line); color: var(--text); margin-top: 8px; }
+
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; background: var(--surface); border-top: 1px solid var(--accent); border-radius: var(--radius) var(--radius) 0 0; padding: 16px 16px 24px; box-shadow: 0 -20px 60px #0008; display: none; }
+.sheet.on { display: block; animation: up .22s ease-out; }
+.sheet h3 { font: 700 16px var(--head); margin-bottom: 8px; }
+.sheet p { margin-bottom: 12px; }
+.themes button { display: flex; gap: 12px; align-items: center; width: 100%; min-height: 56px; margin-top: 8px; padding: 8px 12px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); font: 600 14px var(--head); text-align: left; cursor: pointer; }
+.themes button[aria-checked="true"] { border: 2px solid var(--accent); }
+.themes button i { width: 28px; height: 28px; flex: none; border-radius: 50%; border: 6px solid; }
+.themes button b { margin-left: auto; color: var(--accent); visibility: hidden; }
+.themes button[aria-checked="true"] b { visibility: visible; }
+
+/* stand-in for the challenge workspace */
+.stub { position: absolute; inset: 0; z-index: 7; background: var(--bg); display: none; flex-direction: column; padding: 34px 16px 24px; }
+.stub.on { display: flex; animation: slidein .22s ease-out; }
+.stub header { padding: 0 0 10px; }
+.stub header .icon { margin: 0 0 0 -12px; }
+.stub .fill { flex: 1; display: grid; place-items: center; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--radius); margin: 16px 0; padding: 20px; }
+
+.terminal::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, #00000040 2px 3px); z-index: 9; }
+.terminal header h2::before { content: '> '; color: var(--accent); }
+.terminal header h2 { text-shadow: 0 0 8px #33ff6688; }
+.relay main { background: radial-gradient(120% 60% at 100% 100%, #7cf29a14, transparent); }
+
+.big200 .node b, .big200 .main { font-size: 26px; }
+.big200 .node small, .big200 .chapter, .big200 .acthead span, .big200 .main small { font-size: 22px; }
+.big200 .acthead h3, .big200 header h2 { font-size: 28px; }
+
+.relay { --bg:#0E1412; --surface:#16201C; --text:#E6F2EC; --muted:#8FA39A; --line:#26362F; --accent:#7CF29A; --on:#06210F; --hint:#FFB347; --fail:#FF6B8B; --radius:16px; --btn:26px; --head:'CH SpaceGrotesk', sans-serif; --body:'CH Inter', sans-serif; }
+.terminal { --bg:#030603; --surface:#08100A; --text:#C8FFD0; --muted:#5FA36C; --line:#17401F; --accent:#33FF66; --on:#001A06; --hint:#FFD23F; --fail:#FF5C5C; --radius:2px; --btn:2px; --head:'CH JetBrainsMono', monospace; --body:'CH JetBrainsMono', monospace; font-size: 13px; }
+.studio { --bg:#FAFAFC; --surface:#FFFFFF; --text:#171A22; --muted:#666D7E; --line:#E3E5EC; --accent:#4B45E5; --on:#FFFFFF; --hint:#9A5B00; --fail:#C02646; --radius:12px; --btn:12px; --head:'CH Inter', sans-serif; --body:'CH Inter', sans-serif; }
+.studio.dark { --bg:#121319; --surface:#1B1D26; --text:#ECEEF4; --muted:#9298AA; --line:#2D303D; --accent:#9B96FF; --on:#12104A; --hint:#FFC266; --fail:#FF7D93; }
+
+/* ---------- full screen: an act is cleared and the next one opens ---------- */
+.held .unlocking, .held .unlocking * , .held .unlocking .dot::after { animation-play-state: paused !important; }
+.cine { position: absolute; inset: 0; z-index: 8; background: radial-gradient(90% 55% at 50% 42%, var(--surface), var(--bg)); display: none; flex-direction: column; align-items: center; padding: 48px 20px 24px; text-align: center; overflow: auto; }
+.cine.on { display: flex; animation: fade .3s ease-out; }
+.cine .kicker { font: 700 13px var(--head); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); animation: up .3s .15s both; }
+.cine h3 { font: 700 26px var(--head); margin-top: 4px; animation: up .3s .25s both; }
+.cine .earned { display: flex; gap: 14px; margin-top: 14px; }
+.cine .earned i { width: 30px; height: 30px; display: grid; place-items: center; font-style: normal; font-weight: 700; border-radius: 50%; background: var(--accent); color: var(--on); animation: lit .4s cubic-bezier(.3,1.8,.5,1) both; }
+.terminal .cine .earned i { border-radius: var(--radius); }
+.cine .tally { margin-top: 8px; color: var(--hint); font: 700 14px var(--head); animation: up .3s .8s both; }
+.cine .vault { width: 260px; height: 260px; flex: none; margin: auto 0; overflow: visible; fill: none; stroke: var(--accent); stroke-linecap: round; stroke-linejoin: round; }
+.vault .trace { stroke-width: 2; opacity: .7; stroke-dasharray: 100; animation: trace .8s .8s ease-in both; }
+.vault .pin { fill: var(--accent); stroke: none; animation: fade .2s 1.5s both; }
+.vault .track { stroke: var(--line); stroke-width: 8; }
+.vault .gauge { stroke-width: 8; stroke-dasharray: 100; transform-origin: 130px 130px; transform: rotate(-90deg); animation: trace 1s 1.2s cubic-bezier(.5,0,.7,1) both; }
+.vault .dial { stroke-width: 2; stroke-dasharray: 2 10; transform-origin: 130px 130px; animation: spin 2.2s .6s ease-in-out both; }
+.vault .lockbody { transform-origin: 130px 140px; animation: charge 1.1s 1.2s both, thump .45s 2.55s ease-out; }
+.vault .bolt { transform-origin: 154px 122px; animation: unbolt .5s 2.3s cubic-bezier(.3,1.7,.5,1) both; }
+.vault .shock { stroke-width: 3; opacity: 0; transform-origin: 130px 130px; animation: shock .9s 2.5s ease-out; }
+.cine .bit { position: absolute; left: calc(50% - 5px); top: 50%; width: 10px; height: 16px; border-radius: 50%; background: var(--accent); opacity: 0; pointer-events: none; animation: burst 1s 2.5s ease-out; }
+.terminal .cine .bit { border-radius: 0; width: 6px; }
+.studio .cine .bit { width: 9px; height: 9px; }
+.cine .flash { position: absolute; inset: 0; background: var(--accent); opacity: 0; pointer-events: none; animation: flash .5s 2.45s ease-out; }
+.cine .news { animation: up .4s 2.8s both; }
+.cine .news b { display: block; font: 700 22px var(--head); color: var(--accent); margin: 2px 0 6px; }
+.cine .news p { color: var(--muted); }
+.cine .main { flex: none; margin-top: 18px; animation: up .3s 3.2s both; }
+.still .vault .bolt { transform: translateY(-16px) rotate(30deg); }
+.big200 .cine h3, .big200 .cine .news b { font-size: 36px; }
+.big200 .cine .news p, .big200 .cine .kicker { font-size: 22px; }
+.big200 .cine .vault { width: 180px; height: 180px; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes lit { from { transform: scale(.4); background: var(--line); color: transparent; } }
+@keyframes trace { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes spin { to { transform: rotate(270deg); } }
+@keyframes charge { 15% { transform: rotate(-2deg); } 30% { transform: rotate(2deg); } 45% { transform: rotate(-4deg); } 60% { transform: rotate(5deg); } 72% { transform: rotate(-7deg); } 84% { transform: rotate(7deg) scale(1.05); } 92% { transform: rotate(-5deg) scale(1.08); } }
+@keyframes unbolt { to { transform: translateY(-16px) rotate(30deg); } }
+@keyframes thump { 30% { transform: scale(1.22); } }
+@keyframes shock { from { transform: scale(.6); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
+@keyframes burst { from { transform: rotate(var(--a)) translateY(-30px); opacity: 1; } to { transform: rotate(var(--a)) translateY(calc(var(--r) * -1)) scale(.5); opacity: 0; } }
+@keyframes flash { 25% { opacity: .55; } }
+@keyframes up { from { opacity: 0; transform: translateY(14px); } }
+@keyframes slidein { from { opacity: 0; transform: translateX(24px); } }
+@keyframes pop { from { transform: scale(.3); } }
+@keyframes pulse { from { opacity: .9; } to { opacity: 0; transform: scale(1.6); } }
+@keyframes petal { from { transform: rotate(var(--a)) translateY(-10px) scale(.4); } to { transform: rotate(var(--a)) translateY(-52px) scale(1); opacity: 0; } }
+@keyframes rattle { 0% { transform: none; opacity: 1; } 8% { transform: rotate(-14deg); } 16% { transform: rotate(12deg); } 24% { transform: rotate(-8deg); } 32% { transform: none; } 70% { transform: scale(1.15); opacity: 1; } 85%, 100% { transform: scale(.3); opacity: 0; } }
+@keyframes swing { 0%, 32% { transform: none; } 46% { transform: translateY(-4px); } 62%, 100% { transform: translateY(-4px) rotate(40deg); } }
+@keyframes reveal { 0%, 75% { transform: scale(.3); opacity: 0; } 90% { transform: scale(1.35); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes unseal { 0% { border-color: var(--line); border-style: dashed; color: var(--muted); } 45% { border-style: solid; } 60%, 100% { border-color: var(--accent); border-style: solid; color: var(--accent); } }
+@keyframes unseal-card { 0%, 55% { border-color: var(--line); border-style: dashed; } 75%, 100% { border-color: var(--accent); border-style: solid; } }
+@keyframes gone { 0%, 60% { opacity: 1; } 75%, 100% { opacity: 0; } }
+@keyframes reveal-text { 0%, 70% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes breathe { 50% { opacity: .45; } }
+@keyframes hover { 50% { transform: translateY(-6px); } }
+
+.still *, .still *::before, .still *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+.still .petal, .still .node.next .dot::after { display: none; }
+/* ---------- side missions ---------- */
+.side { margin-top: 26px; border-top: 2px solid var(--line); padding-top: 14px; }
+.side .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.track { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; margin-top: 10px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.track .dot { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 2px solid var(--accent); border-radius: 50%; color: var(--accent); font: 700 13px 'CH JetBrainsMono', monospace; }
+.terminal .track .dot { border-radius: var(--radius); }
+.track .name { flex: 1; min-width: 0; }
+.track b { display: block; font: 700 14px var(--head); }
+.track small { display: block; font-size: 12px; color: var(--muted); }
+.track .chev { color: var(--muted); transition: transform .2s; }
+.track[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.track.full .dot { background: var(--accent); color: var(--on); }
+.track.locked { background: none; border-style: dashed; }
+.track.locked b { color: var(--muted); }
+.track.locked .dot { border: 2px dashed var(--line); color: var(--muted); }
+.track.opening .dot { animation: unseal .9s both; }
+.track.opening .lock { animation: shake-lock .9s both; }
+.track.opening .shackle { transform-origin: 16px 11px; animation: swing .9s both; }
+.tracknodes { padding-left: 8px; }
+.lessonbtn { display: block; margin: 8px 0 2px auto; min-height: 48px; padding: 0 14px; background: none; border: 1px solid var(--line); border-radius: var(--btn); color: var(--text); font: 600 13px var(--head); cursor: pointer; }
+.big200 .lessonbtn { font-size: 22px; }
+.notice { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding: 8px 8px 8px 12px; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--surface); animation: up .22s ease-out; }
+.notice span { flex: 1; min-width: 0; }
+.notice button { min-height: 48px; padding: 0 14px; border: 0; border-radius: var(--btn); background: var(--accent); color: var(--on); font: 700 13px var(--head); cursor: pointer; }
+.big200 .track b { font-size: 26px; }
+.big200 .track small, .big200 .side .sub, .big200 .notice { font-size: 22px; }
+.big200 .notice { flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<h1>Side missions on the Relay Map</h1>
+<p class="lead">Optional tracks below the acts. Tap a track to fold it open; tap a locked one to see what opens it.</p>
+<div class="controls">
+  <button data-go="new">New player</button>
+  <button data-go="progress">Partway</button>
+  <button data-go="open">Track open</button>
+  <button data-go="unlock">A track opens</button>
+  <button data-go="locked">Tap a locked track</button>
+  <button data-go="solved">Just solved one</button>
+  <button data-go="done">All solved</button>
+  <label><input type="checkbox" id="es"> Spanish</label>
+  <label><input type="checkbox" id="dark"> Phone in dark mode</label>
+  <label><input type="checkbox" id="large"> Large text</label>
+  <label><input type="checkbox" id="still"> Reduce motion</label>
+</div>
+<div class="controls"><button data-theme="terminal">Hacker terminal</button><button data-theme="relay">Overgrown Relay</button><button data-theme="studio">Clean studio</button></div>
+<div class="row">
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+    <header><h2></h2><span class="total"></span><button class="icon" aria-label="Theme">⚙</button></header>
+    <main aria-live="polite"></main>
+    <footer></footer>
+    <div class="sheet why" role="dialog" aria-modal="true"></div>
+    <div class="stub"></div>
+  </div>
+</div>
+<script>
+const L = {
+  en: { map:'Relay Map', side:'Side missions', sub:'Optional. Classic puzzles to sharpen your skills.', of:(a,b)=>`${a} of ${b} solved`, after:c=>`Opens after ${c}`, locked:'Locked', ready:'Ready', stars:n=>`${n} of 3 stars`, types:{io:'Code',api:'Objects'},
+    cont:'▶ Continue', main:'The power gate', whyTitle:'Still locked', why:(n,c,t)=>`Solve ${n} more in ${c} to open ${t}.`, go:'Go there', close:'Close', opened:t=>`New side mission: ${t}`, show:'Show',
+    lesson:'📖 Lesson', kicker:t=>`Side mission · ${t}`, stub:'The challenge screen you already have opens here.', solve:'Pretend I solved it: 3 ★', back:'Back to the map', granted:'ACCESS GRANTED', next:t=>`Next: ${t}`,
+    acts:['Act I · Fundamentals','Act II · Objects','Act III · Craft'], cleared:'40 of 40 powered', some:'1 powered', chapter:'Errors', nodes:['Catch the fault','Safe reading'], craft:'Clean code, testing and SOLID design',
+    ch:{functions:'Functions',maps:'Maps and search',recursion:'Recursion',optionals:'Optional types'} },
+  es: { map:'Mapa del repetidor', side:'Misiones secundarias', sub:'Opcionales. Retos clásicos para afinar tu técnica.', of:(a,b)=>`${a} de ${b} resueltos`, after:c=>`Se abre tras ${c}`, locked:'Bloqueado', ready:'Listo', stars:n=>`${n} de 3 estrellas`, types:{io:'Código',api:'Objetos'},
+    cont:'▶ Continuar', main:'La compuerta', whyTitle:'Aún bloqueado', why:(n,c,t)=>`Resuelve ${n} más en ${c} para abrir ${t}.`, go:'Ir allí', close:'Cerrar', opened:t=>`Nueva misión secundaria: ${t}`, show:'Ver',
+    lesson:'📖 Lección', kicker:t=>`Misión secundaria · ${t}`, stub:'Aquí se abre la pantalla del reto que ya tienes.', solve:'Como si lo hubiera resuelto: 3 ★', back:'Volver al mapa', granted:'ACCESO CONCEDIDO', next:t=>`Siguiente: ${t}`,
+    acts:['Acto I · Fundamentos','Acto II · Objetos','Acto III · Oficio'], cleared:'40 de 40 con energía', some:'1 con energía', chapter:'Errores', nodes:['Atrapa el fallo','Lectura segura'], craft:'Código limpio, pruebas y diseño SOLID',
+    ch:{functions:'Funciones',maps:'Mapas y búsqueda',recursion:'Recursión',optionals:'Tipos opcionales'} },
+};
+const T = (id, icon, after, en, es, type, nodes) => ({ id, icon, after, en, es, type, nodes });
+const TRACKS = [
+  T('series','1,1','functions','Series','Series','io',[['Pulse pattern','Patrón de pulsos'],['Growing signal','Señal creciente'],['Prime channels','Canales primos'],['The long climb','La larga subida']]),
+  T('binary','01','functions','Binary','Binario','io',[['Into bits','A bits'],['Back to numbers','De vuelta a números'],['Parity bit','Bit de paridad'],['Block checksum','Suma de bloques']]),
+  T('ciphers','a→d','maps','Codes and ciphers','Códigos y cifrados','io',[['Shift the message','Desplaza el mensaje'],['Scrambled names','Nombres revueltos'],['Squeeze it','Comprímelo'],['Crack the shift','Rompe el cifrado']]),
+  T('sorting','↕','recursion','Sorting','Ordenación','io',[['Is it in order?','¿Está en orden?'],['Bubble up','Burbujas'],['Slot it in','Cada cosa en su sitio'],['Split and merge','Divide y mezcla']]),
+  T('searching','?','recursion','Searching','Búsqueda','io',[['Halve it','Parte por la mitad'],['Two cells','Dos celdas'],['Common ground','Divisor común'],['Fast power','Potencia rápida']]),
+  T('networks','•-•','recursion','Networks','Redes','io',[['Who is connected','Quién está conectado'],['Get through','Que llegue'],['Shortest route','Ruta más corta'],['Lost node','Nodo aislado']]),
+  T('puzzles','()','recursion','Puzzles','Acertijos','io',[['Balanced','Equilibrado'],['Tower of Hanoi','Torres de Hanói'],['Make change','Da el cambio'],['The maze','El laberinto']]),
+  T('linked','→→','optionals','Linked lists','Listas enlazadas','api',[['Build and walk','Construye y recorre'],['Reverse it','Dale la vuelta'],['Stack','Pila'],['Queue','Cola']]),
+  T('trees','Y','optionals','Trees','Árboles','api',[['Plant a value','Planta un valor'],['How deep','Qué profundo'],['In order','En orden'],['Level by level','Nivel a nivel']]),
+];
+const LOCK = '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1"/><path class="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+let lang='en', state='progress', passed=[], best={}, folds={}, sectionOpen=true, timers=[], notice=null;
+const $ = s => document.querySelector(s);
+const phone=$('.phone'), list=$('main'), foot=$('footer'), why=$('.why'), stub=$('.stub');
+const still = () => document.body.classList.contains('still');
+const isOpen = tr => passed.includes(tr.after);
+const name = tr => tr[lang];
+const nodeName = (tr,i) => tr.nodes[i][lang==='es'?1:0];
+const stars = tr => tr.nodes.reduce((s,_,i)=>s+(best[tr.id+i]||0),0);
+const done = tr => tr.nodes.filter((_,i)=>best[tr.id+i]).length;
+
+function render() {
+  const t=L[lang], sideStars=TRACKS.reduce((s,tr)=>s+stars(tr),0), anyOpen=TRACKS.some(isOpen);
+  $('header h2').textContent=t.map; $('.total').textContent=`★ ${state==='new'?0:96+sideStars}`;
+  const mini=(n,title,cls,num)=>`<button class="node ${cls}"><span class="dot" aria-hidden="true">${num}</span><span class="info"><b>${title}</b><small><span>${n}</span><span>${cls.includes('solved')?'<span class="stars">★★★</span>':t.ready}</span></small></span></button>`;
+  let html=`<section class="act"><div class="acthead"><h3>${t.acts[0]}</h3><div><span class="won">★ 96/120</span><span>${t.cleared}</span></div></div><div class="meter"><i style="transform:none"></i></div></section>
+    <section class="act"><div class="acthead"><h3>${t.acts[1]}</h3><div><span class="won">★ 3</span><span>${t.some}</span></div></div><div class="meter"><i style="transform:scaleX(.04)"></i></div>
+    <p class="chapter powered">${t.chapter}</p>${mini(t.types.io,t.nodes[0],'solved powered-in powered-out','✔')}${mini(t.types.io,t.nodes[1],'open next powered-in','42')}</section>
+    <button class="shut">${LOCK}<span><b>${t.acts[2]}</b><small>${t.locked} · ${t.craft}</small></span></button>`;
+  if (state==='new') html=`<section class="act"><div class="acthead"><h3>${t.acts[0]}</h3></div>${mini(t.types.io,lang==='es'?'Primera señal':'First signal','open next','1')}</section>
+    <button class="shut">${LOCK}<span><b>${t.acts[1]}</b><small>${t.locked}</small></span></button><button class="shut">${LOCK}<span><b>${t.acts[2]}</b><small>${t.locked}</small></span></button>`;
+  if (!anyOpen) html+=`<div class="side"><button class="shut" data-lock="series">${LOCK}<span><b>${t.side}</b><small>${t.locked} · ${t.after(t.ch.functions)}</small></span></button></div>`;
+  else {
+    html+=`<section class="side"><div class="acthead"><h3>${t.side}</h3><div><span class="won">★ ${sideStars}</span><span>${t.of(TRACKS.reduce((s,tr)=>s+done(tr),0),36)}</span></div></div><p class="sub">${t.sub}</p>`;
+    TRACKS.forEach(tr=>{
+      if (!isOpen(tr)) { html+=`<button class="track locked" data-lock="${tr.id}" data-track="${tr.id}"><span class="dot" aria-hidden="true">${LOCK}</span><span class="name"><b>${name(tr)}</b><small>${t.after(t.ch[tr.after])}</small></span></button>`; return; }
+      const open=!!folds[tr.id], full=done(tr)===4;
+      html+=`<button class="track ${full?'full':''}" data-track="${tr.id}" aria-expanded="${open}"><span class="dot" aria-hidden="true">${full?'✔':tr.icon}</span><span class="name"><b>${name(tr)}</b><small>${t.of(done(tr),4)} <span class="won">★ ${stars(tr)}/12</span></small></span><span class="chev" aria-hidden="true">▼</span></button>`;
+      if (open) { const next=tr.nodes.findIndex((_,i)=>!best[tr.id+i]);
+        html+=`<div class="tracknodes"><button class="lessonbtn">${t.lesson}</button>`+tr.nodes.map((_,i)=>{ const s=best[tr.id+i]||0;
+          return `<button class="node ${s?'solved':'open'} ${i===next?'next':''} ${i&&best[tr.id+(i-1)]?'powered-in':''} ${s?'powered-out':''} appear" style="--in:${i*.09}s" data-node="${tr.id}:${i}"><span class="dot" aria-hidden="true">${s?'✔':i+1}</span><span class="info"><b>${nodeName(tr,i)}</b><small><span>${t.types[tr.type]}</span>${s?`<span class="stars" aria-label="${t.stars(s)}">${'★'.repeat(s)}<s>${'☆'.repeat(3-s)}</s></span>`:`<span>${t.ready}</span>`}</small></span></button>`; }).join('')+`</div>`; }
+    });
+    html+='</section>';
+  }
+  list.innerHTML=html;
+  const tr=notice && TRACKS.find(x=>x.id===notice);
+  foot.innerHTML=(tr?`<div class="notice" role="status"><span>${t.opened(name(tr))}</span><button class="showit">${t.show}</button></div>`:'')+`<button class="main">${t.cont}<small>${state==='new'?(lang==='es'?'Primera señal':'First signal'):t.nodes[1]}</small></button>`;
+  if (tr) foot.querySelector('.showit').onclick=()=>show(tr);
+  list.querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>ask(TRACKS.find(x=>x.id===b.dataset.lock)));
+  list.querySelectorAll('[aria-expanded]').forEach(b=>b.onclick=()=>{ const y=list.scrollTop; folds[b.dataset.track]=!folds[b.dataset.track]; render(); list.scrollTop=y; });
+  list.querySelectorAll('[data-node]').forEach(b=>b.onclick=()=>{ const [id,i]=b.dataset.node.split(':'); enter(TRACKS.find(x=>x.id===id),+i); });
+}
+function scrollTo_(sel, instant) { const el=list.querySelector(sel); if (el) list.scrollTo({ top: el.getBoundingClientRect().top-list.getBoundingClientRect().top+list.scrollTop-60, behavior: instant||still()?'instant':'smooth' }); }
+function show(tr) {
+  notice=null; folds[tr.id]=false; render(); scrollTo_(`[data-track="${tr.id}"]`);
+  const row=list.querySelector(`[data-track="${tr.id}"]`);
+  if (!still()) { row.querySelector('.dot').innerHTML=LOCK; row.classList.add('opening'); }
+  timers.push(setTimeout(()=>{ folds[tr.id]=true; const y=list.scrollTop; render(); list.scrollTop=y; }, still()?0:900));
+}
+function ask(tr) {
+  const t=L[lang];
+  why.innerHTML=`<h3>${t.whyTitle}</h3><p>${t.why(2,t.ch[tr.after],name(tr))}</p><button class="main">${t.go}</button><button class="ghostbtn">${t.close}</button>`;
+  why.classList.add('on');
+  why.querySelector('.main').onclick=()=>{ why.classList.remove('on'); scrollTo_('.node.next'); };
+  why.querySelector('.ghostbtn').onclick=()=>why.classList.remove('on');
+}
+function enter(tr,i) {
+  const t=L[lang];
+  stub.innerHTML=`<header><button class="icon" aria-label="${t.back}">←</button><h2>${nodeName(tr,i)}<br><small style="font-size:12px;color:var(--muted)">${t.kicker(name(tr))}</small></h2></header><div class="fill">${t.stub}</div><button class="main">${t.solve}</button><button class="ghostbtn">${t.back}</button>`;
+  stub.classList.add('on');
+  stub.querySelector('.icon').onclick=stub.querySelector('.ghostbtn').onclick=()=>stub.classList.remove('on');
+  stub.querySelector('.main').onclick=()=>solved(tr,i);
+}
+function solved(tr,i) {
+  const t=L[lang]; best[tr.id+i]=3; folds[tr.id]=true; render();
+  const n=[1,2,3,0].map(k=>(i+k)%4).find(k=>!best[tr.id+k]);
+  stub.querySelector('.fill').innerHTML=`<div><p class="stars" style="font-size:34px">★★★</p><h3 style="color:var(--accent);margin-top:8px">✔ ${t.granted}</h3></div>`;
+  const b=stub.querySelector('.main'); b.textContent=n===undefined?t.back:t.next(nodeName(tr,n));
+  b.onclick=()=>{ if (n===undefined) { stub.classList.remove('on'); scrollTo_(`[data-track="${tr.id}"]`); } else enter(tr,n); };
+}
+function go(s) {
+  state=s; timers.forEach(clearTimeout); timers=[]; why.classList.remove('on'); stub.classList.remove('on');
+  document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('on', b.dataset.go===s));
+  best={}; folds={}; notice=null;
+  passed = s==='new'?[] : s==='done'?['functions','maps','recursion','optionals'] : ['functions','maps'];
+  if (s==='unlock') passed=['functions','maps','recursion'];
+  if (s!=='new') ['series0','series1','series2','series3','binary0','binary1'].forEach((k,i)=>best[k]=i%3===1?2:3);
+  if (s==='done') TRACKS.forEach(tr=>tr.nodes.forEach((_,i)=>best[tr.id+i]=3));
+  if (s==='open'||s==='solved') folds.binary=true;
+  if (s==='unlock') notice='sorting';
+  render();
+  if (s==='new'||s==='unlock') list.scrollTop=0; else scrollTo_('.side', true);
+  if (s==='locked') ask(TRACKS[3]);
+  if (s==='solved') { enter(TRACKS[1],2); solved(TRACKS[1],2); }
+}
+function setTheme(id) { phone.classList.remove('terminal','relay','studio'); phone.classList.add(id); document.querySelectorAll('[data-theme]').forEach(b=>b.classList.toggle('on', b.dataset.theme===id)); }
+const params=new URLSearchParams(location.search), box=id=>document.getElementById(id);
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>setTheme(b.dataset.theme));
+box('es').onchange=()=>{ lang=box('es').checked?'es':'en'; go(state); };
+box('dark').onchange=()=>phone.classList.toggle('dark', box('dark').checked);
+box('large').onchange=()=>phone.classList.toggle('big200', box('large').checked);
+box('still').onchange=()=>document.body.classList.toggle('still', box('still').checked);
+['es','dark','large','still'].forEach(k=>box(k).checked=params.has(k));
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) box('still').checked=true;
+lang=box('es').checked?'es':'en'; box('dark').onchange(); box('large').onchange(); box('still').onchange();
+setTheme(params.get('theme')||'terminal');
+document.fonts.ready.then(()=>go(params.get('state')||'progress'));
+</script>
+</body>
+</html>

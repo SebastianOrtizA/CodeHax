@@ -1,0 +1,31 @@
+{
+  "id": "side_series_long_climb",
+  "act": 1,
+  "chapter": "series",
+  "order": 4,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "The long climb", "es": "La larga subida" },
+  "description": { "en": "Start at `n`. If it is even, halve it; if it is odd, triple it and add 1. Repeat until you reach 1. Write `long_climb(n)`, which returns how many steps that takes.", "es": "Empieza en `n`. Si es par, divídelo entre 2; si es impar, multiplícalo por 3 y suma 1. Repite hasta llegar a 1. Escribe `long_climb(n)`, que devuelve cuántos pasos hacen falta." },
+  "story": { "en": "Nobody has proved this always ends. It has so far.", "es": "Nadie ha demostrado que siempre termine. Hasta ahora sí." },
+  "topics": ["while", "sequences"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "long_climb", "params": ["n"] },
+  "visibleTests": [
+    { "args": [6], "expected": 8 },
+    { "args": [1], "expected": 0 }
+  ],
+  "hiddenTests": [
+    { "args": [2], "expected": 1, "category": { "en": "one step away", "es": "a un paso" } },
+    { "args": [16], "expected": 4, "category": { "en": "only halving", "es": "solo mitades" } },
+    { "args": [97], "expected": 118, "category": { "en": "a long climb", "es": "una subida larga" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "int", "range": [3, 500] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 800 } },
+  "hints": [
+    { "en": "You do not know how many turns it takes, so use `while`.", "es": "No sabes cuántas vueltas serán, así que usa `while`." },
+    { "en": "`n // 2` halves a whole number and `n % 2 == 0` tells you it is even.", "es": "`n // 2` divide un entero entre 2 y `n % 2 == 0` te dice si es par." },
+    { "en": "let steps = 0\nwhile n != 1 do\n  ...\n  steps += 1\nend\nreturn steps", "es": "let steps = 0\nwhile n != 1 do\n  ...\n  steps += 1\nend\nreturn steps" }
+  ]
+}

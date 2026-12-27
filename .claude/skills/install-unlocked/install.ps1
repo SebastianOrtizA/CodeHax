@@ -37,8 +37,17 @@ while (-not ($serial -and "$(& $adb -s $serial shell getprop sys.boot_completed)
 $file = Join-Path $root 'core\content\src\main\kotlin\codehax\content\RelayMap.kt'
 $original = [IO.File]::ReadAllBytes($file)
 $text = [IO.File]::ReadAllText($file)
-$changed = $text.Replace('open = open && chapter.missing == 0', 'open = true // TEMPORARY unlocked build')
-if ($changed -eq $text) {
+$changed = $text
+$locks = @{
+    'open = open && chapter.missing == 0' = 'open = true // TEMPORARY unlocked build'
+    'val passed = chapters.any { it.id == track.after && it.open && it.missing == 0 }' = 'val passed = true // TEMPORARY unlocked build'
+}
+$found = $true
+foreach ($lock in $locks.Keys) {
+    if (-not $changed.Contains($lock)) { $found = $false }
+    $changed = $changed.Replace($lock, $locks[$lock])
+}
+if (-not $found) {
     throw "The line that locks chapters is not in $file. It changed, or an earlier run left it patched."
 }
 

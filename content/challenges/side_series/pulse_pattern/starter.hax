@@ -1,0 +1,4 @@
+# Return the sounds from 1 to n
+func pulse_pattern(n)
+  return []
+end

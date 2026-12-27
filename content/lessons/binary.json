@@ -1,0 +1,35 @@
+{
+  "chapter": "binary",
+  "cards": [
+    {
+      "title": { "en": "Only two digits", "es": "Solo dos dígitos" },
+      "body": {
+        "en": "In **binary** each place is worth twice the one to its right: 8, 4, 2, 1. So `1011` is 8 + 2 + 1, which is 11. Each digit is a **bit**.",
+        "es": "En **binario** cada posición vale el doble que la de su derecha: 8, 4, 2, 1. Así `1011` es 8 + 2 + 1, o sea 11. Cada dígito es un **bit**."
+      },
+      "tryIt": {
+        "code": "print(8 * 1 + 4 * 0 + 2 * 1 + 1 * 1)",
+        "changes": [
+          { "label": { "en": "Read 0110", "es": "Leer 0110" }, "code": "print(8 * 0 + 4 * 1 + 2 * 1 + 1 * 0)" }
+        ]
+      }
+    },
+    {
+      "title": { "en": "Halve and keep the rest", "es": "Divide y guarda el resto" },
+      "body": {
+        "en": "`n % 2` is the last bit of `n`, and `n // 2` is `n` without it. Do both again and again to get every bit, from right to left.",
+        "es": "`n % 2` es el último bit de `n`, y `n // 2` es `n` sin él. Repite las dos cosas para sacar todos los bits, de derecha a izquierda."
+      },
+      "tryIt": {
+        "code": "let n = 6\nwhile n > 0 do\n  print(n % 2)\n  n = n // 2\nend",
+        "changes": [
+          { "label": { "en": "Start from 13", "es": "Empezar en 13" }, "code": "let n = 13\nwhile n > 0 do\n  print(n % 2)\n  n = n // 2\nend" }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    { "en": "Read a number written in bits", "es": "Leer un número escrito en bits" },
+    { "en": "Get the bits of a number with `%` and `//`", "es": "Sacar los bits de un número con `%` y `//`" }
+  ]
+}

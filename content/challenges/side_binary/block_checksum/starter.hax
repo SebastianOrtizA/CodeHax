@@ -1,0 +1,4 @@
+# Return the checksum of the bytes as 8 bits
+func block_checksum(bytes)
+  return "00000000"
+end

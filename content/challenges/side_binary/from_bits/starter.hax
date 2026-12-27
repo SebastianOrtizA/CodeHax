@@ -1,0 +1,4 @@
+# Return the number written in bits
+func from_bits(bits)
+  return 0
+end

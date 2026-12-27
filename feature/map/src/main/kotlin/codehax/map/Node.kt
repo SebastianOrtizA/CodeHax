@@ -171,10 +171,8 @@ private fun typeName(challenge: Challenge): Int =
         else -> R.string.type_io
     }
 
-private fun beforeClasses(chapter: String): Boolean {
-    val chapters = Curriculum.chapters
-    return chapters.indexOf(chapter) < chapters.indexOf("classes")
-}
+private fun beforeClasses(chapter: String): Boolean =
+    Curriculum.position(chapter) < Curriculum.chapters.indexOf("classes")
 
 /** Grows past its size and settles back. */
 private fun pop(time: Float): Float = 1f + 0.35f * sin(time * PI.toFloat()) - 0.7f * (1f - part(time, 0f, 0.5f))

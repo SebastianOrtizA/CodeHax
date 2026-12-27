@@ -1,0 +1,31 @@
+{
+  "id": "side_series_pulse_pattern",
+  "act": 1,
+  "chapter": "series",
+  "order": 1,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Pulse pattern", "es": "Patrón de pulsos" },
+  "description": { "en": "The beacon counts from 1 to `n`, but some counts sound different. Write `pulse_pattern(n)`, which returns a list of texts: `\"ping\"` for multiples of 3, `\"pong\"` for multiples of 5, `\"pingpong\"` for multiples of both, and otherwise the number itself as text.", "es": "La baliza cuenta de 1 a `n`, pero algunos números suenan distinto. Escribe `pulse_pattern(n)`, que devuelve una lista de textos: `\"ping\"` para los múltiplos de 3, `\"pong\"` para los de 5, `\"pingpong\"` para los de ambos y, si no, el propio número como texto." },
+  "story": { "en": "An old beacon still keeps time. Learn its rhythm.", "es": "Una vieja baliza aún marca el tiempo. Aprende su ritmo." },
+  "topics": ["loops", "remainder"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "pulse_pattern", "params": ["n"] },
+  "visibleTests": [
+    { "args": [3], "expected": ["1", "2", "ping"] },
+    { "args": [5], "expected": ["1", "2", "ping", "4", "pong"] }
+  ],
+  "hiddenTests": [
+    { "args": [0], "expected": [], "category": { "en": "no counts at all", "es": "ningún número" } },
+    { "args": [1], "expected": ["1"], "category": { "en": "a single count", "es": "un solo número" } },
+    { "args": [15], "expected": ["1", "2", "ping", "4", "pong", "ping", "7", "8", "ping", "pong", "11", "ping", "13", "14", "pingpong"], "category": { "en": "a multiple of both", "es": "un múltiplo de ambos" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "int", "range": [6, 60] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 2000 } },
+  "hints": [
+    { "en": "Check the rarest case first.", "es": "Comprueba primero el caso más raro." },
+    { "en": "`i % 3 == 0` is true for multiples of 3. `str(i)` turns a number into text.", "es": "`i % 3 == 0` es cierto para los múltiplos de 3. `str(i)` convierte un número en texto." },
+    { "en": "for i from 1 to n do\n  if i % 15 == 0 then\n    ...\n  elif i % 3 == 0 then\n    ...\n  end\nend", "es": "for i from 1 to n do\n  if i % 15 == 0 then\n    ...\n  elif i % 3 == 0 then\n    ...\n  end\nend" }
+  ]
+}

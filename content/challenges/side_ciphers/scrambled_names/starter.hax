@@ -1,0 +1,4 @@
+# Do both names use the same letters?
+func scrambled_names(a, b)
+  return false
+end

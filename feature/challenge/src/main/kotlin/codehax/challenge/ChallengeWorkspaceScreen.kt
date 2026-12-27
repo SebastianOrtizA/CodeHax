@@ -72,6 +72,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import codehax.analysis.Metrics
 import codehax.content.Challenge
+import codehax.content.Curriculum
 import codehax.content.Localized
 import codehax.content.Onward
 import codehax.design.DurationTokens
@@ -97,6 +98,9 @@ private val ACTS = listOf("I", "II", "III", "IV", "V")
 private fun subtitle(challenge: Challenge): String {
     val act = stringResource(R.string.act, ACTS[challenge.act - 1])
     val chapter = chapterNameResource(challenge.chapter) ?: return act
+    if (Curriculum.sideTrack(challenge.chapter) != null) {
+        return stringResource(R.string.challenge_side_mission, stringResource(chapter))
+    }
     return "$act · ${stringResource(chapter)}"
 }
 

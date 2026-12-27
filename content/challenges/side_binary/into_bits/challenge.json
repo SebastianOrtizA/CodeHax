@@ -1,0 +1,31 @@
+{
+  "id": "side_binary_into_bits",
+  "act": 1,
+  "chapter": "binary",
+  "order": 1,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Into bits", "es": "A bits" },
+  "description": { "en": "Machines count with only `0` and `1`. Write `into_bits(n)`, which returns `n` in binary, as text. For example, 5 is `\"101\"` and 0 is `\"0\"`.", "es": "Las máquinas cuentan solo con `0` y `1`. Escribe `into_bits(n)`, que devuelve `n` en binario, como texto. Por ejemplo, 5 es `\"101\"` y 0 es `\"0\"`." },
+  "story": { "en": "This port only understands ones and zeros.", "es": "Este puerto solo entiende unos y ceros." },
+  "topics": ["binary", "while", "text"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "into_bits", "params": ["n"] },
+  "visibleTests": [
+    { "args": [5], "expected": "101" },
+    { "args": [8], "expected": "1000" }
+  ],
+  "hiddenTests": [
+    { "args": [0], "expected": "0", "category": { "en": "zero", "es": "el cero" } },
+    { "args": [1], "expected": "1", "category": { "en": "a single bit", "es": "un solo bit" } },
+    { "args": [255], "expected": "11111111", "category": { "en": "a full byte", "es": "un byte lleno" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "int", "range": [2, 5000] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 400 } },
+  "hints": [
+    { "en": "The remainder of dividing by 2 is the last bit.", "es": "El resto de dividir entre 2 es el último bit." },
+    { "en": "Divide by 2 until nothing is left, and put each new bit in front.", "es": "Divide entre 2 hasta que no quede nada, y pon cada bit nuevo delante." },
+    { "en": "while n > 0 do\n  bits = str(n % 2) + bits\n  ...\nend", "es": "while n > 0 do\n  bits = str(n % 2) + bits\n  ...\nend" }
+  ]
+}

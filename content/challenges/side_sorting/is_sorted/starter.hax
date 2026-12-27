@@ -1,0 +1,4 @@
+# Is every number at least the one before it?
+func is_sorted(values)
+  return false
+end

@@ -1,0 +1,11 @@
+func into_bits(n)
+  if n == 0 then
+    return "0"
+  end
+  let bits = ""
+  while n > 0 do
+    bits = str(n % 2) + bits
+    n = n // 2
+  end
+  return bits
+end

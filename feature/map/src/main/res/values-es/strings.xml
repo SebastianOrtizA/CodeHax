@@ -61,4 +61,11 @@
     <string name="map_collapsed">Cerrado</string>
     <string name="map_story">Transmisiones</string>
     <string name="map_story_new">Transmisiones, hay nuevas</string>
+    <string name="map_side_missions">Misiones secundarias</string>
+    <string name="map_side_about">Opcionales. Retos clásicos para afinar tu técnica.</string>
+    <string name="map_side_solved">%1$d de %2$d resueltos</string>
+    <string name="map_side_opens_after">Se abre tras %1$s</string>
+    <string name="map_side_new">Nueva misión secundaria: %1$s</string>
+    <string name="map_side_new_many">Nuevas misiones secundarias: %1$s</string>
+    <string name="map_side_show">Ver</string>
 </resources>

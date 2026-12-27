@@ -1,0 +1,4 @@
+# Return the primes from 2 to n
+func prime_channels(n)
+  return []
+end

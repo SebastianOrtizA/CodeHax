@@ -1,0 +1,30 @@
+{
+  "id": "side_binary_parity_bit",
+  "act": 1,
+  "chapter": "binary",
+  "order": 3,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Parity bit", "es": "Bit de paridad" },
+  "description": { "en": "To catch errors, a message carries one extra bit so that the number of `1`s is even. Write `parity_bit(bits)`, which returns `bits` with that bit added at the end.", "es": "Para detectar errores, un mensaje lleva un bit extra para que el número de `1` sea par. Escribe `parity_bit(bits)`, que devuelve `bits` con ese bit añadido al final." },
+  "story": { "en": "The line is noisy. Guard the message.", "es": "La línea tiene ruido. Protege el mensaje." },
+  "topics": ["binary", "counting"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "parity_bit", "params": ["bits"] },
+  "visibleTests": [
+    { "args": ["101"], "expected": "1010" },
+    { "args": ["111"], "expected": "1111" }
+  ],
+  "hiddenTests": [
+    { "args": [""], "expected": "0", "category": { "en": "an empty message", "es": "un mensaje vacío" } },
+    { "args": ["1"], "expected": "11", "category": { "en": "a single one", "es": "un solo uno" } },
+    { "args": ["0000"], "expected": "00000", "category": { "en": "no ones at all", "es": "ningún uno" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 300 } },
+  "hints": [
+    { "en": "First count the ones.", "es": "Primero cuenta los unos." },
+    { "en": "`ones % 2` is exactly the bit that makes the count even.", "es": "`ones % 2` es justo el bit que hace par la cuenta." },
+    { "en": "let ones = 0\nfor bit in bits do\n  ...\nend\nreturn bits + str(ones % 2)", "es": "let ones = 0\nfor bit in bits do\n  ...\nend\nreturn bits + str(ones % 2)" }
+  ]
+}

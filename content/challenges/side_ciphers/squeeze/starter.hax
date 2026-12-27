@@ -1,0 +1,4 @@
+# Write each run as its character and its length
+func squeeze(text)
+  return ""
+end

@@ -1,0 +1,31 @@
+{
+  "id": "side_binary_block_checksum",
+  "act": 1,
+  "chapter": "binary",
+  "order": 4,
+  "version": 1,
+  "type": "io",
+  "title": { "en": "Block checksum", "es": "Suma de control" },
+  "description": { "en": "A block of bytes (numbers from 0 to 255) is checked with a checksum: add them all, keep the remainder of dividing by 256, and write it as exactly 8 bits. Write `block_checksum(bytes)`.", "es": "Un bloque de bytes (números de 0 a 255) se comprueba con una suma de control: súmalos, quédate con el resto de dividir entre 256 y escríbelo con exactamente 8 bits. Escribe `block_checksum(bytes)`." },
+  "story": { "en": "If one byte changed on the way, this will tell.", "es": "Si un byte cambió por el camino, esto lo dirá." },
+  "topics": ["binary", "remainder", "lists"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "block_checksum", "params": ["bytes"] },
+  "visibleTests": [
+    { "args": [[1, 2]], "expected": "00000011" },
+    { "args": [[200, 100]], "expected": "00101100" }
+  ],
+  "hiddenTests": [
+    { "args": [[]], "expected": "00000000", "category": { "en": "an empty block", "es": "un bloque vacío" } },
+    { "args": [[255]], "expected": "11111111", "category": { "en": "a single full byte", "es": "un solo byte lleno" } },
+    { "args": [[128, 128]], "expected": "00000000", "category": { "en": "a sum of exactly 256", "es": "una suma de exactamente 256" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "list", "of": { "type": "int", "range": [0, 255] }, "len": [1, 12] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 400 } },
+  "hints": [
+    { "en": "Do the sum first, then turn it into bits.", "es": "Haz primero la suma y luego pásala a bits." },
+    { "en": "Repeating exactly 8 times keeps the zeros in front.", "es": "Repetir exactamente 8 veces conserva los ceros de delante." },
+    { "en": "let left = sum(bytes) % 256\nrepeat 8 times\n  ...\nend", "es": "let left = sum(bytes) % 256\nrepeat 8 times\n  ...\nend" }
+  ]
+}

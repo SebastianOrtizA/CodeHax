@@ -1,0 +1,4 @@
+# Return bits with its parity bit at the end
+func parity_bit(bits)
+  return bits
+end

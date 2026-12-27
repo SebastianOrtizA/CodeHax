@@ -29,6 +29,10 @@ private val CHAPTER_NAMES =
         "interface_segregation" to R.string.chapter_interface_segregation,
         "dependency_inversion" to R.string.chapter_dependency_inversion,
         "boss" to R.string.chapter_boss,
+        "series" to R.string.track_series,
+        "binary" to R.string.track_binary,
+        "ciphers" to R.string.track_ciphers,
+        "sorting" to R.string.track_sorting,
     )
 
 /** The string resource naming a chapter, or null if it has none yet. */

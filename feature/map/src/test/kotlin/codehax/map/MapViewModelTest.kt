@@ -55,6 +55,23 @@ class MapViewModelTest {
     }
 
     @Test
+    fun aSideTrackThatOpensIsNewsUntilItIsSeen() {
+        solve("act1_sum_to")
+        solve("act1_count_vowels")
+        val model = MapViewModel(WITH_SIDE, store)
+        assertTrue(shown(model).newTracks.isEmpty())
+        solve("functions")
+        assertEquals(listOf("series", "binary"), shown(model).newTracks)
+        // Still news on the next visit, until the player has been shown.
+        assertEquals(listOf("series", "binary"), shown(model).newTracks)
+        model.onEvent(MapEvent.TracksSeen)
+        assertTrue(
+            model.state.value.newTracks
+                .isEmpty(),
+        )
+    }
+
+    @Test
     fun theFirstLookAnimatesNothing() {
         solve("act1_sum_to")
         val state = shown(MapViewModel(CHALLENGES, store))
