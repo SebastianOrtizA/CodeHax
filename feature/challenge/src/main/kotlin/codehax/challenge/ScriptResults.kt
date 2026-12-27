@@ -30,9 +30,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import codehax.design.CodeFont
 import codehax.design.LocalStyle
+import codehax.design.codeSp
 import codehax.design.inlineCode
 import codehax.editor.colorCode
 import codehax.i18n.Messages
@@ -67,8 +67,8 @@ internal fun ScriptBlock(
             Text(
                 colorCode(line, colors),
                 fontFamily = CodeFont,
-                fontSize = 13.sp,
-                lineHeight = 21.sp,
+                fontSize = codeSp(13),
+                lineHeight = codeSp(21),
                 color = colors.text,
                 softWrap = false,
                 modifier =

@@ -60,9 +60,10 @@ import codehax.analysis.ToolRule
 import codehax.design.BottomPanel
 import codehax.design.CodeFont
 import codehax.design.LocalStyle
+import codehax.design.SettingsSheet
 import codehax.design.ThemeButton
 import codehax.design.ThemeId
-import codehax.design.ThemeSheet
+import codehax.design.codeSp
 import codehax.design.inlineCode
 import codehax.design.rememberShake
 import codehax.design.scanlines
@@ -112,7 +113,7 @@ fun ToolkitScreen(
             }
         }
     }
-    if (picking) ThemeSheet(theme, onThemeChange) { picking = false }
+    if (picking) SettingsSheet(theme, onThemeChange) { picking = false }
 }
 
 @Composable
@@ -216,7 +217,10 @@ private fun androidx.compose.foundation.layout.ColumnScope.ToolList(
                         .padding(top = 18.dp)
                         .background(style.colors.editor, style.cardShape)
                         .padding(12.dp),
-                    style = MaterialTheme.typography.bodyMedium.merge(TextStyle(fontFamily = CodeFont)),
+                    style =
+                        MaterialTheme.typography.bodyMedium.merge(
+                            TextStyle(fontFamily = CodeFont, fontSize = codeSp(14)),
+                        ),
                 )
             }
             else -> {

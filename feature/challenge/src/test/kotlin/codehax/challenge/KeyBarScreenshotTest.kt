@@ -5,11 +5,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import codehax.design.AppSettings
 import codehax.design.CodeHaxTheme
+import codehax.design.CodeSize
 import codehax.design.CodeTemplates
+import codehax.design.LocalAppSettings
 import codehax.design.LocalCodeTemplates
+import codehax.design.SettingsPanel
 import codehax.design.ThemeId
-import codehax.design.ThemePicker
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Test
@@ -90,7 +93,19 @@ class KeyBarScreenshotTest {
         }
 
     @Test
-    fun settings() = capture("settings_sheet") { ThemePicker(ThemeId.TERMINAL, CodeTemplates()) {} }
+    fun settings() = capture("settings_sheet") { SettingsPanel(ThemeId.TERMINAL) {} }
+
+    @Test
+    fun settingsSpanishLargeText() =
+        capture("settings_sheet_large_text_es", ThemeId.RELAY, spanish = true, fontScale = 2f) {
+            SettingsPanel(ThemeId.RELAY) {}
+        }
+
+    @Test
+    fun settingsStudio() = capture("settings_sheet_studio", ThemeId.STUDIO) { SettingsPanel(ThemeId.STUDIO) {} }
+
+    @Test
+    fun codeExtraLarge() = screen("code_extra_large", unfilled, codeSize = CodeSize.EXTRA_LARGE)
 
     private fun screen(
         name: String,
@@ -99,8 +114,12 @@ class KeyBarScreenshotTest {
         spanish: Boolean = false,
         fontScale: Float = 1f,
         templates: Boolean = true,
+        codeSize: CodeSize = CodeSize.NORMAL,
     ) = capture(name, theme, spanish, fontScale) {
-        CompositionLocalProvider(LocalCodeTemplates provides CodeTemplates(templates)) {
+        CompositionLocalProvider(
+            LocalCodeTemplates provides CodeTemplates(templates),
+            LocalAppSettings provides AppSettings(codeSize),
+        ) {
             ChallengeWorkspaceScreen(state, onEvent = {}, theme, onThemeChange = {}, onBack = {})
         }
     }

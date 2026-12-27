@@ -67,7 +67,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import codehax.content.LessonCard
 import codehax.content.Localized
 import codehax.content.TryIt
@@ -76,10 +75,11 @@ import codehax.design.CodeHaxColors
 import codehax.design.DurationTokens
 import codehax.design.LocalReducedMotion
 import codehax.design.LocalStyle
+import codehax.design.SettingsSheet
 import codehax.design.SprigDrone
 import codehax.design.ThemeButton
 import codehax.design.ThemeId
-import codehax.design.ThemeSheet
+import codehax.design.codeSp
 import codehax.design.language
 import codehax.design.scanlines
 import codehax.editor.CodeEditor
@@ -126,7 +126,7 @@ fun LessonScreen(
             Footer(state, leadsTo, onEvent, onStart, onClose)
         }
     }
-    if (picking) ThemeSheet(theme, onThemeChange) { picking = false }
+    if (picking) SettingsSheet(theme, onThemeChange) { picking = false }
 }
 
 @Composable
@@ -308,8 +308,10 @@ private fun Try(
         // The editor fills the height it is given, so it gets exactly that of its lines.
         val error = state.result?.error
         val lines = state.code.text.count { it == '\n' } + 1
+        val font = codeSp(14)
+        val line = codeSp(24)
         val height =
-            with(LocalDensity.current) { maxOf(LINE.toDp(), FONT.toDp() * (LINE.value / FONT.value)) * lines } + 20.dp
+            with(LocalDensity.current) { maxOf(line.toDp(), font.toDp() * (line.value / font.value)) * lines } + 20.dp
         CodeEditor(
             state.code,
             { onEvent(LessonEvent.CodeChanged(it)) },
@@ -372,7 +374,7 @@ private fun Output(state: LessonUiState) {
                 .orEmpty()
         if (printed.isNotEmpty()) {
             SelectionContainer {
-                Text(printed, style = TextStyle(fontFamily = CodeFont, fontSize = 13.sp, color = colors.text))
+                Text(printed, style = TextStyle(fontFamily = CodeFont, fontSize = codeSp(13), color = colors.text))
             }
         }
         val note =
@@ -536,10 +538,6 @@ private fun FlowRowScope.Quiet(
     ) { Text(text, textAlign = TextAlign.Center) }
 }
 
-// The sizes the editor writes code in.
-private val FONT = 14.sp
-private val LINE = 24.sp
-
 /** From this text size up, the buttons at the bottom no longer fit side by side. */
 private const val STACK_FROM = 1.3f
 
@@ -562,7 +560,13 @@ private fun Code(code: String) {
             .background(style.colors.editor, style.cardShape)
             .border(1.dp, style.colors.line, style.cardShape)
             .padding(12.dp),
-        style = TextStyle(fontFamily = CodeFont, fontSize = FONT, lineHeight = LINE, color = style.colors.text),
+        style =
+            TextStyle(
+                fontFamily = CodeFont,
+                fontSize = codeSp(14),
+                lineHeight = codeSp(24),
+                color = style.colors.text,
+            ),
     )
 }
 

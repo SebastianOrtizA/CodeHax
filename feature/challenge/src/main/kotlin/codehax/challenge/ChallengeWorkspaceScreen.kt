@@ -77,9 +77,9 @@ import codehax.design.DurationTokens
 import codehax.design.LocalCodeTemplates
 import codehax.design.LocalReducedMotion
 import codehax.design.LocalStyle
+import codehax.design.SettingsSheet
 import codehax.design.ThemeButton
 import codehax.design.ThemeId
-import codehax.design.ThemeSheet
 import codehax.design.chapterNameResource
 import codehax.design.inlineCode
 import codehax.design.language
@@ -256,7 +256,7 @@ fun ChallengeWorkspaceScreen(
             }
         }
     }
-    if (picking) ThemeSheet(theme, onThemeChange) { picking = false }
+    if (picking) SettingsSheet(theme, onThemeChange) { picking = false }
 }
 
 @Composable

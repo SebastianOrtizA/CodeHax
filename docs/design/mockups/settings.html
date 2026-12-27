@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeHax: Settings</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #22252b; color: #eef0f4; font: 14px/1.45 'CH Inter', system-ui, sans-serif; padding: 20px; }
+h1 { font: 700 22px 'CH SpaceGrotesk', sans-serif; }
+.lead { color: #aab0bd; margin: 4px 0 14px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.controls button { font: inherit; color: inherit; background: #333844; border: 1px solid #4a5061; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+.controls button.on { background: #eef0f4; color: #16181d; }
+.controls label { display: flex; gap: 6px; align-items: center; margin-right: 10px; cursor: pointer; }
+.row { display: flex; justify-content: center; }
+
+.phone { width: 390px; height: 844px; border: 10px solid #0b0b0d; border-radius: 46px; overflow: hidden; position: relative; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--text); font-family: var(--body); box-shadow: 0 20px 60px #0008; --code: 14px; }
+.status { display: flex; justify-content: space-between; padding: 8px 24px 0; font-size: 12px; color: var(--muted); }
+header { display: flex; align-items: center; gap: 6px; padding: 6px 4px 6px 16px; border-bottom: 1px solid var(--line); min-height: 61px; }
+header:empty { display: none; }
+header h2 { font: 700 18px var(--head); flex: 1; min-width: 0; }
+header h2 small { display: block; font: 400 12px var(--body); color: var(--muted); }
+.stars { color: var(--hint); font: 700 14px var(--head); }
+.icon { width: 48px; height: 48px; flex: none; background: none; border: 0; color: var(--text); font-size: 22px; cursor: pointer; }
+main { flex: 1; min-height: 0; overflow: auto; }
+footer { padding: 10px 16px 18px; border-top: 1px solid var(--line); }
+footer:empty { display: none; }
+.btn { width: 100%; min-height: 52px; padding: 6px 12px; border-radius: var(--btn); font: 700 15px var(--head); cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--on); }
+
+.act { padding: 14px 16px; border-bottom: 1px solid var(--line); font: 700 15px var(--head); }
+.node { display: flex; align-items: center; gap: 12px; margin: 10px 16px; padding: 12px; min-height: 56px; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--surface); }
+.node.shut { border-color: var(--line); color: var(--muted); }
+
+.editor { background: var(--editor); padding: 12px 8px; font: var(--code)/1.7 'CH JetBrainsMono', monospace; height: 100%; overflow: auto; }
+.editor div { display: flex; gap: 10px; white-space: pre; }
+.editor u { text-decoration: none; color: var(--muted); width: 1.4em; text-align: right; flex: none; }
+.kw { color: var(--key); } .st { color: var(--hint); } .fn { color: var(--fn); }
+
+.shade { position: absolute; inset: 0; background: #000a; z-index: 5; animation: fade .2s; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; max-height: 88%; overflow: auto; background: var(--surface); border-top: 1px solid var(--accent); border-radius: var(--radius) var(--radius) 0 0; padding: 8px 16px 24px; }
+.sheet.in { animation: slideup .22s ease-out; }
+.grip { width: 36px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 8px; }
+.sheet h3 { font: 700 19px var(--head); margin-bottom: 4px; }
+.sheet h4 { font: 700 14px var(--head); margin: 16px 0 6px; }
+.seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.seg button { flex: 1; min-height: 48px; padding: 4px 8px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: var(--btn); font: 600 14px var(--head); cursor: pointer; }
+.seg button[aria-checked="true"] { border: 2px solid var(--accent); color: var(--accent); }
+.radio { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; background: none; border: 0; color: var(--text); font: 15px var(--body); text-align: left; cursor: pointer; }
+.radio i { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 2px solid var(--muted); }
+.radio[aria-checked="true"] i { border-color: var(--accent); background: radial-gradient(var(--accent) 0 4px, transparent 5px); }
+.stepper { display: flex; align-items: center; gap: 8px; }
+.stepper button { width: 56px; min-height: 48px; flex: none; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: var(--btn); font: 700 16px var(--head); cursor: pointer; }
+.stepper button:disabled { opacity: .35; cursor: default; }
+.stepper output { flex: 1; text-align: center; font: 600 14px var(--head); }
+.sample { margin-top: 8px; padding: 10px; background: var(--editor); border: 1px solid var(--line); border-radius: var(--radius); font: var(--code)/1.7 'CH JetBrainsMono', monospace; white-space: pre; overflow: auto; }
+.switch { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 16px; min-height: 56px; background: none; border: 0; color: var(--text); font: 15px var(--body); text-align: left; cursor: pointer; }
+.switch span { flex: 1; min-width: 0; }
+.switch small { display: block; color: var(--muted); font-size: 12px; }
+.switch i { width: 46px; height: 26px; flex: none; border-radius: 13px; border: 1px solid var(--line); background: radial-gradient(circle at 13px, var(--muted) 0 9px, transparent 10px) var(--bg); }
+.switch[aria-checked="true"] i { background: radial-gradient(circle at 32px, var(--on) 0 9px, transparent 10px) var(--accent); }
+
+/* first launch */
+.center { min-height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 20px 24px; text-align: center; }
+.logo { font: 700 36px var(--head); color: var(--accent); margin-bottom: 18px; }
+.center h3 { font: 700 22px var(--head); margin-bottom: 8px; }
+.card { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin-top: 12px; padding: 16px; min-height: 68px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); font: inherit; cursor: pointer; }
+.card b { display: block; font: 700 16px var(--head); }
+.card small { color: var(--muted); font-size: 13px; }
+.card span { flex: 1; }
+.card em { font-style: normal; color: var(--accent); font-weight: 700; }
+.card[aria-checked="true"] { border: 2px solid var(--accent); padding: 15px; }
+.later { margin-top: 16px; color: var(--muted); }
+
+.terminal::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, #00000040 2px 3px); z-index: 9; }
+.terminal header h2::before, .terminal h3::before { content: '> '; color: var(--accent); }
+
+.phone.big200 :is(header h2 small, .stars, .seg button, .radio, .stepper output, .switch, .node, .act, .later, .card small) { font-size: 26px; }
+.phone.big200 :is(.sheet h4, .btn, .card b) { font-size: 28px; }
+.phone.big200 :is(.sheet h3, header h2, .center h3) { font-size: 32px; }
+.phone.big200 .switch small { font-size: 22px; }
+.phone.big200 header { flex-wrap: wrap; }
+.phone.big200 .seg button { flex: 1 0 100%; }
+
+.relay { --bg:#0E1412; --surface:#16201C; --editor:#0A0F0D; --text:#E6F2EC; --muted:#8FA39A; --line:#26362F; --accent:#7CF29A; --on:#06210F; --hint:#FFB347; --key:#B79CFF; --fn:#7CF29A; --radius:16px; --btn:26px; --head:'CH SpaceGrotesk', sans-serif; --body:'CH Inter', sans-serif; }
+.terminal { --bg:#030603; --surface:#08100A; --editor:#000000; --text:#C8FFD0; --muted:#5FA36C; --line:#17401F; --accent:#33FF66; --on:#001A06; --hint:#FFD23F; --key:#6BE4FF; --fn:#33FF66; --radius:2px; --btn:2px; --head:'CH JetBrainsMono', monospace; --body:'CH JetBrainsMono', monospace; }
+.studio { --bg:#FAFAFC; --surface:#FFFFFF; --editor:#FFFFFF; --text:#171A22; --muted:#666D7E; --line:#E3E5EC; --accent:#4B45E5; --on:#FFFFFF; --hint:#9A5B00; --key:#7B2FBE; --fn:#4B45E5; --radius:12px; --btn:12px; --head:'CH Inter', sans-serif; --body:'CH Inter', sans-serif; }
+.studio.dark { --bg:#121319; --surface:#1B1D26; --editor:#161820; --text:#ECEEF4; --muted:#9298AA; --line:#2D303D; --accent:#9B96FF; --on:#12104A; --hint:#FFC266; --key:#D7A6FF; --fn:#9B96FF; }
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes slideup { from { transform: translateY(100%); } }
+.still *, .still *::before, .still *::after { animation: none !important; transition: none !important; }
+</style>
+</head>
+<body>
+<h1>Settings</h1>
+<p class="lead">Tap the gear inside the phone. Everything in the panel works: change the language, the theme and the code size.</p>
+<div class="controls">
+  <button data-go="map">Map</button><button data-go="settings">Settings open</button><button data-go="challenge">A challenge</button><button data-go="challengeset">Settings over a challenge</button><button data-go="first">First launch: language</button>
+</div>
+<div class="controls">
+  <label><input type="checkbox" id="dark"> Phone in dark mode</label>
+  <label><input type="checkbox" id="large"> Large text (phone setting)</label>
+  <label><input type="checkbox" id="still"> Reduce motion</label>
+</div>
+<div class="row">
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+    <header></header>
+    <main></main>
+    <footer></footer>
+    <div class="layer"></div>
+  </div>
+</div>
+<script>
+const L = {
+  en: { map:'Relay Map', act:'▾ Act I', first:'First signal', locked:'Locked', ch:'Add them up', chSub:'Loops', run:'▶ Run', gear:'Settings', back:'Back',
+    title:'Settings', language:'Language', theme:'Theme', themes:['Hacker terminal','Overgrown Relay','Clean studio'], size:'Code size', sizes:['Small','Normal','Large','Extra large'], smaller:'Smaller code', bigger:'Bigger code',
+    templates:'Code templates', templatesD:'Keys add the whole shape, with blanks to fill. Holding a key adds only the word.',
+    pick:'Choose your language', cont:'Continue', later:'You can change it later in Settings.' },
+  es: { map:'Mapa del repetidor', act:'▾ Acto I', first:'Primera señal', locked:'Bloqueado', ch:'Súmalos', chSub:'Bucles', run:'▶ Ejecutar', gear:'Ajustes', back:'Atrás',
+    title:'Ajustes', language:'Idioma', theme:'Tema', themes:['Hacker terminal','Overgrown Relay','Clean studio'], size:'Tamaño del código', sizes:['Pequeño','Normal','Grande','Muy grande'], smaller:'Código más pequeño', bigger:'Código más grande',
+    templates:'Plantillas de código', templatesD:'Las teclas añaden la estructura completa, con huecos. Mantén pulsada una para añadir solo la palabra.',
+    pick:'Elige tu idioma', cont:'Continuar', later:'Puedes cambiarlo luego en Ajustes.' }
+};
+const SIZES=[12,14,17,20], THEMES=['terminal','relay','studio'];
+const CODE='func add_up(n)\n  let total = 0\n  for i from 1 to n do\n    total = total + i\n  end\n  return total\nend';
+const $ = s => document.querySelector('.phone '+s);
+const phone = document.querySelector('.phone'), box = id => document.getElementById(id);
+let lang='en', theme='terminal', size=1, templates=true, screen='map', open=false;
+
+const hl = code => code.replace(/\b(func|end|let|for|from|to|do|return)\b|\b(add_up)\b/g, (m,k)=>`<span class="${k?'kw':'fn'}">${m}</span>`);
+const gear = () => `<button class="icon" data-act="open" aria-label="${L[lang].gear}">⚙</button>`;
+
+function render(slide) {
+  const t=L[lang], scroll=$('.sheet')?.scrollTop||0, focus=document.activeElement?.dataset?.act;
+  phone.className = `phone ${theme} ${box('dark').checked?'dark':''} ${box('large').checked?'big200':''}`;
+  phone.style.setProperty('--code', SIZES[size]*(box('large').checked?2:1)+'px');
+  phone.lang=lang;
+  if (screen==='map') {
+    $('header').innerHTML = `<h2>${t.map}</h2><span class="stars">★ 6</span>${gear()}`;
+    $('main').innerHTML = `<div class="act">${t.act}</div><div class="node">★★★ <span>${t.first}</span></div><div class="node">▶ <span>${t.ch}</span></div><div class="node shut">🔒 <span>${t.locked}</span></div>`;
+    $('footer').innerHTML = '';
+  } else if (screen==='challenge') {
+    $('header').innerHTML = `<button class="icon" data-act="map" aria-label="${t.back}">‹</button><h2>${t.ch}<small>${t.chSub}</small></h2>${gear()}`;
+    $('main').innerHTML = `<div class="editor">${CODE.split('\n').map((l,i)=>`<div><u>${i+1}</u><span>${hl(l)}</span></div>`).join('')}</div>`;
+    $('footer').innerHTML = `<button class="btn">${t.run}</button>`;
+  } else {
+    $('header').innerHTML = '';
+    $('main').innerHTML = `<div class="center"><div class="logo">CodeHax_</div><h3>${t.pick}</h3><div role="radiogroup">${[['en','English','Choose your language'],['es','Español','Elige tu idioma']].map(([id,n,s])=>`<button class="card" role="radio" aria-checked="${lang===id}" data-act="lang-${id}" lang="${id}"><span><b>${n}</b><small>${s}</small></span><em>${lang===id?'✔':''}</em></button>`).join('')}</div><p class="later">${t.later}</p></div>`;
+    $('footer').innerHTML = `<button class="btn" data-act="map">${t.cont}</button>`;
+  }
+  $('.layer').innerHTML = !open ? '' : `<div class="shade" data-act="close" style="${slide?'':'animation:none'}"></div>
+    <div class="sheet ${slide?'in':''}" role="dialog" aria-modal="true" aria-label="${t.title}"><div class="grip"></div><h3>${t.title}</h3>
+      <h4>${t.language}</h4><div class="seg" role="radiogroup">${[['en','English'],['es','Español']].map(([id,n])=>`<button role="radio" aria-checked="${lang===id}" data-act="lang-${id}" lang="${id}">${lang===id?'✔ ':''}${n}</button>`).join('')}</div>
+      <h4>${t.theme}</h4><div role="radiogroup">${THEMES.map((id,i)=>`<button class="radio" role="radio" aria-checked="${theme===id}" data-act="theme-${id}"><i></i>${t.themes[i]}</button>`).join('')}</div>
+      <h4>${t.size}</h4><div class="stepper"><button data-act="smaller" aria-label="${t.smaller}" ${size===0?'disabled':''}>A−</button><output aria-live="polite">${t.sizes[size]}</output><button data-act="bigger" aria-label="${t.bigger}" ${size===3?'disabled':''}>A+</button></div>
+      <div class="sample" aria-hidden="true">${hl('for i from 1 to n do\n  total = total + i\nend')}</div>
+      <button class="switch" role="switch" aria-checked="${templates}" data-act="templates"><span>${t.templates}<small>${t.templatesD}</small></span><i></i></button>
+    </div>`;
+  if (open) { $('.sheet').scrollTop=scroll; if (focus) $(`.layer [data-act="${focus}"]`)?.focus({preventScroll:true}); }
+  phone.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act));
+  const at = screen==='first' ? 'first' : screen==='map' ? (open?'settings':'map') : (open?'challengeset':'challenge');
+  document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('on', b.dataset.go===at));
+}
+function act(a) {
+  if (a==='open') { open=true; return render(true); }
+  if (a==='close') open=false;
+  else if (a==='map') screen='map';
+  else if (a.startsWith('lang-')) lang=a.slice(5);
+  else if (a.startsWith('theme-')) theme=a.slice(6);
+  else if (a==='smaller') size=Math.max(0,size-1);
+  else if (a==='bigger') size=Math.min(3,size+1);
+  else if (a==='templates') templates=!templates;
+  render();
+}
+function go(s) {
+  screen = s==='first' ? 'first' : s.startsWith('challenge') ? 'challenge' : 'map';
+  open = s==='settings' || s==='challengeset';
+  render(open);
+}
+
+const params=new URLSearchParams(location.search);
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+['dark','large','still'].forEach(k=>{ box(k).checked=params.has(k); box(k).onchange=()=>{ document.body.classList.toggle('still', box('still').checked); render(); }; });
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) box('still').checked=true;
+document.body.classList.toggle('still', box('still').checked);
+lang=params.has('es')?'es':'en'; theme=params.get('theme')||'terminal'; size=+(params.get('size')??1);
+document.fonts.ready.then(()=>go(params.get('state')||'map'));
+</script>
+</body>
+</html>

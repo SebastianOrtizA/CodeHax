@@ -55,16 +55,17 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import codehax.content.Onward
 import codehax.content.Principle
 import codehax.design.BottomPanel
 import codehax.design.CodeFont
 import codehax.design.DurationTokens
+import codehax.design.LocalAppSettings
 import codehax.design.LocalReducedMotion
 import codehax.design.LocalStyle
+import codehax.design.SettingsSheet
 import codehax.design.ThemeId
-import codehax.design.ThemeSheet
+import codehax.design.codeSp
 import codehax.design.inlineCode
 import codehax.design.rememberShake
 import codehax.design.scanlines
@@ -112,7 +113,7 @@ fun ReviewScreen(
             }
         }
     }
-    if (picking) ThemeSheet(theme, onThemeChange) { picking = false }
+    if (picking) SettingsSheet(theme, onThemeChange) { picking = false }
 }
 
 @Composable
@@ -196,6 +197,7 @@ private fun CodeLine(
         }
     // Wide enough for the number at any text size.
     val scale = LocalDensity.current.fontScale
+    val codeScale = maxOf(1f, LocalAppSettings.current.codeSize.editor / 14f)
     Row(
         Modifier
             .fillMaxWidth()
@@ -209,10 +211,10 @@ private fun CodeLine(
         Text(
             number.toString(),
             fontFamily = CodeFont,
-            fontSize = 14.sp,
+            fontSize = codeSp(14),
             color = colors.muted,
             textAlign = TextAlign.End,
-            modifier = Modifier.width(38.dp * scale).padding(end = 8.dp).clearAndSetSemantics {},
+            modifier = Modifier.width(38.dp * scale * codeScale).padding(end = 8.dp).clearAndSetSemantics {},
         )
         Text(
             when {
@@ -226,7 +228,7 @@ private fun CodeLine(
         Text(
             colorCode(code, colors),
             fontFamily = CodeFont,
-            fontSize = 14.sp,
+            fontSize = codeSp(14),
             softWrap = false,
             color = colors.text,
             modifier = Modifier.padding(end = 14.dp).clearAndSetSemantics {},

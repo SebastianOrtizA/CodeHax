@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="onboarding_pick_language">Elige tu idioma</string>
+    <string name="onboarding_change_later">Puedes cambiarlo luego en Ajustes.</string>
     <string name="onboarding_continue">Continuar</string>
     <string name="onboarding_before">¿Has programado antes?</string>
     <string name="onboarding_new">Es mi primera vez</string>

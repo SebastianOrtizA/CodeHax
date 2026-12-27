@@ -69,10 +69,10 @@ import codehax.design.DurationTokens
 import codehax.design.LocalReducedMotion
 import codehax.design.LocalStyle
 import codehax.design.Playback
+import codehax.design.SettingsSheet
 import codehax.design.SprigDrone
 import codehax.design.ThemeButton
 import codehax.design.ThemeId
-import codehax.design.ThemeSheet
 import codehax.design.chapterNameResource
 import codehax.design.language
 import codehax.design.part
@@ -418,7 +418,7 @@ fun RelayMapScreen(
         }
         if (momentShown && map != null) MomentOverlay(moment!!, map) { onEvent(MapEvent.MomentClosed) }
     }
-    if (picking) ThemeSheet(theme, onThemeChange) { picking = false }
+    if (picking) SettingsSheet(theme, onThemeChange) { picking = false }
 }
 
 private suspend fun LazyListState.show(

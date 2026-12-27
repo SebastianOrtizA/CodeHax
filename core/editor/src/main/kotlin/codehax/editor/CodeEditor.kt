@@ -38,10 +38,10 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import codehax.design.CodeFont
 import codehax.design.CodeHaxColors
 import codehax.design.LocalStyle
+import codehax.design.codeSp
 
 /** [code] with its syntax coloured, as the editor shows it. */
 fun colorCode(
@@ -81,7 +81,8 @@ fun CodeEditor(
     errorLine: Int? = null,
 ) {
     val colors = LocalStyle.current.colors
-    val textStyle = TextStyle(fontFamily = CodeFont, fontSize = 14.sp, lineHeight = 24.sp, color = colors.text)
+    val textStyle =
+        TextStyle(fontFamily = CodeFont, fontSize = codeSp(14), lineHeight = codeSp(24), color = colors.text)
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val lines = value.text.count { it == '\n' } + 1
     val gutter =

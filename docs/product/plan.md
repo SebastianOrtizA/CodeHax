@@ -305,7 +305,10 @@ Updated 2026-12-26. Acts I–III and the story between chapters are on `main`. E
 3. **Onboarding** (`onboarding`): pick English or Spanish, then a short tutorial that can't be failed. Placement test to skip Act I.
    - The test is three small programs in `content/onboarding/`. Passing opens Act II; Act I stays playable with no stars.
    - Offered only on first launch. Players with saved progress never see it.
-4. **Settings:** switch language while the app runs, theme, font size, sound and haptics. The language screen should then say it can be changed there.
+4. **Settings** (`settings`): switch language while the app runs, theme and code size, in the panel the gear opens. The language screen says it can be changed there.
+   - Code size changes only code; the rest of the text follows the phone.
+   - Sound and haptics switches come with step 6, when there is something for them to control.
+   - Built on `settings` and tried on the emulator.
 5. **Boss missions** to close Acts I and II.
 6. **Feel and accessibility:** sound, haptics, a TalkBack and large-text pass.
 7. **Release hardening:** R8, encrypted challenge content, editor benchmark, closed beta.

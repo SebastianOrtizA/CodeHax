@@ -3,9 +3,19 @@
     <string name="code_templates">Code templates</string>
     <string name="code_templates_detail">Keys add the whole shape, with blanks to fill. Holding a key adds only the word.</string>
     <string name="theme">Theme</string>
-    <string name="theme_terminal">Hacker terminal</string>
-    <string name="theme_relay">Overgrown Relay</string>
-    <string name="theme_studio">Clean studio</string>
+    <string name="theme_terminal" translatable="false">Hacker terminal</string>
+    <string name="theme_relay" translatable="false">Overgrown Relay</string>
+    <string name="theme_studio" translatable="false">Clean studio</string>
+    <string name="language">Language</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_spanish" translatable="false">Español</string>
+    <string name="code_size">Code size</string>
+    <string name="code_size_small">Small</string>
+    <string name="code_size_normal">Normal</string>
+    <string name="code_size_large">Large</string>
+    <string name="code_size_extra_large">Extra large</string>
+    <string name="code_smaller">Smaller code</string>
+    <string name="code_bigger">Bigger code</string>
     <string name="chapter_output">Output</string>
     <string name="chapter_variables">Variables</string>
     <string name="chapter_conditionals">Conditionals</string>

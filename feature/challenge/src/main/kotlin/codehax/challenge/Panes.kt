@@ -50,6 +50,7 @@ import codehax.design.LocalReducedMotion
 import codehax.design.LocalStyle
 import codehax.design.SprigDrone
 import codehax.design.ThemeId
+import codehax.design.codeSp
 import codehax.design.inlineCode
 import codehax.i18n.Messages
 import codehax.i18n.RuleMessages
@@ -305,10 +306,29 @@ private fun TestRow(
                     style = MaterialTheme.typography.labelMedium,
                 )
                 val details = case.details ?: return@Column
-                Text("$function(${details.args})", fontFamily = CodeFont)
-                Text(stringResource(R.string.expected, details.expected), fontFamily = CodeFont)
+                Text(
+                    "$function(${details.args})",
+                    fontFamily = CodeFont,
+                    fontSize = codeSp(16),
+                    lineHeight = codeSp(24),
+                )
+                Text(
+                    stringResource(R.string.expected, details.expected),
+                    fontFamily = CodeFont,
+                    fontSize = codeSp(16),
+                    lineHeight = codeSp(24),
+                )
                 val actual = details.actual
-                if (!case.passed && actual != null) Text(stringResource(R.string.got, actual), fontFamily = CodeFont)
+                if (!case.passed &&
+                    actual != null
+                ) {
+                    Text(
+                        stringResource(R.string.got, actual),
+                        fontFamily = CodeFont,
+                        fontSize = codeSp(16),
+                        lineHeight = codeSp(24),
+                    )
+                }
                 details.error?.let {
                     Text(inlineCode(Messages.format(it, LocalConfiguration.current.locales[0])), color = color)
                 }
@@ -334,6 +354,8 @@ internal fun OutputPane(state: ChallengeUiState) {
                     else -> printed
                 },
                 fontFamily = CodeFont,
+                fontSize = codeSp(16),
+                lineHeight = codeSp(24),
             )
         }
     }

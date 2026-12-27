@@ -52,12 +52,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import codehax.design.CodeFont
 import codehax.design.LocalReducedMotion
 import codehax.design.LocalStyle
 import codehax.design.Playback
 import codehax.design.ThemeId
+import codehax.design.codeSp
 import codehax.design.inlineCode
 import codehax.design.part
 import codehax.design.scanlines
@@ -266,6 +266,8 @@ private fun Task() {
         Text(
             "Ping, gate",
             fontFamily = CodeFont,
+            fontSize = codeSp(16),
+            lineHeight = codeSp(24),
             modifier =
                 Modifier
                     .fillMaxWidth()
@@ -283,7 +285,7 @@ private fun Code(move: Int) {
     // The bar is where the next key will write.
     val line = "  " + typed + if (move < RUN) "▏" else ""
     val code = "func ping(node)\n$line\nend"
-    val style = TextStyle(fontFamily = CodeFont, fontSize = 14.sp, lineHeight = 24.sp, color = colors.text)
+    val style = TextStyle(fontFamily = CodeFont, fontSize = codeSp(14), lineHeight = codeSp(24), color = colors.text)
     Row(Modifier.fillMaxWidth().background(colors.editor).padding(vertical = 10.dp)) {
         Text(
             "1\n2\n3",

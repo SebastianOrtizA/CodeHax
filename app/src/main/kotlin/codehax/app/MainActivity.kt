@@ -46,8 +46,11 @@ import codehax.content.Story
 import codehax.data.ProgressStore
 import codehax.data.RoomProgressStore
 import codehax.data.SavedChallenge
+import codehax.design.AppSettings
 import codehax.design.CodeHaxTheme
+import codehax.design.CodeSize
 import codehax.design.CodeTemplates
+import codehax.design.LocalAppSettings
 import codehax.design.LocalCodeTemplates
 import codehax.design.LocalStyle
 import codehax.design.ThemeId
@@ -74,6 +77,7 @@ private const val CONTENT = "challenges"
 private const val LESSONS = "lessons"
 private const val SEEN_KEY = "lessons_seen"
 private const val TEMPLATES_KEY = "code_templates"
+private const val CODE_SIZE_KEY = "code_size"
 private const val STORY = "story.json"
 private const val TOLD_KEY = "story_seen"
 private const val TOOLKIT_SEEN_KEY = "toolkit_seen"
@@ -148,6 +152,24 @@ class MainActivity : ComponentActivity() {
                     templates = it
                     preferences.edit().putBoolean(TEMPLATES_KEY, it).apply()
                 }
+            val changeLanguage = { code: String ->
+                preferences.edit().putString(LANGUAGE_KEY, code).apply()
+                recreate()
+            }
+            var codeSize by remember {
+                mutableStateOf(
+                    CodeSize.entries.find { it.name == preferences.getString(CODE_SIZE_KEY, null) } ?: CodeSize.NORMAL,
+                )
+            }
+            val appSettings =
+                AppSettings(
+                    codeSize,
+                    setCodeSize = {
+                        codeSize = it
+                        preferences.edit().putString(CODE_SIZE_KEY, it.name).apply()
+                    },
+                    setLanguage = changeLanguage,
+                )
             CodeHaxTheme(theme) {
                 val dark = LocalStyle.current.dark
                 SideEffect {
@@ -247,7 +269,10 @@ class MainActivity : ComponentActivity() {
                     if (onboarded && playing == null && reading == null && telling == null) tell {}
                 }
 
-                CompositionLocalProvider(LocalCodeTemplates provides codeTemplates) {
+                CompositionLocalProvider(
+                    LocalCodeTemplates provides codeTemplates,
+                    LocalAppSettings provides appSettings,
+                ) {
                     val current = playing?.let { bundled[it] }
                     val lesson = reading
                     val transmission = telling?.let(story::find)
@@ -258,10 +283,7 @@ class MainActivity : ComponentActivity() {
                             Onboarding(
                                 tasks,
                                 theme,
-                                onLanguage = {
-                                    preferences.edit().putString(LANGUAGE_KEY, it).apply()
-                                    recreate()
-                                },
+                                onLanguage = changeLanguage,
                                 // Saved at once, or closing the app now would ask for the test again.
                                 onPassed = {
                                     preferences

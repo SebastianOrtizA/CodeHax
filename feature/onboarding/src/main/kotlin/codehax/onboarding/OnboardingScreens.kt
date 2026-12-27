@@ -81,6 +81,7 @@ fun LanguageScreen(
                 )
             }
         }
+        Body(stringResource(R.string.onboarding_change_later))
     }
 }
 
