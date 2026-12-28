@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import codehax.analysis.Design
 import codehax.analysis.DesignBreak
+import codehax.analysis.DesignKind
 import codehax.analysis.DesignLink
 import codehax.analysis.DesignType
 import codehax.analysis.LinkKind
@@ -131,6 +132,14 @@ fun ClassDiagram(
     }
 }
 
+internal fun kindName(kind: DesignKind): Int =
+    when (kind) {
+        DesignKind.CLASS -> R.string.design_class
+        DesignKind.RECORD -> R.string.design_record
+        DesignKind.ENUM -> R.string.design_enum
+        DesignKind.INTERFACE -> R.string.design_interface
+    }
+
 @Composable
 private fun Box(
     design: Design,
@@ -145,7 +154,7 @@ private fun Box(
     val appear = remember { Animatable(if (still || !fresh) 1f else 0f) }
     LaunchedEffect(Unit) { appear.animateTo(1f, tween(DurationTokens.tabMs)) }
     val bad = breaks.any { it.type == type.name }
-    val kind = stringResource(if (type.isInterface) R.string.design_interface else R.string.design_class)
+    val kind = stringResource(kindName(type.kind))
     val links = design.links.filter { it.from == type.name }.map { "${linkName(it.kind)} ${it.to}" }
     val spoken =
         (listOf("$kind ${type.name}") + links + listOfNotNull(stringResource(R.string.design_broken).takeIf { bad }))
@@ -186,7 +195,8 @@ private fun Box(
             Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp).clearAndSetSemantics {},
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            if (type.isInterface) {
+            // A plain class needs no label.
+            if (type.kind != DesignKind.CLASS) {
                 Text("«$kind»", style = MaterialTheme.typography.labelSmall, color = colors.muted, maxLines = 1)
             }
             Text(

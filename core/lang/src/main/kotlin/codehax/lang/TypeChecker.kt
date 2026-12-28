@@ -30,6 +30,7 @@ internal class TypeChecker(private val program: Program) {
     private val classes = ClassTable(program) { _, _, _ -> }
     private val interfaces = program.body.filterIsInstance<InterfaceDecl>().associateBy { it.name }
     private val functions = program.body.filterIsInstance<FuncDecl>().associateBy { it.name }
+    private val enums = program.body.filterIsInstance<EnumDecl>().associateBy { it.name }
 
     private val globals = HashMap<String, Variable>()
     private var scopes = arrayListOf(HashMap<String, Variable>())
@@ -70,6 +71,7 @@ internal class TypeChecker(private val program: Program) {
             "map" -> Type.MapOf(args.getOrElse(0) { ANY }, args.getOrElse(1) { ANY })
             ERROR_CLASS -> ERROR
             in interfaces -> Type.Interface(ref.name)
+            in enums -> Type.Enum(ref.name)
             else -> if (classes.find(ref.name) != null) Type.Instance(ref.name) else ANY
         }
     }
@@ -77,7 +79,7 @@ internal class TypeChecker(private val program: Program) {
     private fun validate(ref: TypeRef?) {
         if (ref == null) return
         val known =
-            ref.name in BUILT_IN_TYPES || ref.name in interfaces || classes.find(ref.name) != null
+            ref.name in BUILT_IN_TYPES || ref.name in interfaces || ref.name in enums || classes.find(ref.name) != null
         if (!known) {
             error(ErrorCode.E_UNKNOWN_TYPE, ref.span, "name" to ref.name)
             return
@@ -314,7 +316,7 @@ internal class TypeChecker(private val program: Program) {
             is FuncDecl -> function(stmt, stmt.name)
             is TestBlock -> function(FuncDecl(stmt.name, emptyList(), stmt.body, stmt.span), stmt.name)
             is ClassDecl -> classDecl(stmt)
-            is Break, is Continue, is InterfaceDecl -> Unit
+            is Break, is Continue, is InterfaceDecl, is EnumDecl -> Unit
         }
     }
 
@@ -331,6 +333,7 @@ internal class TypeChecker(private val program: Program) {
 
     private fun assign(stmt: Assign) {
         val target = stmt.target
+        if (target is Member) assignToRecord(target)
         val (expected, name) =
             when (target) {
                 is Ident -> {
@@ -349,6 +352,15 @@ internal class TypeChecker(private val program: Program) {
             // `+=` and `-=` need a value of the same type as the target.
             report(expected, infer(stmt.value), stmt.value.span, slot)
         }
+    }
+
+    /** A field of a value known to be a record. `self.x` is reported by the [Resolver]. */
+    private fun assignToRecord(target: Member) {
+        if (target.target is SelfRef) return
+        val owner = infer(target.target) as? Type.Instance ?: return
+        val record = classes.find(owner.name)?.takeIf { it.isRecord } ?: return
+        if (record.fields.none { it.name == target.name }) return
+        error(ErrorCode.E_RECORD_IMMUTABLE, target.span, "record" to record.name, "name" to target.name)
     }
 
     private fun returnStatement(stmt: Return) {
@@ -412,10 +424,18 @@ internal class TypeChecker(private val program: Program) {
                 Type.MapOf(common(entries.map { it.first }), common(entries.map { it.second }))
             }
             is Lambda -> lambda(expr)
-            is Member -> member(infer(expr.target), expr.name, expr.span, expr.target is SelfRef)
+            is Member -> enumMember(expr) ?: member(infer(expr.target), expr.name, expr.span, expr.target is SelfRef)
             is SelfRef -> currentClass?.let { Type.Instance(it.name) } ?: ANY
             is SuperRef -> FUNCTION
         }
+
+    /** What `Color.RED` or `Color.values` is; null when [expr] is not read from an enum's name. */
+    private fun enumMember(expr: Member): Type? {
+        val name = (expr.target as? Ident)?.name ?: return null
+        if (name !in enums || lookup(name) != null) return null
+        val value = Type.Enum(name)
+        return if (expr.name == ENUM_VALUES) Type.ListOf(value) else value
+    }
 
     /** The type all of [types] share exactly, or "any". */
     private fun common(types: List<Type>): Type = types.distinct().singleOrNull() ?: ANY
@@ -495,6 +515,7 @@ internal class TypeChecker(private val program: Program) {
             is Type.Interface ->
                 if (interfaces.getValue(owner.name).methods.any { it.name == name }) FUNCTION else missing()
             ERROR -> if (name == "message" || name == "kind") TEXT else ANY
+            is Type.Enum -> if (name == ENUM_NAME) TEXT else missing()
             is Type.Instance -> {
                 val decl = classes.find(owner.name) ?: return ANY
                 val field =
@@ -575,8 +596,12 @@ internal class TypeChecker(private val program: Program) {
         call: Call,
     ): Type {
         val init = classes.lineage(decl).firstNotNullOfOrNull { it.init }
-        // Without an `init` the arity was already checked by the resolver.
-        if (init == null) arguments(call) else arguments(call, decl.name, init.params, init.paramTypes)
+        when {
+            decl.isRecord -> arguments(call, decl.name, decl.fields.map { it.name }, decl.fields.map { it.type })
+            // Without an `init` the arity was already checked by the resolver.
+            init == null -> arguments(call)
+            else -> arguments(call, decl.name, init.params, init.paramTypes)
+        }
         return Type.Instance(decl.name)
     }
 

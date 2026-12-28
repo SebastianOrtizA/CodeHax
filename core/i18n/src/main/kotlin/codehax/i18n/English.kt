@@ -38,6 +38,15 @@ internal object English {
             "E_RETURN_OUTSIDE_FUNCTION" to "`return` only works inside a function.",
             "E_BUILTIN_BANNED" to "`{name}` is not allowed in this challenge. Build it yourself!",
             "E_IMPORT_NOT_TOP_LEVEL" to "`import` goes on its own line, outside every block.",
+            "E_NOT_IN_RECORD" to "A record only has fields and methods.",
+            "E_NOT_IN_RECORD.init" to
+                "A record has no `init`: its fields are given in order when it is created.",
+            "E_NOT_IN_RECORD.private" to "Every field and method of a record is public.",
+            "E_NOT_IN_RECORD.extends" to "A record can't extend anything. It can implement interfaces.",
+            "E_NOT_IN_RECORD.default" to "A record's fields have no default: each one is given when it is created.",
+            "E_ENUM_WITHOUT_VALUES" to "`{name}` needs at least one value between `enum` and `end`.",
+            "E_RECORD_IMMUTABLE" to
+                "`{record}` is a record, so `{name}` can't be changed. Make a new `{record}` instead.",
             "E_UNKNOWN_TOOL" to "There is no tool called `{name}`. Did you mean `{suggestion}`?",
             "E_UNKNOWN_TOOL.plain" to "There is no tool called `{name}`. Make it in your toolkit first.",
             "E_TOOL_BANNED" to "The tool `{name}` uses `{builtin}`, which this challenge does not allow.",
@@ -58,7 +67,7 @@ internal object English {
             "E_INDEX_OUT_OF_RANGE" to
                 "Position {index} doesn't exist. This has {length} item(s), and positions start at 0.",
             "E_KEY_NOT_FOUND" to "The key {key} isn't in the map. Check with `has(map, key)` first.",
-            "E_UNHASHABLE_KEY" to "Map keys must be text or numbers, not a value of type {type}.",
+            "E_UNHASHABLE_KEY" to "Map keys must be text, numbers or enum values, not a value of type {type}.",
             "E_CANNOT_INDEX" to "A value of type {type} can't be indexed with `[...]`.",
             "E_CANNOT_ASSIGN_INDEX" to "A value of type {type} can't be changed by position.",
             "E_BAD_ARG_TYPE" to
@@ -78,7 +87,7 @@ internal object English {
                 "You can only throw an error, like `throw Error(\"message\")`. This is a value of type {got}.",
             "E_UNCAUGHT" to "Your program threw an error that nothing caught: {message}",
             "E_NO_SUCH_MEMBER" to "A value of type {type} has no `{name}`.",
-            "E_CLASS_NOT_TOP_LEVEL" to "Classes and interfaces must be defined at the top level.",
+            "E_CLASS_NOT_TOP_LEVEL" to "Classes, records, enums and interfaces must be defined at the top level.",
             "E_SELF_OUTSIDE_CLASS" to "`self` and `super` only work inside the methods of a class.",
             "E_NO_SUPERCLASS" to "This class doesn't extend another one, so there is no `super`.",
             "E_NOT_A_CLASS" to "`{name}` isn't a class, so it can't be extended.",
@@ -96,9 +105,10 @@ internal object English {
             "E_INTERFACE_NOT_IMPLEMENTED.parameters" to
                 "`{method}` in `{class}` must take {expected} value(s), as `{interface}` says.",
             "E_CANNOT_INSTANTIATE" to "`{name}` is an interface. Create a class that implements it instead.",
+            "E_CANNOT_INSTANTIATE.enum" to "`{name}` is an enum. Use one of its values, such as `{name}.{value}`.",
             "E_RETURN_VALUE_IN_INIT" to "`init` sets up the object; it can't return a value.",
             "E_UNKNOWN_TYPE" to
-                "I don't know the type `{name}`. Use number, text, bool, list, map, function or a class or interface.",
+                "I don't know the type `{name}`. Use number, text, bool, list, map, function or a type of your program.",
             "E_TYPE_ARGUMENTS" to "`{name}` takes {expected} type(s) between `<` and `>`.",
             "E_WRONG_TYPE.variable" to "`{name}` holds {expected}, but this is {got}.",
             "E_WRONG_TYPE.argument" to "Value {position} of `{name}` must be {expected}, but this is {got}.",

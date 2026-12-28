@@ -3,6 +3,8 @@
     <string name="design_diagram">Diagrama</string>
     <string name="design_list">Lista</string>
     <string name="design_class">clase</string>
+    <string name="design_record">record</string>
+    <string name="design_enum">enum</string>
     <string name="design_interface">interfaz</string>
     <string name="design_implements">cumple una interfaz</string>
     <string name="design_extends">es un tipo de</string>

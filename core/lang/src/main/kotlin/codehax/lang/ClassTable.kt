@@ -11,6 +11,7 @@ internal class ClassTable(
 ) {
     private val classes = program.body.filterIsInstance<ClassDecl>().associateBy { it.name }
     private val interfaces = program.body.filterIsInstance<InterfaceDecl>().associateBy { it.name }
+    private val enums = program.body.filterIsInstance<EnumDecl>().associateBy { it.name }
 
     private fun error(
         code: ErrorCode,
@@ -21,6 +22,8 @@ internal class ClassTable(
     fun isInterface(name: String) = name in interfaces
 
     fun find(name: String): ClassDecl? = classes[name]
+
+    fun findEnum(name: String): EnumDecl? = enums[name]
 
     /** [decl] followed by the classes it extends, stopping at `Error`, an unknown name or a cycle. */
     fun lineage(decl: ClassDecl): List<ClassDecl> {
@@ -34,6 +37,7 @@ internal class ClassTable(
 
     /** The number of arguments needed to create a [decl], or null when an unknown parent makes it unclear. */
     fun constructorArity(decl: ClassDecl): Int? {
+        if (decl.isRecord) return decl.fields.size
         val chain = lineage(decl)
         chain.firstNotNullOfOrNull { it.init }?.let { return it.params.size }
         val top = chain.last().superclass?.name
@@ -65,11 +69,20 @@ internal class ClassTable(
                 error(ErrorCode.E_ALREADY_DECLARED, it[1].span, "name" to it[1].name)
             }
         }
+        enums.values.forEach(::checkValues)
+    }
+
+    /** `values` is taken: it is the list of them all. */
+    private fun checkValues(decl: EnumDecl) {
+        val seen = hashSetOf(ENUM_VALUES)
+        for (value in decl.values) {
+            if (!seen.add(value.name)) error(ErrorCode.E_ALREADY_DECLARED, value.span, "name" to value.name)
+        }
     }
 
     private fun checkParent(decl: ClassDecl): Boolean {
         val parent = decl.superclass ?: return true
-        if (parent.name != ERROR_CLASS && parent.name !in classes) {
+        if (parent.name != ERROR_CLASS && classes[parent.name]?.isRecord != false) {
             error(ErrorCode.E_NOT_A_CLASS, parent.span, "name" to parent.name)
             return false
         }

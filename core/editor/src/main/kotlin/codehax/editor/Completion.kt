@@ -28,6 +28,7 @@ data class Completion(
 )
 
 private const val NAME = """[\p{L}_][\p{L}\p{N}_]*"""
+private val WHOLE_NAME = Regex(NAME)
 private val DOTTED = Regex("""($NAME|\))\.(($NAME)?)$""")
 private val TYPED = Regex("""(?<![\p{L}\p{N}_.])$NAME$""")
 private val SpanKind.isQuoted: Boolean get() = this == SpanKind.TEXT || this == SpanKind.COMMENT
@@ -35,7 +36,7 @@ private val LET = Regex("""\blet\s+($NAME)(?:\s*:\s*[^=]+)?(?:\s*=\s*($NAME)\()?
 private val LOOP = Regex("""\b(?:for|catch)\s+($NAME)""")
 private val FUNCTION = Regex("""^(private\s+)?func\s+($NAME)\s*\(([^)]*)""")
 private val PARAMETERS = Regex("""(?:\bfunc\s+$NAME|\bfn|^init)\s*\(([^)]*)""")
-private val CLASS = Regex("""^(?:class|interface)\s+($NAME)(?:\s+extends\s+($NAME))?""")
+private val CLASS = Regex("""^(?:class|interface|record|enum)\s+($NAME)(?:\s+extends\s+($NAME))?""")
 private val FIELD = Regex("""^(private\s+)?($NAME)\s*(?::[^=]+)?(?:=.*)?$""")
 private val SELF_FIELD = Regex("""\bself\.($NAME)\s*=[^=]""")
 private val INIT = Regex("""^init\s*\(([^)]*)""")
@@ -53,7 +54,10 @@ private class Type(
     var parent: String? = null,
     val members: LinkedHashMap<String, Member> = LinkedHashMap(),
     var initTakesArguments: Boolean = false,
-)
+) {
+    var isRecord = false
+    var isEnum = false
+}
 
 /** The names a program declares. Read line by line, so that it works while the code is half written. */
 private class Names {
@@ -74,6 +78,11 @@ private class Names {
             declarations(code, within)
             if (inside != null) member(inside, code)
             val type = CLASS.find(code)?.let { declare(it.groupValues[1], it.groupValues[2]) }
+            if (type != null && code.startsWith("record")) type.isRecord = true
+            if (type != null && code.startsWith("enum")) {
+                type.isEnum = true
+                type.members["values"] = Member(Suggestion("values"), private = false)
+            }
             // An interface only lists its methods: they have no `end`.
             val signature = inside != null && code.startsWith("func") && inside.name in interfaces
             if (type != null && code.startsWith("interface")) interfaces += type.name
@@ -138,9 +147,29 @@ private class Names {
             type.members[name] = Member(method(name, function.groupValues[3]), function.groupValues[1].isNotEmpty())
             return
         }
+        if (type.isEnum) {
+            values(type, code)
+            return
+        }
         val field = FIELD.find(code) ?: return
         val name = field.groupValues[2]
-        if (name !in NOT_A_FIELD) type.members[name] = Member(Suggestion(name), field.groupValues[1].isNotEmpty())
+        if (name !in NOT_A_FIELD) {
+            type.members[name] = Member(Suggestion(name), field.groupValues[1].isNotEmpty())
+            // A record is created with its fields.
+            if (type.isRecord) type.initTakesArguments = true
+        }
+    }
+
+    /** The values of an enum, one or several to a line. */
+    private fun values(
+        type: Type,
+        code: String,
+    ) {
+        code
+            .split(',')
+            .map { it.trim() }
+            .filter { it != "end" && WHOLE_NAME.matches(it) }
+            .forEach { type.members[it] = Member(Suggestion(it), private = false) }
     }
 
     private fun method(
@@ -252,7 +281,7 @@ fun completion(
             names.variables.map { Suggestion(it) } +
                 names.functions.values +
                 names.types.values.map {
-                    Suggestion(it.name, call = true, takesArguments = it.initTakesArguments)
+                    Suggestion(it.name, call = !it.isEnum, takesArguments = it.initTakesArguments)
                 } +
                 words.map { Suggestion(it, keyword = true) } +
                 builtins.map { Suggestion(it, call = true, takesArguments = true) }

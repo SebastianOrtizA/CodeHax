@@ -44,6 +44,10 @@ class Resolver(
                     declareHoisted(stmt.name, stmt.span)
                     types += stmt.name
                 }
+                is EnumDecl -> {
+                    declareHoisted(stmt.name, stmt.span)
+                    types += stmt.name
+                }
                 is Let -> topLevelNames += stmt.name
                 else -> Unit
             }
@@ -138,7 +142,10 @@ class Resolver(
                         ) {
                             unknown(ErrorCode.E_ASSIGN_UNDECLARED, target.name, target.span)
                         }
-                    else -> expression(target)
+                    else -> {
+                        expression(target)
+                        if (target is Member) assignToMember(target)
+                    }
                 }
             }
             is ExprStmt -> {
@@ -184,7 +191,7 @@ class Resolver(
             is Continue -> if (loopDepth == 0) errors += HaxError(ErrorCode.E_CONTINUE_OUTSIDE_LOOP, stmt.span)
             is FuncDecl -> function(stmt)
             is ClassDecl -> classDecl(stmt)
-            is InterfaceDecl -> Unit
+            is InterfaceDecl, is EnumDecl -> Unit
             is Throw -> expression(stmt.value)
             is Try -> {
                 inScope { block(stmt.body) }
@@ -192,6 +199,22 @@ class Resolver(
                 stmt.finallyBody?.let { body -> inScope { block(body) } }
             }
         }
+    }
+
+    /**
+     * `Color.RED = ...`, or `self.x = ...` in a record's method. Elsewhere it is the type checker or
+     * the run that notices a record being changed.
+     */
+    private fun assignToMember(target: Member) {
+        val enum = (target.target as? Ident)?.let { enumNamed(it.name) }
+        if (enum != null) {
+            errors += HaxError(ErrorCode.E_CANNOT_ASSIGN_MEMBER, target.span, mapOf("type" to enum.name))
+            return
+        }
+        val record = currentClass?.takeIf { it.isRecord } ?: return
+        if (target.target !is SelfRef || record.fields.none { it.name == target.name }) return
+        val details = mapOf("record" to record.name, "name" to target.name)
+        errors += HaxError(ErrorCode.E_RECORD_IMMUTABLE, target.span, details)
     }
 
     private inline fun loop(body: () -> Unit) {
@@ -291,6 +314,7 @@ class Resolver(
                 if (isExpectCall(expr.target) && expr.name !in Matchers.names) {
                     errors += HaxError(ErrorCode.E_UNKNOWN_MATCHER, expr.span, mapOf("name" to expr.name))
                 }
+                enumValue(expr)
             }
             is Lambda -> lambda(expr)
             is SelfRef -> if (currentClass == null) errors += HaxError(ErrorCode.E_SELF_OUTSIDE_CLASS, expr.span)
@@ -302,6 +326,17 @@ class Resolver(
                     expression(v)
                 }
         }
+    }
+
+    /** The enum [name] stands for here, unless a local of the same name hides it. */
+    private fun enumNamed(name: String): EnumDecl? =
+        classes.findEnum(name)?.takeIf { scopes.indexOfLast { name in it } <= 0 }
+
+    /** `Color.PURPLE` when `Color` has no such value. */
+    private fun enumValue(expr: Member) {
+        val decl = enumNamed((expr.target as? Ident)?.name ?: return) ?: return
+        if (expr.name == ENUM_VALUES || decl.values.any { it.name == expr.name }) return
+        errors += HaxError(ErrorCode.E_NO_SUCH_MEMBER, expr.span, mapOf("type" to decl.name, "name" to expr.name))
     }
 
     /** True for a call to the built-in `expect`, not to something of the player's with that name. */
@@ -365,6 +400,16 @@ class Resolver(
         if (index > 0) return
         if (classes.isInterface(callee.name)) {
             errors += HaxError(ErrorCode.E_CANNOT_INSTANTIATE, call.span, mapOf("name" to callee.name))
+            return
+        }
+        enumNamed(callee.name)?.let { decl ->
+            val value =
+                decl.values
+                    .firstOrNull()
+                    ?.name
+                    .orEmpty()
+            val details = mapOf("name" to decl.name, "value" to value, "reason" to "enum")
+            errors += HaxError(ErrorCode.E_CANNOT_INSTANTIATE, call.span, details)
             return
         }
         val expected =

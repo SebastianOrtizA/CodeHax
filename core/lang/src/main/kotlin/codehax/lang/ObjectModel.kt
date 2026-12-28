@@ -3,6 +3,26 @@ package codehax.lang
 /** The name of the built-in class that every error is an instance of. */
 internal const val ERROR_CLASS = "Error"
 
+/** `Color.values`: every value of an enum, in the order declared. */
+internal const val ENUM_VALUES = "values"
+
+/** `Color.RED.name`: a value's name as text. */
+internal const val ENUM_NAME = "name"
+
+/** An enum at run time. */
+internal class HaxEnum(
+    val name: String,
+    valueNames: List<String>,
+) {
+    val values: Map<String, HaxEnumValue> = valueNames.associateWith { HaxEnumValue(name, it) }
+}
+
+/** One value of an enum. There is only one of each, so they are equal only to themselves. */
+internal class HaxEnumValue(
+    val type: String,
+    val name: String,
+)
+
 /**
  * A class at run time. Calling it creates an object.
  *
@@ -16,6 +36,7 @@ internal class HaxClass(
     val init: FuncDecl?,
     methods: List<MethodDecl>,
     outer: Environment,
+    val isRecord: Boolean = false,
 ) : HaxFunction {
     val scope = Environment(outer, this)
 

@@ -44,9 +44,8 @@ class Interpreter(
         deadline = System.nanoTime() + limits.timeoutMs * 1_000_000
         declareTopLevel()
         for (stmt in program.body) {
-            if (stmt !is FuncDecl && stmt !is ClassDecl && stmt !is InterfaceDecl && stmt !is TestBlock) {
-                exec(stmt, globals)
-            }
+            val declaration = stmt is FuncDecl || stmt is ClassDecl || stmt is InterfaceDecl || stmt is EnumDecl
+            if (!declaration && stmt !is TestBlock) exec(stmt, globals)
         }
         if (test != null) execBlock(test.body, Environment(globals))
         if (entry == null) return null
@@ -55,13 +54,14 @@ class Interpreter(
         return callFunction(fn, args, Span(1, 1))
     }
 
-    /** Functions, interfaces and classes exist before the first statement runs. */
+    /** Functions, interfaces, enums and classes exist before the first statement runs. */
     private fun declareTopLevel() {
         val classes = program.body.filterIsInstance<ClassDecl>().associateBy { it.name }
         for (stmt in program.body) {
             when (stmt) {
                 is FuncDecl -> globals.declare(stmt.name, UserFunction(stmt.name, stmt.params, stmt.body, globals))
                 is InterfaceDecl -> globals.declare(stmt.name, HaxInterface(stmt.name))
+                is EnumDecl -> globals.declare(stmt.name, HaxEnum(stmt.name, stmt.values.map { it.name }))
                 else -> Unit
             }
         }
@@ -80,7 +80,7 @@ class Interpreter(
                     ?: root.lookup(ref.name) as? HaxClass
                     ?: fail(ErrorCode.E_NOT_A_CLASS, ref.span, "name" to ref.name)
             }
-        val cls = HaxClass(decl.name, parent, decl.fields, decl.init, decl.methods, globals)
+        val cls = HaxClass(decl.name, parent, decl.fields, decl.init, decl.methods, globals, decl.isRecord)
         globals.declare(decl.name, cls)
         return cls
     }
@@ -168,7 +168,7 @@ class Interpreter(
             is Return -> return ReturnSignal(stmt.value?.let { eval(it, env) })
             is Break -> return BreakSignal
             is Continue -> return ContinueSignal
-            is FuncDecl, is ClassDecl, is InterfaceDecl -> Unit // declared before the program starts
+            is FuncDecl, is ClassDecl, is InterfaceDecl, is EnumDecl -> Unit // declared before the program starts
             is TestBlock -> Unit // only run when the host asks, see [execute]
         }
         return null
@@ -387,6 +387,9 @@ class Interpreter(
                 }
                 noSuchMember(owner, name, target.span)
             }
+        if (owner.cls.isRecord) {
+            fail(ErrorCode.E_RECORD_IMMUTABLE, target.span, "record" to owner.cls.name, "name" to name)
+        }
         if (field.isPrivate && env.owner !== declaring) privateMember(declaring, name, target.span)
         // The fields of an error are read-only except to the error class's own methods.
         if (declaring.name == ERROR_CLASS && env.owner?.isError != true) {
@@ -443,6 +446,12 @@ class Interpreter(
         env: Environment,
     ): Any? {
         if (owner is Expectation) return Matchers.bind(owner, name) ?: noSuchMember(owner, name, span)
+        if (owner is HaxEnum) {
+            if (name == ENUM_VALUES) return ArrayList<Any?>(owner.values.values)
+            return owner.values[name]
+                ?: fail(ErrorCode.E_NO_SUCH_MEMBER, span, "type" to owner.name, "name" to name)
+        }
+        if (owner is HaxEnumValue && name == ENUM_NAME) return owner.name
         if (owner !is HaxObject) noSuchMember(owner, name, span)
         // A class's own private method wins over a method of the same name in a subclass.
         val caller = env.owner
@@ -491,6 +500,11 @@ class Interpreter(
         span: Span,
     ): HaxObject {
         val obj = HaxObject(cls)
+        if (cls.isRecord) {
+            if (args.size != cls.fields.size) wrongArgCount(cls.name, "${cls.fields.size}", args.size, span)
+            cls.fields.forEachIndexed { i, field -> obj.fields[field.name] = args[i] }
+            return obj
+        }
         // A field default can construct objects too, so construction counts toward the call depth.
         if (depth >= limits.maxCallDepth) fail(ErrorCode.E_RECURSION_DEPTH, span)
         depth++

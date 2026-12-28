@@ -198,12 +198,10 @@ private fun Outline(
     design: Design,
     onShow: (Span) -> Unit,
 ) {
-    val interfaceName = stringResource(R.string.design_interface)
-    val className = stringResource(R.string.design_class)
     val private = stringResource(R.string.design_private)
     Column {
         design.types.forEach { type ->
-            Entry(type.name, if (type.isInterface) interfaceName else className, type.span, onShow, strong = true)
+            Entry(type.name, stringResource(kindName(type.kind)), type.span, onShow, strong = true)
             type.members.forEach { member ->
                 val name = if (member.method) "${member.name}()" else member.name
                 Entry(name, private.takeIf { member.private }, member.span, onShow, inside = true)

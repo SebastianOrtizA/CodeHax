@@ -23,7 +23,7 @@ import codehax.i18n.RuleMessages
 import codehax.lang.Hax
 import codehax.lang.Span
 
-private val DECLARES_A_TYPE = Regex("(?m)^\\s*(class|interface)\\s")
+private val DECLARES_A_TYPE = Regex("(?m)^\\s*((class|interface)\\s|(record|enum)\\s+[\\p{L}_])")
 
 /** There is something, or will be, for a diagram to show. */
 internal val ChallengeUiState.hasDesign: Boolean

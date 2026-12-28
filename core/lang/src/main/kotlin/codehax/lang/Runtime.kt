@@ -100,6 +100,8 @@ object Values {
             is HaxClass -> "class"
             is HaxFunction -> "function"
             is HaxInterface -> "interface"
+            is HaxEnum -> "enum"
+            is HaxEnumValue -> v.type
             is Expectation -> "expectation"
             is HaxObject -> if (v.cls.name == ERROR_CLASS) "error" else v.cls.name
             else -> "unknown"
@@ -137,6 +139,8 @@ object Values {
             is HaxClass -> "<class ${v.name}>"
             is HaxFunction -> "<function ${v.name}>"
             is HaxInterface -> "<interface ${v.name}>"
+            is HaxEnum -> "<enum ${v.name}>"
+            is HaxEnumValue -> "${v.type}.${v.name}"
             is Expectation -> "<expectation>"
             is HaxObject -> showObject(v, depth)
             else -> v.toString()
@@ -184,9 +188,17 @@ object Values {
                 a.size == b.size && a.indices.all { equal(a[it], b[it], depth + 1) }
             a is Map<*, *> && b is Map<*, *> ->
                 a.size == b.size && a.all { (k, v) -> b.containsKey(k) && equal(v, b[k], depth + 1) }
+            a is HaxObject && b is HaxObject -> a === b || equalRecords(a, b, depth)
             else -> a === b
         }
     }
+
+    /** Records compare by their fields; other objects are equal only to themselves. */
+    private fun equalRecords(
+        a: HaxObject,
+        b: HaxObject,
+        depth: Int,
+    ): Boolean = a.cls.isRecord && a.cls === b.cls && a.fields.all { (k, v) -> equal(v, b.fields[k], depth + 1) }
 
     /** The whole number a value stands for (3 or 3.0), or null. */
     fun asIntegral(v: Any?): Long? =
@@ -201,10 +213,10 @@ object Values {
         b: Number,
     ): Int = if (a is Long && b is Long) a.compareTo(b) else a.toDouble().compareTo(b.toDouble())
 
-    /** Map keys are text or numbers; 2 and 2.0 are the same key. Returns null for anything else. */
+    /** Map keys are text, numbers or enum values; 2 and 2.0 are the same key. Returns null for anything else. */
     fun normalizeKey(v: Any?): Any? =
         when (v) {
-            is Long, is String -> v
+            is Long, is String, is HaxEnumValue -> v
             is Double -> asIntegral(v) ?: v
             else -> null
         }

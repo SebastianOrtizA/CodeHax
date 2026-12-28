@@ -64,7 +64,8 @@ object ToolCheck {
 
         val functions = Metrics.functions(compiled.program).map { it.second }
         val lines = functions.sumOf(Metrics::lines) + (type?.fields?.size ?: 0)
-        val params = (type?.let { it.init?.params } ?: function?.params).orEmpty()
+        val fieldsGiven = type?.takeIf { it.isRecord }?.fields?.map { it.name }
+        val params = (fieldsGiven ?: type?.let { it.init?.params } ?: function?.params).orEmpty()
         val results =
             buildList {
                 add(ToolResult(ToolRule.ONE_THING, name != null))
@@ -74,7 +75,7 @@ object ToolCheck {
                 add(ToolResult(ToolRule.ALONE, true))
                 add(limit(ToolRule.LINES, lines))
                 add(limit(ToolRule.COMPLEXITY, functions.maxOfOrNull(Metrics::complexity) ?: 1))
-                add(limit(ToolRule.PARAMETERS, functions.maxOfOrNull { it.params.size } ?: 0))
+                add(limit(ToolRule.PARAMETERS, maxOf(params.size, functions.maxOfOrNull { it.params.size } ?: 0)))
                 if (type != null) add(limit(ToolRule.METHODS, type.methods.size))
             }
         return ToolReport(

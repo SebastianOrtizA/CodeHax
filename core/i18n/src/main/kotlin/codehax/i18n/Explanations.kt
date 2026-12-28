@@ -207,11 +207,29 @@ object Explanations {
         explain(
             ErrorCode.E_CLASS_NOT_TOP_LEVEL,
             "A class inside a block",
-            "Classes and interfaces are written on their own, outside every other block.",
+            "Classes, records, enums and interfaces are written on their own, outside every other block.",
             "Una clase dentro de un bloque",
-            "Las clases y las interfaces se escriben por separado, fuera de cualquier otro bloque.",
+            "Las clases, records, enums e interfaces se escriben por separado, fuera de cualquier otro bloque.",
             "if true then\n  class Cell\n  end\nend",
             "class Cell\nend\nif true then\n  Cell()\nend",
+        )
+        explain(
+            ErrorCode.E_NOT_IN_RECORD,
+            "Something a record cannot have",
+            "A record is a plain value: public fields, given in order when it is created, and methods.",
+            "Algo que un record no puede tener",
+            "Un record es un valor sencillo: campos públicos, que se dan en orden al crearlo, y métodos.",
+            "record Cell\n  charge = 1\nend",
+            "record Cell\n  charge\nend\nCell(1)",
+        )
+        explain(
+            ErrorCode.E_ENUM_WITHOUT_VALUES,
+            "An enum with no values",
+            "An enum lists every value its type can have, one to a line.",
+            "Un enum sin valores",
+            "Un enum enumera todos los valores que puede tener su tipo, uno por línea.",
+            "enum Signal\nend",
+            "enum Signal\n  RED\n  GREEN\nend",
         )
         explain(
             ErrorCode.E_IMPORT_NOT_TOP_LEVEL,
@@ -461,6 +479,15 @@ object Explanations {
             "let name = \"relay\"\nprint(len(name))",
         )
         explain(
+            ErrorCode.E_RECORD_IMMUTABLE,
+            "A record cannot change",
+            "Once a record is made its fields stay as they are. To get a different one, create it.",
+            "Un record no cambia",
+            "Una vez creado un record, sus campos no cambian. Para tener uno distinto, créalo.",
+            "record Cell\n  charge\nend\nlet c = Cell(1)\nc.charge = 2",
+            "record Cell\n  charge\nend\nlet c = Cell(1)\nc = Cell(2)",
+        )
+        explain(
             ErrorCode.E_PRIVATE_MEMBER,
             "Something private",
             "Only the code inside the class can use a `private` field or method. Ask the object through a public method.",
@@ -476,9 +503,9 @@ object Explanations {
         explain(
             ErrorCode.E_UNKNOWN_TYPE,
             "A type Hax does not know",
-            "The types are `number`, `text`, `bool`, `list`, `map`, `function`, and your own classes and interfaces.",
+            "The types are `number`, `text`, `bool`, `list`, `map`, `function`, and the ones your program declares.",
             "Un tipo que Hax no conoce",
-            "Los tipos son `number`, `text`, `bool`, `list`, `map`, `function` y tus propias clases e interfaces.",
+            "Los tipos son `number`, `text`, `bool`, `list`, `map`, `function` y los que declare tu programa.",
             "let x: int = 1",
             "let x: number = 1",
         )
@@ -606,9 +633,9 @@ object Explanations {
         explain(
             ErrorCode.E_UNHASHABLE_KEY,
             "A key that cannot be one",
-            "The keys of a map are texts or numbers.",
+            "The keys of a map are texts, numbers or enum values.",
             "Una clave que no puede serlo",
-            "Las claves de un mapa son textos o números.",
+            "Las claves de un mapa son textos, números o valores de un enum.",
             "let m = {}\nm[[1]] = 2",
             "let m = {}\nm[1] = 2",
         )

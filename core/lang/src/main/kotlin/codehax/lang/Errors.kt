@@ -33,6 +33,10 @@ enum class ErrorCode {
     E_CLASS_NOT_TOP_LEVEL,
     E_IMPORT_NOT_TOP_LEVEL,
 
+    /** `init`, `private`, `extends` or a default value in a `record`; `reason` says which. */
+    E_NOT_IN_RECORD,
+    E_ENUM_WITHOUT_VALUES,
+
     // Resolver (found before the program runs)
     E_UNDEFINED_VAR,
     E_ASSIGN_UNDECLARED,
@@ -96,6 +100,9 @@ enum class ErrorCode {
     E_NO_SUCH_MEMBER,
     E_CANNOT_ASSIGN_MEMBER,
     E_PRIVATE_MEMBER,
+
+    /** A field of a record was assigned. Found before running when the record's type is known. */
+    E_RECORD_IMMUTABLE,
     E_EXPECT_FAILED,
 
     // Sandbox limits

@@ -120,7 +120,7 @@ data class Try(
 /** A type annotation such as `number` or `list<Shape>`. Stored for the type checker; ignored at run time. */
 data class TypeRef(val name: String, val args: List<TypeRef>, val span: Span)
 
-/** A class or interface named after `extends` or `implements`. */
+/** A name with the place it was written, such as the class after `extends` or a value of an enum. */
 data class NameRef(val name: String, val span: Span)
 
 data class FieldDecl(
@@ -141,6 +141,18 @@ data class ClassDecl(
     /** The constructor, or null to inherit the parent's. */
     val init: FuncDecl?,
     val methods: List<MethodDecl>,
+    override val span: Span,
+    /**
+     * Declared with `record`: every field is public, given in order when the object is created and
+     * never changed, and two records with equal fields are equal. It has no parent and no `init`.
+     */
+    val isRecord: Boolean = false,
+) : Stmt
+
+/** `enum name ... end`: a type with a fixed set of values, read as `name.VALUE`. */
+data class EnumDecl(
+    val name: String,
+    val values: List<NameRef>,
     override val span: Span,
 ) : Stmt
 

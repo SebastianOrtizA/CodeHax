@@ -23,6 +23,11 @@ internal sealed class Type {
         override fun toString() = name
     }
 
+    /** A value of the player's enum [name]. */
+    data class Enum(val name: String) : Type() {
+        override fun toString() = name
+    }
+
     companion object {
         val ANY = Simple("any")
         val NUMBER = Simple("number")

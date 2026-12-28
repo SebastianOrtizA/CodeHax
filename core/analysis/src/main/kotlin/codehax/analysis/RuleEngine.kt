@@ -3,6 +3,7 @@ package codehax.analysis
 import codehax.lang.AstPrinter
 import codehax.lang.Call
 import codehax.lang.ClassDecl
+import codehax.lang.EnumDecl
 import codehax.lang.Expr
 import codehax.lang.FloatLit
 import codehax.lang.ForIn
@@ -96,8 +97,9 @@ object RuleEngine {
             .filter { (_, value) -> value > max }
             .map { (name, value) -> Violation(mapOf("name" to name, "value" to "$value", "max" to "$max")) }
 
+    /** Records are left out: they are plain values, whose fields cannot be changed from outside or in. */
     private fun noPublicFields(program: Program): List<Violation> =
-        program.body.filterIsInstance<ClassDecl>().flatMap { cls ->
+        program.body.filterIsInstance<ClassDecl>().filterNot { it.isRecord }.flatMap { cls ->
             cls.fields
                 .filterNot { it.isPrivate }
                 .map { Violation(mapOf("class" to cls.name, "field" to it.name)) }
@@ -148,6 +150,7 @@ object RuleEngine {
                     is ForRange -> listOf(node.variable)
                     is FuncDecl -> listOf(node.name) + node.params
                     is ClassDecl -> listOf(node.name) + node.fields.map { it.name }
+                    is EnumDecl -> listOf(node.name)
                     else -> emptyList()
                 }
             }.filter { it.length < CLEAR_LENGTH && it !in SHORT_NAMES }
@@ -202,7 +205,8 @@ object RuleEngine {
 
     /**
      * A class is given the objects it works with: none of its code creates one of the program's
-     * classes. Errors are the exception, as they are made where they are thrown.
+     * classes. Errors are the exception, as they are made where they are thrown, and so are records,
+     * which are values.
      */
     private fun noConstructionInClasses(program: Program): List<Violation> {
         val classes = program.body.filterIsInstance<ClassDecl>().associateBy { it.name }
@@ -215,7 +219,7 @@ object RuleEngine {
                 .walk()
                 .filterIsInstance<Call>()
                 .mapNotNull { (it.callee as? Ident)?.name }
-                .filter { it in classes && !isError(it) }
+                .filter { classes[it]?.isRecord == false && !isError(it) }
                 .distinct()
                 .map { Violation(mapOf("class" to cls.name, "made" to it)) }
                 .toList()

@@ -328,6 +328,7 @@ Updated 2026-12-27. Steps 1–6 are on `main`. Each step gets its own branch off
 **Act IV and its tools**
 
 12. **Records and enums** (`records`): `enum` and `record` in the language, spec and error messages.
+   - Built on `records`. `record` and `enum` are contextual words, so a method called `record` still works. Records show in the class diagram, and are left out of the `noPublicFields` and `noConstructionInClasses` rules. The key bar gets the two words with Act IV's lessons.
 13. **Act IV: Patterns** (`act4`): lessons, challenges and a boss mission.
 14. **Codex** (`codex`): the in-game reference.
 15. **Step-through debugger** (`debugger`).

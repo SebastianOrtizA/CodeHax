@@ -43,6 +43,29 @@ class ApiJudgeTest {
     private fun code(source: String) = listOf(SourceFile("main.hax", source))
 
     @Test
+    fun aContractBuildsARecordFromItsFields() {
+        val challenge =
+            ChallengeLoader.parse(
+                """
+                {"id": "t", "act": 5, "chapter": "c", "order": 1, "version": 1, "type": "api",
+                 "title": {"en": "t", "es": "t"}, "description": {"en": "d", "es": "d"}, "hints": [],
+                 "visibleTests": [{"script": "expect(1).toBe(1)"}],
+                 "contracts": [{"of": "Shape", "args": ["2"], "script": "expect(subject.area()).toBe(4)"}]}
+                """,
+            )
+        val player =
+            "interface Shape\n  func area()\nend\n" +
+                "record Square implements Shape\n  side\n  func area() return self.side * self.side end\nend"
+        val cases =
+            Judge
+                .of(challenge)
+                .submit(code(player))
+                .cases
+                .filter { it.kind == TestKind.CONTRACT }
+        assertEquals(listOf(true), cases.map { it.passed })
+    }
+
+    @Test
     fun scriptsUseThePlayersClasses() {
         assertEquals(listOf(TestKind.VISIBLE), judge.run(code(good)).cases.map { it.kind })
         val verdict = judge.submit(code(good))

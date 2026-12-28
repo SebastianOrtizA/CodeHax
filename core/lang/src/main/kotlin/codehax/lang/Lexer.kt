@@ -12,7 +12,7 @@ data class LexResult(val tokens: List<Token>, val errors: List<HaxError>)
  * Rule (a) must not apply inside a block that sits within brackets, for example the body of
  * a multi-line lambda passed as an argument: `map(xs, fn(x) ... end)`. So the lexer keeps a stack
  * of open brackets and open blocks (`if`, `while`, `for`, `repeat`, `func`, `try`, `class`,
- * `interface`, `init`, block-style `fn`, each closed by `end`), and newlines are dropped only while a bracket is innermost.
+ * `interface`, `init`, `record`, `enum`, block-style `fn`, each closed by `end`), and newlines are dropped only while a bracket is innermost.
  */
 class Lexer(
     private val source: String,
@@ -167,7 +167,7 @@ class Lexer(
         val type = keywords[text] ?: TokenType.IDENT
         when {
             type == TokenType.FUNC && inInterface -> Unit
-            type in BLOCK_OPENERS -> open.add(false)
+            type in BLOCK_OPENERS || startsDeclaration(text) -> open.add(false)
             // `super.init(...)` is a call, not the start of a constructor.
             type == TokenType.INIT && tokens.lastOrNull()?.type != TokenType.DOT -> open.add(false)
             type == TokenType.FN && !isArrowLambda() -> open.add(false)
@@ -178,6 +178,15 @@ class Lexer(
         }
         if (type == TokenType.INTERFACE) inInterface = true
         add(type, text, at(line, startCol, text.length))
+    }
+
+    /** True when [word], just read, is `record` or `enum` declaring a type. See [Keywords.contextual]. */
+    private fun startsDeclaration(word: String): Boolean {
+        if (word !in Keywords.contextual) return false
+        if (tokens.isNotEmpty() && tokens.last().type != TokenType.NEWLINE) return false
+        var next = pos
+        while (next < source.length && (source[next] == ' ' || source[next] == '\t')) next++
+        return next > pos && next < source.length && (source[next].isLetter() || source[next] == '_')
     }
 
     private fun string() {

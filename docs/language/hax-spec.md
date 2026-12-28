@@ -8,6 +8,7 @@ Hax is the beginner-friendly language players write in CodeHax. It grows with th
 - Statements end at a newline. There are no semicolons. A line ending in an operator or `,` continues on the next line, as does anything inside `()`, `[]` or `{}`.
 - Keywords (English only in v1; the lexer uses a table so aliases can be added):
   `let func return if then elif else end while do for in from to step repeat times break continue and or not true false nil class interface extends implements private init self super try catch finally throw fn test import`
+- `record` and `enum` are **contextual**: they declare a type only at the start of a line with a name after them. Anywhere else they are ordinary names (`journal.record(x)`, `let record = 0`).
 - Numbers: `42`, `3.14`. Text: `"..."` with escapes `\n \t \" \\`.
 
 ## 2. Types and values
@@ -17,7 +18,7 @@ Hax is the beginner-friendly language players write in CodeHax. It grows with th
 | text | Immutable. `+` joins. `t[i]` indexes from 0. |
 | bool | `true`, `false`. |
 | list | Mutable, 0-based, `[1, 2, 3]`. |
-| map | `{"a": 1}`. Keys are text or number. |
+| map | `{"a": 1}`. Keys are text, numbers or enum values. |
 | nil | The absence of a value. |
 
 No implicit conversion: `"a" + 1` is an error with the hint `str(1)`.
@@ -107,6 +108,32 @@ end
 - **Interfaces** list method signatures. A class may implement several (`implements A, B`). A missing, private or wrong-arity method is an error before the program runs.
 - `print` shows an object's public fields: `Point(x: 1, y: 2)`.
 
+### Records and enums (Act IV)
+```
+record Point
+  x: number
+  y: number
+  func moved(dx: number): Point
+    return Point(self.x + dx, self.y)
+  end
+end
+
+enum Color
+  RED
+  GREEN, BLUE
+end
+
+let p = Point(1, 2)
+print(p == Point(1, 2), Color.RED)    # true Color.RED
+```
+- Both are declared at the top level, can be used before their declaration and share the namespace of classes.
+- A **record** is a value. It is created with all its fields, in the order declared, and they **cannot be changed** (`E_RECORD_IMMUTABLE`, found before running when the type is known). This is shallow: a list in a field can still be pushed to.
+- Two records of the same type with equal fields are equal. They cannot be map keys.
+- A record can have methods and `implements` interfaces. It has no `init`, `private`, `extends` or field defaults (`E_NOT_IN_RECORD`), and a class cannot extend it.
+- `print` shows it like any object: `Point(x: 1, y: 2)`.
+- An **enum** has a fixed set of values, one or several (comma separated) to a line, at least one. `Color.RED` is a value, `Color.values` a new list of all of them in order, and `value.name` its name as text.
+- Each value is equal only to itself, can be a map key, prints as `Color.RED`, and `type(Color.RED)` is `"Color"`. A value the enum does not have is an error before the program runs.
+
 ## 7. Errors (Act II)
 ```
 try
@@ -128,7 +155,7 @@ class NotFound extends Error end
 - `Error` is a built-in class. A program can extend it (`class NotFound extends Error end`); `e.kind` is then the class name. A subclass with its own `init` sets the message with `super.init(text)`. `message` and `kind` can be read but not assigned from outside the error class.
 
 ## 8. Optional types (Act II onward)
-Annotations are optional: `x: number`, `func f(s: Shape): text`, `list<Shape>`. The type names are `number`, `text`, `bool`, `function`, `list`, `map` (the last two bare or as `list<T>` and `map<K, V>`), `any`, `Error`, and any class or interface.
+Annotations are optional: `x: number`, `func f(s: Shape): text`, `list<Shape>`. The type names are `number`, `text`, `bool`, `function`, `list`, `map` (the last two bare or as `list<T>` and `map<K, V>`), `any`, `Error`, and any class, interface, record or enum.
 
 The type checker is **gradual** and runs before the program. It only reports what is certain to disagree with an annotation:
 - Types come from annotations, literals and object creation. Anything else, including an unannotated variable or parameter, is `any`, which fits everywhere. `nil` also fits every type.
@@ -172,7 +199,7 @@ Behaviour worth knowing:
 - `min`/`max` take several numbers or one list. `round` rounds halves away from zero; `round(x, digits)` keeps decimals. `floor`, `ceil`, `round`, `int` give whole numbers. `int` cuts toward zero; `num` and `int` accept text such as `"42"`.
 - `split` needs a non-empty separator; `join` needs a list of text (use `str` first for numbers); `substr(text, start, length)` clamps `length` to the end; `replace` replaces every occurrence.
 - Indexes and positions are whole numbers starting at 0; `10 / 2` (which is `5.0`) is accepted where a whole number is needed. Negative positions are an error, not "from the end".
-- Maps keep insertion order. Keys are text or numbers; `2` and `2.0` are the same key. Reading a missing key is an error, so check with `has` first.
+- Maps keep insertion order. Keys are text, numbers or enum values; `2` and `2.0` are the same key. Reading a missing key is an error, so check with `has` first.
 - A function the player defines may reuse a built-in's name; it then replaces that built-in for the program.
 
 Challenges can ban built-ins (`bannedBuiltins`); using a banned one is reported before the program runs.
@@ -202,4 +229,4 @@ Every error is `HaxError(code, span, args)`; the text comes from `core/i18n` in 
 - `E_INTERFACE_NOT_IMPLEMENTED {class, method}`
 
 ## 14. Out of scope for v1
-Generics, `enum`/`record`, `module` (and any `import` other than of a saved tool), async, closures over loop variables beyond the rules above. These arrive in v1.1 and v1.2.
+Generics, `module` (and any `import` other than of a saved tool), async, closures over loop variables beyond the rules above. These arrive before the first release, with Act V.

@@ -89,6 +89,14 @@ object Keywords {
             "import" to TokenType.IMPORT,
         )
 
+    /**
+     * Words that start a declaration only at the start of a line with a name after them, so that
+     * programs can still call a variable or a method `record` or `enum`.
+     */
+    const val RECORD = "record"
+    const val ENUM = "enum"
+    val contextual: Set<String> = setOf(RECORD, ENUM)
+
     /** True for tokens that are reserved words (used for friendlier "pick another name" errors). */
     fun isKeyword(type: TokenType): Boolean = english.containsValue(type)
 }

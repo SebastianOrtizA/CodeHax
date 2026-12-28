@@ -7,6 +7,7 @@ import codehax.lang.Break
 import codehax.lang.Call
 import codehax.lang.ClassDecl
 import codehax.lang.Continue
+import codehax.lang.EnumDecl
 import codehax.lang.ExprStmt
 import codehax.lang.FloatLit
 import codehax.lang.ForIn
@@ -50,7 +51,7 @@ internal fun Node.walk(): Sequence<Node> =
 private fun Node.children(): List<Node> =
     when (this) {
         is IntLit, is FloatLit, is StrLit, is BoolLit, is NilLit, is Ident, is SelfRef, is SuperRef -> emptyList()
-        is Break, is Continue, is InterfaceDecl, is Import -> emptyList()
+        is Break, is Continue, is InterfaceDecl, is EnumDecl, is Import -> emptyList()
         is Binary -> listOf(left, right)
         is Unary -> listOf(operand)
         is Call -> listOf(callee) + args

@@ -6,6 +6,7 @@ import codehax.content.Localized
 import codehax.content.TestCase
 import codehax.lang.ClassDecl
 import codehax.lang.CompileOptions
+import codehax.lang.EnumDecl
 import codehax.lang.ErrorCode
 import codehax.lang.FuncDecl
 import codehax.lang.Hax
@@ -60,6 +61,7 @@ class ApiJudge(challenge: Challenge) : Judge(challenge) {
             is FuncDecl -> stmt.name
             is ClassDecl -> stmt.name
             is InterfaceDecl -> stmt.name
+            is EnumDecl -> stmt.name
             else -> null
         }
 
@@ -129,7 +131,8 @@ class ApiJudge(challenge: Challenge) : Judge(challenge) {
             generateSequence(
                 cls,
             ) { c -> c.superclass?.let { classes[it.name] } }.firstNotNullOfOrNull { it.init }
-        val arity = init?.params?.size ?: 0
+        // A record has no `init`: it is given its fields.
+        val arity = if (cls.isRecord) cls.fields.size else init?.params?.size ?: 0
         if (arity > contract.args.size) {
             return CaseResult(TestKind.CONTRACT, number, false, 0, category, ErrorCode.E_WRONG_ARG_COUNT)
         }

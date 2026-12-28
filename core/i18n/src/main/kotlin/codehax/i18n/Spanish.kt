@@ -47,6 +47,14 @@ internal object Spanish {
             "E_TRY_WITHOUT_CATCH" to "Un `try` necesita una parte `catch` o `finally`.",
             // Resolver
             "E_IMPORT_NOT_TOP_LEVEL" to "`import` va en su propia línea, fuera de cualquier bloque.",
+            "E_NOT_IN_RECORD" to "Un record solo tiene campos y métodos.",
+            "E_NOT_IN_RECORD.init" to "Un record no tiene `init`: sus campos se dan en orden al crearlo.",
+            "E_NOT_IN_RECORD.private" to "Todos los campos y métodos de un record son públicos.",
+            "E_NOT_IN_RECORD.extends" to "Un record no puede heredar de nada. Sí puede implementar interfaces.",
+            "E_NOT_IN_RECORD.default" to "Los campos de un record no tienen valor inicial: cada uno se da al crearlo.",
+            "E_ENUM_WITHOUT_VALUES" to "`{name}` necesita al menos un valor entre `enum` y `end`.",
+            "E_RECORD_IMMUTABLE" to
+                "`{record}` es un record, así que `{name}` no se puede cambiar. Crea un `{record}` nuevo.",
             "E_UNKNOWN_TOOL" to "No hay ninguna herramienta llamada `{name}`. ¿Quisiste decir `{suggestion}`?",
             "E_UNKNOWN_TOOL.plain" to "No hay ninguna herramienta llamada `{name}`. Créala antes en tus herramientas.",
             "E_TOOL_BANNED" to "La herramienta `{name}` usa `{builtin}`, que este reto no permite.",
@@ -81,7 +89,8 @@ internal object Spanish {
             "E_INDEX_OUT_OF_RANGE" to
                 "La posición {index} no existe. Esto tiene {length} elemento(s) y las posiciones empiezan en 0.",
             "E_KEY_NOT_FOUND" to "La clave {key} no está en el mapa. Comprueba antes con `has(mapa, clave)`.",
-            "E_UNHASHABLE_KEY" to "Las claves de un mapa deben ser texto o números, no un valor de tipo {type}.",
+            "E_UNHASHABLE_KEY" to
+                "Las claves de un mapa deben ser texto, números o valores de un enum, no un valor de tipo {type}.",
             "E_CANNOT_INDEX" to "Un valor de tipo {type} no se puede indexar con `[...]`.",
             "E_CANNOT_ASSIGN_INDEX" to "Un valor de tipo {type} no se puede modificar por posición.",
             "E_BAD_ARG_TYPE" to
@@ -101,7 +110,7 @@ internal object Spanish {
                 "Solo puedes lanzar un error, como `throw Error(\"mensaje\")`. Esto es un valor de tipo {got}.",
             "E_UNCAUGHT" to "Tu programa lanzó un error que nadie capturó: {message}",
             "E_NO_SUCH_MEMBER" to "Un valor de tipo {type} no tiene `{name}`.",
-            "E_CLASS_NOT_TOP_LEVEL" to "Las clases e interfaces se definen al nivel principal.",
+            "E_CLASS_NOT_TOP_LEVEL" to "Las clases, records, enums e interfaces se definen al nivel principal.",
             "E_SELF_OUTSIDE_CLASS" to "`self` y `super` solo funcionan dentro de los métodos de una clase.",
             "E_NO_SUPERCLASS" to "Esta clase no hereda de otra, así que no hay `super`.",
             "E_NOT_A_CLASS" to "`{name}` no es una clase, así que no se puede heredar de ella.",
@@ -119,9 +128,10 @@ internal object Spanish {
             "E_INTERFACE_NOT_IMPLEMENTED.parameters" to
                 "`{method}` en `{class}` debe recibir {expected} valor(es), como dice `{interface}`.",
             "E_CANNOT_INSTANTIATE" to "`{name}` es una interfaz. Crea una clase que la implemente.",
+            "E_CANNOT_INSTANTIATE.enum" to "`{name}` es un enum. Usa uno de sus valores, como `{name}.{value}`.",
             "E_RETURN_VALUE_IN_INIT" to "`init` prepara el objeto; no puede devolver un valor.",
             "E_UNKNOWN_TYPE" to
-                "No conozco el tipo `{name}`. Usa number, text, bool, list, map, function, una clase o una interfaz.",
+                "No conozco el tipo `{name}`. Usa number, text, bool, list, map, function o un tipo de tu programa.",
             "E_TYPE_ARGUMENTS" to "`{name}` lleva {expected} tipo(s) entre `<` y `>`.",
             "E_WRONG_TYPE.variable" to "`{name}` guarda {expected}, pero esto es {got}.",
             "E_WRONG_TYPE.argument" to "El valor {position} de `{name}` debe ser {expected}, pero es {got}.",

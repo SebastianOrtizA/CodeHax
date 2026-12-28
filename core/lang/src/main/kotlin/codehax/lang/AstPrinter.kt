@@ -35,6 +35,7 @@ object AstPrinter {
             is Continue -> "(continue)"
             is FuncDecl -> function("func ${s.name}", s)
             is ClassDecl -> classDecl(s)
+            is EnumDecl -> "(enum ${s.name}${s.values.joinToString("") { " " + it.name }})"
             is InterfaceDecl ->
                 "(interface ${s.name}${s.methods.joinToString(
                     "",
@@ -56,7 +57,7 @@ object AstPrinter {
     ) = "($head (${f.params.joinToString(" ")}) ${block(f.body)})"
 
     private fun classDecl(c: ClassDecl): String {
-        val parts = mutableListOf("class ${c.name}")
+        val parts = mutableListOf("${if (c.isRecord) "record" else "class"} ${c.name}")
         c.superclass?.let { parts += "extends ${it.name}" }
         if (c.interfaces.isNotEmpty()) parts += "implements ${c.interfaces.joinToString(" ") { it.name }}"
         for (field in c.fields) {

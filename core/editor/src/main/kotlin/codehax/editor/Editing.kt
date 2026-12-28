@@ -29,10 +29,24 @@ fun highlight(code: String): List<CodeSpan> =
                     match.groups[2] != null -> SpanKind.TEXT
                     match.groups[4] != null -> SpanKind.NUMBER
                     match.value in Keywords.english -> SpanKind.KEYWORD
+                    match.value in Keywords.contextual && declares(code, match.range) -> SpanKind.KEYWORD
                     else -> return@mapNotNull null
                 }
             CodeSpan(match.range.first, match.range.last + 1, kind)
         }.toList()
+
+/** True when the word at [range] starts its line and is followed by a name, as in `record Point`. */
+private fun declares(
+    code: String,
+    range: IntRange,
+): Boolean {
+    val before = code.substring(0, range.first).substringAfterLast('\n')
+    val after = code.substring(range.last + 1).substringBefore('\n')
+    val name = after.trimStart()
+    return before.isBlank() && name.length < after.length && name.firstOrNull()?.let(::startsName) == true
+}
+
+private fun startsName(char: Char) = char.isLetter() || char == '_' || char == BLANK
 
 /** Replaces the selection with [text] and puts the cursor after it. */
 fun TextFieldValue.insert(text: String): TextFieldValue =

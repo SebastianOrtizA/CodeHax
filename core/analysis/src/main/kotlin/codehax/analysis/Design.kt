@@ -2,6 +2,7 @@ package codehax.analysis
 
 import codehax.lang.Call
 import codehax.lang.ClassDecl
+import codehax.lang.EnumDecl
 import codehax.lang.FuncDecl
 import codehax.lang.Ident
 import codehax.lang.InterfaceDecl
@@ -16,13 +17,20 @@ data class DesignMember(
     val span: Span,
 )
 
-/** A class or an interface, with its members as they are written, top to bottom. */
+enum class DesignKind { CLASS, RECORD, ENUM, INTERFACE }
+
+/**
+ * A type of the program, with its members as they are written, top to bottom. The members of an enum
+ * are its values.
+ */
 data class DesignType(
     val name: String,
-    val isInterface: Boolean,
+    val kind: DesignKind,
     val members: List<DesignMember>,
     val span: Span,
-)
+) {
+    val isInterface: Boolean get() = kind == DesignKind.INTERFACE
+}
 
 enum class LinkKind { EXTENDS, IMPLEMENTS, USES }
 
@@ -56,6 +64,7 @@ data class Design(
                     when (it) {
                         is ClassDecl -> it.toType()
                         is InterfaceDecl -> it.toType()
+                        is EnumDecl -> it.toType()
                         else -> null
                     }
                 }
@@ -107,11 +116,15 @@ data class Design(
                     methods.map {
                         DesignMember(it.function.name, method = true, private = it.isPrivate, it.function.span)
                     }
-            return DesignType(name, false, members.sortedBy { it.span.line }, span)
+            val kind = if (isRecord) DesignKind.RECORD else DesignKind.CLASS
+            return DesignType(name, kind, members.sortedBy { it.span.line }, span)
         }
 
+        private fun EnumDecl.toType() =
+            DesignType(name, DesignKind.ENUM, values.map { DesignMember(it.name, false, false, it.span) }, span)
+
         private fun InterfaceDecl.toType() =
-            DesignType(name, true, methods.map { DesignMember(it.name, true, false, it.span) }, span)
+            DesignType(name, DesignKind.INTERFACE, methods.map { DesignMember(it.name, true, false, it.span) }, span)
 
         /** The type names written in the fields and signatures of a class. */
         private fun ClassDecl.mentioned(): List<String> {

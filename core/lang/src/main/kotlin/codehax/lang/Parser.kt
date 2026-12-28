@@ -152,7 +152,12 @@ class Parser(private val tokens: List<Token>) {
                 throw ParseException(
                     HaxError(ErrorCode.E_STRAY_BLOCK_KEYWORD, token.span, mapOf("keyword" to token.text)),
                 )
-            else -> expressionOrAssignment()
+            else ->
+                when {
+                    declares(Keywords.RECORD) -> recordStatement()
+                    declares(Keywords.ENUM) -> enumStatement()
+                    else -> expressionOrAssignment()
+                }
         }
     }
 
@@ -259,13 +264,7 @@ class Parser(private val tokens: List<Token>) {
             header(NEWLINE, ClassHead("_", null, emptyList())) {
                 val name = expectName().text
                 val superclass = if (match(TokenType.EXTENDS)) nameRef() else null
-                val interfaces = mutableListOf<NameRef>()
-                if (match(TokenType.IMPLEMENTS)) {
-                    do {
-                        interfaces += nameRef()
-                    } while (match(COMMA))
-                }
-                ClassHead(name, superclass, interfaces)
+                ClassHead(name, superclass, implemented())
             }
         val members = ClassMembers()
         members(kw) { classMember(members) }
@@ -280,7 +279,85 @@ class Parser(private val tokens: List<Token>) {
         )
     }
 
-    /** Reads the lines of a class or interface body up to its `end`. */
+    /** The interfaces after `implements`, if it is there. */
+    private fun implemented(): List<NameRef> {
+        val interfaces = mutableListOf<NameRef>()
+        if (match(TokenType.IMPLEMENTS)) {
+            do {
+                interfaces += nameRef()
+            } while (match(COMMA))
+        }
+        return interfaces
+    }
+
+    /** True at `record Name` or `enum Name`; the word alone, as in `record(x)`, is an ordinary name. */
+    private fun declares(word: String) = check(IDENT) && peek().text == word && tokens[current + 1].type == IDENT
+
+    private fun recordStatement(): Stmt {
+        val kw = advance()
+        if (blockDepth > 0) errors += HaxError(ErrorCode.E_CLASS_NOT_TOP_LEVEL, kw.span)
+        val head =
+            header(NEWLINE, ClassHead("_", null, emptyList())) {
+                val name = expectName().text
+                if (check(TokenType.EXTENDS)) throw notInRecord("extends")
+                ClassHead(name, null, implemented())
+            }
+        val members = ClassMembers()
+        members(kw) { recordMember(members) }
+        return ClassDecl(
+            head.name,
+            null,
+            head.interfaces,
+            members.fields,
+            null,
+            members.methods,
+            kw.span,
+            isRecord = true,
+        )
+    }
+
+    private fun recordMember(members: ClassMembers) {
+        when {
+            check(FUNC) -> members.methods += MethodDecl(function(advance(), null), isPrivate = false)
+            check(TokenType.PRIVATE) -> throw notInRecord("private")
+            check(TokenType.INIT) -> {
+                // The whole constructor is read, so that its `end` is not taken for the record's.
+                val kw = advance()
+                errors += HaxError(ErrorCode.E_NOT_IN_RECORD, kw.span, mapOf("reason" to "init"))
+                function(kw, "init")
+            }
+            check(IDENT) -> {
+                val name = advance()
+                val type = typeAnnotation()
+                if (check(ASSIGN)) throw notInRecord("default")
+                members.fields += FieldDecl(name.text, type, null, false, name.span)
+            }
+            else -> throw unexpected("a field or `func`")
+        }
+    }
+
+    private fun notInRecord(reason: String) =
+        ParseException(HaxError(ErrorCode.E_NOT_IN_RECORD, peek().span, mapOf("reason" to reason)))
+
+    private fun enumStatement(): Stmt {
+        val kw = advance()
+        if (blockDepth > 0) errors += HaxError(ErrorCode.E_CLASS_NOT_TOP_LEVEL, kw.span)
+        val name = header(NEWLINE, "_") { expectName().text }
+        val values = mutableListOf<NameRef>()
+        val before = errors.size
+        // Values go one to a line, or several to a line with commas between them.
+        members(kw) {
+            do {
+                values += nameRef()
+            } while (match(COMMA) && !check(END))
+        }
+        if (values.isEmpty() && errors.size == before) {
+            errors += HaxError(ErrorCode.E_ENUM_WITHOUT_VALUES, kw.span, mapOf("name" to name))
+        }
+        return EnumDecl(name, values, kw.span)
+    }
+
+    /** Reads the lines of a class, record, enum or interface body up to its `end`. */
     private fun members(
         opener: Token,
         member: () -> Unit,
