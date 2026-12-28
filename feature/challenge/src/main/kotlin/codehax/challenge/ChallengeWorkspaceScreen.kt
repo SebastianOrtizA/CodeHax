@@ -20,11 +20,13 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -66,10 +68,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -174,8 +173,18 @@ fun ChallengeWorkspaceScreen(
             val tiny = maxHeight < if (wide) 240.dp else 200.dp
             // While the stars are up, a screen reader must not reach what they cover.
             val starsOpen = state.starsOpen && test == null
+            val explaining = state.explaining && state.errorHere != null
             val covered =
-                if (starsOpen || listing || importing || filing) Modifier.clearAndSetSemantics {} else Modifier
+                if (starsOpen ||
+                    listing ||
+                    importing ||
+                    filing ||
+                    explaining
+                ) {
+                    Modifier.clearAndSetSemantics {}
+                } else {
+                    Modifier
+                }
             Column(Modifier.fillMaxSize().offset(x = shake.value.dp).then(covered)) {
                 val imports = {
                     keyboard?.hide()
@@ -191,7 +200,7 @@ fun ChallengeWorkspaceScreen(
                 @Composable
                 fun compactActions() {
                     if (test == null) ThemeButton { picking = true } else StopTestButton(test.onStop)
-                    if (wide) HintButton(onEvent, Modifier.padding(end = 6.dp))
+                    if (wide) HintButton(state.freeHintOffered, onEvent, Modifier.padding(end = 6.dp))
                     ActionButton(false, state, onEvent, Modifier.padding(end = 6.dp).width(56.dp), compact = true)
                     ActionButton(true, state, onEvent, Modifier.padding(end = 8.dp).width(56.dp), compact = true)
                 }
@@ -225,7 +234,7 @@ fun ChallengeWorkspaceScreen(
 
                 @Composable
                 fun code(modifier: Modifier) =
-                    CodePane(shown, onEvent, !tiny, keysUndo, listWords, imports, listFiles, modifier)
+                    CodePane(shown, onEvent, !tiny, short, keysUndo, listWords, imports, listFiles, modifier)
 
                 if (!wide) {
                     when {
@@ -295,6 +304,13 @@ fun ChallengeWorkspaceScreen(
                     },
                 ) { listing = false }
             }
+            if (explaining) {
+                ExplanationPanel(
+                    state,
+                    side = wide,
+                    onJump = { onEvent(ChallengeEvent.JumpToLine) },
+                ) { onEvent(ChallengeEvent.ExplainClosed) }
+            }
             if (importing) {
                 val source =
                     remember(state.code.text) { toolSource(state.code.text, state.challenge.signature?.name) }
@@ -317,7 +333,7 @@ fun ChallengeWorkspaceScreen(
                 CodeStars(
                     stars = stars,
                     challenge = state.challenge,
-                    hintsUsed = state.hintsShown,
+                    hintsUsed = state.paidHints,
                     onward = onward ?: Onward.Map,
                     onClose = { onEvent(ChallengeEvent.StarsClosed) },
                     onImprove = { onEvent(ChallengeEvent.Improve) },
@@ -511,12 +527,19 @@ private fun CodePane(
     state: ChallengeUiState,
     onEvent: (ChallengeEvent) -> Unit,
     showTools: Boolean,
+    /** Little height to spare, so the error takes one line. */
+    short: Boolean,
     withUndo: Boolean,
     onAllWords: () -> Unit,
     onTools: () -> Unit,
     onAllFiles: () -> Unit,
     modifier: Modifier,
 ) {
+    val completion =
+        remember(state.code, state.files, state.file, state.challenge) { completionFor(state) }
+    // With the phone's keyboard up there is as little room as on a short screen.
+    val cramped = short || WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    val keyboard = LocalSoftwareKeyboardController.current
     val error = state.errorHere
     Column(modifier) {
         if (state.manyFiles) FileStrip(state, { onEvent(ChallengeEvent.FileSelected(it)) }, onAllFiles)
@@ -528,11 +551,17 @@ private fun CodePane(
                 onValueChange = { onEvent(ChallengeEvent.CodeChanged(it)) },
                 label = stringResource(R.string.code_field),
                 errorLine = state.blankLine ?: error?.span?.line,
+                jump = state.jump,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 readOnly = state.locked,
             )
         }
-        if (!showTools) return@Column
+        if (!showTools) {
+            // Only the suggestions are worth a row when there is room for nothing else.
+            completion?.let { SuggestionBar(it, onEvent) }
+            return@Column
+        }
+        val jump = { onEvent(ChallengeEvent.JumpToLine) }
         val locale = LocalConfiguration.current.locales[0]
         if (state.blankLine != null) {
             ErrorBanner(
@@ -541,12 +570,21 @@ private fun CodePane(
                 },
                 state.blankLine,
                 AnnotatedString(stringResource(R.string.fill_blank)),
+                compact = cramped,
+                onJump = jump,
+                onExplain = null,
             )
         } else if (error != null) {
             ErrorBanner(
                 state.file.takeIf { state.manyFiles },
                 error.span.line,
                 inlineCode(Messages.format(error, locale)),
+                compact = cramped,
+                onJump = jump,
+                onExplain = {
+                    keyboard?.hide()
+                    onEvent(ChallengeEvent.Explain)
+                },
             )
         }
         // Nothing to type into a locked file.
@@ -564,36 +602,7 @@ private fun CodePane(
                 }
             SizeBar(size, par, imports)
         }
-        KeyBar(state, onEvent, onAllWords, withUndo, onTools)
-    }
-}
-
-@Composable
-private fun ErrorBanner(
-    /** Named when the challenge has more than one. */
-    file: String?,
-    line: Int,
-    message: AnnotatedString,
-) {
-    val colors = LocalStyle.current.colors
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .background(colors.surface)
-            .padding(horizontal = 16.dp, vertical = 10.dp)
-            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-    ) {
-        Text(
-            "✘ " +
-                if (file == null) {
-                    stringResource(R.string.line, line)
-                } else {
-                    stringResource(R.string.challenge_file_line, file, line)
-                },
-            color = colors.fail,
-            style = MaterialTheme.typography.titleSmall,
-        )
-        Text(message, style = MaterialTheme.typography.bodyMedium)
+        KeyBar(state, completion, onEvent, onAllWords, withUndo, onTools)
     }
 }
 
@@ -618,6 +627,13 @@ private fun HintCard(
                 color = style.colors.hint,
             )
             Text(inlineCode(hint.text()), style = MaterialTheme.typography.bodyMedium)
+            if (state.freeHint && state.hintsShown == 1) {
+                Text(
+                    stringResource(R.string.challenge_free_kept),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = style.colors.muted,
+                )
+            }
         }
     }
 }
@@ -707,7 +723,7 @@ private fun BottomBar(
 ) {
     val style = LocalStyle.current
     val large = LocalDensity.current.fontScale > 1.3f
-    val hint: @Composable (Modifier) -> Unit = { HintButton(onEvent, it) }
+    val hint: @Composable (Modifier) -> Unit = { HintButton(state.freeHintOffered, onEvent, it) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -735,6 +751,7 @@ private fun ColumnScope.Progress() {
 
 @Composable
 private fun HintButton(
+    free: Boolean,
     onEvent: (ChallengeEvent) -> Unit,
     modifier: Modifier,
 ) {
@@ -746,5 +763,16 @@ private fun HintButton(
         colors = ButtonDefaults.outlinedButtonColors(contentColor = style.colors.hint),
         contentPadding = PaddingValues(horizontal = 6.dp),
         modifier = modifier.defaultMinSize(minWidth = 76.dp, minHeight = 52.dp),
-    ) { Text(stringResource(R.string.hint), maxLines = 1) }
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(R.string.hint), maxLines = 1)
+            if (free) {
+                Text(
+                    stringResource(R.string.challenge_free),
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
 }

@@ -273,4 +273,16 @@
         <item quantity="one">%d línea</item>
         <item quantity="other">%d líneas</item>
     </plurals>
+    <string name="challenge_jump">Ir a la línea</string>
+    <string name="challenge_explain">¿Qué significa?</string>
+    <string name="challenge_close">Cerrar</string>
+    <string name="challenge_example_wrong">Esto se detiene</string>
+    <string name="challenge_example_right">Esto funciona</string>
+    <string name="challenge_suggestion">Sugerencia: %1$s</string>
+    <string name="challenge_nudge_title">¿Atascado? Esta pista es gratis</string>
+    <string name="challenge_nudge_text">Varios intentos es normal. Lee la primera pista y aún podrás ganar la ★ por resolver sin pistas.</string>
+    <string name="challenge_nudge_show">Ver la pista gratis</string>
+    <string name="challenge_nudge_later">Ahora no</string>
+    <string name="challenge_free">GRATIS</string>
+    <string name="challenge_free_kept">Gratis: tu ★ sin pistas sigue a salvo.</string>
 </resources>

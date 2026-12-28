@@ -40,9 +40,9 @@ private val LAMBDA_BLOCK = Regex("""\bfn\s*\([^)]*\)\s*$""")
 private val CLOSED_ON_ITS_LINE = Regex("""\bend$""")
 
 /** A line without its texts and comment, so that words inside them are not mistaken for code. */
-private fun bare(line: String) = line.replace(TEXT_OR_COMMENT) { if (it.value.startsWith("#")) "" else "\"\"" }.trim()
+internal fun bare(line: String) = line.replace(TEXT_OR_COMMENT) { if (it.value.startsWith("#")) "" else "\"\"" }.trim()
 
-private fun opensBlock(line: String): Boolean {
+internal fun opensBlock(line: String): Boolean {
     val code = bare(line)
     return (OPENER.containsMatchIn(code) || LAMBDA_BLOCK.containsMatchIn(code)) &&
         !CLOSED_ON_ITS_LINE.containsMatchIn(code)

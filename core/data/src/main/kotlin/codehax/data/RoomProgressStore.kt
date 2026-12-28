@@ -71,13 +71,15 @@ class RoomProgressStore internal constructor(
         val at = System.currentTimeMillis()
         scope.launch {
             val new = change(progress(challengeId))
-            dao.save(ProgressRow(challengeId, new.bestStars, new.hintsShown, new.misses, at, new.openedAt))
+            val row =
+                ProgressRow(challengeId, new.bestStars, new.hintsShown, new.misses, at, new.openedAt, new.freeHint)
+            dao.save(row)
         }
     }
 
     private fun progress(challengeId: String) = dao.progress(challengeId)?.toProgress() ?: Progress()
 
-    private fun ProgressRow.toProgress() = Progress(bestStars, hintsShown, misses, openedAt)
+    private fun ProgressRow.toProgress() = Progress(bestStars, hintsShown, misses, openedAt, freeHint)
 
     /** For tests, which open the same database again. */
     internal fun close() = database.close()
@@ -95,7 +97,7 @@ class RoomProgressStore internal constructor(
             RoomProgressStore(
                 Room
                     .databaseBuilder(context.applicationContext, CodeHaxDatabase::class.java, DATABASE)
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build(),
             )
     }

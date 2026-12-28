@@ -144,7 +144,7 @@ Each chapter has a lesson and 3–5 challenges. Challenge types are explained in
 - **Refactor helpers**: long-press a selection to get "Extract function", "Rename" or "Extract class".
 
 **Typing on a phone:**
-- A custom code keyboard with no autocorrect.
+- The phone's keyboard with autocorrect off, plus rows of code keys. A custom code keyboard was dropped on 2026-12-27.
 - A symbol bar that changes with context.
 - Keyword and template chips, including `class ▢ … end` and `interface ▢ … end`.
 - Autocomplete that knows the members of a class (`self.` and `obj.`).
@@ -318,7 +318,8 @@ Updated 2026-12-27. Steps 1–6 are on `main`. Each step gets its own branch off
 **Planned for the MVP and not built yet**
 
 8. **Multi-file challenges** (`multi-file`): file tabs and drawer, locked starter files, and two panes in landscape and on tablets. Built on `multi-file` and tried on the emulator, with three Act III challenges split into files (Shape Relay, Alarm Sensor, Swap the store). Mockup: `docs/design/mockups/multi-file.html`.
-9. **Editor help** (`editor-help`): autocomplete for members, "Jump to line" and "What does this mean?" on errors, and the free nudge after 3 failed submits on code challenges. Decide here whether the key bar is enough or the full code keyboard is still wanted.
+9. **Editor help** (`editor-help`): autocomplete for members, "Jump to line" and "What does this mean?" on errors, and the free nudge after 3 failed submits on code challenges. The key bar stays for v1; no full code keyboard (decided 2026-12-27).
+   - Built on `editor-help`. Suggestions take the place of the word keys; the nudge is the first hint, free. Mockup: `docs/design/mockups/editor-help.html`.
 10. **See the design** (`class-diagram`): the outline view and the live class diagram, in the workspace and in lessons.
 11. **Sandbox and Profile** (`sandbox`): multi-file free play and the bottom navigation (Map, Sandbox, Profile). Programs here can be longer than any challenge, so run the editor benchmark again.
 

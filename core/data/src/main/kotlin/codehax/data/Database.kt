@@ -18,6 +18,7 @@ internal data class ProgressRow(
     val misses: Int,
     val updatedAt: Long,
     @ColumnInfo(defaultValue = "0") val openedAt: Long = 0,
+    @ColumnInfo(defaultValue = "0") val freeHint: Boolean = false,
 )
 
 @Entity(tableName = "tool", primaryKeys = ["name"])
@@ -88,7 +89,15 @@ internal val MIGRATION_1_2 =
         }
     }
 
-@Database(entities = [ProgressRow::class, SolutionRow::class, ToolRow::class], version = 2)
+/** Remembers which players got their first hint for nothing. */
+internal val MIGRATION_2_3 =
+    object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `challenge_progress` ADD COLUMN `freeHint` INTEGER NOT NULL DEFAULT 0")
+        }
+    }
+
+@Database(entities = [ProgressRow::class, SolutionRow::class, ToolRow::class], version = 3)
 internal abstract class CodeHaxDatabase : RoomDatabase() {
     abstract fun progressDao(): ProgressDao
 }

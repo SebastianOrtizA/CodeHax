@@ -36,7 +36,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -49,6 +52,7 @@ import codehax.design.LocalStyle
 import codehax.design.rememberCue
 import codehax.editor.BLANK
 import codehax.editor.Branch
+import codehax.editor.Completion
 import codehax.editor.ifAround
 import codehax.design.R as DesignR
 
@@ -66,6 +70,7 @@ private enum class KeyKind { PLAIN, ACTION, FILLED, NEW }
 @Composable
 internal fun KeyBar(
     state: ChallengeUiState,
+    completion: Completion?,
     onEvent: (ChallengeEvent) -> Unit,
     onAllWords: () -> Unit,
     withUndo: Boolean,
@@ -92,6 +97,11 @@ internal fun KeyBar(
                         kind = KeyKind.FILLED,
                         description = stringResource(R.string.next_blank_spoken),
                     ) { onEvent(ChallengeEvent.NextBlank) }
+                }
+                // While a name is being typed, the ways to finish it take the words' place.
+                if (completion != null) {
+                    Suggestions(completion, onEvent)
+                    return@WholeKeys
                 }
                 if (state.toolkit) {
                     Key(
@@ -130,6 +140,51 @@ internal fun KeyBar(
             Key("⋯", description = stringResource(R.string.words_all), onClick = onAllWords)
         }
         Symbols(state, onEvent, withUndo)
+    }
+}
+
+/** A row of suggestions alone, for when there is no room for the rest of the keys. */
+@Composable
+internal fun SuggestionBar(
+    completion: Completion,
+    onEvent: (ChallengeEvent) -> Unit,
+) {
+    WholeKeys(
+        Modifier
+            .fillMaxWidth()
+            .background(LocalStyle.current.colors.surface)
+            .padding(horizontal = 8.dp, vertical = 3.dp),
+    ) { Suggestions(completion, onEvent) }
+}
+
+@Composable
+private fun Suggestions(
+    completion: Completion,
+    onEvent: (ChallengeEvent) -> Unit,
+) {
+    val colors = LocalStyle.current.colors
+    val templates = LocalCodeTemplates.current.on
+    completion.suggestions.forEach { suggestion ->
+        val spoken = stringResource(R.string.challenge_suggestion, suggestion.name)
+        KeyFrame(Modifier, colors.accent, colors.bg, onClick = {
+            onEvent(ChallengeEvent.Suggested(completion.typed, suggestion, templates))
+        }) {
+            Text(
+                buildAnnotatedString {
+                    withStyle(SpanStyle(color = colors.accent)) { append(completion.typed) }
+                    append(suggestion.label.removePrefix(completion.typed))
+                },
+                Modifier
+                    .padding(horizontal = 10.dp, vertical = 12.dp)
+                    .semantics { contentDescription = spoken },
+                style =
+                    MaterialTheme.typography.bodyMedium.merge(
+                        TextStyle(fontFamily = CodeFont, fontFeatureSettings = "liga 0, calt 0"),
+                    ),
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
     }
 }
 

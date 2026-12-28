@@ -185,6 +185,7 @@ internal fun TestsPane(
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
         if (tdd && state.verdict == null && !state.running) Note(R.string.tdd_how_to_run)
+        if (state.nudge) NudgeCard(onEvent)
         if (tdd) OwnTestResults(cases, state.submitted) else ChallengeResults(state, cases)
         if (rules.isNotEmpty()) {
             GroupTitle(R.string.design_rules)

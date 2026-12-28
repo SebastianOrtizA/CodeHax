@@ -5,7 +5,8 @@ package codehax.data
  *
  * @property bestStars 0 until it is solved; replaying keeps the best
  * @property hintsShown kept, or a restart would hand back the star for solving without them
- * @property misses wrong answers to a review challenge, kept for the same reason
+ * @property misses wrong answers to a review challenge, or failed submits of a code one
+ * @property freeHint the first hint was the free one, so it does not cost the star
  * @property openedAt when it was first opened, which sets what a tool costs there; 0 if never
  */
 data class Progress(
@@ -13,7 +14,11 @@ data class Progress(
     val hintsShown: Int = 0,
     val misses: Int = 0,
     val openedAt: Long = 0,
+    val freeHint: Boolean = false,
 ) {
+    /** The hints that count against the star for solving without them. */
+    val paidHints: Int get() = hintsShown - if (freeHint && hintsShown > 0) 1 else 0
+
     val solved: Boolean get() = bestStars > 0
 }
 

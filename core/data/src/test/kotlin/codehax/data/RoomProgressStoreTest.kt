@@ -59,6 +59,18 @@ class RoomProgressStoreTest {
         }
 
     @Test
+    fun aFreeHintIsRememberedAndNotCounted() =
+        runTest {
+            val store = open()
+            store.update("a") { it.copy(hintsShown = 1, misses = 3, freeHint = true) }
+            val saved = store.load("a").progress
+            assertEquals(true, saved.freeHint)
+            assertEquals(0, saved.paidHints)
+            assertEquals(1, saved.copy(hintsShown = 2).paidHints)
+            store.close()
+        }
+
+    @Test
     fun usesCountTheChallengesThatImportATool() =
         runTest {
             val store = open()

@@ -273,4 +273,16 @@
         <item quantity="one">%d line</item>
         <item quantity="other">%d lines</item>
     </plurals>
+    <string name="challenge_jump">Jump to line</string>
+    <string name="challenge_explain">What does this mean?</string>
+    <string name="challenge_close">Close</string>
+    <string name="challenge_example_wrong">This stops</string>
+    <string name="challenge_example_right">This works</string>
+    <string name="challenge_suggestion">Suggestion: %1$s</string>
+    <string name="challenge_nudge_title">Stuck? This hint is free</string>
+    <string name="challenge_nudge_text">A few tries is normal. Read the first hint and you can still earn the ★ for solving without hints.</string>
+    <string name="challenge_nudge_show">Show the free hint</string>
+    <string name="challenge_nudge_later">Not now</string>
+    <string name="challenge_free">FREE</string>
+    <string name="challenge_free_kept">Free: your ★ for no hints is safe.</string>
 </resources>

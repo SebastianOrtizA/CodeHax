@@ -1,5 +1,7 @@
 package codehax.editor
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
@@ -15,15 +17,20 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -42,8 +49,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import codehax.design.CodeFont
 import codehax.design.CodeHaxColors
+import codehax.design.LocalReducedMotion
 import codehax.design.LocalStyle
 import codehax.design.codeSp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 
 /** [code] with its syntax coloured, as the editor shows it. */
 fun colorCode(
@@ -70,9 +81,13 @@ fun colorCode(
         }
     }
 
+private const val FLASH_MS = 1100
+private const val FLASH_ALPHA = 0.28f
+
 /**
  * @param errorLine 1-based line to mark with a cross and a wavy underline
  * @param label what a screen reader calls the field
+ * @param jump a line to scroll to and light up
  */
 @Composable
 fun CodeEditor(
@@ -83,12 +98,18 @@ fun CodeEditor(
     errorLine: Int? = null,
     /** The text can be read and selected, not changed. */
     readOnly: Boolean = false,
+    jump: LineJump? = null,
 ) {
     val colors = LocalStyle.current.colors
     val textStyle =
         TextStyle(fontFamily = CodeFont, fontSize = codeSp(14), lineHeight = codeSp(24), color = colors.text)
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val lines = value.text.count { it == '\n' } + 1
+    val vertical = rememberScrollState()
+    val horizontal = rememberScrollState()
+    val flash = remember { Animatable(0f) }
+    val still = LocalReducedMotion.current
+    val density = LocalDensity.current
     val gutter =
         buildAnnotatedString {
             for (line in 1..lines) {
@@ -106,7 +127,27 @@ fun CodeEditor(
     BoxWithConstraints(modifier.background(colors.editor)) {
         val height = maxHeight
         val width = maxWidth
-        Row(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        LaunchedEffect(jump) {
+            val to = jump ?: return@LaunchedEffect
+            val text = snapshotFlow { layout }.filterNotNull().first()
+            val line = (to.line - 1).coerceIn(0, text.lineCount - 1)
+            val cursor = value.selection.min.coerceIn(0, text.layoutInput.text.length)
+            val y = with(density) { text.getLineTop(line) - (height / 3).toPx() }.toInt().coerceAtLeast(0)
+            val x = with(density) { text.getHorizontalPosition(cursor, true) - (width / 2).toPx() }
+            flash.snapTo(1f)
+            if (still) {
+                vertical.scrollTo(y)
+                horizontal.scrollTo(x.toInt().coerceAtLeast(0))
+                delay(FLASH_MS.toLong())
+                flash.snapTo(0f)
+            } else {
+                vertical.animateScrollTo(y)
+                horizontal.animateScrollTo(x.toInt().coerceAtLeast(0))
+                delay(FLASH_MS / 2L)
+                flash.animateTo(0f, tween(FLASH_MS / 2))
+            }
+        }
+        Row(Modifier.fillMaxSize().verticalScroll(vertical)) {
             Text(
                 gutter,
                 style = textStyle.copy(color = colors.muted, textAlign = TextAlign.End),
@@ -119,7 +160,7 @@ fun CodeEditor(
             )
             // The scroll is around the field, not on it, or a screen reader takes the field for a list.
             // Inside it the field has no width limit, so lines do not wrap.
-            Box(Modifier.weight(1f).horizontalScroll(rememberScrollState())) {
+            Box(Modifier.weight(1f).horizontalScroll(horizontal)) {
                 BasicTextField(
                     value = value,
                     readOnly = readOnly,
@@ -143,6 +184,14 @@ fun CodeEditor(
                             .semantics { contentDescription = label }
                             .drawBehind {
                                 val text = layout ?: return@drawBehind
+                                if (jump != null && flash.value > 0f && jump.line - 1 in 0 until text.lineCount) {
+                                    val top = text.getLineTop(jump.line - 1)
+                                    drawRect(
+                                        colors.accent.copy(alpha = FLASH_ALPHA * flash.value),
+                                        Offset(0f, top),
+                                        Size(size.width, text.getLineBottom(jump.line - 1) - top),
+                                    )
+                                }
                                 val line = (errorLine ?: return@drawBehind) - 1
                                 if (line !in 0 until text.lineCount) return@drawBehind
                                 val y = text.getLineBottom(line) - 2.dp.toPx()

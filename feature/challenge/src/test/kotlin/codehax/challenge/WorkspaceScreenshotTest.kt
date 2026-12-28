@@ -1,6 +1,7 @@
 package codehax.challenge
 
 import androidx.compose.material3.Surface
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import codehax.content.MapNode
 import codehax.content.Onward
@@ -55,6 +56,15 @@ class WorkspaceScreenshotTest {
 
     private val wrong get() = classState(good.replace("self.charge_level = 0", "self.charge_level = capacity"))
     private val publicField get() = classState(good.replace("private capacity", "capacity"))
+
+    private val missed: ChallengeUiState
+        get() = submitted(starter).copy(misses = 3)
+
+    private val typing: ChallengeUiState
+        get() {
+            val code = "func sum_to(n)\n  let total = 0\n  let top = n\n  return to"
+            return state(code).copy(code = TextFieldValue(code, TextRange(code.length)))
+        }
 
     private fun submitted(
         code: String = solution,
@@ -189,6 +199,39 @@ class WorkspaceScreenshotTest {
     @Test fun studioDarkFailed() = capture("studio_dark_failed", failed, ThemeId.STUDIO, dark = true)
 
     private val secondTask = TestTask(1, 3) {}
+
+    @Test fun suggestions() = capture("help_suggestions", typing)
+
+    @Test fun suggestionsLargeText() = capture("help_suggestions_large_text", typing, ThemeId.RELAY, fontScale = 2f)
+
+    @Config(qualifiers = "w891dp-h200dp-land-xhdpi")
+    @Test
+    fun suggestionsLandscapeKeyboard() = capture("help_suggestions_landscape", typing)
+
+    @Test fun explanation() = capture("help_explanation", error.copy(explaining = true))
+
+    @Test fun explanationSpanishLargeText() =
+        capture(
+            "help_explanation_large_es",
+            error.copy(explaining = true),
+            ThemeId.STUDIO,
+            spanish = true,
+            fontScale = 2f,
+        )
+
+    @Test fun nudge() = capture("help_nudge", missed)
+
+    @Test fun nudgeSpanishLargeText() =
+        capture(
+            "help_nudge_large_es",
+            missed,
+            ThemeId.RELAY,
+            spanish = true,
+            fontScale = 2f,
+        )
+
+    @Test fun freeHint() =
+        capture("help_free_hint", state(starter).copy(misses = 3, freeHint = true, hintsShown = 1, hintOpen = true))
 
     @Test fun placementTask() = capture("test_task", state(starter), test = secondTask)
 

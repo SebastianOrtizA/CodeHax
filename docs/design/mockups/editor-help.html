@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeHax: Editor help</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #22252b; color: #eef0f4; font: 14px/1.45 'CH Inter', system-ui, sans-serif; padding: 20px; display: flex; gap: 32px; align-items: flex-start; }
+aside { width: 300px; flex: none; }
+main { flex: 1; min-width: 0; }
+h1 { font: 700 22px 'CH SpaceGrotesk', sans-serif; margin-bottom: 8px; }
+aside p, aside li { color: #aab0bd; }
+aside ol { margin: 8px 0 4px 18px; }
+aside h2 { font: 700 13px 'CH SpaceGrotesk', sans-serif; margin: 16px 0 6px; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; }
+.controls button { font: inherit; color: inherit; background: #333844; border: 1px solid #4a5061; border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+.controls button.on { background: #eef0f4; color: #16181d; }
+aside label { display: flex; gap: 8px; align-items: center; margin-top: 6px; cursor: pointer; }
+
+.frame { transform-origin: top left; width: max-content; }
+.device { width: 390px; height: 844px; border: 10px solid #0b0b0d; border-radius: 46px; overflow: hidden; position: relative; display: flex; flex-direction: column; box-sizing: content-box;
+  background: var(--bg); color: var(--text); font-family: var(--body); box-shadow: 0 20px 60px #0008; }
+.device.landscape { width: 844px; height: 390px; }
+.status { display: flex; justify-content: space-between; padding: 8px 24px 0; font-size: 12px; color: var(--muted); }
+.landscape .status { display: none; }
+button { font-family: inherit; cursor: pointer; }
+header { display: flex; align-items: center; gap: 4px; padding: 4px 8px; flex: none; }
+header h2 { font: 700 18px var(--head); flex: 1; padding: 0 4px; }
+header .sub { display: block; font: 400 12px var(--body); color: var(--muted); }
+.icon { width: 48px; height: 48px; flex: none; background: none; border: 0; color: var(--muted); font-size: 21px; }
+.tabs { display: flex; border-bottom: 1px solid var(--line); flex: none; }
+.tabs button { flex: 1; height: 44px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); font: 600 13px var(--head); }
+.tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+.pane { flex: 1; min-height: 0; overflow: auto; animation: slide .22s ease-out; }
+
+.editor { flex: 1; min-height: 0; display: flex; background: var(--editor); overflow: auto; font: 14px/24px 'CH JetBrainsMono', monospace; font-variant-ligatures: none; }
+.gutter { padding: 10px 8px; text-align: right; color: var(--muted); min-width: 36px; height: max-content; }
+.gutter span { display: block; }
+.gutter span.bad { color: var(--fail); font-weight: 700; }
+pre { font: inherit; white-space: pre; padding: 10px 0; height: max-content; flex: 1; }
+pre div { padding: 0 12px; min-height: 24px; }
+pre div.flash { animation: flash 1.1s ease-out; }
+.caret { display: inline-block; width: 2px; height: 18px; margin: 0 -1px; vertical-align: -3px; background: var(--accent); animation: blink 1s steps(1) infinite; }
+.squiggle { text-decoration: underline wavy var(--fail); text-underline-offset: 4px; }
+.kw { color: var(--kw); } .num, .str { color: var(--numc); } .com { color: var(--muted); font-style: italic; }
+
+.banner { background: var(--surface); border-top: 2px solid var(--fail); padding: 8px 12px; animation: up .22s ease-out; flex: none; }
+.banner b { color: var(--fail); }
+code { font-family: 'CH JetBrainsMono', monospace; color: var(--kw); }
+.acts { display: flex; gap: 8px; margin-top: 8px; }
+.acts button, .btn { flex: 1; min-height: 48px; border-radius: var(--btn); border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 600 13px var(--head); padding: 4px 8px; }
+.acts button.main, .btn.main { border-color: var(--accent); color: var(--accent); }
+.typing .banner { display: flex; gap: 8px; align-items: center; }
+.typing .banner .say { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.typing .banner p { display: none; }
+.typing .banner .acts { margin: 0; flex: none; }
+.typing .banner .acts button { flex: none; width: 48px; font-size: 18px; }
+
+.keys { background: var(--surface); border-top: 1px solid var(--line); padding: 8px; display: grid; gap: 6px; flex: none; }
+.keys .row { display: flex; gap: 6px; }
+.keys button { flex: 1; min-width: 0; height: 48px; border-radius: var(--radius-key); border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 14px 'CH JetBrainsMono', monospace; }
+.keys button.more { flex: 0 0 46px; }
+.keys .sug { overflow: hidden; }
+.keys .sug .list { display: flex; gap: 6px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.keys .sug button.s { flex: 1 0 auto; padding: 0 12px; border-color: var(--accent); animation: up .14s ease-out; }
+.keys .sug button b { color: var(--accent); }
+
+.kbd { background: #1b1c20; padding: 6px 4px 8px; display: grid; gap: 6px; flex: none; }
+.kbd div { display: flex; gap: 5px; justify-content: center; }
+.kbd button { flex: 1; max-width: 34px; height: 36px; border: 0; border-radius: 6px; background: #3a3c42; color: #fff; font: 15px 'CH Inter', sans-serif; }
+.kbd button.wide { max-width: 54px; }
+.landscape .kbd { padding: 3px; gap: 3px; } .landscape .kbd button { height: 28px; max-width: 60px; }
+
+.actions { display: flex; gap: 10px; padding: 10px 16px; flex: none; }
+.actions button { height: 52px; border-radius: var(--btn); font: 700 15px var(--head); background: var(--surface); border: 1px solid var(--accent); color: var(--accent); flex: 1; }
+.actions .hint { flex: 0 0 92px; border-color: var(--line); color: var(--hint); position: relative; }
+.actions .hint.free { border-color: var(--hint); }
+.actions .hint em { position: absolute; top: -9px; right: -6px; background: var(--hint); color: var(--bg); font: 700 10px var(--head); font-style: normal; padding: 2px 6px; border-radius: 8px; animation: pop .3s ease-out; }
+.actions .fill { background: var(--accent); color: var(--on); }
+
+.summary { padding: 14px 16px 4px; font: 700 15px var(--head); }
+.head { margin: 12px 16px 0; font: 700 12px var(--head); color: var(--muted); text-transform: uppercase; }
+.result { margin: 8px 16px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); display: flex; gap: 10px; animation: up .22s ease-out backwards; }
+.result small { display: block; color: var(--muted); }
+.pass { color: var(--pass); } .fail { color: var(--fail); }
+.empty { padding: 24px 16px; color: var(--muted); }
+
+.card { margin: 14px 16px; padding: 12px 14px; border: 1px solid var(--hint); border-radius: var(--radius); background: var(--surface); animation: up .28s ease-out .45s backwards; }
+.card h3 { color: var(--hint); font: 700 15px var(--head); margin-bottom: 4px; display: flex; gap: 8px; align-items: center; }
+.hintcard { margin: 8px 12px 0; padding: 12px 14px; border: 1px solid var(--hint); border-radius: var(--radius); background: var(--surface); animation: up .22s ease-out; flex: none; }
+.hintcard b { color: var(--hint); display: block; font: 700 13px var(--head); }
+.hintcard small { color: var(--muted); }
+
+.scrim { position: absolute; inset: 0; background: #0009; z-index: 7; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; max-height: 85%; overflow: auto; background: var(--surface); border-top: 1px solid var(--accent); border-radius: var(--radius) var(--radius) 0 0; padding: 16px 16px 20px; animation: up .22s ease-out; }
+.landscape .sheet { left: auto; width: 360px; top: 0; max-height: none; border-top: 0; border-left: 1px solid var(--accent); border-radius: 0; animation: side .22s ease-out; }
+.sheet h3 { font: 700 17px var(--head); margin-bottom: 8px; }
+.sheet h4 { font: 700 12px var(--head); margin: 14px 0 4px; }
+.sheet .ex { background: var(--editor); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; font: 13px/22px 'CH JetBrainsMono', monospace; white-space: pre; overflow-x: auto; }
+.sheet .msg { color: var(--muted); margin-bottom: 10px; }
+
+.shake { animation: shake .3s; }
+@keyframes shake { 20% { translate: -9px; } 40% { translate: 8px; } 60% { translate: -5px; } 80% { translate: 3px; } }
+@keyframes up { from { opacity: 0; translate: 0 14px; } }
+@keyframes side { from { translate: 100% 0; } }
+@keyframes slide { from { opacity: 0; translate: 24px 0; } }
+@keyframes pop { from { scale: 0; } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes flash { 0%, 45% { background: color-mix(in srgb, var(--accent) 28%, transparent); } }
+.still *, .still *::after, .still *::before { animation: none !important; transition: none !important; }
+/* With motion reduced the jumped-to line is tinted, not flashed. */
+.still pre div.flash { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+
+.relay { --bg:#0E1412; --surface:#16201C; --editor:#0A0F0D; --text:#E6F2EC; --muted:#8FA39A; --line:#26362F; --accent:#7CF29A; --on:#06210F; --hint:#FFB347; --kw:#B79CFF; --numc:#FFB347; --pass:#4FD1C5; --fail:#FF6B8B; --radius:16px; --radius-key:14px; --btn:26px; --head:'CH SpaceGrotesk', sans-serif; --body:'CH Inter', sans-serif; }
+.terminal { --bg:#030603; --surface:#08100A; --editor:#000; --text:#C8FFD0; --muted:#5FA36C; --line:#17401F; --accent:#33FF66; --on:#001A06; --hint:#FFD23F; --kw:#6BE4FF; --numc:#FFD23F; --pass:#33FF66; --fail:#FF5C5C; --radius:2px; --radius-key:2px; --btn:2px; --head:'CH JetBrainsMono', monospace; --body:'CH JetBrainsMono', monospace; font-size: 13px; }
+.terminal::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, #00000040 2px 3px); z-index: 9; }
+.terminal header h2::before { content: '> '; color: var(--accent); }
+.studio { --bg:#FAFAFC; --surface:#FFFFFF; --editor:#FFFFFF; --text:#171A22; --muted:#666D7E; --line:#E3E5EC; --accent:#4B45E5; --on:#FFFFFF; --hint:#9A5B00; --kw:#7B2FBE; --numc:#0B6E69; --pass:#0F7A46; --fail:#C02646; --radius:12px; --radius-key:12px; --btn:12px; --head:'CH Inter', sans-serif; --body:'CH Inter', sans-serif; }
+
+@media (max-width: 900px) { body { flex-wrap: wrap; } main { flex-basis: 100%; } }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Editor help</h1>
+  <p>A picture that moves, not the real app. Things to try:</p>
+  <ol>
+    <li><b>Suggestions:</b> type on the phone's keyboard (or yours), then tap a suggestion.</li>
+    <li><b>Object members:</b> the same, after a dot.</li>
+    <li><b>Error:</b> tap "Jump to line" and "What does this mean?".</li>
+    <li><b>Free nudge:</b> tap ✓ Submit three times.</li>
+  </ol>
+  <h2>Moment</h2>
+  <div class="controls" id="states">
+    <button data-go="words">Writing</button>
+    <button data-go="names">Suggestions</button>
+    <button data-go="members">Object members</button>
+    <button data-go="error">Error</button>
+    <button data-go="jumped">Jumped to line</button>
+    <button data-go="explain">What it means</button>
+    <button data-go="failed">Submit failed (1st)</button>
+    <button data-go="nudge">Failed 3 times</button>
+    <button data-go="free">Free hint open</button>
+  </div>
+  <h2>View</h2>
+  <label><input type="checkbox" id="es"> Spanish</label>
+  <label><input type="checkbox" id="kbd"> Phone keyboard open</label>
+  <label><input type="checkbox" id="land"> Phone on its side</label>
+  <label><input type="checkbox" id="still"> Reduce motion</label>
+  <h2>Theme</h2>
+  <div class="controls" id="themes">
+    <button data-theme="terminal">Terminal</button>
+    <button data-theme="relay">Relay</button>
+    <button data-theme="studio">Studio</button>
+  </div>
+</aside>
+<main><div class="frame"><div class="device"></div></div></main>
+
+<script>
+const T = {
+  en: { signals:['Strongest signal','Act I · Lists'], cells:['Power cell','Act II · Classes'], tabs:{problem:'Problem',code:'Code',tests:'Tests',output:'Output'},
+    hint:'Hint', free:'FREE', run:'▶ Run', submit:'✓ Submit', back:'Back', settings:'Settings', words:'All words', suggestion:'Suggestion',
+    line:n=>`Line ${n}`, jump:'Jump to line', what:'What does this mean?', close:'Close', wrong:'✘ This stops', right:'✔ This works',
+    undefTitle:'A name the game does not know', undef:'I don\'t know <code>signl</code>. Did you mean <code>signal</code>?',
+    undefText:'A name must exist before you use it. You create it with <code>let</code>, or it is a parameter or a loop variable. Most often it is a typing slip, so compare the spelling letter by letter. Capital letters count.',
+    failed:'✘ 1 of 10 tests failed', examples:'Examples', hidden:'Hidden tests', ex:n=>`Example ${n}`, passed:'Passed', hid:n=>`✘ Hidden test ${n} · Failed`, cat:'every signal below zero', rest:'The other 7 hidden tests passed.', none:'Submit to see the results.',
+    stuck:'Stuck? This hint is free', stuckText:'Three tries is normal. Read the first hint and you can still earn the ★ for solving without hints.', show:'Show the free hint', later:'Not now',
+    hintOf:'Hint 1 of 3', hintText:'Remember the best one you have seen so far.', kept:'Free: your ★ for no hints is safe.' },
+  es: { signals:['La señal más fuerte','Acto I · Listas'], cells:['Celda de energía','Acto II · Clases'], tabs:{problem:'Reto',code:'Código',tests:'Pruebas',output:'Salida'},
+    hint:'Pista', free:'GRATIS', run:'▶ Ejecutar', submit:'✓ Entregar', back:'Atrás', settings:'Ajustes', words:'Todas las palabras', suggestion:'Sugerencia',
+    line:n=>`Línea ${n}`, jump:'Ir a la línea', what:'¿Qué significa?', close:'Cerrar', wrong:'✘ Esto se detiene', right:'✔ Esto funciona',
+    undefTitle:'Un nombre que el juego no conoce', undef:'No conozco <code>signl</code>. ¿Quisiste decir <code>signal</code>?',
+    undefText:'Un nombre debe existir antes de usarlo. Lo creas con <code>let</code>, o es un parámetro o la variable de un bucle. Casi siempre es un error al teclear: compara letra por letra. Las mayúsculas cuentan.',
+    failed:'✘ Fallaron 1 de 10 pruebas', examples:'Ejemplos', hidden:'Pruebas ocultas', ex:n=>`Ejemplo ${n}`, passed:'Superada', hid:n=>`✘ Prueba oculta ${n} · Fallada`, cat:'todas las señales bajo cero', rest:'Las otras 7 pruebas ocultas se superaron.', none:'Entrega para ver los resultados.',
+    stuck:'¿Atascado? Esta pista es gratis', stuckText:'Tres intentos es normal. Lee la primera pista y aún podrás ganar la ★ por resolver sin pistas.', show:'Ver la pista gratis', later:'Ahora no',
+    hintOf:'Pista 1 de 3', hintText:'Recuerda la mejor que hayas visto hasta ahora.', kept:'Gratis: tu ★ sin pistas sigue a salvo.' },
+};
+
+const SIGNALS = `# Return the largest number in the list
+func strongest(signals)
+  let strength = signals[0]
+  for signal in signals do
+    if signal > strength then
+      strength = signal
+    end
+  end
+  return strength
+end`;
+const NAMES = SIGNALS.replace('return strength\nend', 'return str|\nend').replace('return str|\n  end','return str|\n');
+const CELLS = `class Cell
+  private charge: number
+
+  init(charge: number)
+    self.charge = charge
+  end
+
+  func level(): number
+    return self.charge
+  end
+
+  func drain(amount: number)
+    self.charge -= amount
+  end
+end
+
+func lowest(cells)
+  let low = cells[0]
+  for cell in cells do
+    if cell.|
+  end
+  return low
+end`;
+const LONG = `# Return the largest number in the list
+func strongest(signals)
+  # Start from the first signal:
+  # every one of them
+  # could be below zero.
+  let best = signals[0]
+
+  # Look at each signal
+  # in turn.
+  for signal in signals do
+
+    if signal > best then
+      best = signal
+    end
+
+  end
+
+  return best
+end
+
+# Try it out
+func report(signals)
+  let top = strongest(signals)
+  for signal in signals do
+    if signal == top then
+      print(signl)
+    end
+  end
+end|`;
+const WRITING = SIGNALS.replace('  return strength\n', '  |\n');
+const BAD = 'print(signl)';
+
+const S = { state:'words', theme:'terminal', lang:'en', kbd:false, land:false, tab:'code', before:'', after:'', fails:0, sheet:false, hint:false, dismissed:false, error:false, flash:0 };
+const $ = s => document.querySelector(s);
+const t = () => T[S.lang];
+const cells = () => S.state==='members';
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const load = src => { const [a, b = ''] = src.split('|'); S.before = a; S.after = b; };
+const text = () => S.before + S.after;
+const paint = l => esc(l).replace(/(#.*$)|\b(func|let|for|in|do|end|return|class|private|init|self|if|then)\b|\b(\d+(?:\.\d+)?)\b/g,
+  (m,c,k,n) => c ? `<span class="com">${c}</span>` : k ? `<span class="kw">${k}</span>` : `<span class="num">${n}</span>`);
+const badLine = () => { const i = text().split('\n').findIndex(l => l.includes(BAD)); return S.error && i >= 0 ? i + 1 : 0; };
+
+/* What the word keys turn into while a name is being typed. */
+function suggestions() {
+  const dot = S.before.match(/(\w+)\.(\w*)$/);
+  if (dot) {
+    // Inside the class, self sees private members too; from outside only the public ones.
+    const list = dot[1]==='self' ? ['charge','level()','drain()'] : ['level()','drain()'];
+    return { typed: dot[2], list: list.filter(x => x.startsWith(dot[2]) && x !== dot[2]) };
+  }
+  const typed = (S.before.match(/[A-Za-z_]\w*$/) || [''])[0];
+  if (!typed) return { typed, list: [] };
+  const own = [...new Set(text().replace(/#.*$/gm,'').match(/[A-Za-z_]\w*/g) || [])].filter(w => w !== typed && !['func','let','for','in','do','end','if','then','return'].includes(w));
+  const all = [...own, 'str()', 'strip()', 'sum()', 'sort()', 'return', 'repeat', 'print()', 'range()'];
+  return { typed, list: [...new Set(all)].filter(x => x.startsWith(typed) && x !== typed).slice(0, 6) };
+}
+
+function sugRow() {
+  const { typed, list } = suggestions();
+  if (!list.length) return '';
+  return `<div class="row sug"><div class="list">${list.map(x => `<button class="s" data-sug="${x}" aria-label="${t().suggestion} ${x}"><b>${typed}</b>${x.slice(typed.length)}</button>`).join('')}</div><button class="more" aria-label="${t().words}">⋯</button></div>`;
+}
+
+function keys() {
+  const short = S.land && S.kbd;
+  const sug = sugRow();
+  if (short) return sug ? `<div class="keys" style="padding:3px 8px">${sug}</div>` : '';
+  const row = list => list.map(k => `<button data-key="${k}">${k}</button>`).join('');
+  const first = sug || `<div class="row">${row(cells()?['class','func','self','return','if']:['for','if','let','return','print'])}<button class="more" aria-label="${t().words}">⋯</button></div>`;
+  return `<div class="keys">${first}<div class="row">${row(['(',')','.','=','+=','>','<'])}<button class="more">›</button></div></div>`;
+}
+
+function editor() {
+  const bad = badLine();
+  const lines = (S.before + '\u0001' + S.after).split('\n');
+  return `<div class="editor"><div class="gutter">${lines.map((_,i)=>`<span class="${i+1===bad?'bad':''}">${i+1===bad?'✘':i+1}</span>`).join('')}</div><pre>${lines.map((l,i)=>{
+    const body = paint(l).replace('\u0001','<span class="caret"></span>');
+    return `<div class="${i+1===S.flash?'flash':''}">${i+1===bad?`<span class="squiggle">${body}</span>`:body}</div>`;
+  }).join('')}</pre></div>`;
+}
+
+function banner() {
+  const n = badLine();
+  if (!n) return '';
+  const compact = S.kbd;
+  return `<div class="banner" role="alert"><div class="say"><b>✘ ${t().line(n)}</b>${compact?` ${t().undef}`:''}<p>${t().undef}</p></div>
+    <div class="acts"><button class="main" data-act="jump" aria-label="${t().jump}">${compact?'↧':t().jump}</button><button data-act="explain" aria-label="${t().what}">${compact?'?':t().what}</button></div></div>`;
+}
+
+const result = (ok, title, detail, i) => `<div class="result" style="animation-delay:${i*90}ms"><b class="${ok?'pass':'fail'}">${ok?'✔':'✘'}</b><div>${title}${detail?`<small>${detail}</small>`:''}</div></div>`;
+
+function tests() {
+  const x = t();
+  if (!S.fails) return `<div class="pane"><p class="empty">${x.none}</p></div>`;
+  const nudge = S.fails >= 3 && !S.dismissed && !S.hint;
+  return `<div class="pane ${S.fails<3?'shake':''}"><p class="summary" role="status">${x.failed}</p>
+    ${nudge?`<div class="card" role="status"><h3>${S.theme==='relay'?'◉':'★'} ${x.stuck}</h3><p>${x.stuckText}</p><div class="acts"><button class="main" data-act="free">${x.show}</button><button data-act="later">${x.later}</button></div></div>`:''}
+    <p class="head">${x.hidden}</p><div class="result"><b class="fail">✘</b><div><span class="fail">${x.hid(1).slice(2)}</span><small>${x.cat}</small></div></div>
+    <p class="empty" style="padding:8px 16px">${x.rest}</p>
+    <p class="head">${x.examples}</p>${result(true,x.ex(1),x.passed,1)}${result(true,x.ex(2),x.passed,2)}</div>`;
+}
+
+function pane() {
+  if (S.tab==='code') return editor() + banner() + keys();
+  if (S.tab==='tests') return tests();
+  return `<div class="pane"><p class="empty">…</p></div>`;
+}
+
+function sheet() {
+  if (!S.sheet) return '';
+  const x = t();
+  return `<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-label="${x.undefTitle}"><h3>${x.undefTitle}</h3><p class="msg">${x.undef}</p><p>${x.undefText}</p>
+    <h4 class="fail">${x.wrong}</h4><div class="ex">let signal = 7\nprint(<span class="squiggle">signl</span>)</div>
+    <h4 class="pass">${x.right}</h4><div class="ex">let signal = 7\nprint(signal)</div>
+    <div class="acts" style="margin-top:14px"><button class="main" data-act="jump">${x.jump}</button><button data-act="close">${x.close}</button></div></div>`;
+}
+
+function keyboard() {
+  if (!S.kbd || S.tab!=='code') return '';
+  return `<div class="kbd">${['qwertyuiop','asdfghjkl','zxcvbnm'].map((r,i)=>`<div>${[...r].map(c=>`<button data-type="${c}" tabindex="-1">${c}</button>`).join('')}${i===2?'<button class="wide" data-type="Backspace" aria-label="Delete">⌫</button>':''}</div>`).join('')}</div>`;
+}
+
+function render() {
+  const x = t(), d = $('.device');
+  d.className = `device ${S.theme} ${S.land?'landscape':''} ${S.kbd?'typing':''}`;
+  const [title, sub] = cells() ? x.cells : x.signals;
+  const freeMark = S.fails>=3 && !S.hint;
+  const short = S.land && S.kbd;
+  const shortish = S.land;
+  let html = '<div class="status"><span>9:41</span><span>▮▮▮</span></div>';
+  if (!shortish) html += `<header><button class="icon" aria-label="${x.back}">←</button><h2>${title}<span class="sub">${sub}</span></h2><button class="icon">↶</button><button class="icon">↷</button><button class="icon" aria-label="${x.settings}">⚙</button></header>`;
+  if (!short) html += `<nav class="tabs">${Object.keys(x.tabs).map(k=>`<button class="${k===S.tab?'on':''}" data-tab="${k}">${x.tabs[k]}</button>`).join('')}</nav>`;
+  html += pane();
+  if (S.hint && S.tab==='code' && !S.kbd) html += `<div class="hintcard" role="status"><b>${x.hintOf}</b>${x.hintText}<br><small>${x.kept}</small></div>`;
+  if (!shortish) html += `<div class="actions"><button class="hint ${freeMark?'free':''}" data-act="hint">${x.hint}${freeMark?`<em>${x.free}</em>`:''}</button><button class="${S.fails?'':'fill'}" data-act="run">${x.run}</button><button class="${S.fails?'fill':''}" data-act="submit">${x.submit}</button></div>`;
+  const old = d.querySelector('.editor'), top = old ? old.scrollTop : 0;
+  d.innerHTML = html + keyboard() + sheet();
+  wholeOnly(d);
+  const ed = d.querySelector('.editor');
+  if (ed) {
+    ed.scrollTop = top;
+    const at = S.flash ? ed.querySelector('pre .flash') : (S.error ? null : ed.querySelector('.caret'));
+    if (at) at.scrollIntoView({ block: S.flash ? 'center' : 'nearest', inline: 'nearest' });
+    d.scrollTop = 0;
+    scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('on', b.dataset.go===S.state));
+  document.querySelectorAll('#themes button').forEach(b=>b.classList.toggle('on', b.dataset.theme===S.theme));
+  fit();
+}
+
+/* As with the word keys, a suggestion that does not fit whole is left out. */
+function wholeOnly(d) {
+  const list = d.querySelector('.sug .list');
+  if (list) while (list.children.length > 1 && list.scrollWidth > list.clientWidth) list.lastChild.remove();
+}
+
+function fit() {
+  const d = $('.device');
+  $('.frame').style.transform = `scale(${Math.min(1, $('main').clientWidth / d.offsetWidth)})`;
+}
+
+function go(state) {
+  Object.assign(S, { state, tab:'code', fails:0, sheet:false, hint:false, dismissed:false, error:false, flash:0 });
+  if (state==='words') load(WRITING);
+  if (state==='names') load(SIGNALS.replace('return strength\n', 'return str|\n'));
+  if (state==='members') load(CELLS);
+  if (['error','jumped','explain'].includes(state)) { load(LONG); S.error = true; }
+  if (state==='jumped') jump();
+  if (state==='explain') S.sheet = true;
+  if (['failed','nudge','free'].includes(state)) { load(SIGNALS.replace('signals[0]','0') + '|'); S.fails = state==='failed' ? 1 : 3; S.tab = 'tests'; }
+  if (state==='free') { S.hint = true; S.tab = 'code'; }
+  const d = $('.device .editor'); if (d) d.scrollTop = 0;
+  render();
+}
+
+/* The cursor goes to the end of the word that is wrong, and the line lights up once. */
+function jump() {
+  const all = text(), at = all.indexOf('signl') + 5;
+  S.before = all.slice(0, at); S.after = all.slice(at);
+  S.sheet = false; S.tab = 'code'; S.flash = badLine();
+}
+
+function type(key) {
+  if (key==='Backspace') S.before = S.before.slice(0,-1);
+  else if (key==='Enter') S.before += '\n' + (S.before.split('\n').pop().match(/^\s*/)[0]);
+  else S.before += key;
+  S.error = S.error && text().includes(BAD);
+  S.flash = 0;
+  render();
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button, .scrim'); if (!b) return;
+  if (b.dataset.go) return go(b.dataset.go);
+  if (b.closest('#themes')) { S.theme = b.dataset.theme; return render(); }
+  if (b.dataset.type) return type(b.dataset.type);
+  if (b.dataset.key) return type(b.dataset.key);
+  if (b.dataset.sug) {
+    const { typed } = suggestions(), x = b.dataset.sug, call = x.endsWith('()');
+    S.before = S.before.slice(0, S.before.length - typed.length) + (call ? x.slice(0,-1) : x);
+    // A method that takes nothing is closed; otherwise the cursor waits between the brackets.
+    if (x==='level()') S.before += ')'; else if (call) S.after = ')' + S.after;
+    return render();
+  }
+  if (b.dataset.tab) { S.tab = b.dataset.tab; return render(); }
+  const act = b.dataset.act;
+  if (act==='jump') { jump(); return render(); }
+  S.flash = 0;
+  if (act==='explain') S.sheet = true;
+  else if (act==='close') S.sheet = false;
+  else if (act==='submit' && !cells() && !S.error) { S.fails++; S.tab = 'tests'; }
+  else if (act==='later') S.dismissed = true;
+  else if (act==='free') { S.hint = true; S.tab = 'code'; }
+  else if (act==='hint' && S.fails>=3) { S.hint = !S.hint; S.tab = 'code'; }
+  else return;
+  render();
+});
+addEventListener('keydown', e => {
+  if (S.tab!=='code' || e.ctrlKey || e.metaKey || e.target.matches('input, aside button')) return;
+  if (e.key.length===1 || e.key==='Backspace' || e.key==='Enter') { e.preventDefault(); type(e.key); }
+});
+$('#es').onchange = e => { S.lang = e.target.checked?'es':'en'; e.target.blur(); render(); };
+$('#kbd').onchange = e => { S.kbd = e.target.checked; e.target.blur(); render(); };
+$('#land').onchange = e => { S.land = e.target.checked; e.target.blur(); render(); };
+$('#still').onchange = e => { document.body.classList.toggle('still', e.target.checked); e.target.blur(); };
+document.querySelector('aside').addEventListener('mouseup', () => setTimeout(()=>document.activeElement.blur()));
+addEventListener('resize', fit);
+
+const p = new URLSearchParams(location.search);
+if (p.get('lang')==='es') { S.lang='es'; $('#es').checked = true; }
+if (p.has('kbd')) { S.kbd = true; $('#kbd').checked = true; }
+if (p.has('land')) { S.land = true; $('#land').checked = true; }
+if (p.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches) { $('#still').checked = true; document.body.classList.add('still'); }
+if (['relay','studio'].includes(p.get('theme'))) S.theme = p.get('theme');
+document.fonts.ready.then(() => go(p.get('state') || 'words'));
+</script>
+</body>
+</html>

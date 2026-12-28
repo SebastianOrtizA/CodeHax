@@ -11,14 +11,18 @@ import codehax.data.ProgressStore
 import codehax.data.SavedChallenge
 import codehax.editor.Branch
 import codehax.editor.EditorHistory
+import codehax.editor.LineJump
+import codehax.editor.Suggestion
 import codehax.editor.addBranch
 import codehax.editor.addImport
 import codehax.editor.addWord
 import codehax.editor.blankLine
+import codehax.editor.complete
 import codehax.editor.insert
 import codehax.editor.nextBlank
 import codehax.editor.selectBlankOnLine
 import codehax.editor.snapToBlank
+import codehax.editor.without
 import codehax.judge.Judge
 import codehax.judge.Stars
 import codehax.judge.ToolUse
@@ -82,7 +86,30 @@ data class ChallengeUiState(
     val files: List<CodeFile> = emptyList(),
     /** The name of the open file. */
     val file: String = MAIN_FILE,
+    /** Submits that ran and did not pass, over every visit. */
+    val misses: Int = 0,
+    /** The first hint was the free one. */
+    val freeHint: Boolean = false,
+    val nudgeDismissed: Boolean = false,
+    /** The line the editor has been asked to show. */
+    val jump: LineJump? = null,
+    /** "What does this mean?" is open. */
+    val explaining: Boolean = false,
 ) {
+    /** The hints that count against the star for solving without them. */
+    val paidHints: Int get() = hintsShown - if (freeHint && hintsShown > 0) 1 else 0
+
+    /** After a few misses on a challenge solved with code, the first hint costs nothing. */
+    val freeHintOffered: Boolean
+        get() =
+            misses >= MISSES_FOR_FREE_HINT &&
+                hintsShown == 0 &&
+                challenge.hints.isNotEmpty() &&
+                challenge.type != "tdd"
+
+    /** The card that says so, under a submit that did not pass. */
+    val nudge: Boolean get() = freeHintOffered && !nudgeDismissed && submitted && verdict?.passed == false
+
     val prices: Map<String, Int> get() = tools.associate { it.name to it.price }
 
     /** A challenge of one file shows nothing about files. */
@@ -136,6 +163,19 @@ sealed interface ChallengeEvent {
 
     data class BranchPressed(val branch: Branch, val template: Boolean) : ChallengeEvent
 
+    /** A suggestion for the name whose first part, [typed], is there. */
+    data class Suggested(val typed: String, val suggestion: Suggestion, val template: Boolean) : ChallengeEvent
+
+    data object JumpToLine : ChallengeEvent
+
+    data object Explain : ChallengeEvent
+
+    data object ExplainClosed : ChallengeEvent
+
+    data object FreeHint : ChallengeEvent
+
+    data object NudgeDismissed : ChallengeEvent
+
     data object NextBlank : ChallengeEvent
 
     data object Undo : ChallengeEvent
@@ -165,6 +205,7 @@ sealed interface ChallengeEvent {
 }
 
 internal const val MAIN_FILE = "main.hax"
+private const val MISSES_FOR_FREE_HINT = 3
 
 class ChallengeViewModel(
     private val challenge: Challenge,
@@ -215,6 +256,8 @@ class ChallengeViewModel(
             challenge,
             first.code,
             hintsShown = minOf(restored.progress.hintsShown, challenge.hints.size),
+            misses = restored.progress.misses,
+            freeHint = restored.progress.freeHint,
             files = files,
             file = first.name,
         )
@@ -230,10 +273,26 @@ class ChallengeViewModel(
             is ChallengeEvent.KeyPressed -> edit(current.code.insert(event.text))
             is ChallengeEvent.WordPressed -> edit(current.code.addWord(event.word, event.template))
             is ChallengeEvent.BranchPressed -> edit(current.code.addBranch(event.branch, event.template))
+            is ChallengeEvent.Suggested -> edit(current.code.suggested(event))
+            ChallengeEvent.JumpToLine -> jumpToError()
+            ChallengeEvent.Explain -> mutableState.update { it.copy(explaining = true) }
+            ChallengeEvent.ExplainClosed -> mutableState.update { it.copy(explaining = false) }
+            ChallengeEvent.FreeHint -> {
+                mutableState.update { it.copy(tab = Tab.CODE, hintOpen = false) }
+                hint()
+            }
+            ChallengeEvent.NudgeDismissed -> mutableState.update { it.copy(nudgeDismissed = true) }
             ChallengeEvent.NextBlank -> show(current.code.nextBlank())
             ChallengeEvent.Undo -> show(history.undo(current.code))
             ChallengeEvent.Redo -> show(history.redo(current.code))
-            is ChallengeEvent.TabSelected -> mutableState.update { it.copy(tab = event.tab, hintOpen = false) }
+            is ChallengeEvent.TabSelected ->
+                mutableState.update {
+                    it.copy(
+                        tab = event.tab,
+                        hintOpen = false,
+                        jump = null,
+                    )
+                }
             ChallengeEvent.Run -> run(submit = false)
             ChallengeEvent.Submit -> run(submit = true)
             ChallengeEvent.ShowStars -> mutableState.update { it.copy(starsOpen = it.stars != null) }
@@ -268,6 +327,8 @@ class ChallengeViewModel(
                     toolkit = taught || tools.isNotEmpty(),
                     verdict = if (changed) null else it.verdict,
                     stars = if (changed) null else it.stars,
+                    jump = if (changed) null else it.jump,
+                    explaining = it.explaining && !changed,
                 )
             }
         }
@@ -316,9 +377,46 @@ class ChallengeViewModel(
                 it.copy(hintOpen = false)
             } else {
                 val shown = minOf(it.hintsShown + 1, challenge.hints.size)
-                store.update(challenge.id) { progress -> progress.copy(hintsShown = shown) }
-                it.copy(hintOpen = true, hintsShown = shown)
+                val free = it.freeHint || it.freeHintOffered
+                store.update(challenge.id) { progress -> progress.copy(hintsShown = shown, freeHint = free) }
+                it.copy(hintOpen = true, hintsShown = shown, freeHint = free)
             }
+        }
+
+    private fun countMiss() {
+        store.update(challenge.id) { it.copy(misses = it.misses + 1) }
+        mutableState.update { it.copy(misses = it.misses + 1) }
+    }
+
+    private fun TextFieldValue.suggested(event: ChallengeEvent.Suggested): TextFieldValue {
+        val suggestion = event.suggestion
+        if (!suggestion.keyword) return complete(event.typed, suggestion)
+        // A word goes in as its own key would put it.
+        val rest = without(event.typed)
+        val branch = Branch.entries.find { it.word == suggestion.name }
+        return if (branch != null) {
+            rest.addBranch(branch, event.template)
+        } else {
+            rest.addWord(suggestion.name, event.template)
+        }
+    }
+
+    /** Puts the cursor after what is wrong and asks the editor to show that line. */
+    private fun jumpToError() =
+        mutableState.update {
+            val blank = it.blankLine
+            val span = it.errorHere?.span
+            val line = blank ?: span?.line ?: return@update it
+            val code =
+                if (blank != null || span == null) {
+                    it.code.selectBlankOnLine(line)
+                } else {
+                    val lines = it.code.text.split('\n')
+                    val row = (line - 1).coerceIn(lines.indices)
+                    val column = (span.col - 1 + span.length).coerceIn(0, lines[row].length)
+                    it.code.copy(selection = TextRange(lines.take(row).sumOf { text -> text.length + 1 } + column))
+                }
+            it.copy(code = code, tab = Tab.CODE, jump = LineJump(line, (it.jump?.id ?: 0) + 1), explaining = false)
         }
 
     /** Code with a blank cannot run: go to the blank instead. */
@@ -368,7 +466,8 @@ class ChallengeViewModel(
                 // Interrupting lets Stop return at once; the run itself also ends at its own time limit.
                 val verdict = runInterruptible(dispatcher) { if (submit) judge.submit(files) else judge.run(files) }
                 // Saved even if the code has changed since: what was submitted did solve it.
-                if (submit) keepBest(judge.stars(verdict, state.value.hintsShown))
+                if (submit) keepBest(judge.stars(verdict, state.value.paidHints))
+                if (submit && verdict.compileErrors.isEmpty() && !verdict.passed) countMiss()
                 // A compile error in a file that is not open takes the player to it.
                 val errors = verdict.compileErrors.map { it.span.file }
                 if (state.value.sources == files && errors.isNotEmpty() && state.value.file !in errors) {
@@ -384,7 +483,7 @@ class ChallengeViewModel(
                             submitting = false,
                             submitted = submit,
                             verdict = verdict,
-                            stars = judge.stars(verdict, it.hintsShown).takeIf { stars -> stars.solved },
+                            stars = judge.stars(verdict, it.paidHints).takeIf { stars -> stars.solved },
                             tab = if (verdict.compileErrors.isEmpty()) Tab.TESTS else Tab.CODE,
                             // Only a submit is worth celebrating: passing the examples is not solving it.
                             effect =
