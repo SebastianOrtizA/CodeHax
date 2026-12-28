@@ -9,7 +9,10 @@
   "description": { "en": "`Alarm` builds its own `HardwareSensor`, so it cannot be tried with anything else. Make it receive any `Sensor` through `init`. `isRinging()` is `true` when the reading is over 50.", "es": "`Alarm` crea su propio `HardwareSensor`, así que no se puede probar con otra cosa. Haz que reciba cualquier `Sensor` en `init`. `isRinging()` es `true` cuando la lectura pasa de 50." },
   "story": { "en": "Testing the alarm means setting something on fire.", "es": "Probar la alarma exige prender fuego a algo." },
   "topics": ["dependency_inversion", "interfaces"],
-  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "files": [
+    { "name": "Sensor.hax", "starter": "Sensor.hax", "readonly": true },
+    { "name": "Alarm.hax", "starter": "Alarm.hax" }
+  ],
   "visibleTests": [
     { "script": "expect(Alarm(HardwareSensor()).isRinging()).toBe(false)" }
   ],

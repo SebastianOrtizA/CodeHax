@@ -2,5 +2,3 @@ interface Store
   func save(line: text)
   func all(): list<text>
 end
-
-# Add MemoryStore and Journal here.

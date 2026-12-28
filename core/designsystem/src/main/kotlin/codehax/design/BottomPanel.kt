@@ -10,10 +10,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -25,16 +27,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
-/** A panel that slides up over the screen; a tap outside it closes it. */
+/**
+ * A panel that slides up over the screen; a tap outside it closes it.
+ *
+ * @param side for wide screens: full height, coming in from the end
+ */
 @Composable
 fun BottomPanel(
     title: String,
     onClose: () -> Unit,
+    side: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val style = LocalStyle.current
@@ -53,13 +62,22 @@ fun BottomPanel(
                 .background(Color.Black.copy(alpha = 0.4f))
                 .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onClose),
         )
+        val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
         Column(
             Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .heightIn(max = 640.dp)
-                .graphicsLayer { translationY = slide.value * size.height }
-                .background(style.colors.surface, style.cardShape)
+                .then(
+                    if (side) {
+                        Modifier.align(Alignment.CenterEnd).width(360.dp).fillMaxHeight()
+                    } else {
+                        Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(max = 640.dp)
+                    },
+                ).graphicsLayer {
+                    if (side) {
+                        translationX = direction * slide.value * size.width
+                    } else {
+                        translationY = slide.value * size.height
+                    }
+                }.background(style.colors.surface, style.cardShape)
                 .clickable(remember { MutableInteractionSource() }, indication = null) {}
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)

@@ -7,12 +7,17 @@
   "type": "api",
   "title": { "en": "Shape Relay", "es": "El repetidor de figuras" },
   "description": {
-    "en": "The relay collects light with panels of many shapes. Define an interface `Shape` that asks only for `area(): number`. Create `Circle(radius)` and `Rect(width, height)` that implement it (use 3.14159 for pi). Write `totalArea(shapes)`, which returns the sum of the areas. New shapes will arrive later: `totalArea` must work with them without any change.",
-    "es": "El repetidor capta luz con paneles de muchas formas. Define una interfaz `Shape` que pida solo `area(): number`. Crea `Circle(radius)` y `Rect(width, height)` que la implementen (usa 3.14159 como pi). Escribe `totalArea(shapes)`, que devuelve la suma de las áreas. Más adelante llegarán formas nuevas: `totalArea` debe funcionar con ellas sin ningún cambio."
+    "en": "The relay collects light with panels of many shapes. The interface `Shape`, in `Shape.hax`, asks only for `area(): number`. Create `Circle(radius)` and `Rect(width, height)` that implement it (use 3.14159 for pi). Write `totalArea(shapes)`, which returns the sum of the areas. New shapes will arrive later: `totalArea` must work with them without any change.",
+    "es": "El repetidor capta luz con paneles de muchas formas. La interfaz `Shape`, en `Shape.hax`, pide solo `area(): number`. Crea `Circle(radius)` y `Rect(width, height)` que la implementen (usa 3.14159 como pi). Escribe `totalArea(shapes)`, que devuelve la suma de las áreas. Más adelante llegarán formas nuevas: `totalArea` debe funcionar con ellas sin ningún cambio."
   },
   "story": { "en": "New panels keep arriving. The relay must welcome them all.", "es": "Siguen llegando paneles nuevos. El repetidor debe aceptarlos todos." },
   "topics": ["interfaces", "polymorphism", "open_closed"],
-  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "files": [
+    { "name": "Shape.hax", "starter": "Shape.hax", "readonly": true },
+    { "name": "Circle.hax", "starter": "Circle.hax" },
+    { "name": "Rect.hax", "starter": "Rect.hax" },
+    { "name": "main.hax", "starter": "totals.hax" }
+  ],
   "visibleTests": [
     { "script": "expect(Circle(2).area()).toBeNear(12.56636)\nexpect(Rect(2, 3).area()).toBe(6)" },
     { "script": "expect(totalArea([Circle(1), Rect(2, 3)])).toBeNear(9.14159)" }

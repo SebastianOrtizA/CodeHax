@@ -71,14 +71,18 @@ abstract class BundleChallengesTask : DefaultTask() {
         val tdd = "\"mutants\"" in json
         val needsReference = tdd || "\"generator\"" in json
         val mutants = source.list().orEmpty().filter { tdd && it.startsWith("mutant_") }
+        // Review challenges have nothing to start from.
+        val starters = STARTER.findAll(json).map { it.groupValues[1] }.toList()
         target.mkdirs()
         listOfNotNull(
             "challenge.json",
-            // Review challenges have nothing to start from.
-            "starter.hax".takeIf { source.resolve(it).exists() },
             "solution.hax".takeIf { needsReference },
-        ).plus(mutants).forEach {
+        ).plus(starters).plus(mutants).forEach {
             source.resolve(it).copyTo(target.resolve(it), overwrite = true)
         }
+    }
+
+    private companion object {
+        val STARTER = Regex(""""starter"\s*:\s*"([^"]+)"""")
     }
 }

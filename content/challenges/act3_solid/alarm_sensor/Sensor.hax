@@ -7,11 +7,3 @@ class HardwareSensor implements Sensor
     return 20
   end
 end
-
-class Alarm
-  private sensor = HardwareSensor()
-
-  func isRinging(): bool
-    return self.sensor.read() > 50
-  end
-end

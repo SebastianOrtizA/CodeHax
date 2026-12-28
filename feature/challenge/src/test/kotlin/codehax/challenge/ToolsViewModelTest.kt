@@ -28,7 +28,7 @@ class ToolsViewModelTest {
     private fun model(openedAt: Long) =
         ChallengeViewModel(
             sumTo.challenge,
-            sumTo.starter.single().source,
+            sumTo.starter,
             store,
             SavedChallenge(Progress(openedAt = openedAt)),
             dispatcher = Dispatchers.Unconfined,
@@ -58,7 +58,7 @@ class ToolsViewModelTest {
 
     @Test
     fun theFirstVisitIsRemembered() {
-        ChallengeViewModel(sumTo.challenge, "", store, now = { 42 })
+        ChallengeViewModel(sumTo.challenge, sumTo.starter, store, now = { 42 })
         assertEquals(42, store.saved(sumTo.challenge.id).progress.openedAt)
     }
 

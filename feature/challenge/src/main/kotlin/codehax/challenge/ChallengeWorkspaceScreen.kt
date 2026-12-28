@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -48,9 +49,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -90,8 +93,10 @@ import codehax.design.scanlines
 import codehax.editor.Branch
 import codehax.editor.CodeEditor
 import codehax.i18n.Messages
-import codehax.lang.SourceFile
 import codehax.design.R as DesignR
+
+/** The share of a wide screen for what goes beside the code. */
+private const val SIDE = 0.42f
 
 private val ACTS = listOf("I", "II", "III", "IV", "V")
 
@@ -139,11 +144,16 @@ fun ChallengeWorkspaceScreen(
     }
     var picking by rememberSaveable { mutableStateOf(false) }
     var listing by rememberSaveable { mutableStateOf(false) }
+    var filing by rememberSaveable { mutableStateOf(false) }
     val templates = LocalCodeTemplates.current.on
     val keyboard = LocalSoftwareKeyboardController.current
     val listWords = {
         keyboard?.hide()
         listing = true
+    }
+    val listFiles = {
+        keyboard?.hide()
+        filing = true
     }
     EffectCue(state.effect)
     // Nothing moves for this one, so it is over as soon as it has been heard.
@@ -158,45 +168,15 @@ fun ChallengeWorkspaceScreen(
             // the title goes, and Run moves up beside the tabs.
             // Large text needs that room sooner.
             val short = maxHeight < if (LocalDensity.current.fontScale > 1.3f) 640.dp else 480.dp
+            // Room for the code beside the rest: a phone on its side, or a tablet.
+            val wide = maxWidth >= 600.dp
             // A landscape keyboard leaves room for the code and nothing else.
-            val tiny = maxHeight < 200.dp
+            val tiny = maxHeight < if (wide) 240.dp else 200.dp
             // While the stars are up, a screen reader must not reach what they cover.
             val starsOpen = state.starsOpen && test == null
             val covered =
-                if (starsOpen || listing || importing) Modifier.clearAndSetSemantics {} else Modifier
+                if (starsOpen || listing || importing || filing) Modifier.clearAndSetSemantics {} else Modifier
             Column(Modifier.fillMaxSize().offset(x = shake.value.dp).then(covered)) {
-                when {
-                    tiny -> Unit
-                    short ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.weight(1f)) { Tabs(state.tab) { onEvent(ChallengeEvent.TabSelected(it)) } }
-                            if (test == null) ThemeButton { picking = true } else StopTestButton(test.onStop)
-                            ActionButton(
-                                false,
-                                state,
-                                onEvent,
-                                Modifier.padding(end = 6.dp).width(56.dp),
-                                compact = true,
-                            )
-                            ActionButton(
-                                true,
-                                state,
-                                onEvent,
-                                Modifier.padding(end = 8.dp).width(56.dp),
-                                compact = true,
-                            )
-                        }
-                    else -> {
-                        if (test == null) {
-                            Header(state.challenge, onBack, onTheme = { picking = true }) {
-                                if (state.tab == Tab.CODE) UndoRedo(state, onEvent)
-                            }
-                        } else {
-                            TestHeader(test)
-                        }
-                        Tabs(state.tab) { onEvent(ChallengeEvent.TabSelected(it)) }
-                    }
-                }
                 val imports = {
                     keyboard?.hide()
                     openTools()
@@ -205,15 +185,99 @@ fun ChallengeWorkspaceScreen(
                 // has no room for undo, which moves to the keys.
                 val shown = if (test == null) state else state.copy(stars = null)
                 val keysUndo = short || test != null
-                Panes(shown, onEvent, showTools = !tiny, keysUndo, listWords, imports, Modifier.weight(1f))
-                if (state.hintOpen) HintCard(state) { onEvent(ChallengeEvent.HintClosed) }
-                if (!short) {
-                    val solved = onward.takeIf { state.stars != null && test == null }
-                    if (solved != null) {
-                        OnwardBar(solved, onNext, onBack, Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp))
-                    }
-                    BottomBar(state, onEvent, quiet = solved != null)
+                val select: (Tab) -> Unit = { onEvent(ChallengeEvent.TabSelected(it)) }
+                val solved = onward.takeIf { state.stars != null && test == null }
+
+                @Composable
+                fun compactActions() {
+                    if (test == null) ThemeButton { picking = true } else StopTestButton(test.onStop)
+                    if (wide) HintButton(onEvent, Modifier.padding(end = 6.dp))
+                    ActionButton(false, state, onEvent, Modifier.padding(end = 6.dp).width(56.dp), compact = true)
+                    ActionButton(true, state, onEvent, Modifier.padding(end = 8.dp).width(56.dp), compact = true)
                 }
+
+                @Composable
+                fun top(withUndo: Boolean) {
+                    if (test == null) {
+                        Header(state.challenge, onBack, onTheme = { picking = true }) {
+                            if (withUndo) UndoRedo(state, onEvent)
+                        }
+                    } else {
+                        TestHeader(test)
+                    }
+                }
+
+                @Composable
+                fun ColumnScope.bottom() {
+                    if (state.hintOpen) HintCard(state) { onEvent(ChallengeEvent.HintClosed) }
+                    if (!short) {
+                        if (solved != null) {
+                            OnwardBar(
+                                solved,
+                                onNext,
+                                onBack,
+                                Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp),
+                            )
+                        }
+                        BottomBar(state, onEvent, quiet = solved != null)
+                    }
+                }
+
+                @Composable
+                fun code(modifier: Modifier) =
+                    CodePane(shown, onEvent, !tiny, keysUndo, listWords, imports, listFiles, modifier)
+
+                if (!wide) {
+                    when {
+                        tiny -> Unit
+                        short ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.weight(1f)) { Tabs(state.tab, Tab.entries, select) }
+                                compactActions()
+                            }
+                        else -> {
+                            top(withUndo = state.tab == Tab.CODE)
+                            Tabs(state.tab, Tab.entries, select)
+                        }
+                    }
+                    Panes(shown, Modifier.weight(1f), onEvent) { code(Modifier.fillMaxSize()) }
+                    bottom()
+                } else {
+                    // The code is always in sight, so beside it there is no tab for it.
+                    val beside = if (state.tab == Tab.CODE) Tab.PROBLEM else state.tab
+                    val tabs = Tab.entries - Tab.CODE
+                    if (!short) top(withUndo = true)
+                    if (short && !tiny) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.weight(SIDE)) { Tabs(beside, tabs, select) }
+                            Text(
+                                state.challenge.title.text(),
+                                style = MaterialTheme.typography.titleSmall,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f - SIDE).padding(horizontal = 8.dp),
+                            )
+                            compactActions()
+                        }
+                    }
+                    Row(Modifier.weight(1f)) {
+                        if (!tiny) {
+                            Column(Modifier.weight(SIDE).fillMaxHeight()) {
+                                if (!short) Tabs(beside, tabs, select)
+                                Panes(shown.copy(tab = beside), Modifier.weight(1f), onEvent) {}
+                                bottom()
+                            }
+                            VerticalDivider(color = style.colors.line)
+                        }
+                        code(Modifier.weight(1f - SIDE).fillMaxHeight())
+                    }
+                }
+            }
+            if (filing) {
+                FileList(state, side = wide, onPick = {
+                    filing = false
+                    onEvent(ChallengeEvent.FileSelected(it))
+                }) { filing = false }
             }
             if (listing) {
                 WordList(
@@ -377,11 +441,12 @@ private fun UndoRedo(
 @Composable
 private fun Tabs(
     selected: Tab,
+    tabs: List<Tab>,
     onSelect: (Tab) -> Unit,
 ) {
     val colors = LocalStyle.current.colors
     val items: @Composable () -> Unit = {
-        Tab.entries.forEach {
+        tabs.forEach {
             val label =
                 when (it) {
                     Tab.PROBLEM -> R.string.tab_problem
@@ -407,21 +472,18 @@ private fun Tabs(
     }
     // With large text the four names no longer fit side by side, so the row scrolls.
     if (LocalDensity.current.fontScale > 1.3f) {
-        PrimaryScrollableTabRow(selected.ordinal, containerColor = colors.bg, edgePadding = 0.dp) { items() }
+        PrimaryScrollableTabRow(tabs.indexOf(selected), containerColor = colors.bg, edgePadding = 0.dp) { items() }
     } else {
-        PrimaryTabRow(selected.ordinal, containerColor = colors.bg) { items() }
+        PrimaryTabRow(tabs.indexOf(selected), containerColor = colors.bg) { items() }
     }
 }
 
 @Composable
 private fun Panes(
     state: ChallengeUiState,
-    onEvent: (ChallengeEvent) -> Unit,
-    showTools: Boolean,
-    withUndo: Boolean,
-    onAllWords: () -> Unit,
-    onTools: () -> Unit,
     modifier: Modifier,
+    onEvent: (ChallengeEvent) -> Unit,
+    code: @Composable () -> Unit,
 ) {
     val still = LocalReducedMotion.current
     AnimatedContent(
@@ -437,7 +499,7 @@ private fun Panes(
     ) { tab ->
         when (tab) {
             Tab.PROBLEM -> ProblemPane(state.challenge)
-            Tab.CODE -> CodePane(state, onEvent, showTools, withUndo, onAllWords, onTools)
+            Tab.CODE -> code()
             Tab.TESTS -> TestsPane(state, onEvent)
             Tab.OUTPUT -> OutputPane(state)
         }
@@ -452,31 +514,53 @@ private fun CodePane(
     withUndo: Boolean,
     onAllWords: () -> Unit,
     onTools: () -> Unit,
+    onAllFiles: () -> Unit,
+    modifier: Modifier,
 ) {
-    val colors = LocalStyle.current.colors
-    val error = state.verdict?.compileErrors?.firstOrNull()
-    Column(Modifier.fillMaxSize()) {
-        CodeEditor(
-            value = state.code,
-            onValueChange = { onEvent(ChallengeEvent.CodeChanged(it)) },
-            label = stringResource(R.string.code_field),
-            errorLine = state.blankLine ?: error?.span?.line,
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-        )
+    val error = state.errorHere
+    Column(modifier) {
+        if (state.manyFiles) FileStrip(state, { onEvent(ChallengeEvent.FileSelected(it)) }, onAllFiles)
+        if (state.locked && showTools) LockedNote()
+        // Each file keeps its own place in the scroll.
+        key(state.file) {
+            CodeEditor(
+                value = state.code,
+                onValueChange = { onEvent(ChallengeEvent.CodeChanged(it)) },
+                label = stringResource(R.string.code_field),
+                errorLine = state.blankLine ?: error?.span?.line,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                readOnly = state.locked,
+            )
+        }
         if (!showTools) return@Column
         val locale = LocalConfiguration.current.locales[0]
         if (state.blankLine != null) {
-            ErrorBanner(state.blankLine, AnnotatedString(stringResource(R.string.fill_blank)))
+            ErrorBanner(
+                state.file.takeIf {
+                    state.manyFiles
+                },
+                state.blankLine,
+                AnnotatedString(stringResource(R.string.fill_blank)),
+            )
         } else if (error != null) {
-            ErrorBanner(error.span.line, inlineCode(Messages.format(error, locale)))
+            ErrorBanner(
+                state.file.takeIf { state.manyFiles },
+                error.span.line,
+                inlineCode(Messages.format(error, locale)),
+            )
         }
+        // Nothing to type into a locked file.
+        if (state.locked) return@Column
         state.challenge.stars.quality?.maxTokens?.let { par ->
-            val code = state.code.text
+            val sources = state.sources
             val prices = state.prices
-            val size = remember(code, prices) { Metrics.size(listOf(SourceFile("main.hax", code)), prices) }
+            val size = remember(sources, prices) { Metrics.size(sources, prices) }
             val imports =
-                remember(code, prices) {
-                    prices.toList().filter { Regex("""(?m)^\s*import\s+${it.first}\b""").containsMatchIn(code) }
+                remember(sources, prices) {
+                    prices.toList().filter { (name, _) ->
+                        val line = Regex("""(?m)^\s*import\s+$name\b""")
+                        sources.any { line.containsMatchIn(it.source) }
+                    }
                 }
             SizeBar(size, par, imports)
         }
@@ -486,6 +570,8 @@ private fun CodePane(
 
 @Composable
 private fun ErrorBanner(
+    /** Named when the challenge has more than one. */
+    file: String?,
     line: Int,
     message: AnnotatedString,
 ) {
@@ -498,7 +584,12 @@ private fun ErrorBanner(
             .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
         Text(
-            "✘ " + stringResource(R.string.line, line),
+            "✘ " +
+                if (file == null) {
+                    stringResource(R.string.line, line)
+                } else {
+                    stringResource(R.string.challenge_file_line, file, line)
+                },
             color = colors.fail,
             style = MaterialTheme.typography.titleSmall,
         )
@@ -616,16 +707,7 @@ private fun BottomBar(
 ) {
     val style = LocalStyle.current
     val large = LocalDensity.current.fontScale > 1.3f
-    val hint: @Composable (Modifier) -> Unit = { modifier ->
-        OutlinedButton(
-            onClick = { onEvent(ChallengeEvent.Hint) },
-            shape = style.buttonShape,
-            border = BorderStroke(1.dp, style.colors.line),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = style.colors.hint),
-            contentPadding = PaddingValues(horizontal = 6.dp),
-            modifier = modifier.defaultMinSize(minWidth = 76.dp, minHeight = 52.dp),
-        ) { Text(stringResource(R.string.hint), maxLines = 1) }
-    }
+    val hint: @Composable (Modifier) -> Unit = { HintButton(onEvent, it) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -649,4 +731,20 @@ private fun ColumnScope.Progress() {
     } else {
         LinearProgressIndicator(modifier = modifier, color = colors.accent, trackColor = Color.Transparent)
     }
+}
+
+@Composable
+private fun HintButton(
+    onEvent: (ChallengeEvent) -> Unit,
+    modifier: Modifier,
+) {
+    val style = LocalStyle.current
+    OutlinedButton(
+        onClick = { onEvent(ChallengeEvent.Hint) },
+        shape = style.buttonShape,
+        border = BorderStroke(1.dp, style.colors.line),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = style.colors.hint),
+        contentPadding = PaddingValues(horizontal = 6.dp),
+        modifier = modifier.defaultMinSize(minWidth = 76.dp, minHeight = 52.dp),
+    ) { Text(stringResource(R.string.hint), maxLines = 1) }
 }

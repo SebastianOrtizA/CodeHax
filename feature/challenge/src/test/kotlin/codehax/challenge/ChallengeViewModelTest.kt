@@ -5,6 +5,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import codehax.content.ChallengeLoader
 import codehax.data.InMemoryProgressStore
 import codehax.lang.ErrorCode
+import codehax.lang.SourceFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -35,7 +36,7 @@ class ChallengeViewModelTest {
     private fun model() =
         ChallengeViewModel(
             sumTo.challenge,
-            sumTo.starter.single().source,
+            sumTo.starter,
             store,
             store.saved(sumTo.challenge.id),
             dispatcher = Dispatchers.Unconfined,
@@ -117,7 +118,7 @@ class ChallengeViewModelTest {
         val model =
             ChallengeViewModel(
                 battery.challenge,
-                battery.reference.single().source,
+                listOf(SourceFile("main.hax", battery.reference.single().source)),
                 dispatcher = Dispatchers.Unconfined,
             )
         model.onEvent(ChallengeEvent.Submit)

@@ -115,6 +115,9 @@ internal fun validate(loaded: LoadedChallenge): List<String> {
         require(scripts.all { "expect(" in it }, "every script test needs a script that uses `expect`")
     }
     require(loaded.starter.isNotEmpty(), "starter files are missing")
+    val names = loaded.starter.map { it.name }
+    require(names.distinct() == names && names.all { it.endsWith(".hax") }, "file names must be unique and end in .hax")
+    require(challenge.files.isEmpty() || challenge.files.any { !it.readonly }, "there must be a file to edit")
     require(loaded.reference.isNotEmpty(), "a reference solution is missing")
     require(challenge.rules.all { RuleMessages.has(it.message) }, "every rule needs its messages in en and es")
     require(

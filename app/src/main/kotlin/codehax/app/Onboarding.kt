@@ -21,6 +21,7 @@ import codehax.challenge.TestTask
 import codehax.content.Challenge
 import codehax.design.ThemeId
 import codehax.design.language
+import codehax.lang.SourceFile
 import codehax.onboarding.ExperienceScreen
 import codehax.onboarding.LanguageScreen
 import codehax.onboarding.StopTestPanel
@@ -106,7 +107,10 @@ private fun PlacementTest(
     val model =
         viewModel<ChallengeViewModel>(
             key = task.challenge.id,
-            factory = viewModelFactory { initializer { ChallengeViewModel(task.challenge, task.starter) } },
+            factory =
+                viewModelFactory {
+                    initializer { ChallengeViewModel(task.challenge, listOf(SourceFile("main.hax", task.starter))) }
+                },
         )
     val state by model.state.collectAsStateWithLifecycle()
     // Once the celebration is over, on to the next one.

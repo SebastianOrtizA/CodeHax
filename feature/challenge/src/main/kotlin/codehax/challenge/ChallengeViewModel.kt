@@ -23,6 +23,7 @@ import codehax.judge.Judge
 import codehax.judge.Stars
 import codehax.judge.ToolUse
 import codehax.judge.Verdict
+import codehax.lang.HaxError
 import codehax.lang.SourceFile
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -44,6 +45,14 @@ enum class Effect {
     /** "Run" passed: nothing to watch, only to hear. */
     EXAMPLES_PASSED,
 }
+
+/** One of a challenge's files, as the player has it. */
+data class CodeFile(
+    val name: String,
+    val code: TextFieldValue,
+    /** Given to read, not to change. */
+    val locked: Boolean = false,
+)
 
 data class ChallengeUiState(
     val challenge: Challenge,
@@ -69,8 +78,45 @@ data class ChallengeUiState(
     val tools: List<ToolOffer> = emptyList(),
     /** Tools can be imported here, or made from here. */
     val toolkit: Boolean = false,
+    /** Every file of the challenge. The open one's text is [code], which may be ahead of its entry here. */
+    val files: List<CodeFile> = emptyList(),
+    /** The name of the open file. */
+    val file: String = MAIN_FILE,
 ) {
     val prices: Map<String, Int> get() = tools.associate { it.name to it.price }
+
+    /** A challenge of one file shows nothing about files. */
+    val manyFiles: Boolean get() = files.size > 1
+
+    val allFiles: List<CodeFile>
+        get() =
+            if (files.isEmpty()) {
+                listOf(CodeFile(file, code))
+            } else {
+                files.map { if (it.name == file) it.copy(code = code) else it }
+            }
+
+    /** The program, as it runs. */
+    val sources: List<SourceFile> get() = allFiles.map { SourceFile(it.name, it.code.text) }
+
+    val locked: Boolean get() = files.any { it.name == file && it.locked }
+
+    /** The compile error to show under the open file. */
+    val errorHere: HaxError?
+        get() = verdict?.compileErrors?.firstOrNull { !manyFiles || it.span.file == file }
+
+    /** The files to mark as having something wrong. */
+    val badFiles: Set<String>
+        get() =
+            verdict?.compileErrors.orEmpty().mapTo(mutableSetOf()) { it.span.file } +
+                listOfNotNull(file.takeIf { blankLine != null })
+
+    /** The same program with [name] in the editor. */
+    fun open(name: String): ChallengeUiState {
+        val next = files.find { it.name == name }
+        if (next == null || name == file) return this
+        return copy(files = allFiles, file = name, code = next.code, blankLine = null)
+    }
 }
 
 sealed interface ChallengeEvent {
@@ -78,6 +124,8 @@ sealed interface ChallengeEvent {
     data object Shown : ChallengeEvent
 
     data class ImportPressed(val name: String) : ChallengeEvent
+
+    data class FileSelected(val name: String) : ChallengeEvent
 
     data class CodeChanged(val value: TextFieldValue) : ChallengeEvent
 
@@ -116,11 +164,12 @@ sealed interface ChallengeEvent {
     data object EffectShown : ChallengeEvent
 }
 
-private const val FILE = "main.hax"
+internal const val MAIN_FILE = "main.hax"
 
 class ChallengeViewModel(
     private val challenge: Challenge,
-    starter: String,
+    /** The files as the challenge gives them. */
+    starter: List<SourceFile>,
     private val store: ProgressStore = InMemoryProgressStore(),
     restored: SavedChallenge = SavedChallenge(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
@@ -129,7 +178,10 @@ class ChallengeViewModel(
     now: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
     private val judge = Judge.of(challenge, reference, mutants)
-    private val history = EditorHistory()
+
+    /** Undo goes back through the changes of the open file only. */
+    private val histories = mutableMapOf<String, EditorHistory>()
+    private val history get() = histories.getOrPut(state.value.file) { EditorHistory() }
     private var job: Job? = null
 
     /** When the player first opened this challenge: tools older than that cost less here. */
@@ -139,22 +191,40 @@ class ChallengeViewModel(
                 store.update(challenge.id) { if (it.openedAt == 0L) it.copy(openedAt = at) else it }
             }
 
-    private val mutableState =
-        MutableStateFlow(
-            (restored.files[FILE] ?: starter).let {
-                ChallengeUiState(
-                    challenge,
-                    TextFieldValue(it, TextRange(it.length)),
-                    hintsShown = minOf(restored.progress.hintsShown, challenge.hints.size),
-                )
-            },
-        )
+    private val mutableState = MutableStateFlow(start(starter, restored))
+
     val state: StateFlow<ChallengeUiState> = mutableState.asStateFlow()
+
+    private fun start(
+        starter: List<SourceFile>,
+        restored: SavedChallenge,
+    ): ChallengeUiState {
+        val locked =
+            challenge.files
+                .filter { it.readonly }
+                .map { it.name }
+                .toSet()
+        val files =
+            starter.map {
+                // A locked file is always the challenge's own, whatever was once saved under its name.
+                val text = if (it.name in locked) it.source else restored.files[it.name] ?: it.source
+                CodeFile(it.name, TextFieldValue(text, TextRange(text.length)), it.name in locked)
+            }
+        val first = files.firstOrNull { !it.locked } ?: files.first()
+        return ChallengeUiState(
+            challenge,
+            first.code,
+            hintsShown = minOf(restored.progress.hintsShown, challenge.hints.size),
+            files = files,
+            file = first.name,
+        )
+    }
 
     fun onEvent(event: ChallengeEvent) {
         val current = state.value
         when (event) {
             ChallengeEvent.Shown -> loadTools()
+            is ChallengeEvent.FileSelected -> open(event.name)
             is ChallengeEvent.ImportPressed -> edit(current.code.addImport(event.name))
             is ChallengeEvent.CodeChanged -> edit(event.value.snapToBlank(current.code))
             is ChallengeEvent.KeyPressed -> edit(current.code.insert(event.text))
@@ -203,7 +273,14 @@ class ChallengeViewModel(
         }
     }
 
+    private fun open(name: String) {
+        mutableState.update { it.open(name) }
+        mutableState.update { it.copy(canUndo = history.canUndo, canRedo = history.canRedo) }
+    }
+
     private fun edit(value: TextFieldValue) {
+        // A locked file can be read and selected from, never changed.
+        if (state.value.locked && value.text != state.value.code.text) return
         history.record(state.value.code, value)
         show(value)
     }
@@ -211,7 +288,7 @@ class ChallengeViewModel(
     private fun show(value: TextFieldValue) {
         val changed = value.text != state.value.code.text
         // Moving the cursor saves nothing, so an untouched challenge keeps following its starter.
-        if (changed) store.saveFile(challenge.id, FILE, value.text)
+        if (changed) store.saveFile(challenge.id, state.value.file, value.text)
         mutableState.update {
             it.copy(
                 code = value,
@@ -260,8 +337,17 @@ class ChallengeViewModel(
 
     private fun run(submit: Boolean) {
         if (state.value.running) return
-        val source = state.value.code.text
-        blankLine(source)?.let { line -> return refuse(line) }
+        // The open file first, so the player is not sent away while it still has a blank.
+        val blank =
+            state.value.allFiles
+                .filterNot { it.locked }
+                .sortedBy { it.name != state.value.file }
+                .firstNotNullOfOrNull { file -> blankLine(file.code.text)?.let { file.name to it } }
+        if (blank != null) {
+            open(blank.first)
+            return refuse(blank.second)
+        }
+        val files = state.value.sources
         mutableState.update {
             it.copy(
                 running = true,
@@ -279,14 +365,18 @@ class ChallengeViewModel(
         val judge = Judge.of(challenge, reference, mutants, uses)
         job =
             viewModelScope.launch {
-                val files = listOf(SourceFile(FILE, source))
                 // Interrupting lets Stop return at once; the run itself also ends at its own time limit.
                 val verdict = runInterruptible(dispatcher) { if (submit) judge.submit(files) else judge.run(files) }
                 // Saved even if the code has changed since: what was submitted did solve it.
                 if (submit) keepBest(judge.stars(verdict, state.value.hintsShown))
+                // A compile error in a file that is not open takes the player to it.
+                val errors = verdict.compileErrors.map { it.span.file }
+                if (state.value.sources == files && errors.isNotEmpty() && state.value.file !in errors) {
+                    open(errors.first())
+                }
                 mutableState.update {
                     // The player may have typed while it ran: then the result is out of date.
-                    if (it.code.text != source) {
+                    if (it.sources != files) {
                         it.copy(running = false, submitting = false)
                     } else {
                         it.copy(

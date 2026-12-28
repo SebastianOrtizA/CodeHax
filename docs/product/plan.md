@@ -15,7 +15,7 @@ Revision 2 adds a new request: the game must go **from the basics to expert-leve
 - A **custom language, Hax, that grows** to cover classes, interfaces, closures, exceptions and optional types.
 - Code runs **offline, on the device**.
 - **English and Spanish** from day 1.
-- **The MVP includes the basics, objects and SOLID.**
+- **The MVP includes the basics, objects and SOLID.** (Changed 2026-12-27: the first release includes all five acts.)
 
 The plan comes from three planning agents (Product Owner, UX/UI, Software Engineer). It was then extended for the expert curriculum.
 
@@ -35,11 +35,11 @@ Each chapter has a lesson and 3–5 challenges. Challenge types are explained in
 
 | Act | Chapters | Release |
 |---|---|---|
-| **I. Fundamentals** | Output and values · Variables and arithmetic · Conditionals · Loops · Strings · Lists · Functions · Nested loops and 2D · Maps and search · Recursion | **MVP** |
-| **II. Objects** | Errors and exceptions (`try/catch/throw`) · Functions as values (lambdas, closures, map/filter/reduce) · Classes and objects (fields, methods, `init`, `self`) · Encapsulation (private members, invariants) · Inheritance and `super` · Interfaces and polymorphism · Composition over inheritance · Optional types (`x: number`, `func f(s: Shape): text`) | **MVP** |
-| **III. Craft** | Clean code (naming, small functions, removing duplication) · Refactoring (extract function or class, replace conditional with polymorphism) · Unit testing and TDD (`test` blocks, `expect`) · **S**ingle Responsibility · **O**pen/Closed · **L**iskov Substitution · **I**nterface Segregation · **D**ependency Inversion and Dependency Injection · Final mission: refactor a "god class" into a SOLID design | **MVP** |
-| **IV. Patterns** | Creational: Factory, Builder, Singleton (and why to avoid it) · Structural: Adapter, Decorator, Composite, Facade · Behavioral: Strategy, Observer, Command, State, Template Method · Choosing the right pattern (when *not* to use one) | v1.1 |
-| **V. Expert** | Immutability and functional style (pure functions, records) · Generics · Data structures and Big-O (stack, queue, set, tree, graph, hash map) · Algorithms (sorting, BFS/DFS, dynamic programming basics) · Async and concurrency (simulated tasks, events, race conditions) · Architecture (layers, hexagonal, ports and adapters) · Domain modelling · Code review mission | v1.2 |
+| **I. Fundamentals** | Output and values · Variables and arithmetic · Conditionals · Loops · Strings · Lists · Functions · Nested loops and 2D · Maps and search · Recursion | **v1.0** |
+| **II. Objects** | Errors and exceptions (`try/catch/throw`) · Functions as values (lambdas, closures, map/filter/reduce) · Classes and objects (fields, methods, `init`, `self`) · Encapsulation (private members, invariants) · Inheritance and `super` · Interfaces and polymorphism · Composition over inheritance · Optional types (`x: number`, `func f(s: Shape): text`) | **v1.0** |
+| **III. Craft** | Clean code (naming, small functions, removing duplication) · Refactoring (extract function or class, replace conditional with polymorphism) · Unit testing and TDD (`test` blocks, `expect`) · **S**ingle Responsibility · **O**pen/Closed · **L**iskov Substitution · **I**nterface Segregation · **D**ependency Inversion and Dependency Injection · Final mission: refactor a "god class" into a SOLID design | **v1.0** |
+| **IV. Patterns** | Creational: Factory, Builder, Singleton (and why to avoid it) · Structural: Adapter, Decorator, Composite, Facade · Behavioral: Strategy, Observer, Command, State, Template Method · Choosing the right pattern (when *not* to use one) | **v1.0** |
+| **V. Expert** | Immutability and functional style (pure functions, records) · Generics · Data structures and Big-O (stack, queue, set, tree, graph, hash map) · Algorithms (sorting, BFS/DFS, dynamic programming basics) · Async and concurrency (simulated tasks, events, race conditions) · Architecture (layers, hexagonal, ports and adapters) · Domain modelling · Code review mission | **v1.0** |
 
 ### Sample advanced challenges
 - **OCP "Shape Relay"**
@@ -85,15 +85,13 @@ Each chapter has a lesson and 3–5 challenges. Challenge types are explained in
    - Optional "boss" missions close each act: a larger refactor or design task.
 7. **Scoring:** 3 stars. Replaying a challenge keeps the best score.
 8. **Offline save:** autosave loses at most 5 s of work, and saves survive app updates.
-9. **Sandbox:** multi-file free play (v1.1).
+9. **Sandbox:** multi-file free play.
 10. **Settings:** switch EN/ES while the app runs, theme, font size, sound and haptics.
 11. **Accessibility:** TalkBack, 200% text, WCAG AA, icon plus text for pass/fail (never color alone), and a reduce-motion option.
 
 **Releases:**
-- **MVP (v1.0):** Acts I–III, about 26 chapters' worth of content. Act I has about 30 challenges, Act II about 28, Act III about 30, and each act has a boss mission.
-- **v1.1:** Act IV, sandbox, a Codex reference, Spanish keyword aliases, a step-through debugger, and block mode (Act I only).
-- **v1.2:** Act V.
-- **v2:**
+- **First release (v1.0):** all five acts, each with a boss mission, plus the sandbox, a Codex reference, Spanish keyword aliases, a step-through debugger, refactor helpers and block mode (Act I only). There is no date: it ships when this is complete. (Updated 2026-12-27; Acts IV and V and these features were planned as v1.1 and v1.2.)
+- **v2, after the first release:**
   - Cloud sync, daily challenges, leaderboards.
   - Challenges made by players.
   - A Python, Kotlin or TypeScript mode for the same challenges.
@@ -143,7 +141,7 @@ Each chapter has a lesson and 3–5 challenges. Challenge types are explained in
   - Design rules (each rule shows ✔/✘ and a plain explanation)
   - Your tests (for TDD, with the count of mutants caught, e.g. "Mutants caught 4/5")
 - **Review mode.** Read-only code. Tap lines to select them, then pick the principle from chips.
-- **Refactor helpers** (v1.1): long-press a selection to get "Extract function", "Rename" or "Extract class".
+- **Refactor helpers**: long-press a selection to get "Extract function", "Rename" or "Extract class".
 
 **Typing on a phone:**
 - A custom code keyboard with no autocorrect.
@@ -242,8 +240,8 @@ end
   - Before Act II, annotations are optional.
 - **Testing:** `test "name" … end` blocks with `expect(a).toBe(b)` and `expect(fn).toThrow()`. Introduced in Act III.
 - **Later additions:**
-  - v1.1: `enum` and `record` (immutable).
-  - v1.2: generics (`class Stack<T>`), simulated async with `task`/`await` running on a deterministic scheduler, and `module`/`import` across files.
+  - Before the first release: `enum` and `record` (immutable).
+  - Before the first release: generics (`class Stack<T>`), simulated async with `task`/`await` running on a deterministic scheduler, and `module`/`import` across files.
 
 **Interpreter:**
 - Lexer → parser with error recovery → sealed-class AST → Resolver → TypeChecker (gradual) → **tree-walking interpreter**.
@@ -312,12 +310,41 @@ Updated 2026-12-27. Steps 1–6 are on `main`. Each step gets its own branch off
 5. **Boss missions** to close Acts I and II. Done: one optional challenge per act ("The night watch", "The switchboard"), opening with the next act; solving it shows "Region restored". Mockup: `docs/design/mockups/boss-missions.html`.
 6. **Feel and accessibility:** sound, haptics, a TalkBack and large-text pass.
    - Sound and vibration built on `feel`, with a switch for each in Settings; the sounds are generated, one voice per theme. Mockup: `docs/design/mockups/sound-and-vibration.html`. The TalkBack and large-text pass is done too.
-7. **Release hardening** (`release-hardening`): R8, editor benchmark, closed beta.
+7. **Release hardening** (`release-hardening`): R8, editor benchmark. Done; the closed beta moved to step 20.
    - R8 and resource shrinking are on for release builds, and CI builds one.
    - Challenge content is not encrypted: this repository is public, so its solutions and hidden tests can be read there anyway.
    - `:benchmark` times typing and scrolling in the editor: `.\gradlew.bat :benchmark:connectedBenchmarkAndroidTest`. On a Xiaomi 15, typing and scrolling keep up at 60 lines, the length of the longest program in the game; typing runs slightly late at 150 and badly at 500. The editor stays as it is for v1. A low-end phone has not been tried.
 
-Then v1.1 and v1.2, as in Stage 7 below.
+**Planned for the MVP and not built yet**
+
+8. **Multi-file challenges** (`multi-file`): file tabs and drawer, locked starter files, and two panes in landscape and on tablets. Built on `multi-file` and tried on the emulator, with three Act III challenges split into files (Shape Relay, Alarm Sensor, Swap the store). Mockup: `docs/design/mockups/multi-file.html`.
+9. **Editor help** (`editor-help`): autocomplete for members, "Jump to line" and "What does this mean?" on errors, and the free nudge after 3 failed submits on code challenges. Decide here whether the key bar is enough or the full code keyboard is still wanted.
+10. **See the design** (`class-diagram`): the outline view and the live class diagram, in the workspace and in lessons.
+11. **Sandbox and Profile** (`sandbox`): multi-file free play and the bottom navigation (Map, Sandbox, Profile). Programs here can be longer than any challenge, so run the editor benchmark again.
+
+**Act IV and its tools**
+
+12. **Records and enums** (`records`): `enum` and `record` in the language, spec and error messages.
+13. **Act IV: Patterns** (`act4`): lessons, challenges and a boss mission.
+14. **Codex** (`codex`): the in-game reference.
+15. **Step-through debugger** (`debugger`).
+16. **Refactor helpers** (`refactor-helpers`): extract function, rename, extract class.
+17. **Easier entry** (`easy-entry`): Spanish keyword aliases, and block mode for Act I.
+
+**Act V**
+
+18. **Language for Act V** (`lang-v5`): generics, `module`/`import` across files, and `task`/`await` on a deterministic scheduler.
+19. **Act V: Expert** (`act5`): lessons, challenges and the code review mission.
+
+**Release**
+
+20. **First release** (`release`):
+    - Spanish reviewed by a native speaker; Acts III–V checked by a senior developer.
+    - Playtests with each persona, and a try on a low-end phone.
+    - Upload key, privacy policy (name, email, date, public address), store graphics and screenshots, and the listing updated for five acts.
+    - `versionName` 1.0, then a closed beta on Play and the release. The app has no analytics, so ask testers how far they got.
+
+Then v2.
 
 ## Implementation stages
 Rough total to the MVP beta is **about 30 weeks for one developer**. Each stage ends with something that runs.
@@ -384,9 +411,9 @@ Rough total to the MVP beta is **about 30 weeks for one developer**. Each stage 
 - Playtests with each persona, especially the junior developer for Act III.
 - *Done when:* a closed beta is on the Play internal track, crash-free sessions are above 99.5%, and the funnel for each act is measured.
 
+The stages and the estimate above cover Acts I–III only. What is left for the first release is listed in "Remaining work".
+
 **Stage 7: After launch**
-- v1.1: Act IV (patterns), sandbox, Codex, refactor helpers, step debugger, `enum` and `record`, Spanish keyword aliases.
-- v1.2: Act V (generics, data structures and Big-O, async, architecture).
 - v2: sync, daily challenges, leaderboards, player-made challenges, a mode in a real language, iOS and web.
 
 ## Critical files (all new)

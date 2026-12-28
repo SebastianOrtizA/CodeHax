@@ -9,7 +9,11 @@
   "description": { "en": "Write `MemoryStore()`, a `Store` that keeps lines in a list, and `Journal(store)`, whose `record(line)` saves a line and whose `count()` returns how many the store holds. The journal must work with any store.", "es": "Escribe `MemoryStore()`, un `Store` que guarda líneas en una lista, y `Journal(store)`, cuyo `record(line)` guarda una línea y cuyo `count()` devuelve cuántas tiene el almacén. El diario debe funcionar con cualquier almacén." },
   "story": { "en": "The disk will be replaced. The journal should not notice.", "es": "Van a cambiar el disco. El diario no debería enterarse." },
   "topics": ["dependency_inversion", "interfaces"],
-  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "files": [
+    { "name": "Store.hax", "starter": "Store.hax", "readonly": true },
+    { "name": "MemoryStore.hax", "starter": "MemoryStore.hax" },
+    { "name": "Journal.hax", "starter": "Journal.hax" }
+  ],
   "visibleTests": [
     { "script": "let journal = Journal(MemoryStore())\njournal.record(\"a\")\njournal.record(\"b\")\nexpect(journal.count()).toBe(2)" }
   ],

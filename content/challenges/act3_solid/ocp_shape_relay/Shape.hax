@@ -1,5 +1,3 @@
 interface Shape
   func area(): number
 end
-
-# Add Circle, Rect and totalArea here.

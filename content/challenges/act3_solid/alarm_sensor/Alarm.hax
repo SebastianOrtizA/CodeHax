@@ -1,0 +1,7 @@
+class Alarm
+  private sensor = HardwareSensor()
+
+  func isRinging(): bool
+    return self.sensor.read() > 50
+  end
+end

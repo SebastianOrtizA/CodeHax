@@ -513,7 +513,7 @@ class MainActivity : ComponentActivity() {
                         }
                     ChallengeViewModel(
                         challenge,
-                        asset("starter.hax"),
+                        challenge.files.map { SourceFile(it.name, asset(it.starter)) },
                         store,
                         saved,
                         reference = reference,

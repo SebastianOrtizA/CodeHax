@@ -81,6 +81,8 @@ fun CodeEditor(
     label: String,
     modifier: Modifier = Modifier,
     errorLine: Int? = null,
+    /** The text can be read and selected, not changed. */
+    readOnly: Boolean = false,
 ) {
     val colors = LocalStyle.current.colors
     val textStyle =
@@ -120,6 +122,7 @@ fun CodeEditor(
             Box(Modifier.weight(1f).horizontalScroll(rememberScrollState())) {
                 BasicTextField(
                     value = value,
+                    readOnly = readOnly,
                     onValueChange = onValueChange,
                     textStyle = textStyle,
                     cursorBrush = SolidColor(colors.accent),
