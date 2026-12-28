@@ -285,4 +285,6 @@
     <string name="challenge_nudge_later">Ahora no</string>
     <string name="challenge_free">GRATIS</string>
     <string name="challenge_free_kept">Gratis: tu ★ sin pistas sigue a salvo.</string>
+    <string name="tab_design">Diseño</string>
+    <string name="challenge_design_broken">hay una regla rota</string>
 </resources>

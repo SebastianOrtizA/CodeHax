@@ -1,5 +1,6 @@
 {
   "chapter": "encapsulation",
+  "rules": ["noPublicFields"],
   "cards": [
     {
       "title": { "en": "Keep it inside", "es": "Que no salga" },

@@ -15,6 +15,8 @@ data class Lesson(
     val chapter: String,
     val cards: List<LessonCard>,
     val summary: List<Localized>,
+    /** Design rules whose breaking is marked in the diagrams drawn under the cards. */
+    val rules: List<String> = emptyList(),
 ) {
     companion object {
         private val json = Json

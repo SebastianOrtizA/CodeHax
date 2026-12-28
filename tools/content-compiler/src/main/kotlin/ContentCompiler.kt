@@ -1,5 +1,6 @@
 package codehax.tools
 
+import codehax.analysis.RuleEngine
 import codehax.content.Challenge
 import codehax.content.ChallengeLoader
 import codehax.content.Curriculum
@@ -216,6 +217,9 @@ internal fun validate(
         "there is no chapter `${lesson.chapter}`",
     )
     require(lesson.cards.isNotEmpty() && lesson.summary.isNotEmpty(), "a lesson needs cards and a summary")
+    lesson.rules.forEach {
+        require(it in RuleEngine.names && RuleEngine.parameters(it).isEmpty(), "cannot mark the rule `$it`")
+    }
     val texts =
         lesson.summary +
             lesson.cards.flatMap { card ->

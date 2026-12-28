@@ -22,6 +22,7 @@ kotlin {
 
 dependencies {
     api(project(":core:designsystem"))
-    implementation(project(":core:lang"))
+    api(project(":core:analysis"))
+    api(project(":core:lang"))
     testImplementation(libs.junit)
 }

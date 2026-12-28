@@ -39,7 +39,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 
-enum class Tab { PROBLEM, CODE, TESTS, OUTPUT }
+/** [DESIGN] is a tab only on wide screens; on a phone the design is a panel over the code. */
+enum class Tab { PROBLEM, CODE, TESTS, OUTPUT, DESIGN }
 
 /** An animation that still has to play once. */
 enum class Effect {
@@ -168,6 +169,9 @@ sealed interface ChallengeEvent {
 
     data object JumpToLine : ChallengeEvent
 
+    /** A place in the code picked in the design. [file] is empty for a challenge of one file. */
+    data class ShowLine(val file: String, val line: Int) : ChallengeEvent
+
     data object Explain : ChallengeEvent
 
     data object ExplainClosed : ChallengeEvent
@@ -275,6 +279,7 @@ class ChallengeViewModel(
             is ChallengeEvent.BranchPressed -> edit(current.code.addBranch(event.branch, event.template))
             is ChallengeEvent.Suggested -> edit(current.code.suggested(event))
             ChallengeEvent.JumpToLine -> jumpToError()
+            is ChallengeEvent.ShowLine -> showLine(event.file, event.line)
             ChallengeEvent.Explain -> mutableState.update { it.copy(explaining = true) }
             ChallengeEvent.ExplainClosed -> mutableState.update { it.copy(explaining = false) }
             ChallengeEvent.FreeHint -> {
@@ -402,6 +407,18 @@ class ChallengeViewModel(
     }
 
     /** Puts the cursor after what is wrong and asks the editor to show that line. */
+    private fun showLine(
+        file: String,
+        line: Int,
+    ) {
+        open(file)
+        mutableState.update {
+            // Beside the code on a wide screen, the design stays where it is.
+            val tab = if (it.tab == Tab.DESIGN) it.tab else Tab.CODE
+            it.copy(tab = tab, jump = LineJump(line, (it.jump?.id ?: 0) + 1))
+        }
+    }
+
     private fun jumpToError() =
         mutableState.update {
             val blank = it.blankLine

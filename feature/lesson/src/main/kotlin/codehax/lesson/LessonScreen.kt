@@ -46,6 +46,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -68,6 +69,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import codehax.analysis.breaks
 import codehax.content.LessonCard
 import codehax.content.Localized
 import codehax.content.TryIt
@@ -83,9 +85,13 @@ import codehax.design.ThemeId
 import codehax.design.codeSp
 import codehax.design.language
 import codehax.design.scanlines
+import codehax.editor.ClassDiagram
 import codehax.editor.CodeEditor
+import codehax.editor.DesignMemory
+import codehax.editor.DiagramLegend
 import codehax.editor.colorCode
 import codehax.i18n.Messages
+import codehax.lang.Hax
 import java.util.Locale
 
 /** The challenge a lesson leads into, as the summary card shows it. */
@@ -283,6 +289,47 @@ private fun ColumnScope.Card(
             Box(Modifier.width(3.dp).fillMaxHeight().background(colors.hint))
             Prose(version.note)
         }
+    }
+    CardDesign(card, state)
+}
+
+/** The picture of the card's code, under it, whenever that code has classes or interfaces. */
+@Composable
+private fun CardDesign(
+    card: LessonCard,
+    state: LessonUiState,
+) {
+    val code =
+        card.compare?.let { if (state.after) it.after.code else it.before.code }
+            ?: state.code.text.takeIf { card.tryIt != null }
+            ?: card.example?.let { listOfNotNull(it.code, it.thenCode).joinToString("\n") }
+            ?: return
+    val memory = remember(state.card, state.after) { DesignMemory() }
+    val read =
+        remember(code, memory) {
+            val compiled = Hax.compile(code)
+            memory.read(compiled.program, compiled.errors)
+        }
+    if (read.design.types.isEmpty()) return
+    val breaks =
+        remember(read, state.lesson) {
+            state.lesson
+                ?.rules
+                .orEmpty()
+                .flatMap { read.design.breaks(read.program, it) }
+        }
+    val style = LocalStyle.current
+    Column(
+        Modifier.fillMaxWidth().border(1.dp, style.colors.line, style.cardShape).padding(vertical = 8.dp),
+    ) {
+        Text(
+            stringResource(R.string.lesson_design).uppercase(),
+            Modifier.padding(horizontal = 12.dp),
+            style = MaterialTheme.typography.labelMedium,
+            color = style.colors.muted,
+        )
+        ClassDiagram(read.design, breaks = breaks)
+        DiagramLegend(read.design, Modifier.padding(horizontal = 12.dp), breaks)
     }
 }
 

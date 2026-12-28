@@ -91,11 +91,14 @@ import codehax.design.rememberShake
 import codehax.design.scanlines
 import codehax.editor.Branch
 import codehax.editor.CodeEditor
+import codehax.editor.DesignMemory
 import codehax.i18n.Messages
+import codehax.lang.Span
 import codehax.design.R as DesignR
 
 /** The share of a wide screen for what goes beside the code. */
 private const val SIDE = 0.42f
+private const val TABS_WITH_DESIGN = 0.7f
 
 private val ACTS = listOf("I", "II", "III", "IV", "V")
 
@@ -146,6 +149,16 @@ fun ChallengeWorkspaceScreen(
     var filing by rememberSaveable { mutableStateOf(false) }
     val templates = LocalCodeTemplates.current.on
     val keyboard = LocalSoftwareKeyboardController.current
+    var designing by rememberSaveable { mutableStateOf(false) }
+    val designs = remember(state.challenge.id) { DesignMemory() }
+    val listDesign = {
+        keyboard?.hide()
+        designing = true
+    }
+    val showSpan: (Span) -> Unit = {
+        designing = false
+        onEvent(ChallengeEvent.ShowLine(it.file, it.line))
+    }
     val listWords = {
         keyboard?.hide()
         listing = true
@@ -179,6 +192,7 @@ fun ChallengeWorkspaceScreen(
                     listing ||
                     importing ||
                     filing ||
+                    designing ||
                     explaining
                 ) {
                     Modifier.clearAndSetSemantics {}
@@ -232,39 +246,59 @@ fun ChallengeWorkspaceScreen(
                     }
                 }
 
+                val hasDesign = state.hasDesign
+
                 @Composable
-                fun code(modifier: Modifier) =
-                    CodePane(shown, onEvent, !tiny, short, keysUndo, listWords, imports, listFiles, modifier)
+                fun code(modifier: Modifier) {
+                    // The button's mark follows the code as it is typed.
+                    val broken =
+                        !wide &&
+                            hasDesign &&
+                            state.challenge.rules.isNotEmpty() &&
+                            rememberDesign(state, designs).breaks.isNotEmpty()
+                    val design = DesignButton(broken, listDesign).takeIf { !wide && hasDesign }
+                    CodePane(shown, onEvent, !tiny, short, keysUndo, listWords, imports, listFiles, design, modifier)
+                }
+
+                @Composable
+                fun designPane() = DesignPane(rememberDesign(state, designs), showSpan)
 
                 if (!wide) {
+                    // There is no tab for the design here; a turned screen can leave it selected.
+                    val narrow = if (state.tab == Tab.DESIGN) Tab.CODE else state.tab
+                    val tabs = Tab.entries - Tab.DESIGN
                     when {
                         tiny -> Unit
                         short ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(Modifier.weight(1f)) { Tabs(state.tab, Tab.entries, select) }
+                                Box(Modifier.weight(1f)) { Tabs(narrow, tabs, select) }
                                 compactActions()
                             }
                         else -> {
-                            top(withUndo = state.tab == Tab.CODE)
-                            Tabs(state.tab, Tab.entries, select)
+                            top(withUndo = narrow == Tab.CODE)
+                            Tabs(narrow, tabs, select)
                         }
                     }
-                    Panes(shown, Modifier.weight(1f), onEvent) { code(Modifier.fillMaxSize()) }
+                    Panes(shown.copy(tab = narrow), Modifier.weight(1f), onEvent, { designPane() }) {
+                        code(Modifier.fillMaxSize())
+                    }
                     bottom()
                 } else {
                     // The code is always in sight, so beside it there is no tab for it.
-                    val beside = if (state.tab == Tab.CODE) Tab.PROBLEM else state.tab
-                    val tabs = Tab.entries - Tab.CODE
+                    val tabs = Tab.entries - Tab.CODE - listOfNotNull(Tab.DESIGN.takeIf { !hasDesign }).toSet()
+                    val beside = state.tab.takeIf { it in tabs } ?: Tab.PROBLEM
                     if (!short) top(withUndo = true)
                     if (short && !tiny) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.weight(SIDE)) { Tabs(beside, tabs, select) }
+                            // Four names need more of the row than three, at the cost of the title.
+                            val share = if (Tab.DESIGN in tabs) TABS_WITH_DESIGN else SIDE
+                            Box(Modifier.weight(share)) { Tabs(beside, tabs, select) }
                             Text(
                                 state.challenge.title.text(),
                                 style = MaterialTheme.typography.titleSmall,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f - SIDE).padding(horizontal = 8.dp),
+                                modifier = Modifier.weight(1f - share).padding(horizontal = 8.dp),
                             )
                             compactActions()
                         }
@@ -273,7 +307,7 @@ fun ChallengeWorkspaceScreen(
                         if (!tiny) {
                             Column(Modifier.weight(SIDE).fillMaxHeight()) {
                                 if (!short) Tabs(beside, tabs, select)
-                                Panes(shown.copy(tab = beside), Modifier.weight(1f), onEvent) {}
+                                Panes(shown.copy(tab = beside), Modifier.weight(1f), onEvent, { designPane() }) {}
                                 bottom()
                             }
                             VerticalDivider(color = style.colors.line)
@@ -287,6 +321,9 @@ fun ChallengeWorkspaceScreen(
                     filing = false
                     onEvent(ChallengeEvent.FileSelected(it))
                 }) { filing = false }
+            }
+            if (designing && !wide) {
+                DesignPanel(rememberDesign(state, designs), showSpan) { designing = false }
             }
             if (listing) {
                 WordList(
@@ -469,6 +506,7 @@ private fun Tabs(
                     Tab.CODE -> R.string.tab_code
                     Tab.TESTS -> R.string.tab_tests
                     Tab.OUTPUT -> R.string.tab_output
+                    Tab.DESIGN -> R.string.tab_design
                 }
             Tab(
                 selected = it == selected,
@@ -499,6 +537,7 @@ private fun Panes(
     state: ChallengeUiState,
     modifier: Modifier,
     onEvent: (ChallengeEvent) -> Unit,
+    design: @Composable () -> Unit,
     code: @Composable () -> Unit,
 ) {
     val still = LocalReducedMotion.current
@@ -518,6 +557,7 @@ private fun Panes(
             Tab.CODE -> code()
             Tab.TESTS -> TestsPane(state, onEvent)
             Tab.OUTPUT -> OutputPane(state)
+            Tab.DESIGN -> design()
         }
     }
 }
@@ -533,6 +573,7 @@ private fun CodePane(
     onAllWords: () -> Unit,
     onTools: () -> Unit,
     onAllFiles: () -> Unit,
+    design: DesignButton?,
     modifier: Modifier,
 ) {
     val completion =
@@ -542,7 +583,10 @@ private fun CodePane(
     val keyboard = LocalSoftwareKeyboardController.current
     val error = state.errorHere
     Column(modifier) {
-        if (state.manyFiles) FileStrip(state, { onEvent(ChallengeEvent.FileSelected(it)) }, onAllFiles)
+        // A challenge of one file gets the row only for the button, and not when height is short.
+        if (state.manyFiles || (design != null && !cramped)) {
+            FileStrip(state, { onEvent(ChallengeEvent.FileSelected(it)) }, onAllFiles, design)
+        }
         if (state.locked && showTools) LockedNote()
         // Each file keeps its own place in the scroll.
         key(state.file) {

@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeHax: See the design</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #22252b; color: #eef0f4; font: 14px/1.45 'CH Inter', system-ui, sans-serif; padding: 20px; display: flex; gap: 32px; align-items: flex-start; }
+aside { width: 300px; flex: none; }
+main { flex: 1; min-width: 0; }
+h1 { font: 700 22px 'CH SpaceGrotesk', sans-serif; margin-bottom: 8px; }
+aside p, aside li { color: #aab0bd; }
+aside ol { margin: 8px 0 4px 18px; }
+aside h2 { font: 700 13px 'CH SpaceGrotesk', sans-serif; margin: 16px 0 6px; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; }
+.controls button { font: inherit; color: inherit; background: #333844; border: 1px solid #4a5061; border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+.controls button.on { background: #eef0f4; color: #16181d; }
+aside label { display: flex; gap: 8px; align-items: center; margin-top: 6px; cursor: pointer; }
+
+.frame { transform-origin: top left; width: max-content; }
+.device { width: 390px; height: 844px; border: 10px solid #0b0b0d; border-radius: 46px; overflow: hidden; position: relative; display: flex; flex-direction: column; box-sizing: content-box; background: var(--bg); color: var(--text); font-family: var(--body); box-shadow: 0 20px 60px #0008; }
+.device.tablet { width: 1100px; height: 760px; border-radius: 30px; }
+.status { display: flex; justify-content: space-between; padding: 8px 24px 0; font-size: 12px; color: var(--muted); flex: none; }
+button { font-family: inherit; cursor: pointer; }
+header { display: flex; align-items: center; gap: 4px; padding: 4px 8px; flex: none; }
+header h2 { font: 700 18px var(--head); flex: 1; padding: 0 4px; }
+header .sub { display: block; font: 400 12px var(--body); color: var(--muted); }
+.icon { width: 48px; height: 48px; flex: none; background: none; border: 0; color: var(--muted); font-size: 21px; }
+.tabs { display: flex; border-bottom: 1px solid var(--line); flex: none; }
+.tabs button { flex: 1; height: 44px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); font: 600 13px var(--head); }
+.tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+.body { flex: 1; min-height: 0; display: flex; }
+.left, .right { display: flex; flex-direction: column; min-width: 0; min-height: 0; flex: 1; }
+.tablet .left { flex: 0 0 46%; border-right: 1px solid var(--line); }
+
+.files { display: flex; background: var(--surface); border-bottom: 1px solid var(--line); flex: none; }
+.strip { display: flex; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1; }
+.file { flex: none; height: 48px; padding: 0 12px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); font: 13px 'CH JetBrainsMono', monospace; }
+.file.on { background: var(--editor); color: var(--text); border-bottom-color: var(--accent); }
+.design { flex: none; height: 48px; padding: 0 12px; display: flex; align-items: center; gap: 6px; background: none; border: 0; border-left: 1px solid var(--line); color: var(--accent); font: 700 13px var(--head); }
+.design .warn { color: var(--fail); }
+.editor { flex: 1; min-height: 0; background: var(--editor); overflow: auto; padding: 8px 0; font: 14px/24px 'CH JetBrainsMono', monospace; font-variant-ligatures: none; }
+.line { display: flex; white-space: pre; }
+.line b { width: 36px; flex: none; text-align: right; padding-right: 8px; color: var(--muted); font-weight: 400; }
+.line.hit { animation: hit 1.6s ease-out; }
+.line.bad b { color: var(--fail); font-weight: 700; }
+.line.bad span { text-decoration: underline wavy var(--fail); text-underline-offset: 4px; }
+.kw { color: var(--kw); } .num { color: var(--numc); } .com { color: var(--muted); font-style: italic; }
+.keys { background: var(--surface); border-top: 1px solid var(--line); padding: 8px; display: flex; gap: 6px; flex: none; }
+.keys button { flex: 1; height: 48px; min-width: 0; border-radius: var(--radius-key); border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 13px 'CH JetBrainsMono', monospace; }
+.actions { display: flex; gap: 10px; padding: 10px 16px; flex: none; }
+.btn { height: 52px; border-radius: var(--btn); font: 700 15px var(--head); background: var(--surface); border: 1px solid var(--accent); color: var(--accent); flex: 1; }
+.btn.fill { background: var(--accent); color: var(--on); }
+.btn.quiet { flex: 0 0 92px; border-color: var(--line); color: var(--hint); }
+.text { padding: 14px 16px; overflow: auto; flex: 1; }
+.text p { margin-bottom: 8px; }
+
+/* The design view: a sheet on a phone, a tab on a wide screen */
+.scrim { position: absolute; inset: 0; background: #0009; z-index: 7; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 60px; z-index: 8; display: flex; flex-direction: column; background: var(--bg); border-top: 1px solid var(--accent); border-radius: var(--radius) var(--radius) 0 0; }
+.up { animation: up .22s ease-out; }
+.sheethead { display: flex; align-items: center; padding: 4px 4px 4px 16px; flex: none; }
+.sheethead h3 { flex: 1; font: 700 17px var(--head); }
+.switch { display: flex; gap: 6px; padding: 0 16px 8px; flex: none; }
+.switch button { flex: 1; min-height: 48px; border-radius: var(--btn); background: var(--surface); border: 1px solid var(--line); color: var(--muted); font: 700 13px var(--head); }
+.switch button.on { border-color: var(--accent); color: var(--accent); }
+.note { margin: 0 16px 8px; padding: 8px 12px; border-left: 3px solid var(--hint); background: var(--surface); font-size: 12px; flex: none; }
+.note.bad { border-color: var(--fail); }
+.note b { color: var(--fail); }
+.note button { display: block; min-height: 40px; background: none; border: 0; color: var(--accent); font-weight: 700; text-decoration: underline; }
+.scroll { flex: 1; min-height: 0; overflow: auto; }
+.empty { padding: 48px 32px; text-align: center; color: var(--muted); }
+.empty b { display: block; color: var(--text); font: 700 16px var(--head); margin-bottom: 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 8px 16px 14px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); flex: none; }
+.legend span { display: flex; align-items: center; gap: 6px; }
+
+/* The diagram itself */
+.graph { position: relative; margin: 4px auto; }
+.graph svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.box { position: absolute; display: block; text-align: left; background: var(--surface); color: var(--text); border: 1.5px solid var(--line); border-radius: var(--radius-box); padding: 0 0 4px; font: 11px/16px 'CH JetBrainsMono', monospace; overflow: hidden; }
+.box.interface { border-style: dashed; border-color: var(--muted); }
+.box.bad { border: 2px solid var(--fail); }
+.box.missing { border-style: dotted; color: var(--muted); }
+.box .name { display: block; padding: 4px 6px; font-weight: 700; font-size: 12px; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; }
+.box .kind { display: block; font: 10px/12px var(--body); color: var(--muted); font-weight: 400; }
+.box .m { display: block; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.box .m.field { color: var(--muted); }
+.box .m.bad { color: var(--fail); font-weight: 700; }
+.box.new { animation: pop .22s ease-out backwards; }
+.edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.edge.implements { stroke-dasharray: 5 4; }
+.edge.creates { stroke: var(--fail); stroke-width: 2.5; }
+.edge.new { animation: fade .3s ease-out .15s backwards; }
+.cross { position: absolute; transform: translate(-50%, -50%); background: var(--bg); border: 1px solid var(--fail); border-radius: var(--radius-box); color: var(--fail); font: 700 11px var(--body); padding: 1px 6px; white-space: nowrap; }
+
+.out { padding: 0 16px 16px; }
+.out h4 { font: 700 12px var(--head); color: var(--muted); margin: 10px 0 2px; }
+.entry { display: flex; width: 100%; min-height: 48px; align-items: center; gap: 10px; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--text); font: 13px 'CH JetBrainsMono', monospace; text-align: left; padding: 4px 0; }
+.entry.member { padding-left: 24px; }
+.entry small { margin-left: auto; color: var(--muted); font: 11px var(--body); white-space: nowrap; }
+.entry i { font: 11px var(--body); color: var(--muted); }
+
+/* Lesson */
+.bar { display: flex; gap: 4px; padding: 0 16px 8px; flex: none; }
+.bar i { flex: 1; height: 4px; background: var(--line); border-radius: 2px; }
+.bar i.on { background: var(--accent); }
+.card { flex: 1; min-height: 0; overflow: auto; padding: 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.card h3 { font: 700 20px var(--head); }
+.card pre { background: var(--editor); border-radius: var(--radius); padding: 12px; font: 12px/18px 'CH JetBrainsMono', monospace; overflow-x: auto; flex: none; }
+.card .switch { padding: 0; }
+.panel { border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 0; flex: none; }
+.panel > small { display: block; padding: 0 12px 4px; color: var(--muted); font: 700 11px var(--head); }
+
+@keyframes up { from { translate: 0 40px; opacity: 0; } }
+@keyframes pop { from { scale: .85; opacity: 0; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes hit { 0%, 50% { background: color-mix(in srgb, var(--accent) 30%, transparent); } }
+.still *, .still *::after { animation: none !important; }
+
+.relay { --bg:#0E1412; --surface:#16201C; --editor:#0A0F0D; --text:#E6F2EC; --muted:#8FA39A; --line:#26362F; --accent:#7CF29A; --on:#06210F; --hint:#FFB347; --kw:#B79CFF; --numc:#FFB347; --fail:#FF6B8B; --radius:16px; --radius-key:14px; --radius-box:10px; --btn:26px; --head:'CH SpaceGrotesk', sans-serif; --body:'CH Inter', sans-serif; }
+.terminal { --bg:#030603; --surface:#08100A; --editor:#000; --text:#C8FFD0; --muted:#5FA36C; --line:#17401F; --accent:#33FF66; --on:#001A06; --hint:#FFD23F; --kw:#6BE4FF; --numc:#FFD23F; --fail:#FF5C5C; --radius:2px; --radius-key:2px; --radius-box:2px; --btn:2px; --head:'CH JetBrainsMono', monospace; --body:'CH JetBrainsMono', monospace; font-size: 13px; }
+.terminal::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, #00000040 2px 3px); z-index: 9; }
+.terminal header h2::before { content: '> '; color: var(--accent); }
+.studio { --bg:#FAFAFC; --surface:#FFFFFF; --editor:#FFFFFF; --text:#171A22; --muted:#666D7E; --line:#E3E5EC; --accent:#4B45E5; --on:#FFFFFF; --hint:#9A5B00; --kw:#7B2FBE; --numc:#0B6E69; --fail:#C02646; --radius:12px; --radius-key:12px; --radius-box:8px; --btn:12px; --head:'CH Inter', sans-serif; --body:'CH Inter', sans-serif; }
+@media (max-width: 900px) { body { flex-wrap: wrap; } main { flex-basis: 100%; } }
+</style>
+</head>
+<body>
+<aside>
+  <h1>See the design</h1>
+  <p>A picture that moves, not the real app. Things to try:</p>
+  <ol>
+    <li>Press <b>Watch it grow</b>.</li>
+    <li>In the diagram, tap a box to jump to its code.</li>
+    <li>Switch to <b>List</b> and tap a method.</li>
+    <li>In the lesson, tap <b>Before</b> and <b>After</b>.</li>
+  </ol>
+  <h2>In a challenge</h2>
+  <div class="controls" id="states">
+    <button data-go="code">The new button</button>
+    <button data-go="diagram">Diagram</button>
+    <button data-go="list">List</button>
+    <button data-go="broken">A broken rule</button>
+    <button data-go="empty">Nothing yet</button>
+    <button data-go="error">Code has a typo</button>
+    <button data-go="big">Many classes</button>
+    <button data-go="grow">▶ Watch it grow</button>
+  </div>
+  <h2>In a lesson</h2>
+  <div class="controls" id="lessons">
+    <button data-go="lesson">Before and after</button>
+    <button data-go="try">Try it</button>
+  </div>
+  <h2>View</h2>
+  <label><input type="checkbox" id="tablet"> Tablet (diagram beside the code)</label>
+  <label><input type="checkbox" id="es"> Spanish</label>
+  <label><input type="checkbox" id="still"> Reduce motion</label>
+  <h2>Theme</h2>
+  <div class="controls" id="themes">
+    <button data-theme="terminal">Terminal</button>
+    <button data-theme="relay">Relay</button>
+    <button data-theme="studio">Studio</button>
+  </div>
+</aside>
+<main><div class="frame"><div class="device"></div></div></main>
+
+<script>
+const T = {
+  en: { design:'Design', diagram:'Diagram', list:'List', close:'Close', title:'Swap the store', sub:'Act III · Dependency Inversion', tabs:['Problem','Code','Tests','Output'], problem:'Problem', tests:'Tests', output:'Output',
+    desc:'Write MemoryStore(), a Store that keeps lines in a list, and Journal(store), whose record(line) saves a line and whose count() returns how many the store holds. The journal must work with any store.',
+    iface:'interface', implements:'follows an interface', extends:'is a kind of', uses:'uses', creates:'creates it itself', more:n=>`+${n} more`, priv:'private',
+    emptyT:'Nothing to draw yet', empty:'Write a class or an interface and it appears here.',
+    stale:n=>`Line ${n} is not finished. This is your design before that change.`, go:n=>`Go to line ${n}`,
+    rule:'✘ Rule broken', made:(a,b)=>`${a} must not create ${b}. Receive it through init instead.`, notAllowed:'✘ not allowed',
+    line:n=>`line ${n}`, functions:'Functions', hint:'Hint', run:'▶ Run', submit:'✓ Submit',
+    lesson:'Turn it around', card:'Do not build your own parts', body:'A class that creates what it needs is stuck with it. Let it receive the part instead. This is dependency injection.',
+    before:'Before', after:'After', nb:'This lamp works with a battery and nothing else.', na:'This lamp takes any kind of power.', see:'THE DESIGN', back:'Back', next:'Next',
+    card2:'Plug in another', body2:'Because Lamp only knows Power, a new source needs no change to it.', solar:'Use solar power', reset:'Reset', run2:'▶ Run' },
+  es: { design:'Diseño', diagram:'Diagrama', list:'Lista', close:'Cerrar', title:'Cambia el almacén', sub:'Acto III · Inversión de dependencias', tabs:['Reto','Código','Pruebas','Salida'], problem:'Reto', tests:'Pruebas', output:'Salida',
+    desc:'Escribe MemoryStore(), un Store que guarda líneas en una lista, y Journal(store), cuyo record(line) guarda una línea y cuyo count() devuelve cuántas tiene el almacén. El diario debe funcionar con cualquier almacén.',
+    iface:'interfaz', implements:'cumple una interfaz', extends:'es un tipo de', uses:'usa', creates:'lo crea ella misma', more:n=>`+${n} más`, priv:'privado',
+    emptyT:'Todavía no hay nada que dibujar', empty:'Escribe una clase o una interfaz y aparecerá aquí.',
+    stale:n=>`La línea ${n} no está terminada. Este es tu diseño antes de ese cambio.`, go:n=>`Ir a la línea ${n}`,
+    rule:'✘ Regla rota', made:(a,b)=>`${a} no debe crear ${b}. Recíbelo por init.`, notAllowed:'✘ no permitido',
+    line:n=>`línea ${n}`, functions:'Funciones', hint:'Pista', run:'▶ Ejecutar', submit:'✓ Entregar',
+    lesson:'Dale la vuelta', card:'No fabriques tus piezas', body:'Una clase que crea lo que necesita se queda atada a ello. Mejor que lo reciba. Esto es inyección de dependencias.',
+    before:'Antes', after:'Después', nb:'Esta lámpara solo funciona con pilas.', na:'Esta lámpara acepta cualquier fuente.', see:'EL DISEÑO', back:'Atrás', next:'Siguiente',
+    card2:'Enchufa otra', body2:'Como Lamp solo conoce Power, una fuente nueva no la cambia.', solar:'Usar energía solar', reset:'Restablecer', run2:'▶ Ejecutar' },
+};
+
+const STORE = `interface Store\n  func save(line: text)\n  func all(): list<text>\nend`;
+const MEMORY = `class MemoryStore implements Store\n  private lines: list<text> = []\n\n  func save(line: text)\n    push(self.lines, line)\n  end\n\n  func all(): list<text>\n    return self.lines\n  end\nend`;
+const JOURNAL = `class Journal\n  private store: Store\n\n  init(store: Store)\n    self.store = store\n  end\n\n  func record(line: text)\n    self.store.save(line)\n  end\n\n  func count(): number\n    return len(self.store.all())\n  end\nend`;
+const BADJOURNAL = JOURNAL.replace('private store: Store','private store: Store = MemoryStore()').replace('init(store: Store)\n    self.store = store\n  end\n\n  ','');
+const files = (journal, memory = MEMORY) => ({ 'Store.hax': STORE, 'MemoryStore.hax': memory, 'Journal.hax': journal });
+const BIG = { 'main.hax': `interface Sensor\n  func read(): number\nend\ninterface Notifier\n  func send(message: text)\nend\nclass Panel implements Sensor\n  private output: number\n  init(output: number)\n    self.output = output\n  end\n  func read(): number\n    return self.output\n  end\nend\nclass Log implements Notifier\n  private lines: list<text> = []\n  func send(message: text)\n    push(self.lines, message)\n  end\n  func messages(): list<text>\n    return self.lines\n  end\nend\nclass Grid\n  private sensors: list<Sensor>\n  init(sensors: list<Sensor>)\n    self.sensors = sensors\n  end\n  func total(): number\n    return sum(map(self.sensors, fn(s) -> s.read()))\n  end\nend\nclass Station\n  private grid: Grid\n  private notifier: Notifier\n  private limit: number\n  init(grid: Grid, notifier: Notifier, limit: number)\n    self.grid = grid\n    self.notifier = notifier\n    self.limit = limit\n  end\n  func check(): bool\n    return self.grid.total() > self.limit\n  end\nend` };
+const GROW = [
+  files('# Add the Journal class here.', '# Add the MemoryStore class here.'),
+  files('# Add the Journal class here.'),
+  files(BADJOURNAL),
+  files(JOURNAL),
+];
+
+const LAMP_B = `class Battery\nend\n\nclass Lamp\n  private source = Battery()\nend`;
+const LAMP_A = `interface Power\nend\n\nclass Lamp\n  private source: Power\n\n  init(source: Power)\n    self.source = source\n  end\nend`;
+const LAMP_T = `interface Power\n  func volts(): number\nend\n\nclass Battery implements Power\n  func volts(): number\n    return 9\n  end\nend\n\nclass Lamp\n  private source: Power\n\n  init(source: Power)\n    self.source = source\n  end\nend\n\nprint(Lamp(Battery()).volts())`;
+const SOLAR = `\n\nclass Solar implements Power\n  func volts(): number\n    return 12\n  end\nend\n\nprint(Lamp(Solar()).volts())`;
+
+// A small reader of Hax declarations, enough for the mockup. The app reads the real syntax tree.
+function read(src) {
+  const types = [], functions = [];
+  for (const [file, text] of Object.entries(src)) {
+    let cur = null, depth = 0;
+    text.split('\n').forEach((raw, i) => {
+      const l = raw.replace(/#.*/, '').trim(), line = i + 1;
+      let m;
+      if ((m = l.match(/^(class|interface)\s+(\w+)(?:\s+extends\s+(\w+))?(?:\s+implements\s+([\w, ]+))?/))) {
+        cur = { kind: m[1], name: m[2], extends: m[3], implements: m[4] ? m[4].split(/,\s*/) : [], members: [], refs: [], file, line };
+        types.push(cur); depth = 1; return;
+      }
+      if (!cur) { if ((m = l.match(/^func\s+(\w+)/))) functions.push({ name: m[1], file, line }); return; }
+      for (const c of l.matchAll(/\b([A-Z]\w*)(\()?/g)) cur.refs.push({ name: c[1], made: !!c[2], file, line });
+      const signature = cur.kind === 'interface' && l.startsWith('func');
+      if (depth === 1 && (m = l.match(/^(?:private\s+)?(?:func\s+(\w+)|(init)\b)/))) cur.members.push({ name: (m[1] || m[2]) + '()', method: true, file, line });
+      else if (depth === 1 && (m = l.match(/^(private\s+)?(\w+)\s*[:=]/))) cur.members.push({ name: m[2], private: !!m[1], file, line });
+      if (l === 'end') { if (--depth === 0) cur = null; }
+      else if (!signature && /^(private\s+)?(func|init|if|while|for|repeat)\b/.test(l)) depth++;
+    });
+  }
+  return { types, functions };
+}
+
+function edges(types, checked) {
+  const by = Object.fromEntries(types.map(t => [t.name, t])), out = [];
+  const add = (from, to, kind, ref) => {
+    if (!by[to] || to === from) return;
+    const old = out.find(e => e.from === from && e.to === to);
+    if (old) { if (kind === 'creates') Object.assign(old, { kind, ref }); return; }
+    out.push({ from, to, kind, ref });
+  };
+  for (const t of types) {
+    if (t.extends) add(t.name, t.extends, 'extends');
+    t.implements.forEach(i => add(t.name, i, 'implements'));
+    t.refs.forEach(r => add(t.name, r.name, r.made && checked ? 'creates' : 'uses', r));
+  }
+  return out;
+}
+
+// Rows: what others depend on goes on top, so every arrow points up.
+function layout(types, links, width) {
+  const level = {};
+  const depth = (name, seen) => {
+    if (level[name] !== undefined) return level[name];
+    if (seen.has(name)) return 0;
+    seen.add(name);
+    const up = links.filter(e => e.from === name).map(e => depth(e.to, seen) + 1);
+    return level[name] = up.length ? Math.max(...up) : 0;
+  };
+  types.forEach(t => depth(t.name, new Set()));
+  const gap = 12, per = width > 420 ? 4 : 3;
+  const w = Math.min(150, Math.floor((width - 24 - gap * (per - 1)) / per));
+  const rows = [];
+  types.forEach(t => (rows[level[t.name]] ||= []).push(t));
+  const pos = {};
+  let y = 8;
+  rows.filter(Boolean).forEach(row => {
+    for (let i = 0; i < row.length; i += per) {
+      const part = row.slice(i, i + per);
+      const full = part.length * w + (part.length - 1) * gap;
+      let tallest = 0;
+      part.forEach((t, j) => {
+        const lines = Math.min(t.members.length, 4) + (t.members.length > 4 ? 1 : 0);
+        const h = 30 + (t.kind === 'interface' ? 12 : 0) + lines * 16;
+        pos[t.name] = { x: (width - full) / 2 + j * (w + gap), y, w, h };
+        tallest = Math.max(tallest, h);
+      });
+      y += tallest + 48;
+    }
+  });
+  return { pos, height: y - 30 };
+}
+
+const S = { state:'diagram', theme:'terminal', lang:'en', tablet:false, view:'diagram', open:true, file:'Journal.hax', src:files(JOURNAL), tab:'design', hit:0, after:false, solar:false, fresh:true, grow:0 };
+let seen = new Set(), timer;
+const $ = s => document.querySelector(s);
+const t = () => T[S.lang];
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const paint = l => esc(l).replace(/(#.*$)|\b(func|let|for|in|do|end|return|class|interface|implements|private|init|self)\b|\b(\d+(?:\.\d+)?)\b/g,
+  (m,c,k,n) => c ? `<span class="com">${c}</span>` : k ? `<span class="kw">${k}</span>` : `<span class="num">${n}</span>`);
+
+function graph(src, width, checked) {
+  const { types } = read(src), links = edges(types, checked), { pos, height } = layout(types, links, width);
+  let lines = '', crosses = '';
+  links.forEach(e => {
+    const a = pos[e.from], b = pos[e.to], key = e.from + '>' + e.to + e.kind;
+    const x1 = a.x + a.w / 2, y1 = a.y, x2 = b.x + b.w / 2 + (a.x > b.x ? 14 : a.x < b.x ? -14 : 0), y2 = b.y + b.h;
+    // Each target has its own height for the sideways part, so that lines do not run together.
+    const lane = types.findIndex(c => c.name === e.to) % 3;
+    const mid = e.kind === 'creates' ? y1 - 24 : y1 - 14 - lane * 10;
+    const head = e.kind === 'implements' || e.kind === 'extends'
+      ? `<path d="M${x2} ${y2}l-6 10h12z" fill="var(--bg)" stroke="var(--muted)" stroke-width="1.5"/>`
+      : `<path d="M${x2 - 5} ${y2 + 9}L${x2} ${y2}l5 9" class="edge ${e.kind === 'creates' ? 'creates' : ''}"/>`;
+    const start = e.kind === 'implements' || e.kind === 'extends' ? y2 + 10 : y2;
+    // A line that would pass behind a box goes round it instead.
+    const inWay = Object.values(pos).filter(p => p !== a && p !== b && x2 > p.x && x2 < p.x + p.w && p.y < mid && p.y + p.h > y2);
+    const side = inWay.length ? Math.max(...inWay.map(p => p.x + p.w)) + 14 : 0;
+    const path = side ? `M${x1} ${y1}V${mid}H${side}V${y2 + 24}H${x2}V${start}` : `M${x1} ${y1}V${mid}H${x2}V${start}`;
+    lines += `<g class="${seen.has(key) ? '' : 'edge new'}" style="stroke:none"><path class="edge ${e.kind}" d="${path}"/>${head}</g>`;
+    if (e.kind === 'creates') crosses += `<span class="cross" style="left:${(x1 + x2) / 2}px;top:${mid}px">${t().notAllowed}</span>`;
+    seen.add(key);
+  });
+  const boxes = types.map((c, i) => {
+    const p = pos[c.name], bad = links.some(e => e.kind === 'creates' && e.from === c.name), fresh = !seen.has(c.name);
+    seen.add(c.name);
+    const more = c.members.length - 4;
+    const said = `${c.kind === 'interface' ? t().iface : 'class'} ${c.name}. ` + links.filter(e => e.from === c.name).map(e => `${t()[e.kind]} ${e.to}`).join(', ');
+    return `<button class="box ${c.kind} ${bad ? 'bad' : ''} ${fresh ? 'new' : ''}" style="left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px;animation-delay:${i * 40}ms" data-jump="${c.file}:${c.line}" aria-label="${esc(said)}">
+      <span class="name">${c.kind === 'interface' ? `<span class="kind">«${t().iface}»</span>` : ''}${bad ? '✘ ' : ''}${c.name}</span>
+      ${c.members.slice(0, 4).map(m => `<span class="m ${m.method ? '' : 'field'}">${m.private ? '− ' : ''}${m.name}</span>`).join('')}${more > 0 ? `<span class="m field">${t().more(more)}</span>` : ''}</button>`;
+  }).join('');
+  return `<div class="graph" style="width:${width}px;height:${height}px"><svg width="${width}" height="${height}">${lines}</svg>${boxes}${crosses}</div>`;
+}
+
+const sample = kind => `<span><svg width="24" height="8"><path d="M0 4H24" class="edge ${kind}" stroke="currentColor" style="${kind === 'creates' ? '' : 'stroke:var(--muted)'}"/></svg>${kind === 'implements' || kind === 'extends' ? '△ ' : ''}${t()[kind]}</span>`;
+
+function legend(src, checked) {
+  const kinds = [...new Set(edges(read(src).types, checked).map(e => e.kind))];
+  return kinds.length ? `<div class="legend">${kinds.map(sample).join('')}<span>− ${t().priv}</span></div>` : '';
+}
+
+function outline(src) {
+  const { types, functions } = read(src);
+  const entry = (x, label, cls) => `<button class="entry ${cls}" data-jump="${x.file}:${x.line}">${label}<small>${Object.keys(src).length > 1 ? x.file + ' · ' : ''}${t().line(x.line)}</small></button>`;
+  return `<div class="out">${types.map(c => entry(c, `<b>${c.name}</b> <i>${c.kind === 'interface' ? t().iface : 'class'}</i>`, '') + c.members.map(m => entry(m, `${m.name}${m.private ? ` <i>${t().priv}</i>` : ''}`, 'member')).join('')).join('')}${functions.length ? `<h4>${t().functions}</h4>` + functions.map(f => entry(f, f.name + '()', '')).join('') : ''}</div>`;
+}
+
+function design(width) {
+  const x = t(), types = read(S.src).types;
+  const broken = edges(types, true).find(e => e.kind === 'creates');
+  let body = `<div class="switch"><button class="${S.view === 'diagram' ? 'on' : ''}" data-view="diagram">${x.diagram}</button><button class="${S.view === 'list' ? 'on' : ''}" data-view="list">${x.list}</button></div>`;
+  if (S.state === 'error') body += `<div class="note" role="status">${x.stale(2)}<button data-jump="Journal.hax:2">${x.go(2)}</button></div>`;
+  if (broken) body += `<div class="note bad" role="alert"><b>${x.rule}</b> · ${x.made(broken.from, broken.to)}<button data-jump="${broken.ref.file}:${broken.ref.line}">${x.go(broken.ref.line)}</button></div>`;
+  if (!types.length) return body + `<div class="scroll"><p class="empty"><b>${x.emptyT}</b>${x.empty}</p></div>`;
+  return body + `<div class="scroll">${S.view === 'list' ? outline(S.src) : graph(S.src, width, true)}</div>` + (S.view === 'list' ? '' : legend(S.src, true));
+}
+
+function code() {
+  const x = t(), text = S.src[S.file] ?? Object.values(S.src)[0];
+  const bad = S.state === 'error' && S.file === 'Journal.hax' ? 2 : 0;
+  const has = read(S.src).types.length, broken = edges(read(S.src).types, true).some(e => e.kind === 'creates');
+  return `<div class="files"><div class="strip">${Object.keys(S.src).map(f => `<button class="file ${f === S.file ? 'on' : ''}" data-file="${f}">${f}</button>`).join('')}</div>${!S.tablet && (has || S.state === 'empty') ? `<button class="design" data-act="open">${broken ? '<span class="warn">✘</span>' : '⧉'} ${x.design}</button>` : ''}</div>
+    <div class="editor">${(bad ? text.replace('private store: Store', 'private store:') : text).split('\n').map((l, i) => `<div class="line ${i + 1 === S.hit ? 'hit' : ''} ${i + 1 === bad ? 'bad' : ''}"><b>${i + 1 === bad ? '✘' : i + 1}</b><span>${paint(l)}</span></div>`).join('')}</div>
+    <div class="keys">${['class','init','func','self','(',')','.'].map(k => `<button>${k}</button>`).join('')}</div>`;
+}
+
+const header = (title, sub) => `<header><button class="icon" aria-label="${t().back}">←</button><h2>${title}<span class="sub">${sub}</span></h2><button class="icon">⚙</button></header>`;
+const actions = () => `<div class="actions"><button class="btn quiet">${t().hint}</button><button class="btn fill">${t().run}</button><button class="btn">${t().submit}</button></div>`;
+
+function lesson() {
+  const x = t(), trying = S.state === 'try';
+  const src = { 'main.hax': trying ? LAMP_T + (S.solar ? SOLAR : '') : S.after ? LAMP_A : LAMP_B };
+  const inner = trying
+    ? `<h3>${x.card2}</h3><p>${x.body2}</p><pre>${paint((S.solar ? SOLAR.trim() : LAMP_T.split('\n\n').slice(-2).join('\n\n')))}</pre><div class="switch"><button class="${S.solar ? 'on' : ''}" data-act="solar">${x.solar}</button><button data-act="nosolar">${x.reset}</button></div><button class="btn" style="flex:none">${x.run2}</button>`
+    : `<h3>${x.card}</h3><p>${x.body}</p><div class="switch"><button class="${S.after ? '' : 'on'}" data-after="0">${x.before}</button><button class="${S.after ? 'on' : ''}" data-after="1">${x.after}</button></div><pre>${paint(S.after ? LAMP_A : LAMP_B)}</pre><p>${S.after ? x.na : x.nb}</p>`;
+  const width = S.tablet ? 640 : 356;
+  return `<header><button class="icon" aria-label="${x.close}">✕</button><h2>${x.lesson}</h2><button class="icon">⚙</button></header><div class="bar">${[0,1,2,3].map(i => `<i class="${i <= (trying ? 2 : 1) ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="card">${inner}<div class="panel"><small>${x.see}</small>${graph(src, width, true)}${legend(src, true)}</div></div>
+    <div class="actions"><button class="btn quiet">${x.back}</button><button class="btn fill">${x.next}</button></div>`;
+}
+
+function render() {
+  const x = t(), d = $('.device');
+  const scrolled = d.querySelector('.card')?.scrollTop || 0;
+  d.className = `device ${S.theme} ${S.tablet ? 'tablet' : ''}`;
+  let html = '<div class="status"><span>9:41</span><span>▮▮▮</span></div>';
+  if (S.state === 'lesson' || S.state === 'try') html += lesson();
+  else if (S.tablet) {
+    const tabs = [['problem', x.problem], ['tests', x.tests], ['output', x.output], ['design', x.design]];
+    html += header(x.title, x.sub) + `<div class="body"><div class="left"><nav class="tabs">${tabs.map(([k, n]) => `<button class="${S.tab === k ? 'on' : ''}" data-tab="${k}">${n}</button>`).join('')}</nav>
+      <div style="height:8px;flex:none"></div>${S.tab === 'design' ? design(490) : `<div class="text">${S.tab === 'problem' ? x.desc : ''}</div>`}${actions()}</div><div class="right">${code()}</div></div>`;
+  } else {
+    html += header(x.title, x.sub) + `<nav class="tabs">${x.tabs.map((n, i) => `<button class="${i === 1 ? 'on' : ''}">${n}</button>`).join('')}</nav><div class="body"><div class="right">${code()}</div></div>` + actions();
+    if (S.open) html += `<div class="scrim" data-act="close"></div><div class="sheet ${S.fresh ? 'up' : ''}" role="dialog" aria-label="${x.design}"><div class="sheethead"><h3>${x.design}</h3><button class="icon" data-act="close" aria-label="${x.close}">✕</button></div>${design(390)}</div>`;
+  }
+  d.innerHTML = html;
+  S.fresh = false; S.hit = 0;
+  const strip = d.querySelector('.strip'), cur = d.querySelector('.file.on');
+  if (cur) strip.scrollLeft = Math.max(0, cur.offsetLeft + cur.offsetWidth - strip.offsetLeft - strip.clientWidth);
+  const card = d.querySelector('.card'); if (card) card.scrollTop = scrolled;
+  document.querySelectorAll('[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === S.state));
+  document.querySelectorAll('#themes [data-theme]').forEach(b => b.classList.toggle('on', b.dataset.theme === S.theme));
+  fit();
+}
+
+function fit() {
+  const d = $('.device'), k = Math.min(1, $('main').clientWidth / d.offsetWidth);
+  $('.frame').style.transform = `scale(${k})`;
+}
+
+function go(state) {
+  clearInterval(timer);
+  seen = new Set();
+  Object.assign(S, { state, open: !['code'].includes(state), view: state === 'list' ? 'list' : 'diagram', file: 'Journal.hax', tab: 'design', hit: 0, after: false, solar: false, fresh: true,
+    src: state === 'broken' ? files(BADJOURNAL) : state === 'empty' ? { 'main.hax': '# Write your classes here.' } : state === 'big' ? BIG : files(JOURNAL) });
+  if (state === 'big' || state === 'empty') S.file = 'main.hax';
+  if (state === 'grow') {
+    let i = 0;
+    S.src = GROW[0];
+    timer = setInterval(() => { S.src = GROW[++i]; if (i === GROW.length - 1) clearInterval(timer); render(); }, 1600);
+  }
+  render();
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button, .scrim'); if (!b) return;
+  if (b.dataset.go) return go(b.dataset.go);
+  if (b.closest('#themes')) { S.theme = b.dataset.theme; return render(); }
+  if (b.dataset.jump) { const [file, line] = b.dataset.jump.split(':'); Object.assign(S, { file, hit: +line, open: false }); return render(); }
+  if (b.dataset.view) { S.view = b.dataset.view; return render(); }
+  if (b.dataset.tab) { S.tab = b.dataset.tab; return render(); }
+  if (b.dataset.file) { S.file = b.dataset.file; return render(); }
+  if (b.dataset.after) { S.after = b.dataset.after === '1'; return render(); }
+  if (b.dataset.act === 'solar' || b.dataset.act === 'nosolar') { S.solar = b.dataset.act === 'solar'; return render(); }
+  if (b.dataset.act) { S.open = b.dataset.act === 'open'; S.fresh = S.open; seen = new Set(); return render(); }
+});
+$('#es').onchange = e => { S.lang = e.target.checked ? 'es' : 'en'; render(); };
+$('#tablet').onchange = e => { S.tablet = e.target.checked; render(); };
+$('#still').onchange = e => document.body.classList.toggle('still', e.target.checked);
+addEventListener('resize', fit);
+
+const p = new URLSearchParams(location.search);
+if (p.get('lang') === 'es') { S.lang = 'es'; $('#es').checked = true; }
+if (p.has('tablet')) { S.tablet = true; $('#tablet').checked = true; }
+if (p.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches) { $('#still').checked = true; document.body.classList.add('still'); }
+if (['relay', 'studio'].includes(p.get('theme'))) S.theme = p.get('theme');
+go(p.get('state') || 'diagram');
+if (p.has('after')) { S.after = true; render(); }
+document.fonts.ready.then(render);
+</script>
+</body>
+</html>

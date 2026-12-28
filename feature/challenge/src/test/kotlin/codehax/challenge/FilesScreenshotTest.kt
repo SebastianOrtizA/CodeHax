@@ -74,6 +74,10 @@ class FilesScreenshotTest {
     @Test
     fun landscape() = capture("files_landscape", state())
 
+    @Config(qualifiers = "w891dp-h411dp-land-xhdpi")
+    @Test
+    fun landscapeSpanish() = capture("files_landscape_es", state(), spanish = true)
+
     @Config(qualifiers = "w891dp-h200dp-land-xhdpi")
     @Test
     fun landscapeKeyboard() = capture("files_landscape_keyboard", state())

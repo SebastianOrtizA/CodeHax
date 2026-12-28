@@ -321,6 +321,7 @@ Updated 2026-12-27. Steps 1–6 are on `main`. Each step gets its own branch off
 9. **Editor help** (`editor-help`): autocomplete for members, "Jump to line" and "What does this mean?" on errors, and the free nudge after 3 failed submits on code challenges. The key bar stays for v1; no full code keyboard (decided 2026-12-27).
    - Built on `editor-help`. Suggestions take the place of the word keys; the nudge is the first hint, free. Mockup: `docs/design/mockups/editor-help.html`.
 10. **See the design** (`class-diagram`): the outline view and the live class diagram, in the workspace and in lessons.
+   - Built on `class-diagram` and tried on the emulator. A Design button by the file names on phones, a tab on wide screens; four design rules are marked on the diagram as you type. Mockup: `docs/design/mockups/class-diagram.html`.
 11. **Sandbox and Profile** (`sandbox`): multi-file free play and the bottom navigation (Map, Sandbox, Profile). Programs here can be longer than any challenge, so run the editor benchmark again.
 
 **Act IV and its tools**

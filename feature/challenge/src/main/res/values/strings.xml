@@ -285,4 +285,6 @@
     <string name="challenge_nudge_later">Not now</string>
     <string name="challenge_free">FREE</string>
     <string name="challenge_free_kept">Free: your ★ for no hints is safe.</string>
+    <string name="tab_design">Design</string>
+    <string name="challenge_design_broken">a rule is broken</string>
 </resources>

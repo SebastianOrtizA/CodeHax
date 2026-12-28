@@ -1,5 +1,6 @@
 {
   "chapter": "dependency_inversion",
+  "rules": ["noConstructionInClasses"],
   "cards": [
     {
       "title": { "en": "Turn it around", "es": "Dale la vuelta" },

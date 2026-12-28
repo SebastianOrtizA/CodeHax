@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="design_diagram">Diagram</string>
+    <string name="design_list">List</string>
+    <string name="design_class">class</string>
+    <string name="design_interface">interface</string>
+    <string name="design_implements">follows an interface</string>
+    <string name="design_extends">is a kind of</string>
+    <string name="design_uses">uses</string>
+    <string name="design_creates">creates it itself</string>
+    <string name="design_private">private</string>
+    <string name="design_more">+%1$d more</string>
+    <string name="design_not_allowed">not allowed</string>
+    <string name="design_broken">Rule broken</string>
+    <string name="design_go_to_line">Go to line %1$d</string>
+    <string name="design_line">line %1$d</string>
+    <string name="design_functions">Functions</string>
+    <string name="design_empty">Nothing to draw yet</string>
+    <string name="design_empty_text">Write a class or an interface and it appears here.</string>
+    <string name="design_old">Line %1$d is not finished. This is your design before that change.</string>
+    <string name="design_partial">Line %1$d is not finished, so the picture may be incomplete.</string>
+</resources>

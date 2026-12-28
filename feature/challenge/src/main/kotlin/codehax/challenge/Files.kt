@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -31,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -44,22 +46,34 @@ import codehax.design.LocalStyle
 import codehax.design.codeSp
 import codehax.design.R as DesignR
 
-/** The names of the challenge's files, above the code, with the button for the list of them. */
+/** The button that opens the design on a phone, marked when a rule is broken. */
+internal data class DesignButton(
+    val broken: Boolean,
+    val onClick: () -> Unit,
+)
+
+/**
+ * The names of the challenge's files, above the code, with the button for the list of them and
+ * the one for the design. A challenge of one file has only its name and the latter.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun FileStrip(
     state: ChallengeUiState,
     onSelect: (String) -> Unit,
     onList: () -> Unit,
+    design: DesignButton? = null,
 ) {
     val colors = LocalStyle.current.colors
     Column(Modifier.background(colors.surface)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onList) {
-                Icon(painterResource(DesignR.drawable.ic_files), stringResource(R.string.challenge_files))
+            if (state.manyFiles) {
+                IconButton(onList) {
+                    Icon(painterResource(DesignR.drawable.ic_files), stringResource(R.string.challenge_files))
+                }
             }
             Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()).selectableGroup()) {
-                state.files.forEach { file ->
+                state.allFiles.forEach { file ->
                     val open = file.name == state.file
                     val requester = remember { BringIntoViewRequester() }
                     // The open file can be one that is off the edge, after an error takes the player there.
@@ -93,8 +107,27 @@ internal fun FileStrip(
                     }
                 }
             }
+            if (design != null) DesignAction(design)
         }
         HorizontalDivider(color = colors.line)
+    }
+}
+
+@Composable
+private fun DesignAction(design: DesignButton) {
+    val colors = LocalStyle.current.colors
+    val name = stringResource(R.string.tab_design)
+    val spoken = if (design.broken) "$name, " + stringResource(R.string.challenge_design_broken) else name
+    // Large text beside the file names would leave them no room, so the symbol goes alone.
+    val large = LocalDensity.current.fontScale > 1.3f
+    val mark = if (design.broken) "✘" else "⧉"
+    TextButton(design.onClick, Modifier.heightIn(min = 48.dp).semantics { contentDescription = spoken }) {
+        Text(
+            if (large) mark else "$mark $name",
+            color = if (design.broken) colors.fail else colors.accent,
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+        )
     }
 }
 

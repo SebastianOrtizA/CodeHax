@@ -64,6 +64,15 @@ class LessonScreenshotTest {
 
     @Test fun after() = screen("lesson_after_es", LessonUiState(openClosed, card = 1, after = true), spanish = true)
 
+    @Test fun design() = screen("lesson_design", LessonUiState(lesson("dependency_inversion"), card = 1))
+
+    @Test fun designAfter() =
+        screen(
+            "lesson_design_after_es",
+            LessonUiState(lesson("dependency_inversion"), card = 1, after = true),
+            spanish = true,
+        )
+
     @Test fun loading() = screen("lesson_loading", LessonUiState())
 
     @Test fun failed() = screen("lesson_failed", LessonUiState(failed = true))
