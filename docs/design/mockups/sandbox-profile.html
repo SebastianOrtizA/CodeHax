@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeHax: Sandbox and Profile</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #22252b; color: #eef0f4; font: 14px/1.45 'CH Inter', system-ui, sans-serif; padding: 20px; display: flex; gap: 32px; align-items: flex-start; }
+aside { width: 300px; flex: none; }
+main { flex: 1; min-width: 0; }
+h1 { font: 700 22px 'CH SpaceGrotesk', sans-serif; margin-bottom: 8px; }
+aside p, aside li { color: #aab0bd; }
+aside ol { margin: 8px 0 4px 18px; }
+aside h2 { font: 700 13px 'CH SpaceGrotesk', sans-serif; margin: 16px 0 6px; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; }
+.controls button { font: inherit; color: inherit; background: #333844; border: 1px solid #4a5061; border-radius: 8px; padding: 7px 12px; }
+.controls button.on { background: #eef0f4; color: #16181d; }
+aside label { display: flex; gap: 8px; align-items: center; margin-top: 6px; cursor: pointer; }
+button { font-family: inherit; cursor: pointer; color: inherit; }
+
+.frame { transform-origin: top left; width: max-content; }
+.device { width: 390px; height: 844px; border: 10px solid #0b0b0d; border-radius: 46px; overflow: hidden; position: relative; display: flex; flex-direction: column; box-sizing: content-box;
+  background: var(--bg); color: var(--text); font-family: var(--body); box-shadow: 0 20px 60px #0008; }
+.device.landscape { width: 844px; height: 390px; }
+.device.tablet { width: 1180px; height: 760px; border-radius: 30px; }
+.status { display: flex; justify-content: space-between; padding: 8px 24px 0; font-size: 12px; color: var(--muted); flex: none; }
+.landscape .status { display: none; }
+.shell { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.wide .shell { flex-direction: row; }
+.screen { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.scroll { flex: 1; min-height: 0; overflow: auto; padding: 0 16px 16px; animation: slide .22s ease-out; }
+.scroll > * { max-width: 620px; margin-left: auto; margin-right: auto; }
+header { display: flex; align-items: center; gap: 4px; padding: 4px 8px; flex: none; }
+header h2 { font: 700 18px var(--head); flex: 1; padding: 4px 8px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+header h2 .sub { display: block; font: 400 12px var(--body); color: var(--muted); }
+.stars { color: var(--hint); font: 700 14px var(--head); }
+.icon { min-width: 48px; height: 48px; flex: none; background: none; border: 0; color: var(--muted); font-size: 21px; }
+
+/* Bottom navigation, a side rail on wide screens */
+.nav { display: flex; background: var(--surface); border-top: 1px solid var(--line); flex: none; }
+.nav button { flex: 1; height: 64px; background: none; border: 0; color: var(--muted); font: 600 12px var(--head); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.nav .pill { position: relative; width: 56px; height: 28px; border-radius: var(--btn); display: grid; place-items: center; transition: background .2s ease-out; }
+.nav .on { color: var(--accent); }
+.nav .on .pill { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dot { position: absolute; top: 2px; right: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--hint); }
+.wide .nav { flex-direction: column; order: -1; border-top: 0; border-right: 1px solid var(--line); justify-content: center; width: 84px; }
+.wide .nav button { flex: none; height: 76px; }
+
+.note { color: var(--muted); font-size: 12px; margin-top: 2px; }
+h3 { font: 700 12px var(--head); color: var(--muted); text-transform: uppercase; margin-top: 18px; margin-bottom: 4px; }
+.card { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; margin-top: 8px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); text-align: left; font-size: inherit; animation: up .22s ease-out backwards; }
+.card .grow { flex: 1; min-width: 0; }
+.card b { display: block; font: 700 15px var(--head); }
+.card small { display: block; color: var(--muted); font-size: 12px; }
+.card .icon { margin: -6px -8px -6px 0; }
+.card .arrow { color: var(--muted); }
+.badge { color: var(--hint); font: 700 11px var(--head); border: 1px solid var(--hint); border-radius: var(--btn); padding: 1px 8px; }
+.card.locked { opacity: .65; }
+.main { display: block; width: 100%; height: 52px; flex: none; border-radius: var(--btn); border: 1px solid var(--accent); background: var(--accent); color: var(--on); font: 700 15px var(--head); }
+.ghost { background: var(--surface); color: var(--accent); }
+.foot { padding: 10px 16px; flex: none; }
+.foot .main { max-width: 620px; margin: 0 auto; }
+.empty { text-align: center; color: var(--muted); padding-top: 90px; }
+.empty b { display: block; color: var(--text); font: 700 17px var(--head); margin: 14px 0 6px; }
+.empty pre { font: 14px 'CH JetBrainsMono', monospace; color: var(--accent); }
+
+/* Profile */
+.tiles { display: flex; gap: 8px; margin-top: 6px; }
+.tile { flex: 1; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 8px; text-align: center; }
+.tile strong { display: block; font: 700 28px var(--head); color: var(--accent); }
+.tile.gold strong { color: var(--hint); }
+.tile small { color: var(--muted); font-size: 12px; display: block; }
+.bar { height: 6px; background: var(--line); border-radius: var(--radius); margin-top: 8px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); animation: grow .6s ease-out; transform-origin: left; }
+
+/* Editor */
+.files { display: flex; background: var(--surface); border-bottom: 1px solid var(--line); flex: none; }
+.files > button { min-width: 48px; height: 48px; flex: none; background: none; border: 0; border-right: 1px solid var(--line); font-size: 19px; }
+.files .strip { display: flex; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1; }
+.file { flex: none; height: 48px; padding: 0 14px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); font: 13px 'CH JetBrainsMono', monospace; }
+.file.on { background: var(--editor); color: var(--text); border-bottom-color: var(--accent); }
+.file .bad { color: var(--fail); font-weight: 700; margin-right: 6px; }
+.files > button.design { font: 600 12px var(--head); color: var(--accent); padding: 0 10px; border-right: 0; border-left: 1px solid var(--line); }
+.tabs { display: flex; border-bottom: 1px solid var(--line); flex: none; }
+.tabs button { flex: 1; height: 44px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); font: 600 13px var(--head); }
+.tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+.split { flex: 1; min-height: 0; display: flex; }
+.col { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.col + .col { border-left: 1px solid var(--line); }
+.editor { flex: 1; min-height: 0; display: flex; background: var(--editor); overflow: auto; font: 13px/23px 'CH JetBrainsMono', monospace; font-variant-ligatures: none; }
+.gutter { padding: 10px 6px 10px 8px; text-align: right; color: var(--muted); min-width: 32px; height: max-content; }
+.gutter span { display: block; }
+.gutter .bad { color: var(--fail); font-weight: 700; }
+.editor pre { font: inherit; white-space: pre; padding: 10px; height: max-content; }
+.squiggle { text-decoration: underline wavy var(--fail); text-underline-offset: 4px; }
+.kw { color: var(--kw); } .num { color: var(--numc); } .com { color: var(--muted); font-style: italic; }
+.keys { background: var(--surface); border-top: 1px solid var(--line); padding: 8px; display: grid; gap: 6px; flex: none; }
+.keys div { display: flex; gap: 6px; }
+.keys button { flex: 1; min-width: 0; height: 44px; border-radius: var(--radius-key); border: 1px solid var(--line); background: var(--bg); font: 13px 'CH JetBrainsMono', monospace; }
+.keys button.tool { color: var(--accent); border-color: var(--accent); flex: 2; }
+.landscape .keys { display: none; }
+.banner { background: var(--surface); border-top: 2px solid var(--fail); padding: 8px 14px; animation: up .22s ease-out; flex: none; }
+.banner b { color: var(--fail); }
+.banner code { font-family: 'CH JetBrainsMono', monospace; color: var(--kw); }
+.banner .two { display: flex; gap: 8px; margin-top: 8px; }
+.banner .two button { flex: 1; height: 48px; background: none; border: 1px solid var(--line); border-radius: var(--btn); font-weight: 600; }
+.banner .two button:first-child { border-color: var(--accent); color: var(--accent); }
+.out { flex: 1; min-height: 0; overflow: auto; background: var(--editor); padding: 12px 14px; font: 13px/22px 'CH JetBrainsMono', monospace; }
+.out pre { font: inherit; }
+.out .line { animation: fade .2s backwards; white-space: pre-wrap; }
+.out .end { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); font-family: var(--body); color: var(--muted); }
+.out .end b.ok { color: var(--pass); } .out .end b.no { color: var(--fail); }
+.out .hint { color: var(--muted); font-family: var(--body); text-align: center; padding-top: 30px; }
+.spin { height: 3px; background: var(--accent); animation: load 1s linear infinite; transform-origin: left; flex: none; }
+.landscape .foot { padding: 6px 12px; } .landscape .foot .main { height: 44px; }
+
+/* Panels */
+.scrim { position: absolute; inset: 0; background: #0009; z-index: 7; animation: fade .2s; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; max-height: 88%; overflow: auto; background: var(--surface); border-top: 1px solid var(--accent); border-radius: var(--radius) var(--radius) 0 0; padding: 14px 16px 20px; animation: up .22s ease-out; }
+.wide .sheet { left: auto; width: 370px; top: 0; max-height: none; border-top: 0; border-left: 1px solid var(--accent); border-radius: 0; animation: side .22s ease-out; }
+.sheet h4 { font: 700 17px var(--head); margin-bottom: 4px; }
+.sheet p { color: var(--muted); font-size: 12px; }
+.sheet input[type=text] { width: 100%; height: 52px; margin-top: 10px; padding: 0 12px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); font: 15px var(--body); }
+.sheet .card { background: var(--bg); min-height: 56px; }
+.sheet .card.on { border: 2px solid var(--accent); }
+.sheet .main { margin-top: 14px; }
+.sheet .two { display: flex; gap: 8px; } .sheet .two .main { flex: 1; }
+.main.danger { background: none; border-color: var(--fail); color: var(--fail); }
+
+@keyframes up { from { opacity: 0; translate: 0 14px; } }
+@keyframes side { from { translate: 100% 0; } }
+@keyframes slide { from { opacity: 0; translate: 24px 0; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes load { from { transform: scaleX(0); } }
+@keyframes grow { from { transform: scaleX(0); } }
+.still *, .still *::after { animation: none !important; transition: none !important; }
+
+.relay { --bg:#0E1412; --surface:#16201C; --editor:#0A0F0D; --text:#E6F2EC; --muted:#8FA39A; --line:#26362F; --accent:#7CF29A; --on:#06210F; --hint:#FFB347; --kw:#B79CFF; --numc:#FFB347; --pass:#4FD1C5; --fail:#FF6B8B; --radius:16px; --radius-key:14px; --btn:26px; --head:'CH SpaceGrotesk', sans-serif; --body:'CH Inter', sans-serif; }
+.terminal { --bg:#030603; --surface:#08100A; --editor:#000; --text:#C8FFD0; --muted:#5FA36C; --line:#17401F; --accent:#33FF66; --on:#001A06; --hint:#FFD23F; --kw:#6BE4FF; --numc:#FFD23F; --pass:#33FF66; --fail:#FF5C5C; --radius:2px; --radius-key:2px; --btn:2px; --head:'CH JetBrainsMono', monospace; --body:'CH JetBrainsMono', monospace; font-size: 13px; }
+.terminal::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, #00000040 2px 3px); z-index: 9; }
+.terminal header h2::before { content: '> '; color: var(--accent); }
+.studio { --bg:#FAFAFC; --surface:#FFFFFF; --editor:#FFFFFF; --text:#171A22; --muted:#666D7E; --line:#E3E5EC; --accent:#4B45E5; --on:#FFFFFF; --hint:#9A5B00; --kw:#7B2FBE; --numc:#0B6E69; --pass:#0F7A46; --fail:#C02646; --radius:12px; --radius-key:12px; --btn:12px; --head:'CH Inter', sans-serif; --body:'CH Inter', sans-serif; }
+
+@media (max-width: 900px) { body { flex-wrap: wrap; } main { flex-basis: 100%; } }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Sandbox and Profile</h1>
+  <p>A picture that moves, not the real app. Things to try:</p>
+  <ol>
+    <li>Tap <b>Map</b>, <b>Sandbox</b> and <b>Profile</b> at the bottom.</li>
+    <li>In the Sandbox, make a <b>New program</b>.</li>
+    <li>Open a program and press <b>Run</b>.</li>
+    <li>Tap <b>☰</b> or <b>+</b> for its files.</li>
+    <li>Tap <b>⋯</b> to rename or delete a program.</li>
+  </ol>
+  <h2>Moment</h2>
+  <div class="controls" id="states"></div>
+  <h2>Screen</h2>
+  <div class="controls" id="devices">
+    <button data-device="phone">Phone</button>
+    <button data-device="landscape">Phone on its side</button>
+    <button data-device="tablet">Tablet</button>
+  </div>
+  <h2>View</h2>
+  <label><input type="checkbox" id="es"> Spanish</label>
+  <label><input type="checkbox" id="still"> Reduce motion</label>
+  <h2>Theme</h2>
+  <div class="controls" id="themes">
+    <button data-theme="terminal">Terminal</button>
+    <button data-theme="relay">Relay</button>
+    <button data-theme="studio">Studio</button>
+  </div>
+</aside>
+<main><div class="frame"><div class="device"></div></div></main>
+
+<script>
+const T = {
+  en: { map:'Map', sandbox:'Sandbox', profile:'Profile', relay:'Relay Map', settings:'Settings', back:'Back', undo:'Undo', redo:'Redo',
+    sNote:'Write anything you like. Nothing here is graded.', neu:'+ New program', more:'More', files:n=>n===1?'1 file':`${n} files`, today:'edited today', yesterday:'edited yesterday', days:n=>`edited ${n} days ago`,
+    emptyT:'No programs yet', emptyX:'A place to try ideas. No tests, no stars.',
+    name:'Name', startWith:'Start with', blank:'Blank', blankX:'One empty file', hello:'Hello, relay', helloX:'Printing and a loop', shapes:'Shapes', shapesX:'Classes in three files', create:'Create',
+    rename:'Rename', dup:'Make a copy', del:'Delete', delQ:n=>`Delete “${n}”?`, delX:'Its files are erased. This cannot be undone.', keep:'Keep it', save:'Save',
+    code:'Code', output:'Output', run:'▶ Run', stop:'■ Stop', idle:'Press Run to see what your program prints.', running:'Running…', done:'✔ Finished', failed:'✘ Stopped', steps:n=>`${n} steps`,
+    line:(f,n)=>`✘ ${f} · line ${n}`, jump:'Jump to line', explain:'What does this mean?',
+    errName:"I don't know <code>totl</code>. Did you mean <code>total</code>?", errLoop:'Your program ran too long. Is there an infinite loop?',
+    fNote:'All the files run together, main.hax last.', newFile:'+ New file', fileName:'File name', main:'Runs last. Always here.', yours:'Tap to open', lines:n=>`${n} lines`, design:'Design',
+    stars:'stars', solved:'challenges solved', three:'with 3 stars', acts:'Acts', actN:['Fundamentals','Objects','Craft'], act:['I','II','III'], cleared:(a,b)=>`Cleared · ${a} of ${b}`, powered:n=>`${n} powered`, locked:'Locked', side:'Side missions', sideX:n=>`${n} solved`,
+    coll:'Your collection', story:'Transmissions', storyX:n=>n?`${n} received`:'Nothing yet', fresh:'new', kit:'Toolkit', kitX:n=>`${n} tools you made`, kitL:'Opens after Functions', ago:'' },
+  es: { map:'Mapa', sandbox:'Taller', profile:'Perfil', relay:'Mapa del repetidor', settings:'Ajustes', back:'Atrás', undo:'Deshacer', redo:'Rehacer',
+    sNote:'Escribe lo que quieras. Aquí no se califica nada.', neu:'+ Nuevo programa', more:'Más', files:n=>n===1?'1 archivo':`${n} archivos`, today:'editado hoy', yesterday:'editado ayer', days:n=>`editado hace ${n} días`,
+    emptyT:'Aún no hay programas', emptyX:'Un lugar para probar ideas. Sin pruebas ni estrellas.',
+    name:'Nombre', startWith:'Empezar con', blank:'En blanco', blankX:'Un archivo vacío', hello:'Hola, repetidor', helloX:'Imprimir y un bucle', shapes:'Figuras', shapesX:'Clases en tres archivos', create:'Crear',
+    rename:'Cambiar nombre', dup:'Hacer una copia', del:'Borrar', delQ:n=>`¿Borrar “${n}”?`, delX:'Sus archivos se borran. No se puede deshacer.', keep:'Conservar', save:'Guardar',
+    code:'Código', output:'Salida', run:'▶ Ejecutar', stop:'■ Parar', idle:'Pulsa Ejecutar para ver lo que imprime tu programa.', running:'Ejecutando…', done:'✔ Terminado', failed:'✘ Detenido', steps:n=>`${n} pasos`,
+    line:(f,n)=>`✘ ${f} · línea ${n}`, jump:'Ir a la línea', explain:'¿Qué significa?',
+    errName:'No conozco <code>totl</code>. ¿Quisiste decir <code>total</code>?', errLoop:'Tu programa tardó demasiado. ¿Hay un bucle infinito?',
+    fNote:'Todos los archivos se ejecutan juntos, main.hax al final.', newFile:'+ Nuevo archivo', fileName:'Nombre del archivo', main:'Se ejecuta al final. Siempre está.', yours:'Toca para abrir', lines:n=>`${n} líneas`, design:'Diseño',
+    stars:'estrellas', solved:'retos resueltos', three:'con 3 estrellas', acts:'Actos', actN:['Fundamentos','Objetos','Oficio'], act:['I','II','III'], cleared:(a,b)=>`Superado · ${a} de ${b}`, powered:n=>`${n} encendidos`, locked:'Bloqueado', side:'Misiones secundarias', sideX:n=>`${n} resueltas`,
+    coll:'Tu colección', story:'Transmisiones', storyX:n=>n?`${n} recibidas`:'Nada todavía', fresh:'nueva', kit:'Herramientas', kitX:n=>`${n} herramientas tuyas`, kitL:'Se abre después de Funciones', ago:'' },
+};
+const MOMENTS = [['map','Map with the new bar'],['list','My programs'],['empty','No programs yet'],['new','New program'],['menu','Rename or delete'],['delete','Confirm delete'],['code','Writing'],['running','Running'],['output','Finished'],['error','An error'],['loop','Endless loop'],['files','Files of a program'],['profile','Profile'],['fresh','Profile, new player']];
+
+const PROGRAMS = {
+  shapes: { 'Shape.hax':`interface Shape\n  func area(): number\nend`, 'Square.hax':`class Square implements Shape\n  private side: number\n\n  init(side: number)\n    self.side = side\n  end\n\n  func area(): number\n    return self.side ** 2\n  end\nend`, 'main.hax':`let shapes = [Square(2), Square(3)]\nlet total = 0\n\nfor shape in shapes do\n  total += shape.area()\nend\n\nprint("Area:", total)` },
+  hello: { 'main.hax':`# Wake the nodes one by one\nfor i from 1 to 3 do\n  print("Node", i, "online")\nend\n\nprint("Relay ready")` },
+  blank: { 'main.hax':'' },
+};
+const OUTPUT = { shapes:['Area: 13'], hello:['Node 1 online','Node 2 online','Node 3 online','Relay ready'], blank:[] };
+
+const S = { device:'phone', theme:'terminal', lang:'en', state:'list', tab:'list', program:null, file:'main.hax', view:'code', run:'idle', sheet:null, target:0, start:'blank' };
+let list = [];
+const reset = () => list = [ {name:'Shape playground',kind:'shapes',when:0}, {name:'Countdown',kind:'hello',when:1}, {name:'Ideas',kind:'blank',when:6} ];
+const $ = s => document.querySelector(s);
+const t = () => T[S.lang];
+const wide = () => S.device !== 'phone';
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const paint = l => l.replace(/(#.*$)|("[^"]*")|\b(func|let|for|from|to|in|do|end|return|class|interface|implements|private|init|self|while|true)\b|\b(\d+(?:\.\d+)?)\b|([&<>])/g,
+  (m,c,s,k,n,x) => c ? `<span class="com">${esc(c)}</span>` : s ? `<span class="num">${esc(s)}</span>` : k ? `<span class="kw">${k}</span>` : n ? `<span class="num">${n}</span>` : esc(x));
+
+const ICONS = {
+  map:'<svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M8 16l2-2M14 10l2-2"/></svg>',
+  sandbox:'<svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></svg>',
+  profile:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>',
+};
+const gear = () => `<button class="icon" aria-label="${t().settings}">⚙</button>`;
+const nav = () => `<nav class="nav">${['map','sandbox','profile'].map(k=>{
+  const on = (S.tab==='map'&&k==='map')||(S.tab==='list'&&k==='sandbox')||(S.tab==='profile'&&k==='profile');
+  return `<button class="${on?'on':''}" data-nav="${k}" ${on?'aria-current="page"':''}><span class="pill">${ICONS[k]}${k==='profile'&&S.state!=='fresh'?'<i class="dot"></i>':''}</span>${t()[k]}</button>`;}).join('')}</nav>`;
+
+/* A shortened copy of today's map: only the header and the bar matter here */
+function mapScreen() {
+  const x = t();
+  return `<header><h2>${x.relay}</h2><span class="stars">★ 54</span>${gear()}</header>
+  <div class="scroll"><div class="card"><span class="grow"><b>${x.act[0]} · ${x.actN[0]}</b><small>${x.cleared(30,30)}</small></span><span class="arrow">▸</span></div>
+  <div class="card"><span class="grow"><b>${x.act[1]} · ${x.actN[1]}</b><small>${x.powered(6)}</small><div class="bar"><i style="width:22%"></i></div></span><span class="arrow">▾</span></div>
+  ${['● ★★★','● ★★☆','○ ☆☆☆','🔒'].map(s=>`<div class="card"><span class="grow"><b>${s}</b></span></div>`).join('')}</div>`;
+}
+
+function listScreen() {
+  const x = t();
+  const when = w => w===0?x.today:w===1?x.yesterday:x.days(w);
+  const body = !list.length
+    ? `<div class="empty"><pre>&gt; _</pre><b>${x.emptyT}</b><p>${x.emptyX}</p></div>`
+    : `<p class="note">${x.sNote}</p>${list.map((p,i)=>`<div class="card" role="button" tabindex="0" data-open="${i}" style="animation-delay:${i*90}ms"><span class="grow"><b>${esc(p.name)}</b><small>${x.files(Object.keys(PROGRAMS[p.kind]).length)} · ${when(p.when)}</small></span><button class="icon" data-menu="${i}" aria-label="${x.more}">⋯</button></div>`).join('')}`;
+  return `<header><h2>${x.sandbox}</h2>${gear()}</header><div class="scroll">${body}</div><div class="foot"><button class="main" data-act="new">${x.neu}</button></div>`;
+}
+
+function profileScreen() {
+  const x = t(), fresh = S.state==='fresh';
+  const act = (i, small, pct) => `<div class="card ${pct===null?'locked':''}"><span class="grow"><b>${x.act[i]} · ${x.actN[i]}</b><small>${small}</small>${pct===null?'':`<div class="bar"><i style="width:${pct}%"></i></div>`}</span></div>`;
+  return `<header><h2>${x.profile}</h2>${gear()}</header><div class="scroll">
+  <div class="tiles"><div class="tile gold"><strong>★ ${fresh?0:54}</strong><small>${x.stars}</small></div><div class="tile"><strong>${fresh?0:39}</strong><small>${x.solved}</small></div><div class="tile"><strong>${fresh?0:8}</strong><small>${x.three}</small></div></div>
+  <h3>${x.coll}</h3>
+  <div class="card"><span class="grow"><b>${x.story}</b><small>${x.storyX(fresh?0:11)}</small></span>${fresh?'':`<span class="badge">${x.fresh}</span><span class="arrow">›</span>`}</div>
+  <div class="card ${fresh?'locked':''}"><span class="grow"><b>${x.kit}</b><small>${fresh?x.kitL:x.kitX(3)}</small></span><span class="arrow">${fresh?'🔒':'›'}</span></div>
+  <h3>${x.acts}</h3>
+  ${fresh ? act(0,x.powered(0),0)+act(1,x.locked,null)+act(2,x.locked,null)
+          : act(0,x.cleared(30,30),100)+act(1,x.powered(6),22)+act(2,x.locked,null)
+            +`<div class="card"><span class="grow"><b>${x.side}</b><small>${x.sideX(3)}</small></span></div>`}</div>`;
+}
+
+const current = () => list[S.program];
+const sources = () => {
+  const src = { ...PROGRAMS[current().kind] };
+  if (S.state==='error') src['main.hax'] = src['main.hax'].replace('total += shape','totl += shape');
+  if (S.state==='loop') src['main.hax'] = `let power = 1\n\nwhile true do\n  power += 1\nend`;
+  return src;
+};
+const bad = f => (S.state==='error' && f==='main.hax' && S.run==='failed') ? 5 : 0;
+
+function codePane() {
+  const src = sources(), f = src[S.file]!==undefined ? S.file : 'main.hax';
+  const lines = src[f].split('\n'), b = bad(f);
+  return `<div class="editor"><div class="gutter">${lines.map((_,i)=>`<span class="${i+1===b?'bad':''}">${i+1===b?'✘':i+1}</span>`).join('')}</div><pre>${lines.map((l,i)=>i+1===b?`<span class="squiggle">${paint(l)}</span>`:paint(l)).join('\n')}</pre></div>`
+    + (b ? `<div class="banner" role="alert"><b>${t().line(f,b)}</b><p>${t().errName}</p><div class="two"><button>${t().jump}</button><button>${t().explain}</button></div></div>` : '')
+    + (b ? '' : `<div class="keys"><div>${['print','let','for','func','class','⋯'].map(k=>`<button>${k}</button>`).join('')}</div><div>${['(',')','"','=','+','›'].map(k=>`<button>${k}</button>`).join('')}<button class="tool">import clamp</button></div></div>`);
+}
+
+function outPane() {
+  const x = t();
+  if (S.run==='idle') return `<div class="out"><p class="hint">${x.idle}</p></div>`;
+  if (S.run==='running') return `<div class="spin"></div><div class="out" role="status"><p class="hint">${x.running}</p></div>`;
+  if (S.run==='failed') {
+    const loop = S.state==='loop';
+    return `<div class="out" role="status"><p class="end"><b class="no">${x.failed}</b><br>${loop?x.errLoop:x.errName}</p></div>`;
+  }
+  const out = OUTPUT[current().kind];
+  return `<div class="out" role="status">${out.map((l,i)=>`<div class="line" style="animation-delay:${i*60}ms">${esc(l)}</div>`).join('')}<p class="end"><b class="ok">${x.done}</b> · ${x.steps(current().kind==='shapes'?42:18)}</p></div>`;
+}
+
+function programScreen() {
+  const x = t(), src = sources(), names = Object.keys(src);
+  const design = current().kind==='shapes' ? `<button class="design">${x.design}</button>` : '';
+  const head = `<header><button class="icon" data-act="back" aria-label="${x.back}">←</button><h2>${esc(current().name)}<span class="sub">${x.sandbox}</span></h2><button class="icon" aria-label="${x.undo}">↶</button><button class="icon" aria-label="${x.redo}">↷</button>${gear()}</header>`;
+  const strip = `<div class="files"><button data-act="files" aria-label="${x.fileName}">☰</button><div class="strip">${names.map(f=>`<button class="file ${f===S.file?'on':''}" data-file="${f}">${bad(f)?'<span class="bad">✘</span>':''}${f}</button>`).join('')}</div><button data-act="newfile" aria-label="${x.newFile}">+</button>${design}</div>`;
+  const run = `<div class="foot"><button class="main ${S.run==='running'?'ghost':''}" data-act="run">${S.run==='running'?x.stop:x.run}</button></div>`;
+  if (wide()) return head + `<div class="split"><div class="col">${strip}${codePane()}</div><div class="col">${outPane()}${run}</div></div>`;
+  const tabs = `<nav class="tabs">${['code','output'].map(k=>`<button class="${S.view===k?'on':''}" data-view="${k}">${x[k]}</button>`).join('')}</nav>`;
+  return head + tabs + (S.view==='code' ? strip + codePane() : outPane()) + run;
+}
+
+function sheet() {
+  const x = t(), s = S.sheet;
+  if (!s) return '';
+  let inner = '';
+  if (s==='new') inner = `<h4>${x.neu.slice(2)}</h4><input type="text" id="name" aria-label="${x.name}" value="${S.lang==='es'?'Mi programa':'My program'}"><h3>${x.startWith}</h3>${['blank','hello','shapes'].map(k=>`<button class="card ${S.start===k?'on':''}" data-start="${k}" aria-pressed="${S.start===k}"><span class="grow"><b>${x[k]}</b><small>${x[k+'X']}</small></span>${S.start===k?'✔':''}</button>`).join('')}<button class="main" data-act="create">${x.create}</button>`;
+  if (s==='menu') inner = `<h4>${esc(list[S.target].name)}</h4><button class="card" data-act="rename"><span class="grow"><b>${x.rename}</b></span></button><button class="card" data-act="copy"><span class="grow"><b>${x.dup}</b></span></button><button class="card" data-act="askdel"><span class="grow"><b style="color:var(--fail)">${x.del}</b></span></button>`;
+  if (s==='rename') inner = `<h4>${x.rename}</h4><input type="text" id="name" aria-label="${x.name}" value="${esc(list[S.target].name)}"><button class="main" data-act="saveName">${x.save}</button>`;
+  if (s==='delete') inner = `<h4>${x.delQ(esc(list[S.target].name))}</h4><p>${x.delX}</p><div class="two"><button class="main ghost" data-act="close">${x.keep}</button><button class="main danger" data-act="delete">${x.del}</button></div>`;
+  if (s==='files') { const src = sources(); inner = `<h4>${x.fileName.split(' ')[0]==='File'?'Files':'Archivos'}</h4><p>${x.fNote}</p>${Object.keys(src).map(f=>`<button class="card ${f===S.file?'on':''}" data-file="${f}"><span class="grow"><b>${f}</b><small>${f==='main.hax'?x.main:x.yours}</small></span><small>${x.lines(src[f].split('\n').length)}</small>${f==='main.hax'?'':'<span class="icon" data-filemenu="${f}" aria-label="${x.more}" style="display:grid;place-items:center">⋯</span>'}</button>`).join('')}<button class="main ghost" data-act="newfile">${x.newFile}</button>`; }
+  if (s==='filemenu') inner = `<h4>${S.pick}</h4><button class="card" data-act="close"><span class="grow"><b>${x.rename}</b></span></button><button class="card" data-act="close"><span class="grow"><b style="color:var(--fail)">${x.del}</b></span></button>`;
+  if (s==='newfile') inner = `<h4>${x.newFile.slice(2)}</h4><p>${x.fNote}</p><input type="text" id="name" aria-label="${x.fileName}" value="Circle.hax"><button class="main" data-act="close">${x.create}</button>`;
+  return `<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">${inner}</div>`;
+}
+
+function render() {
+  const d = $('.device');
+  d.className = `device ${S.device} ${S.theme} ${wide()?'wide':''}`;
+  const screen = { map:mapScreen, list:listScreen, profile:profileScreen, program:programScreen }[S.tab]();
+  const body = S.tab==='program' ? `<div class="screen">${screen}</div>` : `<div class="screen">${screen}</div>${nav()}`;
+  d.innerHTML = `<div class="status"><span>9:41</span><span>▮▮▮</span></div><div class="shell" ${S.tab==='program'?'style="flex-direction:column"':''}>${body}</div>${sheet()}`;
+  const on = d.querySelector('.file.on');
+  if (on) on.parentElement.scrollLeft = on.offsetLeft + on.offsetWidth - on.parentElement.offsetLeft - on.parentElement.clientWidth;
+  document.querySelectorAll('[data-device]').forEach(b=>b.classList.toggle('on', b.dataset.device===S.device));
+  document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('on', b.dataset.go===S.state));
+  document.querySelectorAll('#themes [data-theme]').forEach(b=>b.classList.toggle('on', b.dataset.theme===S.theme));
+  fit();
+}
+function fit() {
+  const d = $('.device');
+  $('.frame').style.transform = `scale(${Math.min(1, $('main').clientWidth / d.offsetWidth)})`;
+}
+
+let timer;
+function open(i) { Object.assign(S, { tab:'program', program:i, file:'main.hax', view:'code', run:'idle', sheet:null }); }
+function go(state) {
+  clearTimeout(timer); reset();
+  Object.assign(S, { state, sheet:null, tab:'list', run:'idle', start:'blank', target:0 });
+  if (state==='map') S.tab = 'map';
+  if (state==='profile' || state==='fresh') S.tab = 'profile';
+  if (state==='empty') list = [];
+  if (state==='new') S.sheet = 'new';
+  if (state==='menu') S.sheet = 'menu';
+  if (state==='delete') S.sheet = 'delete';
+  if (['code','running','output','error','loop','files'].includes(state)) open(0);
+  if (state==='running') Object.assign(S, { run:'running', view:'output' });
+  if (state==='output') Object.assign(S, { run:'done', view:'output' });
+  if (state==='error') S.run = 'failed';
+  if (state==='loop') Object.assign(S, { run:'failed', view:'output' });
+  if (state==='files') S.sheet = 'files';
+  render();
+}
+function press() {
+  clearTimeout(timer);
+  if (S.run==='running') { S.run = 'idle'; return render(); }
+  Object.assign(S, { run:'running', view:'output' }); render();
+  timer = setTimeout(() => {
+    const failed = S.state==='error' || S.state==='loop';
+    S.run = failed ? 'failed' : 'done';
+    if (S.state==='error') { S.view = 'code'; S.file = 'main.hax'; }
+    render();
+  }, S.state==='loop' ? 2000 : 700);
+}
+
+$('#states').innerHTML = MOMENTS.map(([k,v])=>`<button data-go="${k}">${v}</button>`).join('');
+document.addEventListener('click', e => {
+  const fm = e.target.closest('[data-filemenu]'); if (fm) { S.pick = fm.dataset.filemenu; S.sheet = 'filemenu'; return render(); }
+  const b = e.target.closest('button, .scrim, [data-open]'); if (!b) return;
+  const d = b.dataset;
+  if (d.device) { S.device = d.device; return render(); }
+  if (d.go) return go(d.go);
+  if (b.closest('#themes')) { S.theme = d.theme; return render(); }
+  if (d.nav) { S.tab = d.nav==='sandbox' ? 'list' : d.nav; return render(); }
+  if (d.menu) { S.target = +d.menu; S.sheet = 'menu'; return render(); }
+  if (d.open) { S.state = 'code'; open(+d.open); return render(); }
+  if (d.file) { S.file = d.file; S.sheet = null; return render(); }
+  if (d.view) { S.view = d.view; return render(); }
+  if (d.start) { S.start = d.start; return render(); }
+  const name = $('#name')?.value.trim();
+  switch (d.act) {
+    case 'new': S.sheet = 'new'; break;
+    case 'create': list.unshift({ name: name||'My program', kind:S.start, when:0 }); S.state = 'code'; open(0); break;
+    case 'back': clearTimeout(timer); Object.assign(S, { tab:'list', state:'list' }); break;
+    case 'run': return press();
+    case 'rename': S.sheet = 'rename'; break;
+    case 'saveName': if (name) list[S.target].name = name; S.sheet = null; break;
+    case 'copy': list.splice(S.target+1, 0, { ...list[S.target], name:list[S.target].name+' 2', when:0 }); S.sheet = null; break;
+    case 'askdel': S.sheet = 'delete'; break;
+    case 'delete': list.splice(S.target, 1); S.sheet = null; break;
+    case 'files': S.sheet = 'files'; break;
+    case 'newfile': S.sheet = 'newfile'; break;
+    case 'close': S.sheet = null; break;
+    default: return;
+  }
+  render();
+});
+$('#es').onchange = e => { S.lang = e.target.checked?'es':'en'; render(); };
+$('#still').onchange = e => document.body.classList.toggle('still', e.target.checked);
+addEventListener('resize', fit);
+
+const p = new URLSearchParams(location.search);
+if (p.get('lang')==='es') { S.lang='es'; $('#es').checked = true; }
+if (p.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches) { $('#still').checked = true; document.body.classList.add('still'); }
+if (['relay','studio'].includes(p.get('theme'))) S.theme = p.get('theme');
+if (['landscape','tablet'].includes(p.get('device'))) S.device = p.get('device');
+go(p.get('state') || 'list');
+document.fonts.ready.then(render);
+</script>
+</body>
+</html>

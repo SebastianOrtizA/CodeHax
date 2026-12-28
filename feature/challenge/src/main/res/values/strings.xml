@@ -287,4 +287,52 @@
     <string name="challenge_free_kept">Free: your ★ for no hints is safe.</string>
     <string name="tab_design">Design</string>
     <string name="challenge_design_broken">a rule is broken</string>
+    <string name="sandbox_title">Sandbox</string>
+    <string name="sandbox_note">Write anything you like. Nothing here is graded.</string>
+    <string name="sandbox_new">New program</string>
+    <string name="sandbox_empty">No programs yet</string>
+    <string name="sandbox_empty_about">A place to try ideas. No tests, no stars.</string>
+    <string name="sandbox_name">Name</string>
+    <string name="sandbox_default_name">My program</string>
+    <string name="sandbox_copy_name">%1$s copy</string>
+    <string name="sandbox_start_with">Start with</string>
+    <string name="sandbox_blank">Blank</string>
+    <string name="sandbox_blank_about">One empty file</string>
+    <string name="sandbox_hello">Hello, relay</string>
+    <string name="sandbox_hello_about">Printing and a loop</string>
+    <string name="sandbox_shapes">Shapes</string>
+    <string name="sandbox_shapes_about">Classes in three files</string>
+    <string name="sandbox_create">Create</string>
+    <string name="sandbox_more">More for %1$s</string>
+    <string name="sandbox_rename">Rename</string>
+    <string name="sandbox_copy">Make a copy</string>
+    <string name="sandbox_delete">Delete</string>
+    <string name="sandbox_delete_question">Delete “%1$s”?</string>
+    <string name="sandbox_delete_about">This cannot be undone.</string>
+    <string name="sandbox_keep">Keep it</string>
+    <string name="sandbox_save">Save</string>
+    <string name="sandbox_back">Back to my programs</string>
+    <string name="sandbox_new_file">New file</string>
+    <string name="sandbox_file_name">File name</string>
+    <string name="sandbox_file_rule">Use letters, numbers, - or _, and a name no other file has.</string>
+    <string name="sandbox_files_note">All the files run together as one program, main.hax last.</string>
+    <string name="sandbox_runs_last">runs last</string>
+    <string name="sandbox_not_run">Press Run to see what your program prints.</string>
+    <string name="sandbox_running">Running…</string>
+    <string name="sandbox_finished">Finished</string>
+    <string name="sandbox_stopped">Stopped</string>
+    <string name="sandbox_today">edited today</string>
+    <string name="sandbox_yesterday">edited yesterday</string>
+    <plurals name="sandbox_days">
+        <item quantity="one">edited %1$d day ago</item>
+        <item quantity="other">edited %1$d days ago</item>
+    </plurals>
+    <plurals name="sandbox_files">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <plurals name="sandbox_steps">
+        <item quantity="one">%1$d step</item>
+        <item quantity="other">%1$d steps</item>
+    </plurals>
 </resources>

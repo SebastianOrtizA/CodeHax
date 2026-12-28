@@ -21,8 +21,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,6 +38,9 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+
+/** How to close each [BottomPanel] now open; null where nothing needs to know. */
+internal val LocalOpenPanels = compositionLocalOf<SnapshotStateList<() -> Unit>?> { null }
 
 /**
  * A panel that slides up over the screen; a tap outside it closes it.
@@ -51,6 +59,14 @@ fun BottomPanel(
     val slide = remember { Animatable(if (still) 0f else 1f) }
     LaunchedEffect(Unit) { slide.animateTo(0f, tween(DurationTokens.tabMs)) }
     BackHandler(onBack = onClose)
+    // Tells whatever surrounds the screen, so that it gets out of the way too.
+    val panels = LocalOpenPanels.current
+    val close by rememberUpdatedState(onClose)
+    DisposableEffect(panels) {
+        val panel = { close() }
+        panels?.add(panel)
+        onDispose { panels?.remove(panel) }
+    }
 
     Box(Modifier.fillMaxSize()) {
         // Takes the taps meant for what is behind.

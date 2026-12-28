@@ -100,6 +100,8 @@ internal fun ToolSheet(
     canSave: Boolean,
     onPick: (String) -> Unit,
     onSave: () -> Unit,
+    /** False where code has no size to keep small, so a tool costs nothing. */
+    priced: Boolean = true,
     onClose: () -> Unit,
 ) {
     val style = LocalStyle.current
@@ -109,7 +111,7 @@ internal fun ToolSheet(
             style = MaterialTheme.typography.bodySmall,
             color = style.colors.muted,
         )
-        offers.forEach { ToolRow(it) { onPick(it.name) } }
+        offers.forEach { ToolRow(it, priced) { onPick(it.name) } }
         OutlinedButton(
             onSave,
             Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp),
@@ -124,6 +126,7 @@ internal fun ToolSheet(
 @Composable
 private fun ToolRow(
     offer: ToolOffer,
+    priced: Boolean,
     onPick: () -> Unit,
 ) {
     val style = LocalStyle.current
@@ -154,6 +157,7 @@ private fun ToolRow(
             style = MaterialTheme.typography.bodySmall,
             color = colors.muted,
         )
+        if (!priced) return@Column
         val price =
             when {
                 offer.banned != null -> "✘ " + stringResource(R.string.tools_banned)

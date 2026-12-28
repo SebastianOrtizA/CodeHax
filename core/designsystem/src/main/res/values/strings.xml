@@ -58,4 +58,8 @@
     <string name="sound_silenced">Your phone is on silent, so you will not hear them.</string>
     <string name="vibration">Vibration</string>
     <string name="vibration_detail">A short tap for code keys, results and unlocks.</string>
+    <string name="nav_map">Map</string>
+    <string name="nav_sandbox">Sandbox</string>
+    <string name="nav_profile">Profile</string>
+    <string name="nav_news">%1$s, something new</string>
 </resources>

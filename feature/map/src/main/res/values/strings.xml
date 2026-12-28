@@ -61,10 +61,6 @@
     <string name="lesson_icon" translatable="false">📖</string>
     <string name="map_expanded">Open</string>
     <string name="map_collapsed">Closed</string>
-    <string name="map_toolkit">Toolkit</string>
-    <string name="map_toolkit_new">Toolkit, now open</string>
-    <string name="map_story">Transmissions</string>
-    <string name="map_story_new">Transmissions, new</string>
     <string name="map_side_missions">Side missions</string>
     <string name="map_side_about">Optional. Classic puzzles to sharpen your skills.</string>
     <string name="map_side_solved">%1$d of %2$d solved</string>
@@ -84,4 +80,37 @@
     </string-array>
     <string name="act_boss_opened">A boss mission also opened. It is optional.</string>
     <string name="act_boss_try">Try the Act %1$s boss mission</string>
+    <string name="profile_title">Profile</string>
+    <string name="profile_collection">Your collection</string>
+    <string name="profile_acts">Acts</string>
+    <string name="profile_story">Transmissions</string>
+    <string name="profile_story_none">Nothing yet</string>
+    <string name="profile_toolkit">Toolkit</string>
+    <string name="profile_toolkit_none">No tools yet</string>
+    <string name="profile_toolkit_locked">Opens after Functions</string>
+    <string name="profile_new">new</string>
+    <plurals name="profile_story_count">
+        <item quantity="one">%1$d received</item>
+        <item quantity="other">%1$d received</item>
+    </plurals>
+    <plurals name="profile_toolkit_count">
+        <item quantity="one">%1$d tool you made</item>
+        <item quantity="other">%1$d tools you made</item>
+    </plurals>
+    <plurals name="profile_side_solved">
+        <item quantity="one">%1$d solved</item>
+        <item quantity="other">%1$d solved</item>
+    </plurals>
+    <plurals name="profile_stars">
+        <item quantity="one">star</item>
+        <item quantity="other">stars</item>
+    </plurals>
+    <plurals name="profile_solved">
+        <item quantity="one">challenge solved</item>
+        <item quantity="other">challenges solved</item>
+    </plurals>
+    <plurals name="profile_three">
+        <item quantity="one">with 3 stars</item>
+        <item quantity="other">with 3 stars</item>
+    </plurals>
 </resources>

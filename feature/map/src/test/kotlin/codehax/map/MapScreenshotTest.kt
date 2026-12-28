@@ -9,6 +9,8 @@ import androidx.compose.ui.unit.dp
 import codehax.content.MapChanges
 import codehax.content.RelayMap
 import codehax.design.CodeHaxTheme
+import codehax.design.HomeShell
+import codehax.design.HomeTab
 import codehax.design.ThemeId
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -35,17 +37,39 @@ class MapScreenshotTest {
     private val side = RelayMap.of(WITH_SIDE, sideSolved.associateWith { 3 })
     private val actsFolded = mapOf("act 1" to false, "act 2" to false, "act 3" to false)
 
-    @Test fun toolkitNew() =
-        capture("map_toolkit_new", ThemeId.TERMINAL, false, 1f) {
-            RelayMapScreen(
-                MapUiState(partway),
-                onEvent = {},
-                onOpen = {},
-                theme = ThemeId.TERMINAL,
-                onThemeChange = {},
-                onToolkit = {},
-                toolkitNew = true,
-            )
+    @Test fun profile() = profile("profile", side, ThemeId.TERMINAL, unread = true)
+
+    @Test fun profileNewPlayer() = profile("profile_new_player", fresh, ThemeId.RELAY, unread = false)
+
+    @Test fun profileLargeSpanish() =
+        profile("profile_large_es", actOne, ThemeId.STUDIO, unread = true, spanish = true, fontScale = 2f)
+
+    private fun profile(
+        name: String,
+        map: RelayMap,
+        theme: ThemeId,
+        unread: Boolean,
+        spanish: Boolean = false,
+        fontScale: Float = 1f,
+    ) = capture(name, theme, spanish, fontScale) {
+        ProfileScreen(
+            map,
+            transmissions = if (map.stars == 0) 0 else 11,
+            unread = unread,
+            tools = 3,
+            toolkitNew = unread && map.toolkitOpen,
+            onStory = {},
+            onToolkit = {},
+            theme = theme,
+            onThemeChange = {},
+        )
+    }
+
+    @Test fun bar() =
+        capture("map_with_bar", ThemeId.TERMINAL, false, 1f) {
+            HomeShell(HomeTab.MAP, onSelect = {}, news = true) {
+                RelayMapScreen(MapUiState(partway), {}, {}, ThemeId.TERMINAL, {})
+            }
         }
 
     @Test fun sideTracks() = screen("map_side", MapUiState(side), folds = actsFolded)
@@ -145,11 +169,6 @@ class MapScreenshotTest {
         capture("act_unlocked_whole_act", ThemeId.TERMINAL, false, 1f) {
             val nodes = List(37) { partway.nodes.first().copy(number = it + 1, stars = 3) }
             ActUnlockedScreen(1, nodes, ACT_UNLOCK_MS.toFloat(), onSkip = {}, onEnter = {})
-        }
-
-    @Test fun storyButton() =
-        capture("map_story_new", ThemeId.TERMINAL, false, 1f) {
-            RelayMapScreen(MapUiState(partway), {}, {}, ThemeId.TERMINAL, {}, onLog = {}, unread = true)
         }
 
     @Test fun loading() = screen("map_loading", MapUiState())

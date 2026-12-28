@@ -105,4 +105,49 @@ class RoomProgressStoreTest {
             assertEquals(emptyList<SavedTool>(), store.loadTools())
             store.close()
         }
+
+    @Test
+    fun programsKeepTheirFilesInOrderWithTheMainOneLast() =
+        runTest {
+            val first = open()
+            val id = first.createProgram("Shapes", listOf(ProgramFile("main.hax", "print(1)")))
+            first.saveProgramFile(id, "B.hax", "b")
+            first.saveProgramFile(id, "A.hax", "a")
+            first.saveProgramFile(id, "B.hax", "b2")
+            first.renameProgramFile(id, "A.hax", "C.hax")
+            val names = listOf("B.hax", "C.hax", "main.hax")
+            assertEquals(names, first.loadProgram(id)!!.files.map { it.name })
+            first.close()
+
+            val second = open()
+            assertEquals(
+                "b2",
+                second
+                    .loadProgram(id)!!
+                    .files
+                    .first()
+                    .content,
+            )
+            second.deleteProgramFile(id, "B.hax")
+            assertEquals(listOf(2), second.loadPrograms().map { it.files })
+            second.close()
+        }
+
+    @Test
+    fun theProgramEditedLastComesFirstAndADeletedOneStaysGone() =
+        runTest {
+            val store = open()
+            val a = store.createProgram("a", listOf(ProgramFile("main.hax", "")))
+            Thread.sleep(5)
+            val b = store.createProgram("b", listOf(ProgramFile("main.hax", "")))
+            assertEquals(listOf(b, a), store.loadPrograms().map { it.id })
+            Thread.sleep(5)
+            store.renameProgram(a, "again")
+            assertEquals(listOf("again", "b"), store.loadPrograms().map { it.name })
+            store.deleteProgram(a)
+            store.saveProgramFile(a, "main.hax", "late")
+            assertEquals(listOf(b), store.loadPrograms().map { it.id })
+            assertEquals(null, store.loadProgram(a))
+            store.close()
+        }
 }

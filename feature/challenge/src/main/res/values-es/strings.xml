@@ -287,4 +287,52 @@
     <string name="challenge_free_kept">Gratis: tu ★ sin pistas sigue a salvo.</string>
     <string name="tab_design">Diseño</string>
     <string name="challenge_design_broken">hay una regla rota</string>
+    <string name="sandbox_title">Taller</string>
+    <string name="sandbox_note">Escribe lo que quieras. Aquí no se califica nada.</string>
+    <string name="sandbox_new">Nuevo programa</string>
+    <string name="sandbox_empty">Aún no hay programas</string>
+    <string name="sandbox_empty_about">Un lugar para probar ideas. Sin pruebas ni estrellas.</string>
+    <string name="sandbox_name">Nombre</string>
+    <string name="sandbox_default_name">Mi programa</string>
+    <string name="sandbox_copy_name">Copia de %1$s</string>
+    <string name="sandbox_start_with">Empezar con</string>
+    <string name="sandbox_blank">En blanco</string>
+    <string name="sandbox_blank_about">Un archivo vacío</string>
+    <string name="sandbox_hello">Hola, repetidor</string>
+    <string name="sandbox_hello_about">Imprimir y un bucle</string>
+    <string name="sandbox_shapes">Figuras</string>
+    <string name="sandbox_shapes_about">Clases en tres archivos</string>
+    <string name="sandbox_create">Crear</string>
+    <string name="sandbox_more">Más sobre %1$s</string>
+    <string name="sandbox_rename">Cambiar nombre</string>
+    <string name="sandbox_copy">Hacer una copia</string>
+    <string name="sandbox_delete">Borrar</string>
+    <string name="sandbox_delete_question">¿Borrar “%1$s”?</string>
+    <string name="sandbox_delete_about">No se puede deshacer.</string>
+    <string name="sandbox_keep">Conservar</string>
+    <string name="sandbox_save">Guardar</string>
+    <string name="sandbox_back">Volver a mis programas</string>
+    <string name="sandbox_new_file">Nuevo archivo</string>
+    <string name="sandbox_file_name">Nombre del archivo</string>
+    <string name="sandbox_file_rule">Usa letras, números, - o _, y un nombre que no tenga otro archivo.</string>
+    <string name="sandbox_files_note">Todos los archivos se ejecutan juntos como un programa, main.hax al final.</string>
+    <string name="sandbox_runs_last">se ejecuta al final</string>
+    <string name="sandbox_not_run">Pulsa Ejecutar para ver lo que imprime tu programa.</string>
+    <string name="sandbox_running">Ejecutando…</string>
+    <string name="sandbox_finished">Terminado</string>
+    <string name="sandbox_stopped">Detenido</string>
+    <string name="sandbox_today">editado hoy</string>
+    <string name="sandbox_yesterday">editado ayer</string>
+    <plurals name="sandbox_days">
+        <item quantity="one">editado hace %1$d día</item>
+        <item quantity="other">editado hace %1$d días</item>
+    </plurals>
+    <plurals name="sandbox_files">
+        <item quantity="one">%1$d archivo</item>
+        <item quantity="other">%1$d archivos</item>
+    </plurals>
+    <plurals name="sandbox_steps">
+        <item quantity="one">%1$d paso</item>
+        <item quantity="other">%1$d pasos</item>
+    </plurals>
 </resources>

@@ -25,12 +25,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -48,7 +45,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -82,7 +78,6 @@ import codehax.design.scanlines
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import codehax.design.R as DesignR
 
 /** One line of the list. */
 private sealed interface Item {
@@ -267,16 +262,8 @@ fun RelayMapScreen(
     folds: Map<String, Boolean> = emptyMap(),
     /** Remembers that choice, or forgets it when it is null. */
     onFold: (String, Boolean?) -> Unit = { _, _ -> },
-    /** Opens the log of the story; no button when null. */
-    onLog: (() -> Unit)? = null,
-    /** Something in the log has not been seen. */
-    unread: Boolean = false,
     /** The challenge the player has just come from, if any. */
     from: String? = null,
-    /** Opens the player's tools; no button when null. */
-    onToolkit: (() -> Unit)? = null,
-    /** Tools can be made now and the player has not looked yet. */
-    toolkitNew: Boolean = false,
 ) {
     val style = LocalStyle.current
     var picking by rememberSaveable { mutableStateOf(false) }
@@ -372,7 +359,7 @@ fun RelayMapScreen(
         val covered =
             if (momentShown || lockedOpen || lockedTrack != null) Modifier.clearAndSetSemantics {} else Modifier
         Column(Modifier.safeDrawingPadding().then(covered)) {
-            Header(map, onLog, unread, onToolkit, toolkitNew) { picking = true }
+            Header(map) { picking = true }
             HorizontalDivider(color = style.colors.line)
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
@@ -495,10 +482,6 @@ private fun MomentOverlay(
 @Composable
 private fun Header(
     map: RelayMap?,
-    onLog: (() -> Unit)?,
-    unread: Boolean,
-    onToolkit: (() -> Unit)?,
-    toolkitNew: Boolean,
     onTheme: () -> Unit,
 ) {
     val style = LocalStyle.current
@@ -519,11 +502,6 @@ private fun Header(
             // Only what has been won: a total would tell how many challenges there are.
             Stars(map.nodes + map.sideNodes + map.bossNodes, MaterialTheme.typography.titleSmall, total = false)
         }
-        if (onToolkit != null) {
-            val label = if (toolkitNew) R.string.map_toolkit_new else R.string.map_toolkit
-            DotButton(DesignR.drawable.ic_toolkit, stringResource(label), toolkitNew, onToolkit)
-        }
-        if (onLog != null) LogButton(unread, onLog)
         ThemeButton(onTheme)
     }
     val padding = Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)
@@ -542,32 +520,6 @@ private fun Header(
         Row(padding, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = spacing) {
             name(Modifier.weight(1f))
             actions()
-        }
-    }
-}
-
-/** Opens the story so far, with a dot while there is something in it still to see. */
-@Composable
-private fun LogButton(
-    unread: Boolean,
-    onClick: () -> Unit,
-) {
-    val label = stringResource(if (unread) R.string.map_story_new else R.string.map_story)
-    DotButton(DesignR.drawable.ic_log, label, unread, onClick)
-}
-
-@Composable
-private fun DotButton(
-    icon: Int,
-    label: String,
-    dot: Boolean,
-    onClick: () -> Unit,
-) {
-    val colors = LocalStyle.current.colors
-    IconButton(onClick) {
-        Box {
-            Icon(painterResource(icon), label)
-            if (dot) Box(Modifier.align(Alignment.TopEnd).size(8.dp).background(colors.hint, CircleShape))
         }
     }
 }

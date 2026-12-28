@@ -75,6 +75,8 @@ internal fun KeyBar(
     onAllWords: () -> Unit,
     withUndo: Boolean,
     onTools: () -> Unit,
+    /** Mark the words of the current chapter that are not in the code yet. */
+    marksNew: Boolean = true,
 ) {
     val colors = LocalStyle.current.colors
     val templates = LocalCodeTemplates.current.on
@@ -124,7 +126,8 @@ internal fun KeyBar(
                 }
                 words.forEach { word ->
                     // New until the player has it in their code.
-                    val new = word !in typed && known.any { it.text == word && it.chapter == challenge.chapter }
+                    val new =
+                        marksNew && word !in typed && known.any { it.text == word && it.chapter == challenge.chapter }
                     Key(
                         word,
                         kind = if (new) KeyKind.NEW else KeyKind.PLAIN,

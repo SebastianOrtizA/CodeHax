@@ -53,4 +53,8 @@
     <string name="sound_silenced">Tu teléfono está en silencio, así que no los oirás.</string>
     <string name="vibration">Vibración</string>
     <string name="vibration_detail">Un toque corto en las teclas de código, los resultados y lo que desbloqueas.</string>
+    <string name="nav_map">Mapa</string>
+    <string name="nav_sandbox">Taller</string>
+    <string name="nav_profile">Perfil</string>
+    <string name="nav_news">%1$s, hay algo nuevo</string>
 </resources>

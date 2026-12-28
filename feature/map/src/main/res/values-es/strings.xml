@@ -60,10 +60,6 @@
     <string name="lesson_mark_new">nueva</string>
     <string name="map_expanded">Abierto</string>
     <string name="map_collapsed">Cerrado</string>
-    <string name="map_toolkit">Herramientas</string>
-    <string name="map_toolkit_new">Herramientas, ya disponibles</string>
-    <string name="map_story">Transmisiones</string>
-    <string name="map_story_new">Transmisiones, hay nuevas</string>
     <string name="map_side_missions">Misiones secundarias</string>
     <string name="map_side_about">Opcionales. Retos clásicos para afinar tu técnica.</string>
     <string name="map_side_solved">%1$d de %2$d resueltos</string>
@@ -83,4 +79,37 @@
     </string-array>
     <string name="act_boss_opened">También se abrió una misión especial. Es opcional.</string>
     <string name="act_boss_try">Probar la misión especial del Acto %1$s</string>
+    <string name="profile_title">Perfil</string>
+    <string name="profile_collection">Tu colección</string>
+    <string name="profile_acts">Actos</string>
+    <string name="profile_story">Transmisiones</string>
+    <string name="profile_story_none">Nada todavía</string>
+    <string name="profile_toolkit">Herramientas</string>
+    <string name="profile_toolkit_none">Aún no hay herramientas</string>
+    <string name="profile_toolkit_locked">Se abre después de Funciones</string>
+    <string name="profile_new">nueva</string>
+    <plurals name="profile_story_count">
+        <item quantity="one">%1$d recibida</item>
+        <item quantity="other">%1$d recibidas</item>
+    </plurals>
+    <plurals name="profile_toolkit_count">
+        <item quantity="one">%1$d herramienta tuya</item>
+        <item quantity="other">%1$d herramientas tuyas</item>
+    </plurals>
+    <plurals name="profile_side_solved">
+        <item quantity="one">%1$d resuelta</item>
+        <item quantity="other">%1$d resueltas</item>
+    </plurals>
+    <plurals name="profile_stars">
+        <item quantity="one">estrella</item>
+        <item quantity="other">estrellas</item>
+    </plurals>
+    <plurals name="profile_solved">
+        <item quantity="one">reto resuelto</item>
+        <item quantity="other">retos resueltos</item>
+    </plurals>
+    <plurals name="profile_three">
+        <item quantity="one">con 3 estrellas</item>
+        <item quantity="other">con 3 estrellas</item>
+    </plurals>
 </resources>

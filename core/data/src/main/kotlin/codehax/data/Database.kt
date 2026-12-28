@@ -4,6 +4,8 @@ import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
+import androidx.room.Insert
+import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
 import androidx.room.Upsert
@@ -36,6 +38,22 @@ internal data class SolutionRow(
     val updatedAt: Long,
 )
 
+@Entity(tableName = "program")
+internal data class ProgramRow(
+    @PrimaryKey(autoGenerate = true) val id: Long,
+    val name: String,
+    val editedAt: Long,
+)
+
+@Entity(tableName = "program_file", primaryKeys = ["programId", "name"])
+internal data class ProgramFileRow(
+    val programId: Long,
+    val name: String,
+    val content: String,
+    /** Where it runs among the others; the main file is after them all whatever this says. */
+    val position: Int,
+)
+
 /** Blocking calls: the store makes them one at a time, off the main thread. */
 @Dao
 internal interface ProgressDao {
@@ -65,6 +83,55 @@ internal interface ProgressDao {
 
     @Upsert
     fun save(row: SolutionRow)
+
+    @Query("SELECT * FROM program ORDER BY editedAt DESC, id DESC")
+    fun programs(): List<ProgramRow>
+
+    @Query("SELECT * FROM program WHERE id = :id")
+    fun program(id: Long): ProgramRow?
+
+    @Query("SELECT * FROM program_file ORDER BY position")
+    fun allProgramFiles(): List<ProgramFileRow>
+
+    @Query("SELECT * FROM program_file WHERE programId = :id ORDER BY position")
+    fun programFiles(id: Long): List<ProgramFileRow>
+
+    @Insert
+    fun add(row: ProgramRow): Long
+
+    @Upsert
+    fun save(row: ProgramFileRow)
+
+    @Query("UPDATE program SET name = :name WHERE id = :id")
+    fun renameProgram(
+        id: Long,
+        name: String,
+    )
+
+    @Query("UPDATE program SET editedAt = :at WHERE id = :id")
+    fun touchProgram(
+        id: Long,
+        at: Long,
+    )
+
+    @Query("UPDATE program_file SET name = :newName WHERE programId = :id AND name = :name")
+    fun renameProgramFile(
+        id: Long,
+        name: String,
+        newName: String,
+    )
+
+    @Query("DELETE FROM program_file WHERE programId = :id AND name = :name")
+    fun deleteProgramFile(
+        id: Long,
+        name: String,
+    )
+
+    @Query("DELETE FROM program WHERE id = :id")
+    fun deleteProgram(id: Long)
+
+    @Query("DELETE FROM program_file WHERE programId = :id")
+    fun deleteProgramFiles(id: Long)
 }
 
 /**
@@ -97,7 +164,25 @@ internal val MIGRATION_2_3 =
         }
     }
 
-@Database(entities = [ProgressRow::class, SolutionRow::class, ToolRow::class], version = 3)
+/** Adds the programs of the sandbox. */
+internal val MIGRATION_3_4 =
+    object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `program` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`name` TEXT NOT NULL, `editedAt` INTEGER NOT NULL)",
+            )
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `program_file` (`programId` INTEGER NOT NULL, `name` TEXT NOT NULL, " +
+                    "`content` TEXT NOT NULL, `position` INTEGER NOT NULL, PRIMARY KEY(`programId`, `name`))",
+            )
+        }
+    }
+
+@Database(
+    entities = [ProgressRow::class, SolutionRow::class, ToolRow::class, ProgramRow::class, ProgramFileRow::class],
+    version = 4,
+)
 internal abstract class CodeHaxDatabase : RoomDatabase() {
     abstract fun progressDao(): ProgressDao
 }

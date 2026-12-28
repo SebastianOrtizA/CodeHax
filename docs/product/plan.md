@@ -323,6 +323,7 @@ Updated 2026-12-27. Steps 1–6 are on `main`. Each step gets its own branch off
 10. **See the design** (`class-diagram`): the outline view and the live class diagram, in the workspace and in lessons.
    - Built on `class-diagram` and tried on the emulator. A Design button by the file names on phones, a tab on wide screens; four design rules are marked on the diagram as you type. Mockup: `docs/design/mockups/class-diagram.html`.
 11. **Sandbox and Profile** (`sandbox`): multi-file free play and the bottom navigation (Map, Sandbox, Profile). Programs here can be longer than any challenge, so run the editor benchmark again.
+   - Built on `sandbox` and tried on the emulator. The player keeps several named programs, `main.hax` runs last, and the story and Toolkit moved from the map to Profile. Mockup: `docs/design/mockups/sandbox-profile.html`. The editor benchmark has not been run again yet; it needs a phone.
 
 **Act IV and its tools**
 

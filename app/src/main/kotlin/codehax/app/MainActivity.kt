@@ -39,8 +39,12 @@ import codehax.challenge.ChallengeWorkspaceScreen
 import codehax.challenge.ReviewEvent
 import codehax.challenge.ReviewScreen
 import codehax.challenge.ReviewViewModel
+import codehax.challenge.SandboxEvent
+import codehax.challenge.SandboxScreen
+import codehax.challenge.SandboxViewModel
 import codehax.content.Challenge
 import codehax.content.ChallengeLoader
+import codehax.content.Curriculum
 import codehax.content.Lesson
 import codehax.content.Onward
 import codehax.content.RelayMap
@@ -54,6 +58,8 @@ import codehax.design.CodeSize
 import codehax.design.CodeTemplates
 import codehax.design.Cue
 import codehax.design.DeviceFeedback
+import codehax.design.HomeShell
+import codehax.design.HomeTab
 import codehax.design.LocalAppSettings
 import codehax.design.LocalCodeTemplates
 import codehax.design.LocalCues
@@ -67,6 +73,7 @@ import codehax.lesson.LessonScreen
 import codehax.lesson.LessonViewModel
 import codehax.map.MapEvent
 import codehax.map.MapViewModel
+import codehax.map.ProfileScreen
 import codehax.map.RelayMapScreen
 import codehax.story.LogEntry
 import codehax.story.LogScreen
@@ -270,6 +277,9 @@ class MainActivity : ComponentActivity() {
                     toolCode = code
                     toolkit = true
                 }
+                var tab by rememberSaveable { mutableStateOf(HomeTab.MAP) }
+                // The program of the sandbox that is open.
+                var program by rememberSaveable { mutableStateOf<Long?>(null) }
                 val scope = rememberCoroutineScope()
                 // Plays what has just been earned, then goes where the player was heading.
                 val tell = { then: () -> Unit ->
@@ -389,27 +399,84 @@ class MainActivity : ComponentActivity() {
                     } else {
                         val state by mapModel.state.collectAsStateWithLifecycle()
                         LaunchedEffect(Unit) { mapModel.onEvent(MapEvent.Shown) }
-                        RelayMapScreen(
-                            state,
-                            mapModel::onEvent,
-                            open,
-                            theme,
-                            changeTheme,
-                            lessons = chaptersWithLesson.associateWith { it !in seen },
-                            onLesson = { id ->
-                                state.map?.let { it.chapters + it.side }?.find { it.id == id }?.let { chapter ->
-                                    val node = chapter.nodes.firstOrNull { !it.solved } ?: chapter.nodes.first()
-                                    read(id, node.id)
+                        val map = state.map
+                        val sandbox =
+                            viewModel<SandboxViewModel>(
+                                factory = viewModelFactory { initializer { SandboxViewModel(store, store) } },
+                            )
+                        val written by sandbox.state.collectAsStateWithLifecycle()
+                        // A program left open is opened again, even after the system closed the app.
+                        LaunchedEffect(Unit) {
+                            val id = program
+                            if (id != null && sandbox.state.value.id == null) sandbox.onEvent(SandboxEvent.Open(id))
+                        }
+                        SideEffect { written.id?.let { program = it } }
+                        val write = { event: SandboxEvent ->
+                            if (event == SandboxEvent.Close) program = null
+                            sandbox.onEvent(event)
+                        }
+                        val unread = map?.let { story.unlocked(it).any { sent -> sent.id !in told } } == true
+                        val toolkitNew = map?.toolkitOpen == true && !toolkitSeen
+                        // Declared before the screens, so what they have open is closed first.
+                        BackHandler(enabled = tab != HomeTab.MAP) { tab = HomeTab.MAP }
+                        HomeShell(
+                            tab,
+                            onSelect = { tab = it },
+                            news = unread || toolkitNew,
+                            // The editor and the map's full-screen moments need all the room.
+                            bar =
+                                when (tab) {
+                                    HomeTab.MAP -> state.moment == null
+                                    HomeTab.SANDBOX -> written.editor == null
+                                    HomeTab.PROFILE -> true
+                                },
+                        ) {
+                            when (tab) {
+                                HomeTab.MAP ->
+                                    RelayMapScreen(
+                                        state,
+                                        mapModel::onEvent,
+                                        open,
+                                        theme,
+                                        changeTheme,
+                                        lessons = chaptersWithLesson.associateWith { it !in seen },
+                                        onLesson = { id ->
+                                            map?.let { it.chapters + it.side }?.find { it.id == id }?.let { chapter ->
+                                                val node =
+                                                    chapter.nodes.firstOrNull { !it.solved } ?: chapter.nodes.first()
+                                                read(id, node.id)
+                                            }
+                                        },
+                                        folds = folds,
+                                        onFold = fold,
+                                        from = last,
+                                    )
+                                HomeTab.SANDBOX -> {
+                                    if (map != null) {
+                                        // Also on the way back from the toolkit, where the tools may have changed.
+                                        LaunchedEffect(Unit) {
+                                            val chapter = map.next?.challenge?.chapter ?: Curriculum.chapters.last()
+                                            sandbox.onEvent(SandboxEvent.Shown(chapter, map.toolkitOpen))
+                                        }
+                                    }
+                                    SandboxScreen(written, write, theme, changeTheme, openToolkit)
                                 }
-                            },
-                            folds = folds,
-                            onFold = fold,
-                            onLog = { logOpen = true },
-                            from = last,
-                            onToolkit = { openToolkit(null) },
-                            toolkitNew = state.map?.toolkitOpen == true && !toolkitSeen,
-                            unread = state.map?.let { map -> story.unlocked(map).any { it.id !in told } } == true,
-                        )
+                                HomeTab.PROFILE -> {
+                                    val tools by produceState(0) { value = store.loadTools().size }
+                                    ProfileScreen(
+                                        map,
+                                        transmissions = map?.let { story.unlocked(it).size } ?: 0,
+                                        unread = unread,
+                                        tools = tools,
+                                        toolkitNew = toolkitNew,
+                                        onStory = { logOpen = true },
+                                        onToolkit = { openToolkit(null) },
+                                        theme = theme,
+                                        onThemeChange = changeTheme,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }

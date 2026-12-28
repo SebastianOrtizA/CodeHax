@@ -63,11 +63,14 @@ internal fun FileStrip(
     onSelect: (String) -> Unit,
     onList: () -> Unit,
     design: DesignButton? = null,
+    /** Adds a file, where the player can; the list of files is then always there. */
+    onAdd: (() -> Unit)? = null,
 ) {
     val colors = LocalStyle.current.colors
+    val adding = stringResource(R.string.sandbox_new_file)
     Column(Modifier.background(colors.surface)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (state.manyFiles) {
+            if (state.manyFiles || onAdd != null) {
                 IconButton(onList) {
                     Icon(painterResource(DesignR.drawable.ic_files), stringResource(R.string.challenge_files))
                 }
@@ -106,6 +109,9 @@ internal fun FileStrip(
                         )
                     }
                 }
+            }
+            if (onAdd != null) {
+                IconButton(onAdd) { Text("+", Modifier.semantics { contentDescription = adding }, color = colors.text) }
             }
             if (design != null) DesignAction(design)
         }
