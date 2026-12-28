@@ -1,0 +1,19 @@
+{
+  "id": "act4_review_twins", "act": 4, "chapter": "strategy_template", "order": 4, "version": 1, "type": "review",
+  "title": { "en": "Twin classes", "es": "Clases gemelas" },
+  "description": { "en": "These two classes do the same steps and differ in one word. Tap the two lines that build the frame twice.", "es": "Estas dos clases siguen los mismos pasos y solo cambian una palabra. Toca las dos líneas que montan el marco dos veces." },
+  "story": { "en": "The frame changed in one report and not in its twin.", "es": "El marco cambió en un informe y en su gemelo no." },
+  "topics": ["template_method", "dry"],
+  "review": {
+    "code": "class MorningNote\n  func render()\n    return \"== note ==\\nmorning\\n-- end --\"\n  end\nend\n\nclass NightNote\n  func render()\n    return \"== note ==\\nnight\\n-- end --\"\n  end\nend",
+    "answerLines": [3, 9],
+    "principle": "DRY",
+    "nudge": { "en": "Which part of those lines is the same?", "es": "¿Qué parte de esas líneas es igual?" },
+    "explanation": { "en": "Both write the whole frame. A base class with a template method would write it once, and each child would give only its word.", "es": "Las dos escriben el marco entero. Una clase base con un template method lo escribiría una vez, y cada hija daría solo su palabra." }
+  },
+  "hints": [
+    { "en": "What would you change in two places?", "es": "¿Qué cambiarías en dos sitios?" },
+    { "en": "Look at what `render` returns in each class.", "es": "Mira qué devuelve `render` en cada clase." },
+    { "en": "The principle: do not repeat yourself.", "es": "El principio: no te repitas." }
+  ]
+}

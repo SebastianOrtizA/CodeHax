@@ -1,0 +1,31 @@
+interface Node
+  func size(): number
+end
+
+class File implements Node
+  private bytes: number
+
+  init(bytes: number)
+    self.bytes = bytes
+  end
+
+  func size(): number
+    return self.bytes
+  end
+end
+
+class Folder implements Node
+  private children: list<Node> = []
+
+  func add(child: Node)
+    push(self.children, child)
+  end
+
+  func size(): number
+    let total = 0
+    for child in self.children do
+      total += child.size()
+    end
+    return total
+  end
+end

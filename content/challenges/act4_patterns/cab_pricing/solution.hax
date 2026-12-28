@@ -1,0 +1,31 @@
+interface Pricing
+  func price(km: number): number
+end
+
+class DayRate implements Pricing
+  func price(km: number): number
+    return km * 2
+  end
+end
+
+class NightRate implements Pricing
+  func price(km: number): number
+    return km * 3 + 5
+  end
+end
+
+class Cab
+  private pricing: Pricing
+
+  init(pricing: Pricing)
+    self.pricing = pricing
+  end
+
+  func use(pricing: Pricing)
+    self.pricing = pricing
+  end
+
+  func fare(km: number): number
+    return self.pricing.price(km)
+  end
+end

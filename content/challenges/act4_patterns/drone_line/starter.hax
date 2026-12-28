@@ -1,0 +1,31 @@
+record Gear
+  battery: number
+  range: number
+  rotors: number
+end
+
+class Drone
+  private name
+  private gear
+
+  init(name, gear)
+    self.name = name
+    self.gear = gear
+  end
+
+  func label()
+    return self.name + " " + str(self.gear.battery) + " " + str(self.gear.range)
+  end
+end
+
+func patrol()
+  return Drone("Ada", Gear(90, 12, 4)).label()
+end
+
+func rescue()
+  return Drone("Bix", Gear(90, 12, 4)).label()
+end
+
+func survey()
+  return Drone("Cyl", Gear(90, 12, 4)).label()
+end

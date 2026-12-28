@@ -1,0 +1,24 @@
+{
+  "chapter": "singleton",
+  "rules": ["noConstructionInClasses"],
+  "cards": [
+    { "title": { "en": "Exactly one", "es": "Exactamente uno" }, "body": { "en": "A **singleton** is an object there is only one of, created the first time somebody asks. In Hax, a variable keeps it and a function hands it out.", "es": "Un **singleton** es un objeto del que solo hay uno, creado la primera vez que alguien lo pide. En Hax, una variable lo guarda y una función lo entrega." },
+      "tryIt": {
+        "code": "class Radio\n  private sent = 0\n\n  func send()\n    self.sent += 1\n    return self.sent\n  end\nend\n\nlet shared = nil\n\nfunc radio()\n  if shared == nil then\n    shared = Radio()\n  end\n  return shared\nend\n\nprint(radio().send())\nprint(radio().send())",
+        "changes": [
+          { "label": { "en": "Make a new one each time", "es": "Crear uno nuevo cada vez" }, "code": "class Radio\n  private sent = 0\n\n  func send()\n    self.sent += 1\n    return self.sent\n  end\nend\n\nfunc radio()\n  return Radio()\nend\n\nprint(radio().send())\nprint(radio().send())" }
+        ]
+      } },
+    { "title": { "en": "Why to be careful", "es": "Por qué tener cuidado" }, "body": { "en": "Anything can reach a singleton, so you cannot see who depends on it, and a test cannot swap it. Often it is a **global variable** in disguise.", "es": "Cualquiera puede llegar a un singleton, así que no ves quién depende de él y una prueba no puede cambiarlo. A menudo es una **variable global** disfrazada." } },
+    { "title": { "en": "Pass it in", "es": "Pásalo" }, "body": { "en": "You can still create just one. Create it at the start and **give** it to whoever needs it.", "es": "Puedes seguir creando solo uno. Créalo al principio y **dáselo** a quien lo necesite." },
+      "compare": {
+        "before": { "code": "class Radio\nend\n\nclass Tower\n  private radio = Radio()\nend", "note": { "en": "The tower is tied to this radio.", "es": "La torre queda atada a esta radio." } },
+        "after": { "code": "class Radio\nend\n\nclass Tower\n  private radio: Radio\n\n  init(radio: Radio)\n    self.radio = radio\n  end\nend\n\nlet tower = Tower(Radio())", "note": { "en": "The tower takes the radio it is given.", "es": "La torre usa la radio que le dan." } }
+      } }
+  ],
+  "summary": [
+    { "en": "A singleton has one shared instance", "es": "Un singleton tiene una sola instancia compartida" },
+    { "en": "It hides who depends on it", "es": "Esconde quién depende de él" },
+    { "en": "Usually, pass the one object in instead", "es": "Casi siempre es mejor pasarlo por `init`" }
+  ]
+}

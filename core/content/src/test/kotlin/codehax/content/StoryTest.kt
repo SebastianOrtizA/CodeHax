@@ -60,6 +60,6 @@ class StoryTest {
 
     @Test
     fun `solving the last challenge brings the ending`() {
-        story.pending(map(*Curriculum.chapters.toTypedArray()), emptySet())?.id shouldBe "boss"
+        story.pending(map(*Curriculum.chapters.toTypedArray()), emptySet())?.id shouldBe "choosing"
     }
 }

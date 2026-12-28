@@ -1,0 +1,3 @@
+class ReportBuilder
+  # Add title, line and build.
+end

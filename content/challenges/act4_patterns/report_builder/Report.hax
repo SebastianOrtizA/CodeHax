@@ -1,0 +1,4 @@
+record Report
+  title: text
+  lines: list<text>
+end

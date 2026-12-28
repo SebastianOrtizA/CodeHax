@@ -1,0 +1,37 @@
+{
+  "id": "act4_cab_pricing", "act": 4, "chapter": "strategy_template", "order": 1, "version": 1, "type": "api",
+  "title": { "en": "Change the rate", "es": "Cambia la tarifa" },
+  "description": { "en": "`Cab(pricing)` gets its price rule from outside. `fare(km)` returns what the rule says. Write `DayRate`, which costs 2 per km, and `NightRate`, 3 per km plus 5. `use(pricing)` swaps the rule while the cab is running.", "es": "`Cab(pricing)` recibe de fuera su regla de precios. `fare(km)` devuelve lo que diga la regla. Escribe `DayRate`, a 2 por km, y `NightRate`, a 3 por km más 5. `use(pricing)` cambia la regla con el taxi en marcha." },
+  "story": { "en": "The night shift charges differently. The cab should not care.", "es": "El turno de noche cobra distinto. Al taxi no debería importarle." },
+  "topics": ["strategy"],
+  "files": [
+    { "name": "Pricing.hax", "starter": "Pricing.hax", "readonly": true },
+    { "name": "main.hax", "starter": "starter.hax" }
+  ],
+  "visibleTests": [
+    { "script": "expect(Cab(DayRate()).fare(10)).toBe(20)\nexpect(Cab(NightRate()).fare(10)).toBe(35)" },
+    { "script": "let cab = Cab(DayRate())\ncab.use(NightRate())\nexpect(cab.fare(1)).toBe(8)" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(Cab(NightRate()).fare(0)).toBe(5)", "category": { "en": "a ride that goes nowhere", "es": "un viaje que no avanza" } },
+    { "script": "let cab = Cab(NightRate())\ncab.use(DayRate())\nexpect(cab.fare(4)).toBe(8)", "category": { "en": "back to day", "es": "de vuelta al día" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class Flat implements Pricing\n  func price(km: number): number\n    return 7\n  end\nend",
+      "script": "expect(Cab(Flat()).fare(100)).toBe(7)",
+      "category": { "en": "a rule you have not seen", "es": "una regla que no has visto" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noTypeSwitch", "message": "rule.noTypeSwitch" },
+    { "rule": "noConstructionInClasses", "message": "rule.noConstructionInClasses" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "A strategy is a way of doing one thing, kept in its own object.", "es": "Una strategy es una forma de hacer una cosa, guardada en su propio objeto." },
+    { "en": "`Cab` keeps a `Pricing` and asks it. `use` replaces it.", "es": "`Cab` guarda un `Pricing` y le pregunta. `use` lo sustituye." },
+    { "en": "class Cab\n  private pricing: Pricing\n  ...\n  func fare(km)\n    return self.pricing.price(km)\n  end\nend", "es": "class Cab\n  private pricing: Pricing\n  ...\n  func fare(km)\n    return self.pricing.price(km)\n  end\nend" }
+  ]
+}

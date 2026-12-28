@@ -1,0 +1,36 @@
+{
+  "id": "act4_old_sensor", "act": 4, "chapter": "adapter_facade", "order": 1, "version": 1, "type": "api",
+  "title": { "en": "The old thermometer", "es": "El termómetro viejo" },
+  "description": { "en": "The relay reads `Thermometer.celsius()`. The `OldSensor` only speaks Fahrenheit, and you cannot change it. Write `SensorAdapter(sensor)`, which is a `Thermometer` and gives the old reading in Celsius: `(f - 32) * 5 / 9`.", "es": "El repetidor lee `Thermometer.celsius()`. El `OldSensor` solo habla en Fahrenheit y no puedes cambiarlo. Escribe `SensorAdapter(sensor)`, que es un `Thermometer` y da la lectura vieja en Celsius: `(f - 32) * 5 / 9`." },
+  "story": { "en": "An old sensor still works. It just speaks an old unit.", "es": "Un sensor antiguo aún funciona. Solo habla en una unidad vieja." },
+  "topics": ["adapter"],
+  "files": [
+    { "name": "Old.hax", "starter": "Old.hax", "readonly": true },
+    { "name": "main.hax", "starter": "starter.hax" }
+  ],
+  "visibleTests": [
+    { "script": "expect(SensorAdapter(OldSensor(212)).celsius()).toBeNear(100)" },
+    { "script": "expect(SensorAdapter(OldSensor(32)).celsius()).toBeNear(0)" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(SensorAdapter(OldSensor(-40)).celsius()).toBeNear(-40)", "category": { "en": "a freezing night", "es": "una noche helada" } },
+    { "script": "expect(SensorAdapter(OldSensor(50)).celsius()).toBeNear(10)", "category": { "en": "a mild day", "es": "un día templado" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class Stuck extends OldSensor\n  init()\n    super.init(0)\n  end\n  func fahrenheit(): number\n    return 104\n  end\nend",
+      "script": "expect(SensorAdapter(Stuck()).celsius()).toBeNear(40)",
+      "category": { "en": "another old sensor", "es": "otro sensor antiguo" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noConstructionInClasses", "message": "rule.noConstructionInClasses" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "An adapter wraps the old object and offers the new interface.", "es": "Un adapter envuelve el objeto viejo y ofrece la interfaz nueva." },
+    { "en": "Receive the old sensor in `init`. `celsius()` asks it for `fahrenheit()` and converts.", "es": "Recibe el sensor viejo en `init`. `celsius()` le pide `fahrenheit()` y convierte." },
+    { "en": "class SensorAdapter implements Thermometer\n  private sensor: OldSensor\n  ...\nend", "es": "class SensorAdapter implements Thermometer\n  private sensor: OldSensor\n  ...\nend" }
+  ]
+}

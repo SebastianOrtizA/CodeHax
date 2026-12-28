@@ -57,6 +57,8 @@ internal val WORDS =
         Word("nil", "optionals", WordGroup.VALUES, R.string.word_nil, "let owner = nil"),
         Word("test", "testing", WordGroup.TESTS, R.string.word_test, "test \"adds\"\n  expect(1 + 1).toBe(2)\nend"),
         Word("expect", "testing", WordGroup.TESTS, R.string.word_expect, "expect(area).toBe(4)"),
+        Word("record", "factories", WordGroup.OBJECTS, R.string.word_record, "record Point\n  x: number\nend"),
+        Word("enum", "factories", WordGroup.OBJECTS, R.string.word_enum, "enum Color\n  RED, BLUE\nend"),
     )
 
 /** An unknown chapter gets every word: better than hiding one the player needs. */

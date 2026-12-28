@@ -1,0 +1,36 @@
+{
+  "id": "act4_start_button", "act": 4, "chapter": "adapter_facade", "order": 3, "version": 1, "type": "api",
+  "title": { "en": "One big button", "es": "Un solo botón" },
+  "description": { "en": "Waking the station takes three machines in the right order. Write the facade `Station(pump, lights, doors)` with `start()`: pump on, lights on, doors unlock. `stop()` does the opposite in reverse order: doors lock, lights off, pump off.", "es": "Despertar la estación exige tres máquinas en el orden correcto. Escribe la facade `Station(pump, lights, doors)` con `start()`: enciende la bomba, enciende las luces y abre las puertas. `stop()` hace lo contrario en orden inverso: cierra las puertas, apaga las luces y apaga la bomba." },
+  "story": { "en": "Nobody should need nine steps in the dark.", "es": "Nadie debería necesitar nueve pasos a oscuras." },
+  "topics": ["facade"],
+  "files": [
+    { "name": "Machines.hax", "starter": "Machines.hax", "readonly": true },
+    { "name": "main.hax", "starter": "starter.hax" }
+  ],
+  "visibleTests": [
+    { "script": "let log = []\nlet station = Station(Pump(log), Lights(log), Doors(log))\nstation.start()\nexpect(log).toBe([\"pump on\", \"lights on\", \"doors unlocked\"])" },
+    { "script": "let log = []\nStation(Pump(log), Lights(log), Doors(log)).stop()\nexpect(log).toBe([\"doors locked\", \"lights off\", \"pump off\"])" }
+  ],
+  "hiddenTests": [
+    { "script": "let log = []\nStation(Pump(log), Lights(log), Doors(log))\nexpect(log).toBe([])", "category": { "en": "nothing before start", "es": "nada antes de arrancar" } },
+    { "script": "let log = []\nlet station = Station(Pump(log), Lights(log), Doors(log))\nstation.start()\nstation.stop()\nexpect(len(log)).toBe(6)\nexpect(log[5]).toBe(\"pump off\")", "category": { "en": "a whole day", "es": "un día entero" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class Quiet extends Pump\n  func on()\n  end\nend",
+      "script": "let log = []\nStation(Quiet(log), Lights(log), Doors(log)).start()\nexpect(log).toBe([\"lights on\", \"doors unlocked\"])",
+      "category": { "en": "a fake pump in a test", "es": "una bomba falsa en una prueba" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noConstructionInClasses", "message": "rule.noConstructionInClasses" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "A facade offers a simple door to several parts.", "es": "Una facade ofrece una puerta sencilla a varias piezas." },
+    { "en": "Receive the three machines in `init` and call them in order.", "es": "Recibe las tres máquinas en `init` y llámalas en orden." },
+    { "en": "func start()\n  self.pump.on()\n  ...\nend", "es": "func start()\n  self.pump.on()\n  ...\nend" }
+  ]
+}

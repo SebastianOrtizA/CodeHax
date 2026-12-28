@@ -1,0 +1,20 @@
+class Thermostat
+  private limit: number
+  private devices = []
+
+  init(limit: number)
+    self.limit = limit
+  end
+
+  func watch(device: function)
+    push(self.devices, device)
+  end
+
+  func read(degrees: number)
+    if degrees > self.limit then
+      for device in self.devices do
+        device(degrees)
+      end
+    end
+  end
+end

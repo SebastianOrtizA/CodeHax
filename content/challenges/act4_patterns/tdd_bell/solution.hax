@@ -1,0 +1,6 @@
+func announce(listeners, news)
+  for listener in listeners do
+    listener(news)
+  end
+  return len(listeners)
+end

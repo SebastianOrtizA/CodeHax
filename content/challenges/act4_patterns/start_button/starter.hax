@@ -1,0 +1,3 @@
+class Station
+  # Add init, start and stop.
+end

@@ -1,0 +1,27 @@
+{
+  "id": "act4_report_builder", "act": 4, "chapter": "factories", "order": 3, "version": 1, "type": "api",
+  "title": { "en": "Piece by piece", "es": "Pieza a pieza" },
+  "description": { "en": "Write a builder. `ReportBuilder().title(\"Night\").line(\"all calm\").build()` returns the record `Report`, from `Report.hax`. `title` and `line` return the builder, so calls can be chained. With no title set, the title is `Untitled`.", "es": "Escribe un builder. `ReportBuilder().title(\"Night\").line(\"all calm\").build()` devuelve el record `Report`, de `Report.hax`. `title` y `line` devuelven el builder, para encadenar llamadas. Sin título, el título es `Untitled`." },
+  "story": { "en": "Reports have many optional parts. Nobody wants ten arguments.", "es": "Los informes tienen muchas partes opcionales. Nadie quiere diez argumentos." },
+  "topics": ["builder", "records"],
+  "files": [
+    { "name": "Report.hax", "starter": "Report.hax", "readonly": true },
+    { "name": "main.hax", "starter": "starter.hax" }
+  ],
+  "visibleTests": [
+    { "script": "let report = ReportBuilder().title(\"Night\").line(\"all calm\").build()\nexpect(report.title).toBe(\"Night\")\nexpect(report.lines).toBe([\"all calm\"])" },
+    { "script": "expect(ReportBuilder().line(\"a\").line(\"b\").build()).toBe(Report(\"Untitled\", [\"a\", \"b\"]))" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(ReportBuilder().build()).toBe(Report(\"Untitled\", []))", "category": { "en": "nothing set", "es": "sin nada" } },
+    { "script": "expect(ReportBuilder().line(\"x\").title(\"Late\").build().title).toBe(\"Late\")", "category": { "en": "the title set last", "es": "el título al final" } },
+    { "script": "let first = ReportBuilder().line(\"x\")\nlet second = ReportBuilder()\nexpect(second.build().lines).toBe([])", "category": { "en": "two builders", "es": "dos builders" } }
+  ],
+  "rules": [{ "rule": "noPublicFields", "message": "rule.noPublicFields" }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "The builder keeps the parts until `build` puts them together.", "es": "El builder guarda las partes hasta que `build` las junta." },
+    { "en": "A method that ends with `return self` can be followed by another call.", "es": "A un método que acaba en `return self` se le puede encadenar otra llamada." },
+    { "en": "func line(text: text)\n  push(self.lines, text)\n  return self\nend", "es": "func line(text: text)\n  push(self.lines, text)\n  return self\nend" }
+  ]
+}

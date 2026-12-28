@@ -1,0 +1,49 @@
+interface Command
+  func run()
+  func undo()
+end
+
+class Counter
+  private total = 0
+
+  func value(): number
+    return self.total
+  end
+
+  func change(by: number)
+    self.total += by
+  end
+end
+
+class Add implements Command
+  private counter: Counter
+  private amount: number
+
+  init(counter: Counter, amount: number)
+    self.counter = counter
+    self.amount = amount
+  end
+
+  func run()
+    self.counter.change(self.amount)
+  end
+
+  func undo()
+    self.counter.change(-self.amount)
+  end
+end
+
+class Remote
+  private done: list<Command> = []
+
+  func press(command: Command)
+    command.run()
+    push(self.done, command)
+  end
+
+  func undo()
+    if len(self.done) > 0 then
+      pop(self.done).undo()
+    end
+  end
+end

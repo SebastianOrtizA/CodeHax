@@ -1,0 +1,5 @@
+# step is already written. Test it.
+
+test "a coin pays"
+  expect(advance("idle", "coin")).toBe("paid")
+end

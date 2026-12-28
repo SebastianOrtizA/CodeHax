@@ -127,7 +127,7 @@
       "properties": {
         "code": { "type": "string" },
         "answerLines": { "type": "array", "items": { "type": "integer" } },
-        "principle": { "enum": ["SRP", "OCP", "LSP", "ISP", "DIP", "DRY", "none"] },
+        "principle": { "enum": ["SRP", "OCP", "LSP", "ISP", "DIP", "DRY", "YAGNI", "none"] },
         "nudge": { "$ref": "#/$defs/i18n" },
         "explanation": { "$ref": "#/$defs/i18n" }
       }

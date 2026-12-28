@@ -1,0 +1,41 @@
+interface Message
+  func text(): text
+end
+
+class Plain implements Message
+  private body: text
+
+  init(body: text)
+    self.body = body
+  end
+
+  func text(): text
+    return self.body
+  end
+end
+
+class Urgent implements Message
+  private inner: Message
+
+  init(inner: Message)
+    self.inner = inner
+  end
+
+  func text(): text
+    return "!! " + self.inner.text()
+  end
+end
+
+class Signed implements Message
+  private inner: Message
+  private name: text
+
+  init(inner: Message, name: text)
+    self.inner = inner
+    self.name = name
+  end
+
+  func text(): text
+    return self.inner.text() + " - " + self.name
+  end
+end

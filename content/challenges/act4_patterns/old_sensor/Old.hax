@@ -1,0 +1,15 @@
+interface Thermometer
+  func celsius(): number
+end
+
+class OldSensor
+  private reading: number
+
+  init(reading: number)
+    self.reading = reading
+  end
+
+  func fahrenheit(): number
+    return self.reading
+  end
+end

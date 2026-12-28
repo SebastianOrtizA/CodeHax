@@ -1,0 +1,13 @@
+func total(node)
+  if type(node) == "number" then
+    return node
+  end
+  let sum_so_far = 0
+  if len(node) == 0 then
+    sum_so_far = 1
+  end
+  for child in node do
+    sum_so_far += total(child)
+  end
+  return sum_so_far
+end

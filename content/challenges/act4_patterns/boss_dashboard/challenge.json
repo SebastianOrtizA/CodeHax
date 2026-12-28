@@ -1,0 +1,46 @@
+{
+  "id": "act4_boss_dashboard", "act": 4, "chapter": "boss_patterns", "order": 1, "version": 1, "type": "api",
+  "title": { "en": "The switching yard", "es": "El patio de maniobras" },
+  "description": { "en": "Build the control panel. `Valve(name)` has `set(open)` and `is_open()`. `OpenValve(valve)` is a `Command` with `run()` and `undo()`, which restores how the valve was before. `Panel(output)` has `press(command)`, which runs it and writes `done` to the output, and `undo()`, which undoes the latest and writes `undone`. `Stamped(output, tag)` is an `Output` that writes `tag: line` to another output. Write also `Memory()`, an `Output` with `lines()`.", "es": "Construye el panel de control. `Valve(name)` tiene `set(open)` e `is_open()`. `OpenValve(valve)` es un `Command` con `run()` y `undo()`, que deja la válvula como estaba antes. `Panel(output)` tiene `press(command)`, que lo ejecuta y escribe `done` en la salida, y `undo()`, que deshace el último y escribe `undone`. `Stamped(output, tag)` es un `Output` que escribe `tag: line` en otra salida. Escribe también `Memory()`, un `Output` con `lines()`." },
+  "story": { "en": "Every valve in the yard, one panel, and no way to go wrong for good.", "es": "Todas las válvulas del patio, un panel y ningún error sin vuelta atrás." },
+  "topics": ["command", "decorator", "dependency_injection"],
+  "files": [
+    { "name": "Yard.hax", "starter": "Yard.hax", "readonly": true },
+    { "name": "main.hax", "starter": "starter.hax" }
+  ],
+  "visibleTests": [
+    { "script": "let memory = Memory()\nlet valve = Valve(\"north\")\nlet panel = Panel(memory)\npanel.press(OpenValve(valve))\nexpect(valve.is_open()).toBe(true)\npanel.undo()\nexpect(valve.is_open()).toBe(false)\nexpect(memory.lines()).toBe([\"done\", \"undone\"])" },
+    { "script": "let memory = Memory()\nStamped(memory, \"yard\").write(\"hi\")\nexpect(memory.lines()).toBe([\"yard: hi\"])" }
+  ],
+  "hiddenTests": [
+    { "script": "let memory = Memory()\nPanel(memory).undo()\nexpect(memory.lines()).toBe([])", "category": { "en": "nothing to undo", "es": "nada que deshacer" } },
+    { "script": "let valve = Valve(\"south\")\nvalve.set(true)\nlet panel = Panel(Memory())\npanel.press(OpenValve(valve))\npanel.undo()\nexpect(valve.is_open()).toBe(true)", "category": { "en": "a valve that was already open", "es": "una válvula ya abierta" } },
+    { "script": "let memory = Memory()\nStamped(Stamped(memory, \"a\"), \"b\").write(\"x\")\nexpect(memory.lines()).toBe([\"a: b: x\"])", "category": { "en": "two stamps", "es": "dos sellos" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class Count implements Command\n  private total = 0\n  func run()\n    self.total += 1\n  end\n  func undo()\n    self.total -= 1\n  end\n  func seen(): number\n    return self.total\n  end\nend",
+      "script": "let count = Count()\nlet panel = Panel(Memory())\npanel.press(count)\nexpect(count.seen()).toBe(1)\npanel.undo()\nexpect(count.seen()).toBe(0)",
+      "category": { "en": "a command you have not seen", "es": "un comando que no has visto" }
+    },
+    {
+      "inject": "class Tally implements Output\n  private total = 0\n  func write(line: text)\n    self.total += 1\n  end\n  func count(): number\n    return self.total\n  end\nend",
+      "script": "let tally = Tally()\nlet panel = Panel(Stamped(tally, \"t\"))\npanel.press(OpenValve(Valve(\"v\")))\nexpect(tally.count()).toBe(1)",
+      "category": { "en": "a new kind of output", "es": "una salida nueva" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noTypeSwitch", "message": "rule.noTypeSwitch" },
+    { "rule": "noConstructionInClasses", "message": "rule.noConstructionInClasses" },
+    { "rule": "maxMethodsPerClass", "message": "rule.maxMethodsPerClass", "params": { "max": 2 } },
+    { "rule": "maxMethodLines", "message": "rule.maxMethodLines", "params": { "max": 6 } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Name the patterns first: which part is a command, and which a decorator?", "es": "Primero pon nombre a los patrones: ¿qué parte es un command y cuál un decorator?" },
+    { "en": "`OpenValve` must remember how the valve was before it ran. `Panel` keeps the commands it ran.", "es": "`OpenValve` debe recordar cómo estaba la válvula antes. `Panel` guarda los comandos ejecutados." },
+    { "en": "class Panel\n  private output: Output\n  private done: list<Command> = []\n  ...\nend", "es": "class Panel\n  private output: Output\n  private done: list<Command> = []\n  ...\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 400 } }
+}

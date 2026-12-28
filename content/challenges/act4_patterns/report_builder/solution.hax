@@ -1,0 +1,23 @@
+record Report
+  title: text
+  lines: list<text>
+end
+
+class ReportBuilder
+  private heading = "Untitled"
+  private lines: list<text> = []
+
+  func title(heading: text)
+    self.heading = heading
+    return self
+  end
+
+  func line(content: text)
+    push(self.lines, content)
+    return self
+  end
+
+  func build(): Report
+    return Report(self.heading, self.lines)
+  end
+end

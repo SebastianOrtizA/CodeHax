@@ -77,6 +77,8 @@
     <string-array name="region_texts">
         <item>The whole panel field answers again.</item>
         <item>Every machine on the relay runs again.</item>
+        <item>The core runs without a tangle.</item>
+        <item>The relay is built to grow.</item>
     </string-array>
     <string name="act_boss_opened">A boss mission also opened. It is optional.</string>
     <string name="act_boss_try">Try the Act %1$s boss mission</string>

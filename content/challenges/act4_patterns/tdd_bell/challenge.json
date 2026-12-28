@@ -1,0 +1,23 @@
+{
+  "id": "act4_tdd_bell", "act": 4, "chapter": "observer", "order": 3, "version": 1, "type": "tdd",
+  "title": { "en": "Did they hear?", "es": "¿Lo oyeron?" },
+  "description": { "en": "`announce(listeners, news)` calls each listener with the news, once, in order, and returns how many it called. Test it with listeners that write down what they hear.", "es": "`announce(listeners, news)` llama a cada oyente con la noticia, una vez y en orden, y devuelve a cuántos llamó. Pruébalo con oyentes que apunten lo que oyen." },
+  "story": { "en": "Half the station says the bell never rang.", "es": "Media estación dice que la campana no sonó." },
+  "topics": ["observer", "testing"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "announce", "params": ["listeners", "news"] },
+  "referenceTests": "reference_tests.hax",
+  "mutants": [
+    { "file": "mutant_first_only.hax", "category": { "en": "telling only the first", "es": "avisar solo al primero" } },
+    { "file": "mutant_twice.hax", "category": { "en": "telling someone twice", "es": "avisar dos veces" } },
+    { "file": "mutant_backwards.hax", "category": { "en": "the wrong order", "es": "el orden equivocado" } },
+    { "file": "mutant_count.hax", "category": { "en": "the wrong count", "es": "la cuenta equivocada" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "A listener can be a lambda that pushes what it hears into a list.", "es": "Un oyente puede ser una lambda que mete en una lista lo que oye." },
+    { "en": "Use at least two listeners, and compare the whole list. Check the number returned too, also with no listeners.", "es": "Usa al menos dos oyentes y compara la lista entera. Comprueba también el número devuelto, incluso sin oyentes." },
+    { "en": "let heard = []\nannounce([fn(n) -> push(heard, \"a \" + n), fn(n) -> push(heard, \"b \" + n)], \"hi\")", "es": "let heard = []\nannounce([fn(n) -> push(heard, \"a \" + n), fn(n) -> push(heard, \"b \" + n)], \"hi\")" }
+  ],
+  "stars": { "quality": { "maxTokens": 130 } }
+}

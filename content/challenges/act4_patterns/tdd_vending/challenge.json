@@ -1,0 +1,23 @@
+{
+  "id": "act4_tdd_vending", "act": 4, "chapter": "command_state", "order": 4, "version": 1, "type": "tdd",
+  "title": { "en": "Every step", "es": "Cada paso" },
+  "description": { "en": "`advance(state, event)` drives a vending machine. From `idle`, `coin` leads to `paid`. From `paid`, `choose` leads to `serving` and `cancel` back to `idle`. From `serving`, `take` leads to `idle`. Anything else keeps the state. Test every move, and the moves that must do nothing.", "es": "`advance(state, event)` mueve una máquina expendedora. Desde `idle`, `coin` lleva a `paid`. Desde `paid`, `choose` lleva a `serving` y `cancel` de vuelta a `idle`. Desde `serving`, `take` lleva a `idle`. Lo demás deja el estado igual. Prueba cada movimiento y los que no deben hacer nada." },
+  "story": { "en": "The ration machine serves before anyone pays.", "es": "La máquina de raciones sirve antes de que nadie pague." },
+  "topics": ["state", "testing"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "advance", "params": ["state", "event"] },
+  "referenceTests": "reference_tests.hax",
+  "mutants": [
+    { "file": "mutant_free.hax", "category": { "en": "serving without a coin", "es": "servir sin moneda" } },
+    { "file": "mutant_cancel.hax", "category": { "en": "a cancel that does nothing", "es": "cancelar sin efecto" } },
+    { "file": "mutant_stuck.hax", "category": { "en": "never free again", "es": "no quedar libre nunca" } },
+    { "file": "mutant_reset.hax", "category": { "en": "an odd event that resets", "es": "un suceso raro que reinicia" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "One expectation for each arrow of the machine.", "es": "Una expectativa por cada flecha de la máquina." },
+    { "en": "Also try events in the wrong state, such as `choose` while `idle`.", "es": "Prueba también sucesos fuera de sitio, como `choose` estando en `idle`." },
+    { "en": "expect(advance(\"paid\", \"take\")).toBe(\"paid\")", "es": "expect(advance(\"paid\", \"take\")).toBe(\"paid\")" }
+  ],
+  "stars": { "quality": { "maxTokens": 120 } }
+}

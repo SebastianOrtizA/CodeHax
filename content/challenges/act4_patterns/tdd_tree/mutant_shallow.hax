@@ -1,0 +1,18 @@
+func total(node)
+  if type(node) == "number" then
+    return node
+  end
+  let sum_so_far = 0
+  for child in node do
+    if type(child) == "number" then
+      sum_so_far += child
+    else
+      for leaf in child do
+        if type(leaf) == "number" then
+          sum_so_far += leaf
+        end
+      end
+    end
+  end
+  return sum_so_far
+end

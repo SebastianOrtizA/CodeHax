@@ -116,6 +116,8 @@
     <string name="principle_dip_name">Dependency Inversion</string>
     <string name="principle_dry">Do not repeat yourself</string>
     <string name="principle_dry_name">DRY</string>
+    <string name="principle_yagni">You are not going to need it</string>
+    <string name="principle_yagni_name">YAGNI</string>
     <string name="principle_none">Nothing is wrong</string>
     <string name="principle_none_name">The code is fine</string>
     <string name="how_to_win">How you win</string>
@@ -230,6 +232,8 @@
     <string name="word_nil">No value.</string>
     <string name="word_test">A named check of your code.</string>
     <string name="word_expect">Say what a result should be.</string>
+    <string name="word_record">A value made of fields that cannot change.</string>
+    <string name="word_enum">A fixed set of values with names.</string>
     <string name="challenge_side_mission">Side mission · %1$s</string>
     <string name="tools_title">Your tools</string>
     <string name="tools_pick">Tap one to import it at the top of your code.</string>

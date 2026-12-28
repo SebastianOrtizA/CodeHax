@@ -1,0 +1,19 @@
+{
+  "id": "act4_review_hardwired", "act": 4, "chapter": "observer", "order": 4, "version": 1, "type": "review",
+  "title": { "en": "A fixed guest list", "es": "Lista de invitados fija" },
+  "description": { "en": "A third device cannot hear this alarm without editing it. Tap the lines that name each listener.", "es": "Un tercer aparato no puede oír esta alarma sin editarla. Toca las líneas que nombran a cada oyente." },
+  "story": { "en": "A new siren was installed, and it has never made a sound.", "es": "Pusieron una sirena nueva y nunca ha sonado." },
+  "topics": ["observer", "open_closed"],
+  "review": {
+    "code": "class Alarm\n  private screen = nil\n  private lamp = nil\n\n  init(screen, lamp)\n    self.screen = screen\n    self.lamp = lamp\n  end\n\n  func ring()\n    self.screen.show(\"alarm\")\n    self.lamp.blink()\n  end\nend",
+    "answerLines": [11, 12],
+    "principle": "OCP",
+    "nudge": { "en": "What would you change to add a siren?", "es": "¿Qué cambiarías para añadir una sirena?" },
+    "explanation": { "en": "`ring` names each device and its own method. With a list of listeners and one `notify`, a siren subscribes and `Alarm` stays as it is.", "es": "`ring` nombra cada aparato y su método. Con una lista de oyentes y un solo `notify`, la sirena se suscribe y `Alarm` no cambia." }
+  },
+  "hints": [
+    { "en": "Which lines grow with each new device?", "es": "¿Qué líneas crecen con cada aparato nuevo?" },
+    { "en": "Look inside `ring`.", "es": "Mira dentro de `ring`." },
+    { "en": "The principle: open to add, closed to change.", "es": "El principio: abierto a añadir, cerrado a cambiar." }
+  ]
+}

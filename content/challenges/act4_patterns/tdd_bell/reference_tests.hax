@@ -1,0 +1,11 @@
+test "everyone once, in order"
+  let heard = []
+  let a = fn(n) -> push(heard, "a " + n)
+  let b = fn(n) -> push(heard, "b " + n)
+  expect(announce([a, b], "hi")).toBe(2)
+  expect(heard).toBe(["a hi", "b hi"])
+end
+
+test "nobody"
+  expect(announce([], "hi")).toBe(0)
+end

@@ -1,0 +1,47 @@
+class Pump
+  private log
+
+  init(log)
+    self.log = log
+  end
+
+  func on()
+    push(self.log, "pump on")
+  end
+
+  func off()
+    push(self.log, "pump off")
+  end
+end
+
+class Lights
+  private log
+
+  init(log)
+    self.log = log
+  end
+
+  func on()
+    push(self.log, "lights on")
+  end
+
+  func off()
+    push(self.log, "lights off")
+  end
+end
+
+class Doors
+  private log
+
+  init(log)
+    self.log = log
+  end
+
+  func unlock()
+    push(self.log, "doors unlocked")
+  end
+
+  func lock()
+    push(self.log, "doors locked")
+  end
+end

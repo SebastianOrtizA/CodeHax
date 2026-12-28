@@ -1,0 +1,23 @@
+{
+  "chapter": "observer",
+  "cards": [
+    { "title": { "en": "Tell whoever asked", "es": "Avisa a quien lo pida" }, "body": { "en": "With an **observer**, an object keeps a list of listeners and tells them all. It does not know who they are.", "es": "Con un **observer**, un objeto guarda una lista de oyentes y avisa a todos. No sabe quiénes son." },
+      "tryIt": {
+        "code": "class Bell\n  private listeners = []\n\n  func subscribe(listener)\n    push(self.listeners, listener)\n  end\n\n  func ring()\n    for listener in self.listeners do\n      listener()\n    end\n  end\nend\n\nlet bell = Bell()\nbell.subscribe(fn() -> print(\"drone wakes\"))\nbell.ring()",
+        "changes": [
+          { "label": { "en": "Add a second listener", "es": "Añadir un segundo oyente" }, "code": "class Bell\n  private listeners = []\n\n  func subscribe(listener)\n    push(self.listeners, listener)\n  end\n\n  func ring()\n    for listener in self.listeners do\n      listener()\n    end\n  end\nend\n\nlet bell = Bell()\nbell.subscribe(fn() -> print(\"drone wakes\"))\nbell.subscribe(fn() -> print(\"lamp blinks\"))\nbell.ring()" }
+        ]
+      } },
+    { "title": { "en": "Stop listening", "es": "Dejar de escuchar" }, "body": { "en": "Give listeners a way out. A forgotten one keeps being called, and keeps its objects alive.", "es": "Da a los oyentes una salida. Uno olvidado sigue recibiendo llamadas y mantiene vivos sus objetos." } },
+    { "title": { "en": "The direction turns", "es": "La dirección se invierte" }, "body": { "en": "Without it, the sensor names every device. With it, devices come to the sensor, and new ones need no change there.", "es": "Sin él, el sensor nombra cada aparato. Con él, los aparatos acuden al sensor y uno nuevo no exige cambios allí." },
+      "compare": {
+        "before": { "code": "class Sensor\n  private lamp\n\n  func trip()\n    self.lamp.blink()\n  end\nend", "note": { "en": "Only the lamp will ever know.", "es": "Solo la lámpara se enterará." } },
+        "after": { "code": "class Sensor\n  private listeners = []\n\n  func trip()\n    for listener in self.listeners do\n      listener.notify()\n    end\n  end\nend", "note": { "en": "Anything with `notify` can know.", "es": "Cualquiera con `notify` puede enterarse." } }
+      } }
+  ],
+  "summary": [
+    { "en": "The subject knows only the listener interface", "es": "El sujeto solo conoce la interfaz del oyente" },
+    { "en": "Listeners subscribe themselves", "es": "Los oyentes se suscriben" },
+    { "en": "Let them unsubscribe too", "es": "Deja que también se den de baja" }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "chapter": "adapter_facade",
+  "cards": [
+    { "title": { "en": "Plugs that do not fit", "es": "Enchufes que no encajan" }, "body": { "en": "An **adapter** wraps an object you cannot change and offers the interface your code expects.", "es": "Un **adapter** envuelve un objeto que no puedes cambiar y ofrece la interfaz que tu código espera." },
+      "tryIt": {
+        "code": "class OldClock\n  func seconds()\n    return 7200\n  end\nend\n\nclass HourClock\n  private old: OldClock\n\n  init(old: OldClock)\n    self.old = old\n  end\n\n  func hours()\n    return self.old.seconds() // 3600\n  end\nend\n\nprint(HourClock(OldClock()).hours())",
+        "changes": [
+          { "label": { "en": "Count in minutes", "es": "Contar en minutos" }, "code": "class OldClock\n  func seconds()\n    return 7200\n  end\nend\n\nclass MinuteClock\n  private old: OldClock\n\n  init(old: OldClock)\n    self.old = old\n  end\n\n  func minutes()\n    return self.old.seconds() // 60\n  end\nend\n\nprint(MinuteClock(OldClock()).minutes())" }
+        ]
+      } },
+    { "title": { "en": "One simple door", "es": "Una sola puerta sencilla" }, "body": { "en": "A **facade** puts one simple method in front of several parts, so callers need not know the steps or their order.", "es": "Una **facade** (fachada) pone un método sencillo delante de varias piezas, para que quien la usa no necesite saber los pasos ni su orden." },
+      "compare": {
+        "before": { "code": "class Fan\n  func on()\n  end\nend\n\nclass Vent\n  func open()\n  end\nend\n\nlet fan = Fan()\nlet vent = Vent()\nvent.open()\nfan.on()", "note": { "en": "Every caller must remember the order.", "es": "Cada uso tiene que recordar el orden." } },
+        "after": { "code": "class Fan\n  func on()\n  end\nend\n\nclass Vent\n  func open()\n  end\nend\n\nclass Air\n  private fan: Fan\n  private vent: Vent\n\n  init(fan: Fan, vent: Vent)\n    self.fan = fan\n    self.vent = vent\n  end\n\n  func start()\n    self.vent.open()\n    self.fan.on()\n  end\nend\n\nAir(Fan(), Vent()).start()", "note": { "en": "The order is written once.", "es": "El orden se escribe una vez." } }
+      } }
+  ],
+  "summary": [
+    { "en": "An adapter changes the shape of one object", "es": "Un adapter cambia la forma de un objeto" },
+    { "en": "A facade simplifies several objects", "es": "Una facade simplifica varios objetos" },
+    { "en": "Neither changes the old code", "es": "Ninguno cambia el código antiguo" }
+  ]
+}

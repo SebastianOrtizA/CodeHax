@@ -1,0 +1,27 @@
+interface Greeting
+  func words(name)
+end
+
+class Hello implements Greeting
+  func words(name)
+    return "Hello, " + name
+  end
+end
+
+class GreetingFactory
+  func create()
+    return Hello()
+  end
+end
+
+class GreetingService
+  private factory = GreetingFactory()
+
+  func run(name)
+    return self.factory.create().words(name)
+  end
+end
+
+func greet(name)
+  return GreetingService().run(name)
+end

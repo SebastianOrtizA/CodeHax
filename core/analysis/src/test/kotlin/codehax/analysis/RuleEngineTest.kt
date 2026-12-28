@@ -76,6 +76,13 @@ class RuleEngineTest {
     }
 
     @Test
+    fun classesAndInterfacesCountAsTypesButRecordsDoNot() {
+        val source = "interface A\nend\nclass B\nend\nrecord C\n  x: number\nend\nenum D\n  E\nend"
+        assertTrue(measured("maxTypes", 2, source).isEmpty())
+        assertEquals("2", measured("maxTypes", 1, source).single()["value"])
+    }
+
+    @Test
     fun classesThatBuildTheirOwnPartsAreReported() {
         val source =
             "class Part\nend\nclass Bad extends Error\nend\nclass Box\n  func f()\n" +

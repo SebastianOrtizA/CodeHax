@@ -1,0 +1,3 @@
+class Thermostat
+  # Add init, watch and read.
+end

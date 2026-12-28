@@ -1,0 +1,14 @@
+class Bell
+  private listeners = []
+
+  func on_ring(listener)
+    push(self.listeners, listener)
+    # Return a function that removes this listener.
+  end
+
+  func ring()
+    for listener in self.listeners do
+      listener()
+    end
+  end
+end

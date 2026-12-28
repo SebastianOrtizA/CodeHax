@@ -1,0 +1,29 @@
+{
+  "chapter": "command_state",
+  "cards": [
+    { "title": { "en": "An action you can keep", "es": "Una acción que se guarda" }, "body": { "en": "A **command** is an action as an object. It can be queued, logged and, with an `undo`, taken back.", "es": "Un **command** es una acción convertida en objeto. Se puede poner en cola, registrar y, con `undo`, deshacer." },
+      "tryIt": {
+        "code": "class Lamp\n  private on = false\n\n  func flip()\n    self.on = not self.on\n  end\n\n  func lit()\n    return self.on\n  end\nend\n\nclass Flip\n  private lamp\n\n  init(lamp)\n    self.lamp = lamp\n  end\n\n  func run()\n    self.lamp.flip()\n  end\n\n  func undo()\n    self.lamp.flip()\n  end\nend\n\nlet lamp = Lamp()\nlet command = Flip(lamp)\ncommand.run()\nprint(lamp.lit())",
+        "changes": [
+          { "label": { "en": "Undo it", "es": "Deshacerlo" }, "code": "class Lamp\n  private on = false\n\n  func flip()\n    self.on = not self.on\n  end\n\n  func lit()\n    return self.on\n  end\nend\n\nclass Flip\n  private lamp\n\n  init(lamp)\n    self.lamp = lamp\n  end\n\n  func run()\n    self.lamp.flip()\n  end\n\n  func undo()\n    self.lamp.flip()\n  end\nend\n\nlet lamp = Lamp()\nlet command = Flip(lamp)\ncommand.run()\ncommand.undo()\nprint(lamp.lit())" }
+        ]
+      } },
+    { "title": { "en": "Behaviour by state", "es": "Comportamiento según el estado" }, "body": { "en": "With the **state** pattern, each state is a class that answers in its own way and says which state comes next.", "es": "Con el patrón **state**, cada estado es una clase que responde a su manera y dice qué estado viene después." },
+      "compare": {
+        "before": { "code": "class Door\n  private state = \"shut\"\n\n  func press()\n    if self.state == \"shut\" then\n      self.state = \"open\"\n    else\n      self.state = \"shut\"\n    end\n  end\nend", "note": { "en": "Every method repeats the question.", "es": "Cada método repite la pregunta." } },
+        "after": { "code": "class Shut\n  func press()\n    return Open()\n  end\nend\n\nclass Open\n  func press()\n    return Shut()\n  end\nend\n\nclass Door\n  private state = nil\n\n  init(state)\n    self.state = state\n  end\n\n  func press()\n    self.state = self.state.press()\n  end\nend", "note": { "en": "The door has no `if`.", "es": "La puerta no tiene `if`." } }
+      } },
+    { "title": { "en": "Or just an enum", "es": "O solo un enum" }, "body": { "en": "For a few states with simple rules, an `enum` and a map are lighter than one class each.", "es": "Para pocos estados con reglas sencillas, un `enum` y un mapa pesan menos que una clase por estado." },
+      "tryIt": {
+        "code": "enum Mode\n  DAY, NIGHT\nend\n\nlet following = {Mode.DAY: Mode.NIGHT, Mode.NIGHT: Mode.DAY}\n\nprint(following[Mode.DAY])",
+        "changes": [
+          { "label": { "en": "Start at night", "es": "Empezar de noche" }, "code": "enum Mode\n  DAY, NIGHT\nend\n\nlet following = {Mode.DAY: Mode.NIGHT, Mode.NIGHT: Mode.DAY}\n\nprint(following[Mode.NIGHT])" }
+        ]
+      } }
+  ],
+  "summary": [
+    { "en": "Command: an action you can store and undo", "es": "Command: una acción que se guarda y se deshace" },
+    { "en": "State: behaviour moves into state classes", "es": "State: el comportamiento pasa a clases de estado" },
+    { "en": "Small machines only need an `enum`", "es": "A una máquina pequeña le basta un `enum`" }
+  ]
+}

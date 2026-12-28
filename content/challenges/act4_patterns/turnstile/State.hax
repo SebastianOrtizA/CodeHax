@@ -1,0 +1,5 @@
+interface State
+  func coin(): State
+  func push_bar(): State
+  func name(): text
+end

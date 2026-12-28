@@ -1,0 +1,19 @@
+{
+  "id": "act4_review_reached_for", "act": 4, "chapter": "singleton", "order": 3, "version": 1, "type": "review",
+  "title": { "en": "A hidden wire", "es": "Un cable escondido" },
+  "description": { "en": "`Heater` looks as if it needs nothing, yet it cannot run without the global settings. Tap the line that reaches for them.", "es": "`Heater` parece no necesitar nada, pero no funciona sin los ajustes globales. Toca la línea que va a buscarlos." },
+  "story": { "en": "Change one setting and half the station changes its mind.", "es": "Cambias un ajuste y media estación cambia de opinión." },
+  "topics": ["singleton", "dependency_inversion"],
+  "review": {
+    "code": "class Settings\n  private degrees = 20\n\n  func target()\n    return self.degrees\n  end\nend\n\nlet shared = Settings()\n\nclass Heater\n  func should_heat(now)\n    return now < shared.target()\n  end\nend",
+    "answerLines": [13],
+    "principle": "DIP",
+    "nudge": { "en": "Could you test `Heater` with a target of 5 without touching everything else?", "es": "¿Podrías probar `Heater` con un objetivo de 5 sin tocar todo lo demás?" },
+    "explanation": { "en": "`Heater` reaches for the one global object. Given its settings through `init`, it would show what it needs, and a test could pass others.", "es": "`Heater` va a buscar el único objeto global. Si recibiera los ajustes en `init`, mostraría lo que necesita y una prueba podría darle otros." }
+  },
+  "hints": [
+    { "en": "What does `Heater` use that nobody gave it?", "es": "¿Qué usa `Heater` que nadie le ha dado?" },
+    { "en": "Look inside `should_heat`.", "es": "Mira dentro de `should_heat`." },
+    { "en": "The principle: depend on what you are given.", "es": "El principio: depende de lo que te dan." }
+  ]
+}

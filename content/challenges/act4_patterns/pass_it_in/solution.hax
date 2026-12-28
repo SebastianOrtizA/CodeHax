@@ -1,0 +1,31 @@
+interface Journal
+  func add(line: text)
+end
+
+class Log implements Journal
+  private written: list<text> = []
+
+  func add(line: text)
+    push(self.written, line)
+  end
+
+  func lines(): list<text>
+    return self.written
+  end
+end
+
+class Door
+  private journal: Journal
+
+  init(journal: Journal)
+    self.journal = journal
+  end
+
+  func open()
+    self.journal.add("opened")
+  end
+
+  func shut()
+    self.journal.add("shut")
+  end
+end

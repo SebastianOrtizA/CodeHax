@@ -1,0 +1,45 @@
+class Report
+  func title(): text
+    return ""
+  end
+
+  func body(): text
+    return ""
+  end
+
+  func render(): text
+    return "== " + self.title() + " ==\n" + self.body() + "\n-- end --"
+  end
+end
+
+class PowerReport extends Report
+  private level: number
+
+  init(level: number)
+    self.level = level
+  end
+
+  func title(): text
+    return "Power"
+  end
+
+  func body(): text
+    return "level " + str(self.level)
+  end
+end
+
+class DoorReport extends Report
+  private open: number
+
+  init(open: number)
+    self.open = open
+  end
+
+  func title(): text
+    return "Doors"
+  end
+
+  func body(): text
+    return str(self.open) + " open"
+  end
+end

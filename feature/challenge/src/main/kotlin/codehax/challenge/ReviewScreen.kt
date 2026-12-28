@@ -386,6 +386,7 @@ private fun principleTexts(principle: Principle): Pair<Int, Int> =
         Principle.ISP -> R.string.principle_isp to R.string.principle_isp_name
         Principle.DIP -> R.string.principle_dip to R.string.principle_dip_name
         Principle.DRY -> R.string.principle_dry to R.string.principle_dry_name
+        Principle.YAGNI -> R.string.principle_yagni to R.string.principle_yagni_name
         Principle.NONE -> R.string.principle_none to R.string.principle_none_name
     }
 

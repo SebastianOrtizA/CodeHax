@@ -1,0 +1,35 @@
+{
+  "id": "act4_turnstile", "act": 4, "chapter": "command_state", "order": 2, "version": 1, "type": "api",
+  "title": { "en": "Locked or open", "es": "Cerrado o abierto" },
+  "description": { "en": "A turnstile behaves according to its state. `Turnstile(state)` starts in the given one. `coin()` and `push_bar()` ask the state for the next state, and `name()` gives its name. Write `Locked` (name `locked`; a coin opens) and `Open` (name `open`; a push locks). Anything else changes nothing.", "es": "Un torniquete se comporta según su estado. `Turnstile(state)` empieza en el dado. `coin()` y `push_bar()` piden al estado el siguiente, y `name()` da su nombre. Escribe `Locked` (nombre `locked`; una moneda abre) y `Open` (nombre `open`; un empujón cierra). Lo demás no cambia nada." },
+  "story": { "en": "The gate to the core forgets whether it has been paid.", "es": "La puerta del núcleo no recuerda si le han pagado." },
+  "topics": ["state"],
+  "files": [
+    { "name": "State.hax", "starter": "State.hax", "readonly": true },
+    { "name": "main.hax", "starter": "starter.hax" }
+  ],
+  "visibleTests": [
+    { "script": "let gate = Turnstile(Locked())\nexpect(gate.name()).toBe(\"locked\")\ngate.coin()\nexpect(gate.name()).toBe(\"open\")\ngate.push_bar()\nexpect(gate.name()).toBe(\"locked\")" }
+  ],
+  "hiddenTests": [
+    { "script": "let gate = Turnstile(Locked())\ngate.push_bar()\nexpect(gate.name()).toBe(\"locked\")", "category": { "en": "pushing a locked gate", "es": "empujar una puerta cerrada" } },
+    { "script": "let gate = Turnstile(Open())\ngate.coin()\nexpect(gate.name()).toBe(\"open\")", "category": { "en": "paying twice", "es": "pagar dos veces" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class Broken implements State\n  func coin(): State\n    return self\n  end\n  func push_bar(): State\n    return Locked()\n  end\n  func name(): text\n    return \"broken\"\n  end\nend",
+      "script": "let gate = Turnstile(Broken())\ngate.coin()\nexpect(gate.name()).toBe(\"broken\")\ngate.push_bar()\nexpect(gate.name()).toBe(\"locked\")",
+      "category": { "en": "a state you have not seen", "es": "un estado que no has visto" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noTypeSwitch", "message": "rule.noTypeSwitch" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Each state is a class that knows what each action leads to.", "es": "Cada estado es una clase que sabe a dónde lleva cada acción." },
+    { "en": "`Turnstile` replaces its state with whatever the state returns. It has no `if`.", "es": "`Turnstile` cambia su estado por el que el propio estado devuelva. No tiene ningún `if`." },
+    { "en": "func coin()\n  self.state = self.state.coin()\nend", "es": "func coin()\n  self.state = self.state.coin()\nend" }
+  ]
+}

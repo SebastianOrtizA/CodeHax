@@ -1,0 +1,26 @@
+{
+  "id": "act4_pick_one", "act": 4, "chapter": "choosing", "order": 4, "version": 1, "type": "api",
+  "title": { "en": "Your call", "es": "Tú decides" },
+  "description": { "en": "`Thermostat(limit)` must tell any number of devices when a reading goes over the limit. Devices are functions: `watch(device)` adds one, and `read(degrees)` calls each with the degrees, only when they are over the limit. Use the lightest design that does it: you need no interface.", "es": "`Thermostat(limit)` debe avisar a cualquier número de aparatos cuando una lectura pase del límite. Los aparatos son funciones: `watch(device)` añade uno y `read(degrees)` llama a cada uno con los grados, solo si pasan del límite. Usa el diseño más ligero que sirva: no necesitas interfaces." },
+  "story": { "en": "You know the patterns now. Which one does this need?", "es": "Ya conoces los patrones. ¿Cuál hace falta aquí?" },
+  "topics": ["observer", "yagni"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let seen = []\nlet t = Thermostat(30)\nt.watch(fn(d) -> push(seen, d))\nt.read(20)\nt.read(31)\nexpect(seen).toBe([31])" }
+  ],
+  "hiddenTests": [
+    { "script": "let seen = []\nlet t = Thermostat(30)\nt.watch(fn(d) -> push(seen, d))\nt.read(30)\nexpect(seen).toBe([])", "category": { "en": "right on the limit", "es": "justo en el límite" } },
+    { "script": "let seen = []\nlet t = Thermostat(0)\nt.watch(fn(d) -> push(seen, \"a\"))\nt.watch(fn(d) -> push(seen, \"b\"))\nt.read(1)\nexpect(seen).toBe([\"a\", \"b\"])", "category": { "en": "several devices", "es": "varios aparatos" } },
+    { "script": "Thermostat(0).read(5)\nexpect(true).toBe(true)", "category": { "en": "nobody watching", "es": "nadie mirando" } }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "maxTypes", "message": "rule.maxTypes", "params": { "max": 1 } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Many listeners, one source: which pattern is that?", "es": "Muchos oyentes y una sola fuente: ¿qué patrón es?" },
+    { "en": "An observer can be a plain function kept in a list.", "es": "Un observer puede ser una simple función guardada en una lista." },
+    { "en": "class Thermostat\n  private limit: number\n  private devices = []\n  ...\nend", "es": "class Thermostat\n  private limit: number\n  private devices = []\n  ...\nend" }
+  ]
+}

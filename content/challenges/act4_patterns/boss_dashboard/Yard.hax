@@ -1,0 +1,8 @@
+interface Command
+  func run()
+  func undo()
+end
+
+interface Output
+  func write(line: text)
+end

@@ -116,6 +116,8 @@
     <string name="principle_dip_name">Inversión de dependencias</string>
     <string name="principle_dry">No te repitas</string>
     <string name="principle_dry_name">DRY</string>
+    <string name="principle_yagni">No lo vas a necesitar</string>
+    <string name="principle_yagni_name">YAGNI</string>
     <string name="principle_none">No hay nada malo</string>
     <string name="principle_none_name">El código está bien</string>
     <string name="how_to_win">Cómo se gana</string>
@@ -230,6 +232,8 @@
     <string name="word_nil">Ningún valor.</string>
     <string name="word_test">Una comprobación de tu código, con nombre.</string>
     <string name="word_expect">Dice cuál debe ser un resultado.</string>
+    <string name="word_record">Un valor hecho de campos que no cambian.</string>
+    <string name="word_enum">Un conjunto fijo de valores con nombre.</string>
     <string name="challenge_side_mission">Misión secundaria · %1$s</string>
     <string name="tools_title">Tus herramientas</string>
     <string name="tools_pick">Toca una para importarla al principio de tu código.</string>

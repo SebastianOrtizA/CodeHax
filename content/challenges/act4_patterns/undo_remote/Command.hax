@@ -1,0 +1,16 @@
+interface Command
+  func run()
+  func undo()
+end
+
+class Counter
+  private total = 0
+
+  func value(): number
+    return self.total
+  end
+
+  func change(by: number)
+    self.total += by
+  end
+end

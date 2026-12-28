@@ -1,0 +1,34 @@
+{
+  "id": "act4_workshop_registry", "act": 4, "chapter": "factories", "order": 4, "version": 1, "type": "api",
+  "title": { "en": "Open workshop", "es": "Taller abierto" },
+  "description": { "en": "`Workshop` is a factory that learns new products. `register(name, maker)` stores a function that creates one, and `make(name)` calls it and returns a new object. An unknown name throws an error. New products must not need any change to `Workshop`.", "es": "`Workshop` es una fábrica que aprende productos nuevos. `register(name, maker)` guarda una función que crea uno, y `make(name)` la llama y devuelve un objeto nuevo. Un nombre desconocido lanza un error. Un producto nuevo no debe exigir cambios en `Workshop`." },
+  "story": { "en": "Other stations send their own designs. Your workshop must build them.", "es": "Otras estaciones envían sus diseños. Tu taller debe fabricarlos." },
+  "topics": ["factory", "open_closed", "functions"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let shop = Workshop()\nshop.register(\"cable\", fn() -> \"a cable\")\nexpect(shop.make(\"cable\")).toBe(\"a cable\")" },
+    { "script": "let shop = Workshop()\nexpect(fn() -> shop.make(\"rocket\")).toThrow()" }
+  ],
+  "hiddenTests": [
+    { "script": "let shop = Workshop()\nshop.register(\"a\", fn() -> 1)\nshop.register(\"a\", fn() -> 2)\nexpect(shop.make(\"a\")).toBe(2)", "category": { "en": "a design replaced", "es": "un diseño sustituido" } },
+    { "script": "let one = Workshop()\none.register(\"a\", fn() -> 1)\nlet other = Workshop()\nexpect(fn() -> other.make(\"a\")).toThrow()", "category": { "en": "two workshops", "es": "dos talleres" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class Beacon\n  func ping(): text\n    return \"ping\"\n  end\nend",
+      "script": "let shop = Workshop()\nshop.register(\"beacon\", fn() -> Beacon())\nexpect(shop.make(\"beacon\").ping()).toBe(\"ping\")\nexpect(shop.make(\"beacon\") == shop.make(\"beacon\")).toBe(false)",
+      "category": { "en": "a product you have not seen", "es": "un producto que no has visto" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noTypeSwitch", "message": "rule.noTypeSwitch" },
+    { "rule": "noConstructionInClasses", "message": "rule.noConstructionInClasses" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "A map can go from each name to the function that makes it.", "es": "Un mapa puede ir de cada nombre a la función que lo fabrica." },
+    { "en": "`make` takes the function out of the map and calls it.", "es": "`make` saca la función del mapa y la llama." },
+    { "en": "func make(name)\n  if not has(self.makers, name) then\n    throw Error(...)\n  end\n  let maker = self.makers[name]\n  return maker()\nend", "es": "func make(name)\n  if not has(self.makers, name) then\n    throw Error(...)\n  end\n  let maker = self.makers[name]\n  return maker()\nend" }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "chapter": "choosing",
+  "cards": [
+    { "title": { "en": "A pattern has a price", "es": "Un patrón tiene un precio" }, "body": { "en": "Every pattern adds classes to read. It pays off only when something really **varies** or must be swapped.", "es": "Todo patrón añade clases que leer. Solo compensa cuando algo **varía** de verdad o hay que poder cambiarlo." } },
+    { "title": { "en": "You are not going to need it", "es": "No lo vas a necesitar" }, "body": { "en": "**YAGNI**: do not build for a future that has not asked. It is easier to add a pattern later than to remove one.", "es": "**YAGNI**: no construyas para un futuro que no lo ha pedido. Es más fácil añadir un patrón después que quitarlo." },
+      "compare": {
+        "before": { "code": "class Hello\n  func words()\n    return \"hello\"\n  end\nend\n\nclass HelloFactory\n  func create()\n    return Hello()\n  end\nend\n\nprint(HelloFactory().create().words())", "note": { "en": "Two classes to say one word.", "es": "Dos clases para decir una palabra." } },
+        "after": { "code": "print(\"hello\")", "note": { "en": "The same program.", "es": "El mismo programa." } }
+      } },
+    { "title": { "en": "Start from the problem", "es": "Parte del problema" }, "body": { "en": "Ask what hurts. A growing `if` chain: **strategy** or **state**. Many must hear one event: **observer**. A wrong interface: **adapter**. Undo: **command**.", "es": "Pregúntate qué duele. Una cadena de `if` que crece: **strategy** o **state**. Muchos deben oír un suceso: **observer**. Una interfaz que no encaja: **adapter**. Deshacer: **command**." } }
+  ],
+  "summary": [
+    { "en": "Use a pattern to solve a problem you have", "es": "Usa un patrón para un problema que tengas" },
+    { "en": "Prefer the lightest design that works", "es": "Prefiere el diseño más ligero que funcione" },
+    { "en": "Sometimes a function is the pattern", "es": "A veces el patrón es una función" }
+  ]
+}

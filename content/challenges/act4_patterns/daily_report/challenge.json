@@ -1,0 +1,34 @@
+{
+  "id": "act4_daily_report", "act": 4, "chapter": "strategy_template", "order": 3, "version": 1, "type": "api",
+  "title": { "en": "The same shape", "es": "La misma forma" },
+  "description": { "en": "Every report is `== <title> ==`, then its body, then `-- end --`, on three lines. Write `Report` with `render()`, `title()` and `body()`, and two children: `PowerReport(level)` (title `Power`, body `level <n>`) and `DoorReport(open)` (title `Doors`, body `<n> open`). Only `Report` knows the layout.", "es": "Todo informe es `== <título> ==`, después su cuerpo y después `-- end --`, en tres líneas. Escribe `Report` con `render()`, `title()` y `body()`, y dos hijas: `PowerReport(level)` (título `Power`, cuerpo `level <n>`) y `DoorReport(open)` (título `Doors`, cuerpo `<n> open`). Solo `Report` conoce el formato." },
+  "story": { "en": "Each report was formatted its own way. The Trust wants one.", "es": "Cada informe tenía su formato. El Trust quiere uno solo." },
+  "topics": ["template_method", "inheritance"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(PowerReport(40).render()).toBe(\"== Power ==\\nlevel 40\\n-- end --\")" },
+    { "script": "expect(DoorReport(2).render()).toBe(\"== Doors ==\\n2 open\\n-- end --\")" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(PowerReport(0).body()).toBe(\"level 0\")", "category": { "en": "an empty battery", "es": "una batería vacía" } },
+    { "script": "expect(DoorReport(0).title()).toBe(\"Doors\")", "category": { "en": "the title alone", "es": "el título solo" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class AirReport extends Report\n  func title(): text\n    return \"Air\"\n  end\n  func body(): text\n    return \"clean\"\n  end\nend",
+      "script": "expect(AirReport().render()).toBe(\"== Air ==\\nclean\\n-- end --\")",
+      "category": { "en": "a report you have not seen", "es": "un informe que no has visto" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noTypeSwitch", "message": "rule.noTypeSwitch" },
+    { "rule": "noDuplication", "message": "rule.noDuplication" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "The template method holds the steps; the children fill in two of them.", "es": "El template method tiene los pasos; las hijas rellenan dos de ellos." },
+    { "en": "`render` calls `self.title()` and `self.body()`. Children override only those.", "es": "`render` llama a `self.title()` y `self.body()`. Las hijas solo redefinen esos." },
+    { "en": "func render(): text\n  return \"== \" + self.title() + \" ==\\n\" + ...\nend", "es": "func render(): text\n  return \"== \" + self.title() + \" ==\\n\" + ...\nend" }
+  ]
+}

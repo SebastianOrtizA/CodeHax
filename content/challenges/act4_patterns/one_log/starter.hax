@@ -1,0 +1,13 @@
+class Log
+  private lines = []
+
+  func add(line)
+    push(self.lines, line)
+  end
+
+  func count()
+    return len(self.lines)
+  end
+end
+
+# Add station_log() here. It must give the same Log every time.

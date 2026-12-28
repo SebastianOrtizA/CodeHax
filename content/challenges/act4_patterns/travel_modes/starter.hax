@@ -1,0 +1,12 @@
+func minutes(mode, km)
+  if mode == "walk" then
+    return km * 12
+  elif mode == "bike" then
+    return km * 4
+  elif mode == "tram" then
+    return km * 2 + 5
+  elif mode == "drone" then
+    return km + 2
+  end
+  return 0
+end

@@ -1,0 +1,21 @@
+{
+  "id": "act4_too_much_design", "act": 4, "chapter": "choosing", "order": 1, "version": 1, "type": "refactor",
+  "title": { "en": "Too much design", "es": "Demasiado diseño" },
+  "description": { "en": "All `greet(name)` has to do is return `Hello, <name>`. It takes an interface, a class, a factory and a service to do it. Keep what it does and remove the rest.", "es": "`greet(name)` solo tiene que devolver `Hello, <name>`. Para ello usa una interfaz, una clase, una fábrica y un servicio. Conserva lo que hace y quita lo demás." },
+  "story": { "en": "Somebody read a book about patterns and used all of them.", "es": "Alguien leyó un libro de patrones y los usó todos." },
+  "topics": ["yagni", "refactoring"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [{ "script": "expect(greet(\"Sprig\")).toBe(\"Hello, Sprig\")" }],
+  "hiddenTests": [
+    { "script": "expect(greet(\"\")).toBe(\"Hello, \")", "category": { "en": "no name", "es": "sin nombre" } },
+    { "script": "expect(greet(\"M\")).toBe(\"Hello, M\")", "category": { "en": "a short name", "es": "un nombre corto" } }
+  ],
+  "rules": [{ "rule": "maxTypes", "message": "rule.maxTypes", "params": { "max": 0 } }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Which of these parts would anyone miss?", "es": "¿Cuál de estas piezas echaría alguien de menos?" },
+    { "en": "A pattern pays for itself when something varies. Here nothing does.", "es": "Un patrón compensa cuando algo varía. Aquí no varía nada." },
+    { "en": "func greet(name)\n  return ...\nend", "es": "func greet(name)\n  return ...\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 20 } }
+}

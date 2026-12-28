@@ -1,0 +1,7 @@
+func announce(listeners, news)
+  if len(listeners) > 0 then
+    let first = listeners[0]
+    first(news)
+  end
+  return len(listeners)
+end

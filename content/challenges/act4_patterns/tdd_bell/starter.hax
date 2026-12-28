@@ -1,0 +1,7 @@
+# announce is already written. Test it.
+
+test "one listener hears"
+  let heard = []
+  announce([fn(n) -> push(heard, n)], "hi")
+  expect(heard).toBe(["hi"])
+end

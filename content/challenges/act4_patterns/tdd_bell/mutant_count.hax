@@ -1,0 +1,6 @@
+func announce(listeners, news)
+  for listener in listeners do
+    listener(news)
+  end
+  return max(len(listeners), 1)
+end

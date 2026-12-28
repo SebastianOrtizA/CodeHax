@@ -1,0 +1,26 @@
+{
+  "id": "act4_signal_enum", "act": 4, "chapter": "command_state", "order": 3, "version": 1, "type": "api",
+  "title": { "en": "States with names", "es": "Estados con nombre" },
+  "description": { "en": "When the states are few and simple, an enum is enough. `Light` is in `Light.hax`. Write `next(light)`: red, then green, then amber, then red again. Write `after(light, turns)`, the light after that many changes.", "es": "Cuando los estados son pocos y sencillos, basta un enum. `Light` está en `Light.hax`. Escribe `next(light)`: rojo, después verde, después ámbar y de nuevo rojo. Escribe `after(light, turns)`, la luz tras ese número de cambios." },
+  "story": { "en": "The dock signals take text, and someone typed `gren`.", "es": "Las señales del muelle aceptan texto, y alguien escribió `gren`." },
+  "topics": ["state", "enums"],
+  "files": [
+    { "name": "Light.hax", "starter": "Light.hax", "readonly": true },
+    { "name": "main.hax", "starter": "starter.hax" }
+  ],
+  "visibleTests": [
+    { "script": "expect(next(Light.RED)).toBe(Light.GREEN)\nexpect(next(Light.GREEN)).toBe(Light.AMBER)\nexpect(next(Light.AMBER)).toBe(Light.RED)" },
+    { "script": "expect(after(Light.RED, 2)).toBe(Light.AMBER)" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(after(Light.GREEN, 0)).toBe(Light.GREEN)", "category": { "en": "no changes", "es": "ningún cambio" } },
+    { "script": "expect(after(Light.RED, 30)).toBe(Light.RED)\nexpect(after(Light.AMBER, 4)).toBe(Light.RED)", "category": { "en": "many turns", "es": "muchas vueltas" } }
+  ],
+  "rules": [{ "rule": "maxCyclomatic", "message": "rule.maxCyclomatic", "params": { "max": 2 } }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Which light follows which can be written as data.", "es": "Qué luz sigue a cuál se puede escribir como datos." },
+    { "en": "Enum values can be map keys. `after` calls `next` over and over.", "es": "Los valores de un enum pueden ser claves de un mapa. `after` llama a `next` una y otra vez." },
+    { "en": "let following = {Light.RED: Light.GREEN, ...}\n\nfunc next(light: Light): Light\n  return following[light]\nend", "es": "let following = {Light.RED: Light.GREEN, ...}\n\nfunc next(light: Light): Light\n  return following[light]\nend" }
+  ]
+}

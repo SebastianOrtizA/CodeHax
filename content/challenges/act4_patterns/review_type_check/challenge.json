@@ -1,0 +1,19 @@
+{
+  "id": "act4_review_type_check", "act": 4, "chapter": "decorator_composite", "order": 4, "version": 1, "type": "review",
+  "title": { "en": "Who are you?", "es": "¿Quién eres?" },
+  "description": { "en": "This `size` works, until a new kind of node arrives. Tap the line that asks what the node is.", "es": "Este `size` funciona hasta que llegue un nodo nuevo. Toca la línea que pregunta qué es el nodo." },
+  "story": { "en": "A shortcut was added to the archive, and its size is zero.", "es": "Se añadió un atajo al archivo y su tamaño es cero." },
+  "topics": ["composite", "open_closed"],
+  "review": {
+    "code": "class File\n  bytes = 4\nend\n\nclass Folder\n  children = []\nend\n\nfunc size(node)\n  if type(node) == \"File\" then\n    return node.bytes\n  end\n  let total = 0\n  for child in node.children do\n    total += size(child)\n  end\n  return total\nend",
+    "answerLines": [10],
+    "principle": "OCP",
+    "nudge": { "en": "What must you edit to add a third kind of node?", "es": "¿Qué tienes que editar para añadir un tercer tipo de nodo?" },
+    "explanation": { "en": "`size` asks what each node is, so every new kind means editing it. In a composite each node has its own `size()`.", "es": "`size` pregunta qué es cada nodo, así que cada tipo nuevo obliga a editarlo. En un composite cada nodo tiene su propio `size()`." }
+  },
+  "hints": [
+    { "en": "Which line would have to grow with each new class?", "es": "¿Qué línea tendría que crecer con cada clase nueva?" },
+    { "en": "Look for `type`.", "es": "Busca `type`." },
+    { "en": "The principle: open to add, closed to change.", "es": "El principio: abierto a añadir, cerrado a cambiar." }
+  ]
+}

@@ -1,0 +1,29 @@
+interface Listener
+  func notify(level: number)
+end
+
+class Sensor
+  private listeners: list<Listener> = []
+
+  func subscribe(listener: Listener)
+    push(self.listeners, listener)
+  end
+
+  func report(level: number)
+    for listener in self.listeners do
+      listener.notify(level)
+    end
+  end
+end
+
+class Recorder implements Listener
+  private heard = []
+
+  func notify(level: number)
+    push(self.heard, level)
+  end
+
+  func levels()
+    return self.heard
+  end
+end

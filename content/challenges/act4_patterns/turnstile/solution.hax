@@ -1,0 +1,53 @@
+interface State
+  func coin(): State
+  func push_bar(): State
+  func name(): text
+end
+
+class Locked implements State
+  func coin(): State
+    return Open()
+  end
+
+  func push_bar(): State
+    return self
+  end
+
+  func name(): text
+    return "locked"
+  end
+end
+
+class Open implements State
+  func coin(): State
+    return self
+  end
+
+  func push_bar(): State
+    return Locked()
+  end
+
+  func name(): text
+    return "open"
+  end
+end
+
+class Turnstile
+  private state: State
+
+  init(state: State)
+    self.state = state
+  end
+
+  func coin()
+    self.state = self.state.coin()
+  end
+
+  func push_bar()
+    self.state = self.state.push_bar()
+  end
+
+  func name(): text
+    return self.state.name()
+  end
+end

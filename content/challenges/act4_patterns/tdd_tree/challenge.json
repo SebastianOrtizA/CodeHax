@@ -1,0 +1,23 @@
+{
+  "id": "act4_tdd_tree", "act": 4, "chapter": "decorator_composite", "order": 3, "version": 1, "type": "tdd",
+  "title": { "en": "Test the tree", "es": "Prueba el árbol" },
+  "description": { "en": "`total(node)` adds up a tree. A node is a number, or a list of nodes. Write tests that catch every mistake a recursive sum can make, including **deep** trees and empty lists.", "es": "`total(node)` suma un árbol. Un nodo es un número o una lista de nodos. Escribe pruebas que detecten los errores de una suma recursiva, incluidos los árboles **profundos** y las listas vacías." },
+  "story": { "en": "The archive totals do not add up.", "es": "Las cuentas del archivo no cuadran." },
+  "topics": ["composite", "testing", "recursion"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "total", "params": ["node"] },
+  "referenceTests": "reference_tests.hax",
+  "mutants": [
+    { "file": "mutant_shallow.hax", "category": { "en": "stopping at the first level", "es": "quedarse en el primer nivel" } },
+    { "file": "mutant_first.hax", "category": { "en": "only the first child", "es": "solo el primer hijo" } },
+    { "file": "mutant_empty.hax", "category": { "en": "an empty list", "es": "una lista vacía" } },
+    { "file": "mutant_leaf.hax", "category": { "en": "a single number", "es": "un solo número" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Try a number alone, also below zero, a flat list, and lists inside lists.", "es": "Prueba un número solo, también bajo cero, una lista simple y listas dentro de listas." },
+    { "en": "An empty list is a tree too. What should it give?", "es": "Una lista vacía también es un árbol. ¿Qué debe dar?" },
+    { "en": "expect(total([1, [2, [3]]])).toBe(6)", "es": "expect(total([1, [2, [3]]])).toBe(6)" }
+  ],
+  "stars": { "quality": { "maxTokens": 100 } }
+}

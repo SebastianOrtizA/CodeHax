@@ -51,6 +51,7 @@ object RuleEngine {
             "maxMethodsPerClass" to ::maxMethodsPerClass,
             "maxCyclomatic" to ::maxCyclomatic,
             "maxInterfaceMethods" to ::maxInterfaceMethods,
+            "maxTypes" to ::maxTypes,
         )
 
     val names: Set<String> get() = rules.keys + limits.keys
@@ -88,6 +89,18 @@ object RuleEngine {
         program: Program,
         max: Int,
     ): List<Violation> = over(program.body.filterIsInstance<InterfaceDecl>().map { it.name to it.methods.size }, max)
+
+    /** A ceiling on the classes and interfaces, for code that has more design than its job needs. */
+    private fun maxTypes(
+        program: Program,
+        max: Int,
+    ): List<Violation> =
+        over(
+            listOf(
+                "program" to program.body.count { (it is ClassDecl && !it.isRecord) || it is InterfaceDecl },
+            ),
+            max,
+        )
 
     private fun over(
         measured: List<Pair<String, Int>>,

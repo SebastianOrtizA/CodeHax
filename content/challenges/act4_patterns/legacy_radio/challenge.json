@@ -1,0 +1,37 @@
+{
+  "id": "act4_legacy_radio", "act": 4, "chapter": "adapter_facade", "order": 2, "version": 1, "type": "api",
+  "title": { "en": "A radio from before", "es": "Una radio de antes" },
+  "description": { "en": "The station sends messages with `Channel.send(message)`. The old radio only has `transmit(code, body)`. Write `RadioChannel(radio, code)`, a `Channel` that sends every message with its code. Then `alert(channel, rooms)` sends `check <room>` once for each room.", "es": "La estación envía mensajes con `Channel.send(message)`. La radio vieja solo tiene `transmit(code, body)`. Escribe `RadioChannel(radio, code)`, un `Channel` que envía cada mensaje con su código. Después, `alert(channel, rooms)` envía `check <room>` una vez por cada sala." },
+  "story": { "en": "The only radio left wants a code with every message.", "es": "La única radio que queda pide un código con cada mensaje." },
+  "topics": ["adapter", "interfaces"],
+  "files": [
+    { "name": "Radio.hax", "starter": "Radio.hax", "readonly": true },
+    { "name": "main.hax", "starter": "starter.hax" }
+  ],
+  "visibleTests": [
+    { "script": "let radio = OldRadio()\nRadioChannel(radio, 7).send(\"hi\")\nexpect(radio.sent()).toBe([\"7:hi\"])" },
+    { "script": "let radio = OldRadio()\nalert(RadioChannel(radio, 1), [\"lab\", \"core\"])\nexpect(radio.sent()).toBe([\"1:check lab\", \"1:check core\"])" }
+  ],
+  "hiddenTests": [
+    { "script": "let radio = OldRadio()\nalert(RadioChannel(radio, 1), [])\nexpect(radio.sent()).toBe([])", "category": { "en": "no rooms", "es": "ninguna sala" } },
+    { "script": "let radio = OldRadio()\nRadioChannel(radio, 2).send(\"a\")\nRadioChannel(radio, 3).send(\"b\")\nexpect(radio.sent()).toBe([\"2:a\", \"3:b\"])", "category": { "en": "two codes", "es": "dos códigos" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class Screen implements Channel\n  private shown = []\n  func send(message: text)\n    push(self.shown, message)\n  end\n  func shown_lines()\n    return self.shown\n  end\nend",
+      "script": "let screen = Screen()\nalert(screen, [\"dock\"])\nexpect(screen.shown_lines()).toBe([\"check dock\"])",
+      "category": { "en": "a channel you have not seen", "es": "un canal que no has visto" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noTypeSwitch", "message": "rule.noTypeSwitch" },
+    { "rule": "noConstructionInClasses", "message": "rule.noConstructionInClasses" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "The new code should only ever know `Channel`.", "es": "El código nuevo solo debe conocer `Channel`." },
+    { "en": "The adapter keeps the radio and the code, and `send` passes both on to `transmit`.", "es": "El adapter guarda la radio y el código, y `send` pasa ambos a `transmit`." },
+    { "en": "func alert(channel: Channel, rooms)\n  for room in rooms do\n    ...\n  end\nend", "es": "func alert(channel: Channel, rooms)\n  for room in rooms do\n    ...\n  end\nend" }
+  ]
+}

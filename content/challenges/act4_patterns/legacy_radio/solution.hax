@@ -1,0 +1,35 @@
+interface Channel
+  func send(message: text)
+end
+
+class OldRadio
+  private log = []
+
+  func transmit(code: number, body: text)
+    push(self.log, str(code) + ":" + body)
+  end
+
+  func sent()
+    return self.log
+  end
+end
+
+class RadioChannel implements Channel
+  private radio: OldRadio
+  private code: number
+
+  init(radio: OldRadio, code: number)
+    self.radio = radio
+    self.code = code
+  end
+
+  func send(message: text)
+    self.radio.transmit(self.code, message)
+  end
+end
+
+func alert(channel: Channel, rooms: list<text>)
+  for room in rooms do
+    channel.send("check " + room)
+  end
+end

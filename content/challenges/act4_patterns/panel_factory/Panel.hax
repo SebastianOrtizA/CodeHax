@@ -1,0 +1,7 @@
+enum Kind
+  SOLAR, WIND
+end
+
+interface Panel
+  func output(): number
+end

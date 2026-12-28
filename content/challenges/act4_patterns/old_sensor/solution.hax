@@ -1,0 +1,27 @@
+interface Thermometer
+  func celsius(): number
+end
+
+class OldSensor
+  private reading: number
+
+  init(reading: number)
+    self.reading = reading
+  end
+
+  func fahrenheit(): number
+    return self.reading
+  end
+end
+
+class SensorAdapter implements Thermometer
+  private sensor: OldSensor
+
+  init(sensor: OldSensor)
+    self.sensor = sensor
+  end
+
+  func celsius(): number
+    return (self.sensor.fahrenheit() - 32) * 5 / 9
+  end
+end

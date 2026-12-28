@@ -1,0 +1,9 @@
+let moves = {"idle coin": "paid", "paid choose": "serving", "paid cancel": "idle", "serving take": "idle"}
+
+func advance(state, event)
+  let move = state + " " + event
+  if has(moves, move) then
+    return moves[move]
+  end
+  return "idle"
+end

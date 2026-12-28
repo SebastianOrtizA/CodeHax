@@ -1,0 +1,30 @@
+{
+  "id": "act4_panel_factory", "act": 4, "chapter": "factories", "order": 1, "version": 1, "type": "api",
+  "title": { "en": "The panel press", "es": "La prensa de paneles" },
+  "description": { "en": "`Kind` and `Panel` are in `Panel.hax`. Write the factory `makePanel(kind)`: `Kind.SOLAR` gives a `Solar` panel with an output of 40, `Kind.WIND` a `Wind` one with 25. Then `totalOutput(kinds)` makes one panel per kind and adds up their output. Only the factory should know the classes.", "es": "`Kind` y `Panel` están en `Panel.hax`. Escribe la fábrica `makePanel(kind)`: `Kind.SOLAR` da un panel `Solar` que produce 40 y `Kind.WIND` uno `Wind` que produce 25. Después, `totalOutput(kinds)` fabrica un panel por cada tipo y suma lo que producen. Solo la fábrica debe conocer las clases." },
+  "story": { "en": "New panels are ordered by kind. Somebody has to build them.", "es": "Los paneles se piden por tipo. Alguien tiene que fabricarlos." },
+  "topics": ["factory", "enums"],
+  "files": [
+    { "name": "Panel.hax", "starter": "Panel.hax", "readonly": true },
+    { "name": "main.hax", "starter": "starter.hax" }
+  ],
+  "visibleTests": [
+    { "script": "expect(makePanel(Kind.SOLAR).output()).toBe(40)\nexpect(makePanel(Kind.WIND).output()).toBe(25)" },
+    { "script": "expect(totalOutput([Kind.SOLAR, Kind.WIND])).toBe(65)" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(totalOutput([])).toBe(0)", "category": { "en": "an empty order", "es": "un pedido vacío" } },
+    { "script": "expect(makePanel(Kind.SOLAR) == makePanel(Kind.SOLAR)).toBe(false)", "category": { "en": "a new panel each time", "es": "un panel nuevo cada vez" } },
+    { "script": "expect(totalOutput([Kind.WIND, Kind.WIND, Kind.WIND])).toBe(75)", "category": { "en": "many of one kind", "es": "muchos del mismo tipo" } }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noTypeSwitch", "message": "rule.noTypeSwitch" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "A factory is a function that decides which class to create and returns it as the interface.", "es": "Una fábrica es una función que decide qué clase crear y la devuelve como la interfaz." },
+    { "en": "`totalOutput` calls `makePanel` for each kind and only ever uses `output()`.", "es": "`totalOutput` llama a `makePanel` para cada tipo y solo usa `output()`." },
+    { "en": "func makePanel(kind: Kind): Panel\n  if kind == Kind.SOLAR then\n    ...\n  end\n  return Wind()\nend", "es": "func makePanel(kind: Kind): Panel\n  if kind == Kind.SOLAR then\n    ...\n  end\n  return Wind()\nend" }
+  ]
+}

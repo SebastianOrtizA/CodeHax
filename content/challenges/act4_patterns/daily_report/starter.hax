@@ -1,0 +1,11 @@
+class Report
+  func title(): text
+    return ""
+  end
+
+  func body(): text
+    return ""
+  end
+
+  # Add render(), then the two children.
+end

@@ -18,9 +18,12 @@ class WordsTest {
 
     private val names = WORDS.map { it.text }.toSet()
 
+    // `record` and `enum` are words only where they declare a type.
+    private val notDeclaring = Regex("""(?m)(?<!^)\b(record|enum)\b|^(record|enum)\b(?!\s+[A-Za-z_])""")
+
     private fun wordsIn(code: String) =
         Regex("""[A-Za-z_]+""")
-            .findAll(code.replace(Regex(""""[^"]*"|#.*"""), ""))
+            .findAll(code.replace(Regex(""""[^"]*"|#.*"""), "").replace(notDeclaring, ""))
             .map { it.value }
             .filter { it in names }
             .toSet()

@@ -1,0 +1,3 @@
+interface Listener
+  func notify(level: number)
+end

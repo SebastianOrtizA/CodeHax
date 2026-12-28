@@ -1,0 +1,29 @@
+{
+  "chapter": "factories",
+  "cards": [
+    { "title": { "en": "One place that builds", "es": "Un solo sitio que construye" }, "body": { "en": "A **factory** is the one place that decides which object to make. Everybody else asks it, and only needs to know the interface.", "es": "Una **factory** (fábrica) es el único sitio que decide qué objeto crear. Los demás le piden y solo necesitan conocer la interfaz." },
+      "compare": {
+        "before": { "code": "class Scout\n  private speed = 9\nend\n\nlet first = Scout()\nlet second = Scout()", "note": { "en": "Every caller names the class.", "es": "Cada uso nombra la clase." } },
+        "after": { "code": "class Scout\n  private speed = 9\nend\n\nfunc makeDrone()\n  return Scout()\nend\n\nlet first = makeDrone()\nlet second = makeDrone()", "note": { "en": "To change the drone, edit one function.", "es": "Para cambiar el dron, editas una función." } }
+      } },
+    { "title": { "en": "Enums and records", "es": "Enums y records" }, "body": { "en": "An `enum` is a fixed set of names, so a typo cannot slip in. A `record` is a value whose fields never change.", "es": "Un `enum` es un conjunto fijo de nombres, así no se cuela una errata. Un `record` es un valor cuyos campos no cambian." },
+      "tryIt": {
+        "code": "enum Kind\n  SCOUT, HAULER\nend\n\nrecord Drone\n  name: text\n  load: number\nend\n\nfunc makeDrone(kind: Kind): Drone\n  if kind == Kind.SCOUT then\n    return Drone(\"scout\", 1)\n  end\n  return Drone(\"hauler\", 9)\nend\n\nprint(makeDrone(Kind.SCOUT))",
+        "changes": [
+          { "label": { "en": "Ask for a hauler", "es": "Pedir un carguero" }, "code": "enum Kind\n  SCOUT, HAULER\nend\n\nrecord Drone\n  name: text\n  load: number\nend\n\nfunc makeDrone(kind: Kind): Drone\n  if kind == Kind.SCOUT then\n    return Drone(\"scout\", 1)\n  end\n  return Drone(\"hauler\", 9)\nend\n\nprint(makeDrone(Kind.HAULER))" }
+        ]
+      } },
+    { "title": { "en": "Builder: step by step", "es": "Builder: paso a paso" }, "body": { "en": "When an object has many optional parts, a **builder** collects them one call at a time. Each call returns `self`, so calls chain.", "es": "Cuando un objeto tiene muchas partes opcionales, un **builder** las reúne llamada a llamada. Cada llamada devuelve `self` y así se encadenan." },
+      "tryIt": {
+        "code": "class Sign\n  private words = []\n\n  func add(word)\n    push(self.words, word)\n    return self\n  end\n\n  func build()\n    return join(self.words, \" \")\n  end\nend\n\nprint(Sign().add(\"keep\").add(\"out\").build())",
+        "changes": [
+          { "label": { "en": "Add a word", "es": "Añadir una palabra" }, "code": "class Sign\n  private words = []\n\n  func add(word)\n    push(self.words, word)\n    return self\n  end\n\n  func build()\n    return join(self.words, \" \")\n  end\nend\n\nprint(Sign().add(\"please\").add(\"keep\").add(\"out\").build())" }
+        ]
+      } }
+  ],
+  "summary": [
+    { "en": "A factory decides which class to create", "es": "Una factory decide qué clase crear" },
+    { "en": "`enum` names choices; `record` holds a value", "es": "`enum` nombra opciones; `record` guarda un valor" },
+    { "en": "A builder collects parts, then builds", "es": "Un builder junta piezas y luego construye" }
+  ]
+}

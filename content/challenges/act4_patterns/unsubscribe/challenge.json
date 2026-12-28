@@ -1,0 +1,23 @@
+{
+  "id": "act4_unsubscribe", "act": 4, "chapter": "observer", "order": 2, "version": 1, "type": "api",
+  "title": { "en": "Stop telling me", "es": "No me avises más" },
+  "description": { "en": "`Bell()` takes functions as observers. `on_ring(listener)` adds one and returns a function that removes it. `ring()` calls every listener still subscribed. Removing twice does no harm.", "es": "`Bell()` acepta funciones como observadores. `on_ring(listener)` añade una y devuelve una función que la quita. `ring()` llama a todas las que sigan suscritas. Quitar dos veces no hace daño." },
+  "story": { "en": "A retired drone is still being woken by every bell.", "es": "Un dron retirado sigue despertando con cada campana." },
+  "topics": ["observer", "functions"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let bell = Bell()\nlet count = 0\nlet stop = bell.on_ring(fn()\n  count += 1\nend)\nbell.ring()\nstop()\nbell.ring()\nexpect(count).toBe(1)" },
+    { "script": "let bell = Bell()\nlet heard = []\nbell.on_ring(fn() -> push(heard, \"a\"))\nbell.on_ring(fn() -> push(heard, \"b\"))\nbell.ring()\nexpect(heard).toBe([\"a\", \"b\"])" }
+  ],
+  "hiddenTests": [
+    { "script": "let bell = Bell()\nlet heard = []\nlet stop = bell.on_ring(fn() -> push(heard, \"a\"))\nbell.on_ring(fn() -> push(heard, \"b\"))\nstop()\nstop()\nbell.ring()\nexpect(heard).toBe([\"b\"])", "category": { "en": "removing twice", "es": "quitar dos veces" } },
+    { "script": "let bell = Bell()\nlet heard = []\nlet listener = fn() -> push(heard, 1)\nbell.on_ring(listener)\nlet stop = bell.on_ring(listener)\nstop()\nbell.ring()\nexpect(heard).toBe([1])", "category": { "en": "the same listener twice", "es": "el mismo oyente dos veces" } }
+  ],
+  "rules": [{ "rule": "noPublicFields", "message": "rule.noPublicFields" }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Give each subscription its own number, so it can be found again.", "es": "Da a cada suscripción su propio número para poder encontrarla." },
+    { "en": "Removing from the list would move the others. Put `nil` in that place and skip it when ringing.", "es": "Quitar de la lista movería a los demás. Pon `nil` en ese sitio y sáltalo al tocar." },
+    { "en": "func on_ring(listener)\n  let id = len(self.listeners)\n  push(self.listeners, listener)\n  return fn() -> self.remove(id)\nend", "es": "func on_ring(listener)\n  let id = len(self.listeners)\n  push(self.listeners, listener)\n  return fn() -> self.remove(id)\nend" }
+  ]
+}

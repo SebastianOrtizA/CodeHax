@@ -1,0 +1,35 @@
+{
+  "id": "act4_pass_it_in", "act": 4, "chapter": "singleton", "order": 2, "version": 1, "type": "api",
+  "title": { "en": "Hand it over", "es": "Entrégalo" },
+  "description": { "en": "`Door` reaches for a global logbook, so nothing can check what it writes. Change it so that the journal arrives through `init`, typed as the interface `Journal`. `open()` adds `opened`, and `shut()` adds `shut`.", "es": "`Door` va a buscar un cuaderno global, así que nada puede comprobar lo que escribe. Cámbiala para que el cuaderno llegue por `init`, con el tipo de la interfaz `Journal`. `open()` añade `opened` y `shut()` añade `shut`." },
+  "story": { "en": "The door writes in a book no one else can see.", "es": "La puerta escribe en un libro que nadie más puede ver." },
+  "topics": ["singleton", "dependency_injection"],
+  "files": [
+    { "name": "Journal.hax", "starter": "Journal.hax", "readonly": true },
+    { "name": "main.hax", "starter": "starter.hax" }
+  ],
+  "visibleTests": [
+    { "script": "let log = Log()\nlet door = Door(log)\ndoor.open()\ndoor.shut()\nexpect(log.lines()).toBe([\"opened\", \"shut\"])" }
+  ],
+  "hiddenTests": [
+    { "script": "let log = Log()\nDoor(log)\nexpect(log.lines()).toBe([])", "category": { "en": "an untouched door", "es": "una puerta sin usar" } },
+    { "script": "let one = Log()\nlet two = Log()\nDoor(one).open()\nexpect(two.lines()).toBe([])", "category": { "en": "two journals", "es": "dos cuadernos" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class Counter implements Journal\n  private count = 0\n  func add(line: text)\n    self.count += 1\n  end\n  func total(): number\n    return self.count\n  end\nend",
+      "script": "let counter = Counter()\nlet door = Door(counter)\ndoor.open()\nexpect(counter.total()).toBe(1)",
+      "category": { "en": "a fake journal in a test", "es": "un cuaderno falso en una prueba" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noConstructionInClasses", "message": "rule.noConstructionInClasses" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "What `Door` needs should be handed to it, not fetched by it.", "es": "Lo que `Door` necesita hay que dárselo, no que ella vaya a buscarlo." },
+    { "en": "Keep the journal in a private field and use it in `open` and `shut`.", "es": "Guarda el cuaderno en un campo privado y úsalo en `open` y `shut`." },
+    { "en": "class Door\n  private journal: Journal\n\n  init(journal: Journal)\n    ...\n  end\nend", "es": "class Door\n  private journal: Journal\n\n  init(journal: Journal)\n    ...\n  end\nend" }
+  ]
+}

@@ -1,0 +1,34 @@
+enum Kind
+  SOLAR, WIND
+end
+
+interface Panel
+  func output(): number
+end
+
+class Solar implements Panel
+  func output(): number
+    return 40
+  end
+end
+
+class Wind implements Panel
+  func output(): number
+    return 25
+  end
+end
+
+func makePanel(kind: Kind): Panel
+  if kind == Kind.SOLAR then
+    return Solar()
+  end
+  return Wind()
+end
+
+func totalOutput(kinds: list<Kind>): number
+  let total = 0
+  for kind in kinds do
+    total += makePanel(kind).output()
+  end
+  return total
+end

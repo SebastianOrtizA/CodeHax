@@ -1,0 +1,24 @@
+{
+  "chapter": "decorator_composite",
+  "cards": [
+    { "title": { "en": "Wrap to add", "es": "Envolver para añadir" }, "body": { "en": "A **decorator** has the same interface as what it wraps, and adds a little. Layers stack in any order.", "es": "Un **decorator** tiene la misma interfaz que lo que envuelve y añade algo. Las capas se apilan en cualquier orden." },
+      "tryIt": {
+        "code": "class Coffee\n  func cost()\n    return 2\n  end\nend\n\nclass Milk\n  private inner\n\n  init(inner)\n    self.inner = inner\n  end\n\n  func cost()\n    return self.inner.cost() + 1\n  end\nend\n\nprint(Milk(Coffee()).cost())",
+        "changes": [
+          { "label": { "en": "Add milk twice", "es": "Doble de leche" }, "code": "class Coffee\n  func cost()\n    return 2\n  end\nend\n\nclass Milk\n  private inner\n\n  init(inner)\n    self.inner = inner\n  end\n\n  func cost()\n    return self.inner.cost() + 1\n  end\nend\n\nprint(Milk(Milk(Coffee())).cost())" }
+        ]
+      } },
+    { "title": { "en": "A tree of parts", "es": "Un árbol de piezas" }, "body": { "en": "A **composite** lets one thing and a group of things answer the same method. A box of boxes is still a box.", "es": "Un **composite** permite que una cosa y un grupo de cosas respondan al mismo método. Una caja de cajas sigue siendo una caja." },
+      "tryIt": {
+        "code": "class Item\n  func count()\n    return 1\n  end\nend\n\nclass Box\n  private items = []\n\n  func add(item)\n    push(self.items, item)\n  end\n\n  func count()\n    let total = 0\n    for item in self.items do\n      total += item.count()\n    end\n    return total\n  end\nend\n\nlet inner = Box()\ninner.add(Item())\nlet outer = Box()\nouter.add(inner)\nouter.add(Item())\nprint(outer.count())",
+        "changes": [
+          { "label": { "en": "An empty box", "es": "Una caja vacía" }, "code": "class Box\n  private items = []\n\n  func count()\n    let total = 0\n    for item in self.items do\n      total += item.count()\n    end\n    return total\n  end\nend\n\nprint(Box().count())" }
+        ]
+      } }
+  ],
+  "summary": [
+    { "en": "A decorator adds behaviour by wrapping", "es": "Un decorator añade comportamiento envolviendo" },
+    { "en": "A composite treats one and many alike", "es": "Un composite trata igual a uno y a muchos" },
+    { "en": "Both hold objects of their own interface", "es": "Los dos guardan objetos de su propia interfaz" }
+  ]
+}

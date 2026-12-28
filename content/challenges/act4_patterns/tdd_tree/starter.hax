@@ -1,0 +1,5 @@
+# total is already written. Test it.
+
+test "one number"
+  expect(total(5)).toBe(5)
+end

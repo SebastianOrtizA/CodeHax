@@ -330,6 +330,7 @@ Updated 2026-12-27. Steps 1–6 are on `main`. Each step gets its own branch off
 12. **Records and enums** (`records`): `enum` and `record` in the language, spec and error messages.
    - Built on `records`. `record` and `enum` are contextual words, so a method called `record` still works. Records show in the class diagram, and are left out of the `noPublicFields` and `noConstructionInClasses` rules. The key bar gets the two words with Act IV's lessons.
 13. **Act IV: Patterns** (`act4`): lessons, challenges and a boss mission.
+   - Built on `act4`: eight chapters (Factories and builders, Singleton, Adapter and Facade, Decorator and Composite, Strategy and Template Method, Observer, Command and State, Choosing a pattern), 31 challenges and the boss mission "The switching yard". Reviews gained a YAGNI answer and the rules a `maxTypes` limit.
 14. **Codex** (`codex`): the in-game reference.
 15. **Step-through debugger** (`debugger`).
 16. **Refactor helpers** (`refactor-helpers`): extract function, rename, extract class.

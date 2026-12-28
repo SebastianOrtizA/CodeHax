@@ -1,0 +1,23 @@
+class Log implements Journal
+  private written: list<text> = []
+
+  func add(line: text)
+    push(self.written, line)
+  end
+
+  func lines(): list<text>
+    return self.written
+  end
+end
+
+let shared = Log()
+
+class Door
+  func open()
+    shared.add("opened")
+  end
+
+  func shut()
+    shared.add("shut")
+  end
+end

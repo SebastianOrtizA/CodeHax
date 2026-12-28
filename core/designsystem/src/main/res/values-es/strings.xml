@@ -34,6 +34,14 @@
     <string name="chapter_interface_segregation">Segregación de interfaces</string>
     <string name="chapter_dependency_inversion">Inversión de dependencias</string>
     <string name="chapter_boss">Misión final</string>
+    <string name="chapter_factories">Factory y Builder</string>
+    <string name="chapter_singleton">Singleton</string>
+    <string name="chapter_adapter_facade">Adapter y Facade</string>
+    <string name="chapter_decorator_composite">Decorator y Composite</string>
+    <string name="chapter_strategy_template">Strategy y Template Method</string>
+    <string name="chapter_observer">Observer</string>
+    <string name="chapter_command_state">Command y State</string>
+    <string name="chapter_choosing">Elegir un patrón</string>
     <string name="chapter_boss_mission">Misión especial</string>
     <string name="chapter_open_closed">Abierto/Cerrado</string>
     <string name="chapter_testing">Pruebas</string>

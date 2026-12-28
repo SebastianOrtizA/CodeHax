@@ -1,0 +1,15 @@
+interface Channel
+  func send(message: text)
+end
+
+class OldRadio
+  private log = []
+
+  func transmit(code: number, body: text)
+    push(self.log, str(code) + ":" + body)
+  end
+
+  func sent()
+    return self.log
+  end
+end

@@ -1,0 +1,14 @@
+let ways = {
+  "walk": fn(km) -> km * 12,
+  "bike": fn(km) -> km * 4,
+  "tram": fn(km) -> km * 2 + 5,
+  "drone": fn(km) -> km + 2
+}
+
+func minutes(mode, km)
+  if has(ways, mode) then
+    let way = ways[mode]
+    return way(km)
+  end
+  return 0
+end

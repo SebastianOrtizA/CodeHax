@@ -1,0 +1,23 @@
+{
+  "id": "act4_one_log", "act": 4, "chapter": "singleton", "order": 1, "version": 1, "type": "api",
+  "title": { "en": "The one logbook", "es": "El único cuaderno" },
+  "description": { "en": "The station must have exactly one `Log`. Write `station_log()`, which creates it the first time it is called and returns the same object every time after. A `Log` has `add(line)` and `count()`.", "es": "La estación debe tener exactamente un `Log`. Escribe `station_log()`, que lo crea la primera vez que se llama y después devuelve siempre el mismo objeto. Un `Log` tiene `add(line)` y `count()`." },
+  "story": { "en": "Two logbooks, two versions of the night. There can be only one.", "es": "Dos cuadernos, dos versiones de la noche. Solo puede haber uno." },
+  "topics": ["singleton"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(station_log() == station_log()).toBe(true)" },
+    { "script": "station_log().add(\"door open\")\nstation_log().add(\"door shut\")\nexpect(station_log().count()).toBe(2)" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(station_log().count()).toBe(0)", "category": { "en": "a new logbook", "es": "un cuaderno nuevo" } },
+    { "script": "let first = station_log()\nfirst.add(\"x\")\nlet second = station_log()\nexpect(second.count()).toBe(1)", "category": { "en": "kept in between", "es": "se conserva entre llamadas" } }
+  ],
+  "rules": [{ "rule": "noPublicFields", "message": "rule.noPublicFields" }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Where can the object live so that it survives from one call to the next?", "es": "¿Dónde puede vivir el objeto para sobrevivir de una llamada a otra?" },
+    { "en": "A variable outside the function starts as `nil`. Create the object only while it is still `nil`.", "es": "Una variable fuera de la función empieza en `nil`. Crea el objeto solo mientras siga en `nil`." },
+    { "en": "let shared = nil\n\nfunc station_log()\n  if shared == nil then\n    ...\n  end\n  return shared\nend", "es": "let shared = nil\n\nfunc station_log()\n  if shared == nil then\n    ...\n  end\n  return shared\nend" }
+  ]
+}

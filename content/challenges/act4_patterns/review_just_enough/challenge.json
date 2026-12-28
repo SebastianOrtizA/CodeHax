@@ -1,0 +1,19 @@
+{
+  "id": "act4_review_just_enough", "act": 4, "chapter": "choosing", "order": 3, "version": 1, "type": "review",
+  "title": { "en": "Is it too much?", "es": "¿Es demasiado?" },
+  "description": { "en": "The station really does charge in two ways, and switches between them every night. Is this design a problem?", "es": "La estación cobra de dos formas de verdad y cambia de una a otra cada noche. ¿Es un problema este diseño?" },
+  "story": { "en": "Not every pattern is a mistake.", "es": "No todo patrón es un error." },
+  "topics": ["yagni", "strategy"],
+  "review": {
+    "code": "interface Rate\n  func price(units)\nend\n\nclass DayRate implements Rate\n  func price(units)\n    return units * 2\n  end\nend\n\nclass NightRate implements Rate\n  func price(units)\n    return units\n  end\nend\n\nfunc bill(rate: Rate, units)\n  return rate.price(units)\nend",
+    "answerLines": [],
+    "principle": "none",
+    "nudge": { "en": "Is there something here that varies today?", "es": "¿Hay aquí algo que varíe hoy?" },
+    "explanation": { "en": "Two real rates and code that does not care which it gets: this is a strategy that earns its place.", "es": "Dos tarifas reales y un código al que le da igual cuál recibe: es una strategy que se gana su sitio." }
+  },
+  "hints": [
+    { "en": "Count how many classes implement the interface.", "es": "Cuenta cuántas clases implementan la interfaz." },
+    { "en": "A pattern is waste only when nothing varies.", "es": "Un patrón sobra solo cuando nada varía." },
+    { "en": "Sometimes the right answer is that nothing is wrong.", "es": "A veces la respuesta correcta es que no hay nada mal." }
+  ]
+}

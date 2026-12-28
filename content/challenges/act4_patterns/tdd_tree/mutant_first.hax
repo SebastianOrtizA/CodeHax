@@ -1,0 +1,9 @@
+func total(node)
+  if type(node) == "number" then
+    return node
+  end
+  if len(node) == 0 then
+    return 0
+  end
+  return total(node[0])
+end

@@ -1,0 +1,91 @@
+interface Command
+  func run()
+  func undo()
+end
+
+interface Output
+  func write(line: text)
+end
+
+class Valve
+  private name: text
+  private opened = false
+
+  init(name: text)
+    self.name = name
+  end
+
+  func set(open: bool)
+    self.opened = open
+  end
+
+  func is_open(): bool
+    return self.opened
+  end
+end
+
+class OpenValve implements Command
+  private valve: Valve
+  private before = false
+
+  init(valve: Valve)
+    self.valve = valve
+  end
+
+  func run()
+    self.before = self.valve.is_open()
+    self.valve.set(true)
+  end
+
+  func undo()
+    self.valve.set(self.before)
+  end
+end
+
+class Panel
+  private output: Output
+  private done: list<Command> = []
+
+  init(output: Output)
+    self.output = output
+  end
+
+  func press(command: Command)
+    command.run()
+    push(self.done, command)
+    self.output.write("done")
+  end
+
+  func undo()
+    if len(self.done) > 0 then
+      pop(self.done).undo()
+      self.output.write("undone")
+    end
+  end
+end
+
+class Stamped implements Output
+  private inner: Output
+  private tag: text
+
+  init(inner: Output, tag: text)
+    self.inner = inner
+    self.tag = tag
+  end
+
+  func write(line: text)
+    self.inner.write(self.tag + ": " + line)
+  end
+end
+
+class Memory implements Output
+  private written: list<text> = []
+
+  func write(line: text)
+    push(self.written, line)
+  end
+
+  func lines(): list<text>
+    return self.written
+  end
+end

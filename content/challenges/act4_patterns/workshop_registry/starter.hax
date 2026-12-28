@@ -1,0 +1,3 @@
+class Workshop
+  # Add register(name, maker) and make(name).
+end

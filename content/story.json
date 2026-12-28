@@ -153,6 +153,50 @@
       { "who": "unknown", "text": { "en": "I silenced it until someone could rebuild it. — M.", "es": "Lo apagué hasta que alguien pudiera rehacerlo. — M." } },
       { "who": "sprig", "text": { "en": "Listen… the relay is talking again.", "es": "Escucha… el repetidor vuelve a hablar." } },
       { "who": "you", "text": { "en": "Report filed: relay restored, with permission.", "es": "Informe enviado: repetidor restaurado, con permiso." } }
+    ] },
+    { "id": "factories", "scene": "power", "title": { "en": "The press", "es": "La prensa" }, "lines": [
+      { "who": "system", "text": { "en": "Fabrication bay online. Orders waiting: 312.", "es": "Taller en marcha. Pedidos en espera: 312." } },
+      { "who": "sprig", "text": { "en": "Other stations heard we are back. They want parts!", "es": "Otras estaciones saben que hemos vuelto. ¡Piden piezas!" } },
+      { "who": "unknown", "text": { "en": "I drew my designs in a notebook. It is yours now. — M.", "es": "Dibujé mis diseños en un cuaderno. Ahora es tuyo. — M." } },
+      { "who": "you", "text": { "en": "Then we build them in one place, and build them right.", "es": "Pues los fabricamos en un solo sitio, y bien." } }
+    ] },
+    { "id": "singleton", "scene": "breach", "title": { "en": "Only one", "es": "Solo uno" }, "lines": [
+      { "who": "system", "text": { "en": "Found: one global object, used by 41 modules.", "es": "Hallado: un objeto global usado por 41 módulos." } },
+      { "who": "unknown", "text": { "en": "I called it the Master. Everything asked it everything.", "es": "Lo llamé el Maestro. Todo le preguntaba todo." } },
+      { "who": "you", "text": { "en": "That is why one bad value reached the whole station.", "es": "Por eso un solo valor erróneo llegó a toda la estación." } }
+    ] },
+    { "id": "adapter_facade", "scene": "uplink", "title": { "en": "Old machines", "es": "Máquinas viejas" }, "lines": [
+      { "who": "system", "text": { "en": "Legacy devices joined: 18. Protocols spoken: 6.", "es": "Aparatos antiguos conectados: 18. Protocolos: 6." } },
+      { "who": "sprig", "text": { "en": "Some of these are older than me!", "es": "¡Algunos son más viejos que yo!" } },
+      { "who": "you", "text": { "en": "We do not replace them. We teach the relay to hear them.", "es": "No los cambiamos. Enseñamos al repetidor a oírlos." } }
+    ] },
+    { "id": "decorator_composite", "scene": "scan", "title": { "en": "Layer on layer", "es": "Capa sobre capa" }, "lines": [
+      { "who": "system", "text": { "en": "Archive indexed, folder by folder, to the last level.", "es": "Archivo indexado, carpeta a carpeta, hasta el fondo." } },
+      { "who": "sprig", "text": { "en": "There is a folder in here with my name on it.", "es": "Aquí hay una carpeta con mi nombre." } },
+      { "who": "unknown", "text": { "en": "Your first build notes. I kept every version.", "es": "Tus primeras notas de montaje. Guardé cada versión." } },
+      { "who": "sprig", "text": { "en": "…you kept them.", "es": "…las guardaste." } }
+    ] },
+    { "id": "strategy_template", "scene": "core", "title": { "en": "Other ways", "es": "Otras formas" }, "lines": [
+      { "who": "system", "text": { "en": "Route planner accepts new rules while running.", "es": "El planificador acepta reglas nuevas en marcha." } },
+      { "who": "you", "text": { "en": "Night rules, storm rules, no rewrite for any of them.", "es": "Reglas de noche y de tormenta, sin reescribir nada." } },
+      { "who": "unknown", "text": { "en": "I would have written one more `elif`.", "es": "Yo habría escrito otro `elif`." } }
+    ] },
+    { "id": "observer", "scene": "uplink", "title": { "en": "Listening", "es": "A la escucha" }, "lines": [
+      { "who": "system", "text": { "en": "Alarm subscribers: 74. Missed warnings: 0.", "es": "Suscriptores de alarma: 74. Avisos perdidos: 0." } },
+      { "who": "sprig", "text": { "en": "When something happens, everyone who cares will know.", "es": "Cuando pase algo, lo sabrán todos los que deban." } },
+      { "who": "you", "text": { "en": "And the sensor never needs to know their names.", "es": "Y el sensor no necesita saber sus nombres." } }
+    ] },
+    { "id": "command_state", "scene": "power", "title": { "en": "Undo", "es": "Deshacer" }, "lines": [
+      { "who": "system", "text": { "en": "Command history enabled. Reversible actions: all.", "es": "Historial activado. Acciones reversibles: todas." } },
+      { "who": "unknown", "text": { "en": "The night I shut it down, there was no undo.", "es": "La noche que lo apagué no había forma de deshacer." } },
+      { "who": "you", "text": { "en": "Now there is. Nobody has to choose like that again.", "es": "Ahora la hay. Nadie tendrá que volver a elegir así." } }
+    ] },
+    { "id": "choosing", "scene": "core", "title": { "en": "Enough", "es": "Lo justo" }, "lines": [
+      { "who": "system", "text": { "en": "Design review passed. 26 unneeded classes removed.", "es": "Revisión de diseño superada. 26 clases menos." } },
+      { "who": "unknown", "text": { "en": "You know when to stop. I never learned that.", "es": "Sabes cuándo parar. Yo nunca aprendí." } },
+      { "who": "sprig", "text": { "en": "Will you come back up, M.? We could use you.", "es": "¿Vas a subir, M.? Nos vendrías bien." } },
+      { "who": "unknown", "text": { "en": "Yes. There is a bigger network out there. It is slow.", "es": "Sí. Ahí fuera hay una red más grande. Y va muy lenta." } },
+      { "who": "you", "text": { "en": "Report filed. Next: make it fast.", "es": "Informe enviado. Siguiente: hacerla rápida." } }
     ] }
   ]
 }

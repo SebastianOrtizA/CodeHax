@@ -1,0 +1,36 @@
+{
+  "id": "act4_undo_remote", "act": 4, "chapter": "command_state", "order": 1, "version": 1, "type": "api",
+  "title": { "en": "Take it back", "es": "Deshazlo" },
+  "description": { "en": "A `Command` can `run()` and `undo()`. `Counter()` has `value()` and `change(by)`. Write `Add(counter, amount)`, a command, and `Remote()`: `press(command)` runs it, `undo()` takes back the latest one not yet undone, and does nothing when there is none.", "es": "Un `Command` puede `run()` y `undo()`. `Counter()` tiene `value()` y `change(by)`. Escribe `Add(counter, amount)`, un comando, y `Remote()`: `press(command)` lo ejecuta y `undo()` deshace el último aún no deshecho; si no queda ninguno, no hace nada." },
+  "story": { "en": "One wrong press shut a valve. Nobody could take it back.", "es": "Una pulsación errónea cerró una válvula y nadie pudo deshacerla." },
+  "topics": ["command"],
+  "files": [
+    { "name": "Command.hax", "starter": "Command.hax", "readonly": true },
+    { "name": "main.hax", "starter": "starter.hax" }
+  ],
+  "visibleTests": [
+    { "script": "let c = Counter()\nlet remote = Remote()\nremote.press(Add(c, 5))\nremote.press(Add(c, 2))\nexpect(c.value()).toBe(7)\nremote.undo()\nexpect(c.value()).toBe(5)" }
+  ],
+  "hiddenTests": [
+    { "script": "Remote().undo()\nexpect(true).toBe(true)", "category": { "en": "nothing to undo", "es": "nada que deshacer" } },
+    { "script": "let c = Counter()\nlet remote = Remote()\nremote.press(Add(c, 5))\nremote.press(Add(c, 2))\nremote.undo()\nremote.undo()\nremote.undo()\nexpect(c.value()).toBe(0)", "category": { "en": "undo all of it", "es": "deshacerlo todo" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class Double implements Command\n  private counter: Counter\n  private added = 0\n  init(counter: Counter)\n    self.counter = counter\n  end\n  func run()\n    self.added = self.counter.value()\n    self.counter.change(self.added)\n  end\n  func undo()\n    self.counter.change(-self.added)\n  end\nend",
+      "script": "let c = Counter()\nlet remote = Remote()\nremote.press(Add(c, 3))\nremote.press(Double(c))\nexpect(c.value()).toBe(6)\nremote.undo()\nexpect(c.value()).toBe(3)",
+      "category": { "en": "a command you have not seen", "es": "un comando que no has visto" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noTypeSwitch", "message": "rule.noTypeSwitch" },
+    { "rule": "noConstructionInClasses", "message": "rule.noConstructionInClasses" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "A command is an action kept as an object, so it can be remembered.", "es": "Un comando es una acción guardada como objeto, y por eso se puede recordar." },
+    { "en": "`Remote` pushes each command into a list and pops it to undo.", "es": "`Remote` mete cada comando en una lista y lo saca para deshacerlo." },
+    { "en": "func undo()\n  if len(self.done) > 0 then\n    pop(self.done).undo()\n  end\nend", "es": "func undo()\n  if len(self.done) > 0 then\n    pop(self.done).undo()\n  end\nend" }
+  ]
+}

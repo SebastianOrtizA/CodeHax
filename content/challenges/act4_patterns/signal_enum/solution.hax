@@ -1,0 +1,21 @@
+enum Light
+  RED, GREEN, AMBER
+end
+
+let following = {
+  Light.RED: Light.GREEN,
+  Light.GREEN: Light.AMBER,
+  Light.AMBER: Light.RED
+}
+
+func next(light: Light): Light
+  return following[light]
+end
+
+func after(light: Light, turns: number): Light
+  let now = light
+  repeat turns times
+    now = next(now)
+  end
+  return now
+end

@@ -1,0 +1,24 @@
+{
+  "id": "act4_travel_modes", "act": 4, "chapter": "strategy_template", "order": 2, "version": 1, "type": "refactor",
+  "title": { "en": "Functions as strategies", "es": "Funciones como strategies" },
+  "description": { "en": "`minutes(mode, km)` has a branch for each way of travelling. Keep one small function per mode in a map, and let `minutes` pick it. An unknown mode still takes 0.", "es": "`minutes(mode, km)` tiene una rama por cada forma de viajar. Guarda en un mapa una función pequeña por modo y deja que `minutes` elija. Un modo desconocido sigue tardando 0." },
+  "story": { "en": "Every new vehicle makes the route planner longer.", "es": "Cada vehículo nuevo alarga el planificador de rutas." },
+  "topics": ["strategy", "functions", "refactoring"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(minutes(\"walk\", 2)).toBe(24)\nexpect(minutes(\"bike\", 2)).toBe(8)" },
+    { "script": "expect(minutes(\"tram\", 10)).toBe(25)" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(minutes(\"drone\", 4)).toBe(6)", "category": { "en": "the other mode", "es": "el otro modo" } },
+    { "script": "expect(minutes(\"swim\", 3)).toBe(0)", "category": { "en": "an unknown mode", "es": "un modo desconocido" } }
+  ],
+  "rules": [{ "rule": "maxCyclomatic", "message": "rule.maxCyclomatic", "params": { "max": 2 } }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "A strategy can be a function: `fn(km) -> km * 12`.", "es": "Una strategy puede ser una función: `fn(km) -> km * 12`." },
+    { "en": "Put the four functions in a map and check `has` before using one.", "es": "Pon las cuatro funciones en un mapa y comprueba `has` antes de usar una." },
+    { "en": "let ways = {\"walk\": fn(km) -> km * 12, ...}\n\nfunc minutes(mode, km)\n  if has(ways, mode) then\n    ...\n  end\n  return 0\nend", "es": "let ways = {\"walk\": fn(km) -> km * 12, ...}\n\nfunc minutes(mode, km)\n  if has(ways, mode) then\n    ...\n  end\n  return 0\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 90 } }
+}

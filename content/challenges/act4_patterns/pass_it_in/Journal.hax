@@ -1,0 +1,3 @@
+interface Journal
+  func add(line: text)
+end

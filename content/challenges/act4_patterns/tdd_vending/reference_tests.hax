@@ -1,0 +1,11 @@
+test "moves"
+  expect(advance("idle", "coin")).toBe("paid")
+  expect(advance("paid", "choose")).toBe("serving")
+  expect(advance("paid", "cancel")).toBe("idle")
+  expect(advance("serving", "take")).toBe("idle")
+end
+
+test "nothing happens"
+  expect(advance("idle", "choose")).toBe("idle")
+  expect(advance("paid", "coin")).toBe("paid")
+end

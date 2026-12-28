@@ -1,0 +1,15 @@
+class Workshop
+  private makers = {}
+
+  func register(name: text, maker: function)
+    self.makers[name] = maker
+  end
+
+  func make(name: text)
+    if not has(self.makers, name) then
+      throw Error("no design called " + name)
+    end
+    let maker = self.makers[name]
+    return maker()
+  end
+end

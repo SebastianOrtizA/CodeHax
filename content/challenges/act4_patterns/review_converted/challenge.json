@@ -1,0 +1,19 @@
+{
+  "id": "act4_review_converted", "act": 4, "chapter": "adapter_facade", "order": 4, "version": 1, "type": "review",
+  "title": { "en": "Converted everywhere", "es": "Convertido por todas partes" },
+  "description": { "en": "Every caller of the old sensor converts its reading by hand. Tap the lines that repeat the conversion.", "es": "Cada uso del sensor viejo convierte la lectura a mano. Toca las líneas que repiten la conversión." },
+  "story": { "en": "One room reads 40 degrees. It is not that warm.", "es": "Una sala marca 40 grados. No hace tanto calor." },
+  "topics": ["adapter", "dry"],
+  "review": {
+    "code": "func too_hot(sensor)\n  let degrees = (sensor.fahrenheit() - 32) * 5 / 9\n  return degrees > 30\nend\n\nfunc report(sensor)\n  let degrees = (sensor.fahrenheit() - 32) * 5 / 9\n  return \"now \" + str(degrees)\nend",
+    "answerLines": [2, 7],
+    "principle": "DRY",
+    "nudge": { "en": "If the formula were wrong, how many places would you fix?", "es": "Si la fórmula estuviera mal, ¿en cuántos sitios la arreglarías?" },
+    "explanation": { "en": "Both functions convert by hand. An adapter with `celsius()` would do it once, and no caller would need to know about Fahrenheit.", "es": "Las dos funciones convierten a mano. Un adapter con `celsius()` lo haría una sola vez y nadie necesitaría saber de Fahrenheit." }
+  },
+  "hints": [
+    { "en": "Which work is done twice?", "es": "¿Qué trabajo se hace dos veces?" },
+    { "en": "Compare the first line inside each function.", "es": "Compara la primera línea de cada función." },
+    { "en": "The principle: do not repeat yourself.", "es": "El principio: no te repitas." }
+  ]
+}

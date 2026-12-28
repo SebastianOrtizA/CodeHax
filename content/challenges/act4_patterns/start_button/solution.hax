@@ -1,0 +1,71 @@
+class Pump
+  private log
+
+  init(log)
+    self.log = log
+  end
+
+  func on()
+    push(self.log, "pump on")
+  end
+
+  func off()
+    push(self.log, "pump off")
+  end
+end
+
+class Lights
+  private log
+
+  init(log)
+    self.log = log
+  end
+
+  func on()
+    push(self.log, "lights on")
+  end
+
+  func off()
+    push(self.log, "lights off")
+  end
+end
+
+class Doors
+  private log
+
+  init(log)
+    self.log = log
+  end
+
+  func unlock()
+    push(self.log, "doors unlocked")
+  end
+
+  func lock()
+    push(self.log, "doors locked")
+  end
+end
+
+class Station
+  private pump: Pump
+  private lights: Lights
+  private doors: Doors
+
+  init(pump: Pump, lights: Lights, doors: Doors)
+    self.pump = pump
+    self.lights = lights
+    self.doors = doors
+  end
+
+  func start()
+    self.pump.on()
+    self.lights.on()
+    self.doors.unlock()
+  end
+
+  func stop()
+    self.doors.lock()
+    self.lights.off()
+    self.pump.off()
+  end
+end

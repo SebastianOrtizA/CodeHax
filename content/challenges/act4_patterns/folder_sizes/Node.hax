@@ -1,0 +1,3 @@
+interface Node
+  func size(): number
+end

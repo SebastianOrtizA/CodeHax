@@ -66,6 +66,7 @@ enum class Principle {
     ISP,
     DIP,
     DRY,
+    YAGNI,
 
     @SerialName("none")
     NONE,

@@ -1,0 +1,20 @@
+class Log
+  private lines = []
+
+  func add(line)
+    push(self.lines, line)
+  end
+
+  func count()
+    return len(self.lines)
+  end
+end
+
+let shared = nil
+
+func station_log()
+  if shared == nil then
+    shared = Log()
+  end
+  return shared
+end

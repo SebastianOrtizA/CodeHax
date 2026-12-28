@@ -1,0 +1,25 @@
+{
+  "chapter": "strategy_template",
+  "cards": [
+    { "title": { "en": "Swap the way", "es": "Cambiar la forma" }, "body": { "en": "A **strategy** is one way of doing something, kept apart so it can be swapped. An object or a function will do.", "es": "Una **strategy** es una forma de hacer algo, guardada aparte para poder cambiarla. Sirve un objeto o una función." },
+      "tryIt": {
+        "code": "func half(price)\n  return price // 2\nend\n\nfunc full(price)\n  return price\nend\n\nfunc checkout(price, rule)\n  return rule(price)\nend\n\nprint(checkout(10, full))",
+        "changes": [
+          { "label": { "en": "Use the half price rule", "es": "Usar la regla de mitad de precio" }, "code": "func half(price)\n  return price // 2\nend\n\nfunc full(price)\n  return price\nend\n\nfunc checkout(price, rule)\n  return rule(price)\nend\n\nprint(checkout(10, half))" }
+        ]
+      } },
+    { "title": { "en": "The same steps", "es": "Los mismos pasos" }, "body": { "en": "A **template method** in a base class fixes the steps. Children override only the steps that differ.", "es": "Un **template method** en una clase base fija los pasos. Las hijas redefinen solo los que cambian." },
+      "tryIt": {
+        "code": "class Routine\n  func job()\n    return \"wait\"\n  end\n\n  func run()\n    return \"wake, \" + self.job() + \", sleep\"\n  end\nend\n\nclass Cleaner extends Routine\n  func job()\n    return \"clean\"\n  end\nend\n\nprint(Cleaner().run())",
+        "changes": [
+          { "label": { "en": "Run the base routine", "es": "Ejecutar la rutina base" }, "code": "class Routine\n  func job()\n    return \"wait\"\n  end\n\n  func run()\n    return \"wake, \" + self.job() + \", sleep\"\n  end\nend\n\nprint(Routine().run())" }
+        ]
+      } },
+    { "title": { "en": "Which one?", "es": "¿Cuál?" }, "body": { "en": "Use a **strategy** to change the whole way, even while running. Use a **template method** when the outline is fixed and only some steps change.", "es": "Usa una **strategy** para cambiar la forma entera, incluso en marcha. Usa un **template method** cuando el esquema es fijo y solo cambian algunos pasos." } }
+  ],
+  "summary": [
+    { "en": "Strategy: swap an algorithm from outside", "es": "Strategy: cambiar el algoritmo desde fuera" },
+    { "en": "Template method: fixed steps, open details", "es": "Template method: pasos fijos, detalles abiertos" },
+    { "en": "A function is often enough", "es": "Muchas veces basta con una función" }
+  ]
+}

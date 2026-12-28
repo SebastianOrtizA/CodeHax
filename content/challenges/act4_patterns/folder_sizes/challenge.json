@@ -1,0 +1,37 @@
+{
+  "id": "act4_folder_sizes", "act": 4, "chapter": "decorator_composite", "order": 2, "version": 1, "type": "api",
+  "title": { "en": "Folders in folders", "es": "Carpetas en carpetas" },
+  "description": { "en": "`File(size)` and `Folder()` are both a `Node` with `size()`. A folder has `add(node)`, and its size is the sum of everything inside, however deep. Nobody should need to ask whether a node is a file or a folder.", "es": "`File(size)` y `Folder()` son un `Node` con `size()`. Una carpeta tiene `add(node)` y su tamaño es la suma de todo lo que contiene, a cualquier profundidad. Nadie debería preguntar si un nodo es un archivo o una carpeta." },
+  "story": { "en": "The archive is a maze of boxes inside boxes.", "es": "El archivo es un laberinto de cajas dentro de cajas." },
+  "topics": ["composite", "recursion"],
+  "files": [
+    { "name": "Node.hax", "starter": "Node.hax", "readonly": true },
+    { "name": "main.hax", "starter": "starter.hax" }
+  ],
+  "visibleTests": [
+    { "script": "let folder = Folder()\nfolder.add(File(3))\nfolder.add(File(4))\nexpect(folder.size()).toBe(7)" },
+    { "script": "let inner = Folder()\ninner.add(File(5))\nlet outer = Folder()\nouter.add(inner)\nouter.add(File(1))\nexpect(outer.size()).toBe(6)" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(Folder().size()).toBe(0)", "category": { "en": "an empty folder", "es": "una carpeta vacía" } },
+    { "script": "let a = Folder()\nlet b = Folder()\nlet c = Folder()\nc.add(File(9))\nb.add(c)\na.add(b)\nexpect(a.size()).toBe(9)", "category": { "en": "very deep", "es": "muy profundo" } },
+    { "script": "let folder = Folder()\nlet other = Folder()\nfolder.add(File(2))\nexpect(other.size()).toBe(0)", "category": { "en": "two folders", "es": "dos carpetas" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class Link implements Node\n  func size(): number\n    return 1\n  end\nend",
+      "script": "let folder = Folder()\nfolder.add(Link())\nfolder.add(File(2))\nexpect(folder.size()).toBe(3)",
+      "category": { "en": "a new kind of node", "es": "un nodo nuevo" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noTypeSwitch", "message": "rule.noTypeSwitch" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "A composite holds a list of the same interface it implements.", "es": "Un composite guarda una lista de la misma interfaz que implementa." },
+    { "en": "A folder asks each thing inside for its `size()`. A folder inside does the same in turn.", "es": "Una carpeta pide su `size()` a cada cosa de dentro. Una carpeta interior hace lo mismo." },
+    { "en": "func size(): number\n  let total = 0\n  for child in self.children do\n    ...\n  end\n  return total\nend", "es": "func size(): number\n  let total = 0\n  for child in self.children do\n    ...\n  end\n  return total\nend" }
+  ]
+}

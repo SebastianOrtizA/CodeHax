@@ -1,0 +1,37 @@
+{
+  "id": "act4_decor_message", "act": 4, "chapter": "decorator_composite", "order": 1, "version": 1, "type": "api",
+  "title": { "en": "Layers of a message", "es": "Capas de un mensaje" },
+  "description": { "en": "`Plain(body)` is a `Message`, and `text()` returns the body. `Urgent(message)` wraps any message and puts `!! ` in front. `Signed(message, name)` adds ` - name` at the end. Layers can be combined in any order.", "es": "`Plain(body)` es un `Message` y `text()` devuelve el texto. `Urgent(message)` envuelve cualquier mensaje y pone `!! ` delante. `Signed(message, name)` añade ` - name` al final. Las capas se combinan en cualquier orden." },
+  "story": { "en": "Some messages shout, some are signed, some are both.", "es": "Unos mensajes gritan, otros van firmados y otros, ambas cosas." },
+  "topics": ["decorator"],
+  "files": [
+    { "name": "Message.hax", "starter": "Message.hax", "readonly": true },
+    { "name": "main.hax", "starter": "starter.hax" }
+  ],
+  "visibleTests": [
+    { "script": "expect(Plain(\"ok\").text()).toBe(\"ok\")\nexpect(Urgent(Plain(\"fire\")).text()).toBe(\"!! fire\")" },
+    { "script": "expect(Signed(Urgent(Plain(\"go\")), \"M\").text()).toBe(\"!! go - M\")" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(Urgent(Signed(Plain(\"go\"), \"M\")).text()).toBe(\"!! go - M\")", "category": { "en": "the other order", "es": "el otro orden" } },
+    { "script": "expect(Urgent(Urgent(Plain(\"x\"))).text()).toBe(\"!! !! x\")", "category": { "en": "the same layer twice", "es": "la misma capa dos veces" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class Loud implements Message\n  private inner: Message\n  init(inner: Message)\n    self.inner = inner\n  end\n  func text(): text\n    return upper(self.inner.text())\n  end\nend",
+      "script": "expect(Urgent(Loud(Signed(Plain(\"a\"), \"b\"))).text()).toBe(\"!! A - B\")",
+      "category": { "en": "a layer you have not seen", "es": "una capa que no has visto" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noTypeSwitch", "message": "rule.noTypeSwitch" },
+    { "rule": "noConstructionInClasses", "message": "rule.noConstructionInClasses" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "A decorator is a `Message` that holds another `Message`.", "es": "Un decorator es un `Message` que guarda otro `Message`." },
+    { "en": "Its `text()` asks the inner one first, then adds its own part.", "es": "Su `text()` pregunta primero al de dentro y luego añade lo suyo." },
+    { "en": "class Urgent implements Message\n  private inner: Message\n  ...\n  func text(): text\n    return \"!! \" + self.inner.text()\n  end\nend", "es": "class Urgent implements Message\n  private inner: Message\n  ...\n  func text(): text\n    return \"!! \" + self.inner.text()\n  end\nend" }
+  ]
+}

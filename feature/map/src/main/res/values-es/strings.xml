@@ -76,6 +76,8 @@
     <string-array name="region_texts">
         <item>Todo el campo de paneles vuelve a responder.</item>
         <item>Todas las máquinas del repetidor vuelven a funcionar.</item>
+        <item>El núcleo funciona sin nudos.</item>
+        <item>El repetidor está listo para crecer.</item>
     </string-array>
     <string name="act_boss_opened">También se abrió una misión especial. Es opcional.</string>
     <string name="act_boss_try">Probar la misión especial del Acto %1$s</string>

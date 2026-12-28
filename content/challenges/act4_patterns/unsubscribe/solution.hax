@@ -1,0 +1,21 @@
+class Bell
+  private listeners = []
+
+  func on_ring(listener: function)
+    let id = len(self.listeners)
+    push(self.listeners, listener)
+    return fn() -> self.remove(id)
+  end
+
+  private func remove(id: number)
+    self.listeners[id] = nil
+  end
+
+  func ring()
+    for listener in self.listeners do
+      if listener != nil then
+        listener()
+      end
+    end
+  end
+end

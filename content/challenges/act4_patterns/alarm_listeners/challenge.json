@@ -1,0 +1,37 @@
+{
+  "id": "act4_alarm_listeners", "act": 4, "chapter": "observer", "order": 1, "version": 1, "type": "api",
+  "title": { "en": "Who wants to know", "es": "Quién quiere saberlo" },
+  "description": { "en": "`Sensor()` tells everyone who asked. `subscribe(listener)` adds a `Listener`, and `report(level)` calls `notify(level)` on each, in order. Write also `Recorder()`, a `Listener` whose `levels()` returns what it was told.", "es": "`Sensor()` avisa a todos los que lo pidieron. `subscribe(listener)` añade un `Listener`, y `report(level)` llama a `notify(level)` en cada uno, en orden. Escribe también `Recorder()`, un `Listener` cuyo `levels()` devuelve lo que le dijeron." },
+  "story": { "en": "The alarm has to reach people the sensor has never heard of.", "es": "La alarma debe llegar a gente que el sensor no conoce." },
+  "topics": ["observer"],
+  "files": [
+    { "name": "Listener.hax", "starter": "Listener.hax", "readonly": true },
+    { "name": "main.hax", "starter": "starter.hax" }
+  ],
+  "visibleTests": [
+    { "script": "let sensor = Sensor()\nlet one = Recorder()\nsensor.subscribe(one)\nsensor.report(3)\nsensor.report(5)\nexpect(one.levels()).toBe([3, 5])" },
+    { "script": "let sensor = Sensor()\nlet one = Recorder()\nlet two = Recorder()\nsensor.subscribe(one)\nsensor.report(1)\nsensor.subscribe(two)\nsensor.report(2)\nexpect(one.levels()).toBe([1, 2])\nexpect(two.levels()).toBe([2])" }
+  ],
+  "hiddenTests": [
+    { "script": "Sensor().report(9)\nexpect(true).toBe(true)", "category": { "en": "nobody listening", "es": "nadie escucha" } },
+    { "script": "let sensor = Sensor()\nlet other = Sensor()\nlet one = Recorder()\nsensor.subscribe(one)\nother.report(4)\nexpect(one.levels()).toBe([])", "category": { "en": "two sensors", "es": "dos sensores" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class Siren implements Listener\n  private loud = 0\n  func notify(level: number)\n    if level > 5 then\n      self.loud += 1\n    end\n  end\n  func rang(): number\n    return self.loud\n  end\nend",
+      "script": "let sensor = Sensor()\nlet siren = Siren()\nsensor.subscribe(siren)\nsensor.report(2)\nsensor.report(8)\nexpect(siren.rang()).toBe(1)",
+      "category": { "en": "a listener you have not seen", "es": "un oyente que no has visto" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noTypeSwitch", "message": "rule.noTypeSwitch" },
+    { "rule": "noConstructionInClasses", "message": "rule.noConstructionInClasses" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "The subject keeps a list of observers and knows only their interface.", "es": "El sujeto guarda una lista de observadores y solo conoce su interfaz." },
+    { "en": "`report` walks the list and calls `notify` on each.", "es": "`report` recorre la lista y llama a `notify` en cada uno." },
+    { "en": "class Sensor\n  private listeners: list<Listener> = []\n  ...\nend", "es": "class Sensor\n  private listeners: list<Listener> = []\n  ...\nend" }
+  ]
+}

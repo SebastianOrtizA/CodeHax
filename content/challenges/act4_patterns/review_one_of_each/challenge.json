@@ -1,0 +1,19 @@
+{
+  "id": "act4_review_one_of_each", "act": 4, "chapter": "choosing", "order": 2, "version": 1, "type": "review",
+  "title": { "en": "Just in case", "es": "Por si acaso" },
+  "description": { "en": "There is one kind of pump, and no second one is planned. Yet a factory was written for it. Tap the line that declares the class nobody needs.", "es": "Solo hay un tipo de bomba y no se prevé otro. Aun así le escribieron una fábrica. Toca la línea que declara la clase que nadie necesita." },
+  "story": { "en": "One pump, and a whole department to build it.", "es": "Una bomba y todo un departamento para fabricarla." },
+  "topics": ["yagni", "factory"],
+  "review": {
+    "code": "class Pump\n  func run()\n    print(\"pumping\")\n  end\nend\n\nclass PumpFactory\n  func create()\n    return Pump()\n  end\nend\n\nPumpFactory().create().run()",
+    "answerLines": [7],
+    "principle": "YAGNI",
+    "nudge": { "en": "What would break if you wrote `Pump()` instead?", "es": "¿Qué se rompería si escribieras `Pump()`?" },
+    "explanation": { "en": "The factory chooses between nothing. `Pump().run()` says the same, and a factory can be added the day there is a choice to make.", "es": "La fábrica no elige entre nada. `Pump().run()` dice lo mismo, y ya se añadirá una fábrica el día que haya algo que elegir." }
+  },
+  "hints": [
+    { "en": "Which class only passes things along?", "es": "¿Qué clase solo hace de intermediaria?" },
+    { "en": "Look for the class that creates another and does nothing else.", "es": "Busca la clase que crea otra y no hace nada más." },
+    { "en": "The principle: you are not going to need it.", "es": "El principio: no lo vas a necesitar." }
+  ]
+}

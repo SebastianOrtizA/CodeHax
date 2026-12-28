@@ -41,6 +41,7 @@ $changed = $text
 $locks = @{
     'open = open && chapter.missing == 0' = 'open = true // TEMPORARY unlocked build'
     'val passed = chapters.any { it.id == track.after && it.open && it.missing == 0 }' = 'val passed = true // TEMPORARY unlocked build'
+    'val passed = act.isNotEmpty() && act.all { it.open && it.missing == 0 }' = 'val passed = true // TEMPORARY unlocked build'
 }
 $found = $true
 foreach ($lock in $locks.Keys) {

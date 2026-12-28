@@ -1,0 +1,3 @@
+interface Pricing
+  func price(km: number): number
+end

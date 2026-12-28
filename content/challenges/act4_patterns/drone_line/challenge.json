@@ -1,0 +1,24 @@
+{
+  "id": "act4_drone_line", "act": 4, "chapter": "factories", "order": 2, "version": 1, "type": "refactor",
+  "title": { "en": "One recipe", "es": "Una sola receta" },
+  "description": { "en": "A scout drone is always built with the same settings, and they are written out in three places. Write `makeScout(name)` and build every scout with it, so the recipe is written only once.", "es": "Un dron explorador siempre se construye con los mismos ajustes, y están escritos en tres sitios. Escribe `makeScout(name)` y construye con ella todos los exploradores, para que la receta esté escrita una sola vez." },
+  "story": { "en": "The scout settings changed, and one of the three copies was missed.", "es": "Los ajustes del explorador cambiaron y se olvidó una de las tres copias." },
+  "topics": ["factory", "refactoring"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(patrol()).toBe(\"Ada 90 12\")\nexpect(rescue()).toBe(\"Bix 90 12\")" },
+    { "script": "expect(survey()).toBe(\"Cyl 90 12\")" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(Drone(\"Dot\", Gear(1, 2, 3)).label()).toBe(\"Dot 1 2\")", "category": { "en": "the drone itself", "es": "el propio dron" } },
+    { "script": "expect(survey() + patrol()).toBe(\"Cyl 90 12Ada 90 12\")", "category": { "en": "scouts together", "es": "los exploradores juntos" } }
+  ],
+  "rules": [{ "rule": "noDuplication", "message": "rule.noDuplication" }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "What do the three functions create in the same way?", "es": "¿Qué crean igual las tres funciones?" },
+    { "en": "Only the name changes, so it is the one parameter of the factory.", "es": "Solo cambia el nombre: es el único parámetro de la fábrica." },
+    { "en": "func makeScout(name)\n  return Drone(name, ..., ...)\nend", "es": "func makeScout(name)\n  return Drone(name, ..., ...)\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 140 } }
+}
