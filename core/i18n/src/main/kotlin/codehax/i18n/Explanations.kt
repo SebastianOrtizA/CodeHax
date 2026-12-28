@@ -16,6 +16,9 @@ data class Explanation(
     val right: String?,
 )
 
+/** When a player meets an error: the Codex lists them in these groups, in this order. */
+enum class ErrorGroup { READING, NAMES, OBJECTS, TYPES, RUNNING }
+
 /** An explanation for every [ErrorCode], in English and Spanish. The examples are the same in both. */
 object Explanations {
     fun of(
@@ -42,6 +45,12 @@ object Explanations {
     )
 
     private val entries = mutableMapOf<ErrorCode, Entry>()
+    private val groups = linkedMapOf<ErrorCode, ErrorGroup>()
+    private var group = ErrorGroup.READING
+
+    /** Every error, group by group. */
+    val grouped: Map<ErrorGroup, List<ErrorCode>>
+        get() = ErrorGroup.entries.associateWith { wanted -> groups.filterValues { it == wanted }.keys.toList() }
 
     private fun explain(
         code: ErrorCode,
@@ -53,6 +62,7 @@ object Explanations {
         right: String? = null,
     ) {
         entries[code] = Entry(title, text, titleEs, textEs, wrong, right)
+        groups[code] = group
     }
 
     init {
@@ -67,6 +77,7 @@ object Explanations {
 
     /** What stops a program from being read at all. */
     private fun reading() {
+        group = ErrorGroup.READING
         explain(
             ErrorCode.E_UNEXPECTED_CHAR,
             "A character Hax does not use",
@@ -244,6 +255,7 @@ object Explanations {
 
     /** Names, and the words that only work in some places. */
     private fun names() {
+        group = ErrorGroup.NAMES
         explain(
             ErrorCode.E_UNDEFINED_VAR,
             "A name the game does not know",
@@ -370,6 +382,7 @@ object Explanations {
 
     /** Classes and interfaces. */
     private fun objects() {
+        group = ErrorGroup.OBJECTS
         explain(
             ErrorCode.E_SELF_OUTSIDE_CLASS,
             "`self` outside a class",
@@ -500,6 +513,7 @@ object Explanations {
 
     /** Type annotations. */
     private fun types() {
+        group = ErrorGroup.TYPES
         explain(
             ErrorCode.E_UNKNOWN_TYPE,
             "A type Hax does not know",
@@ -540,6 +554,7 @@ object Explanations {
 
     /** What can only be seen once the values are there. */
     private fun values() {
+        group = ErrorGroup.RUNNING
         explain(
             ErrorCode.E_NOT_CALLABLE,
             "Calling something that is not a function",

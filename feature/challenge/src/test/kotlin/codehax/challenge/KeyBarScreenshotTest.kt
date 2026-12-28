@@ -62,6 +62,12 @@ class KeyBarScreenshotTest {
 
     @Test fun keysBlankLargeText() = screen("keys_blank_large_text", unfilled, spanish = true, fontScale = 2f)
 
+    @Test fun codexButton() = screen("workspace_codex", empty, codex = true)
+
+    @Config(qualifiers = "w780dp-h360dp-land-xhdpi")
+    @Test
+    fun codexButtonLandscape() = screen("workspace_codex_landscape", empty, codex = true)
+
     @Test fun keysInsideIf() = screen("keys_inside_if", state(inside, "return n"), ThemeId.STUDIO)
 
     @Test fun keysWithoutTemplates() = screen("keys_no_templates", empty, templates = false)
@@ -123,12 +129,20 @@ class KeyBarScreenshotTest {
         fontScale: Float = 1f,
         templates: Boolean = true,
         codeSize: CodeSize = CodeSize.NORMAL,
+        codex: Boolean = false,
     ) = capture(name, theme, spanish, fontScale) {
         CompositionLocalProvider(
             LocalCodeTemplates provides CodeTemplates(templates),
             LocalAppSettings provides AppSettings(codeSize),
         ) {
-            ChallengeWorkspaceScreen(state, onEvent = {}, theme, onThemeChange = {}, onBack = {})
+            ChallengeWorkspaceScreen(
+                state,
+                onEvent = {},
+                theme,
+                onThemeChange = {},
+                onBack = {},
+                onCodex = {}.takeIf { codex },
+            )
         }
     }
 

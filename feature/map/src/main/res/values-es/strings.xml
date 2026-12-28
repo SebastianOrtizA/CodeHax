@@ -114,4 +114,6 @@
         <item quantity="one">con 3 estrellas</item>
         <item quantity="other">con 3 estrellas</item>
     </plurals>
+    <string name="profile_codex">Codex</string>
+    <string name="profile_codex_about">Palabras, ideas, lecciones y errores · %1$d/%2$d palabras aprendidas</string>
 </resources>

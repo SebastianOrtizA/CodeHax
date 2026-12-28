@@ -61,6 +61,8 @@ class MapScreenshotTest {
             onStory = {},
             onToolkit = {},
             theme = theme,
+            learned = if (map.stars == 0) 2 else 41,
+            words = 71,
             onThemeChange = {},
         )
     }

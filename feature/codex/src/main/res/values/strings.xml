@@ -1,0 +1,35 @@
+<resources>
+    <string name="codex_title">Codex</string>
+    <string name="codex_back">Back</string>
+    <string name="codex_close">Close and go back to your code</string>
+    <string name="codex_search">Search</string>
+    <string name="codex_words">Words</string>
+    <string name="codex_ideas">Ideas</string>
+    <string name="codex_lessons">Lessons</string>
+    <string name="codex_errors">Errors</string>
+    <string name="codex_unlocks">Unlocks in %1$s</string>
+    <string name="codex_builtins">Built-in functions</string>
+    <string name="codex_principles">Principles</string>
+    <string name="codex_patterns">Patterns</string>
+    <string name="codex_side">Side missions</string>
+    <string name="codex_act">Act %1$s · %2$s</string>
+    <string-array name="codex_act_names">
+        <item>Fundamentals</item>
+        <item>Objects</item>
+        <item>Craft</item>
+        <item>Patterns</item>
+        <item>Expert</item>
+    </string-array>
+    <string name="codex_open_lesson">Open the lesson: %1$s</string>
+    <string name="codex_reading">Reading your code</string>
+    <string name="codex_names">Names</string>
+    <string name="codex_objects">Objects</string>
+    <string name="codex_types">Types</string>
+    <string name="codex_running">While running</string>
+    <string name="codex_expanded">Open</string>
+    <string name="codex_collapsed">Closed</string>
+    <string name="codex_wrong">Stops with this error</string>
+    <string name="codex_right">Put right</string>
+    <string name="codex_none">Nothing found</string>
+    <string name="codex_none_text">Try a shorter word.</string>
+</resources>

@@ -107,7 +107,8 @@ private const val SWIPE_DP = 60
 fun LessonScreen(
     title: String,
     state: LessonUiState,
-    leadsTo: LeadsTo,
+    /** The challenge the lesson comes before; null when it is read again from the Codex. */
+    leadsTo: LeadsTo?,
     onEvent: (LessonEvent) -> Unit,
     onStart: () -> Unit,
     onClose: () -> Unit,
@@ -196,7 +197,7 @@ private fun Progress(
 @Composable
 private fun Cards(
     state: LessonUiState,
-    leadsTo: LeadsTo,
+    leadsTo: LeadsTo?,
     onEvent: (LessonEvent) -> Unit,
 ) {
     val still = LocalReducedMotion.current
@@ -448,7 +449,7 @@ private fun Output(state: LessonUiState) {
 @Composable
 private fun ColumnScope.Summary(
     state: LessonUiState,
-    leadsTo: LeadsTo,
+    leadsTo: LeadsTo?,
 ) {
     val style = LocalStyle.current
     val colors = style.colors
@@ -459,6 +460,7 @@ private fun ColumnScope.Summary(
             Prose(it)
         }
     }
+    if (leadsTo == null) return
     val stars = stringResource(R.string.lesson_stars, leadsTo.stars)
     Column(
         Modifier.fillMaxWidth().border(1.dp, colors.accent, style.cardShape).padding(12.dp),
@@ -530,7 +532,7 @@ private fun Failed() {
 @Composable
 private fun Footer(
     state: LessonUiState,
-    leadsTo: LeadsTo,
+    leadsTo: LeadsTo?,
     onEvent: (LessonEvent) -> Unit,
     onStart: () -> Unit,
     onClose: () -> Unit,
@@ -547,10 +549,15 @@ private fun Footer(
     ) {
         when {
             state.failed -> {
-                Quiet(stringResource(R.string.lesson_skip), onStart)
+                if (leadsTo == null) {
+                    Quiet(stringResource(R.string.lesson_to_codex), onClose)
+                } else {
+                    Quiet(stringResource(R.string.lesson_skip), onStart)
+                }
                 Main(stringResource(R.string.lesson_retry)) { onEvent(LessonEvent.Retry) }
             }
-            last -> {
+            last && leadsTo == null -> Main(stringResource(R.string.lesson_to_codex), onClose)
+            last && leadsTo != null -> {
                 Quiet(stringResource(R.string.lesson_to_map), onClose)
                 Main(stringResource(R.string.lesson_start, leadsTo.title.here()), onStart)
             }

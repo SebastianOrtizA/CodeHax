@@ -26,4 +26,5 @@
     <string name="lesson_retry">Reintentar</string>
     <string name="lesson_skip">Ir al reto</string>
     <string name="lesson_stars">%1$d de 3 estrellas</string>
+    <string name="lesson_to_codex">Volver al Codex</string>
 </resources>

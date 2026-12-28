@@ -65,6 +65,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -138,6 +139,8 @@ fun ChallengeWorkspaceScreen(
     onSaveTool: (String) -> Unit = {},
     /** Set for the placement test, which gives no stars and leads nowhere by itself. */
     test: TestTask? = null,
+    /** Opens the reference over the challenge; null where there is none. */
+    onCodex: (() -> Unit)? = null,
 ) {
     val style = LocalStyle.current
     var importing by rememberSaveable { mutableStateOf(false) }
@@ -167,6 +170,16 @@ fun ChallengeWorkspaceScreen(
         keyboard?.hide()
         filing = true
     }
+    val focus = LocalFocusManager.current
+    val codex =
+        onCodex?.let { open ->
+            {
+                // Nothing may go on being typed into the code underneath.
+                focus.clearFocus()
+                keyboard?.hide()
+                open()
+            }
+        }
     EffectCue(state.effect)
     // Nothing moves for this one, so it is over as soon as it has been heard.
     LaunchedEffect(state.effect) {
@@ -213,7 +226,13 @@ fun ChallengeWorkspaceScreen(
 
                 @Composable
                 fun compactActions() {
-                    if (test == null) ThemeButton { picking = true } else StopTestButton(test.onStop)
+                    if (test == null) {
+                        // A narrow screen with the keyboard up has no room for it beside the tabs.
+                        codex?.takeIf { wide }?.let { CodexButton(it) }
+                        ThemeButton { picking = true }
+                    } else {
+                        StopTestButton(test.onStop)
+                    }
                     if (wide) HintButton(state.freeHintOffered, onEvent, Modifier.padding(end = 6.dp))
                     ActionButton(false, state, onEvent, Modifier.padding(end = 6.dp).width(56.dp), compact = true)
                     ActionButton(true, state, onEvent, Modifier.padding(end = 8.dp).width(56.dp), compact = true)
@@ -224,6 +243,7 @@ fun ChallengeWorkspaceScreen(
                     if (test == null) {
                         Header(state.challenge, onBack, onTheme = { picking = true }) {
                             if (withUndo) UndoRedo(state, onEvent)
+                            codex?.let { CodexButton(it) }
                         }
                     } else {
                         TestHeader(test)
@@ -291,7 +311,8 @@ fun ChallengeWorkspaceScreen(
                     if (short && !tiny) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             // Four names need more of the row than three, at the cost of the title.
-                            val share = if (Tab.DESIGN in tabs) TABS_WITH_DESIGN else SIDE
+                            val crowded = Tab.DESIGN in tabs || codex != null
+                            val share = if (crowded) TABS_WITH_DESIGN else SIDE
                             Box(Modifier.weight(share)) { Tabs(beside, tabs, select) }
                             Text(
                                 state.challenge.title.text(),
@@ -381,6 +402,17 @@ fun ChallengeWorkspaceScreen(
         }
     }
     if (picking) SettingsSheet(theme, onThemeChange) { picking = false }
+}
+
+@Composable
+internal fun CodexButton(onClick: () -> Unit) {
+    IconButton(onClick) {
+        Icon(
+            painterResource(DesignR.drawable.ic_codex),
+            stringResource(R.string.challenge_codex),
+            tint = LocalStyle.current.colors.accent,
+        )
+    }
 }
 
 @Composable

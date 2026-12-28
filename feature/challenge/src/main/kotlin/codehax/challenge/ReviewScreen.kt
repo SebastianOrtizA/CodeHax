@@ -83,6 +83,7 @@ fun ReviewScreen(
     /** Where the challenge leads once solved; null until that is known. */
     onward: Onward? = null,
     onNext: () -> Unit = {},
+    onCodex: (() -> Unit)? = null,
 ) {
     val style = LocalStyle.current
     var picking by rememberSaveable { mutableStateOf(false) }
@@ -97,7 +98,9 @@ fun ReviewScreen(
             // While a panel is up, a screen reader must not reach what it covers.
             val covered = if (state.choosing || state.starsOpen) Modifier.clearAndSetSemantics {} else Modifier
             Column(Modifier.fillMaxSize().then(covered)) {
-                Header(state.challenge, onBack, onTheme = { picking = true })
+                Header(state.challenge, onBack, onTheme = { picking = true }) {
+                    onCodex?.let { CodexButton(it) }
+                }
                 HorizontalDivider(color = style.colors.line)
                 if (!cramped) {
                     Task(state)

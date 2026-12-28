@@ -1,0 +1,35 @@
+<resources>
+    <string name="codex_title">Codex</string>
+    <string name="codex_back">Atrás</string>
+    <string name="codex_close">Cerrar y volver a tu código</string>
+    <string name="codex_search">Buscar</string>
+    <string name="codex_words">Palabras</string>
+    <string name="codex_ideas">Ideas</string>
+    <string name="codex_lessons">Lecciones</string>
+    <string name="codex_errors">Errores</string>
+    <string name="codex_unlocks">Se abre en %1$s</string>
+    <string name="codex_builtins">Funciones incluidas</string>
+    <string name="codex_principles">Principios</string>
+    <string name="codex_patterns">Patrones</string>
+    <string name="codex_side">Misiones secundarias</string>
+    <string name="codex_act">Acto %1$s · %2$s</string>
+    <string-array name="codex_act_names">
+        <item>Fundamentos</item>
+        <item>Objetos</item>
+        <item>Oficio</item>
+        <item>Patrones</item>
+        <item>Experto</item>
+    </string-array>
+    <string name="codex_open_lesson">Abrir la lección: %1$s</string>
+    <string name="codex_reading">Al leer tu código</string>
+    <string name="codex_names">Nombres</string>
+    <string name="codex_objects">Objetos</string>
+    <string name="codex_types">Tipos</string>
+    <string name="codex_running">Al ejecutar</string>
+    <string name="codex_expanded">Abierto</string>
+    <string name="codex_collapsed">Cerrado</string>
+    <string name="codex_wrong">Se detiene con este error</string>
+    <string name="codex_right">Corregido</string>
+    <string name="codex_none">No se encontró nada</string>
+    <string name="codex_none_text">Prueba una palabra más corta.</string>
+</resources>

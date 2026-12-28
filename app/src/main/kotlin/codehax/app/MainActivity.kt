@@ -11,8 +11,16 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -26,9 +34,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -42,8 +53,12 @@ import codehax.challenge.ReviewViewModel
 import codehax.challenge.SandboxEvent
 import codehax.challenge.SandboxScreen
 import codehax.challenge.SandboxViewModel
+import codehax.codex.CodexScreen
+import codehax.codex.CodexShelf
+import codehax.codex.CodexViewModel
 import codehax.content.Challenge
 import codehax.content.ChallengeLoader
+import codehax.content.Codex
 import codehax.content.Curriculum
 import codehax.content.Lesson
 import codehax.content.Onward
@@ -65,6 +80,7 @@ import codehax.design.LocalCodeTemplates
 import codehax.design.LocalCues
 import codehax.design.LocalStyle
 import codehax.design.ThemeId
+import codehax.design.WORDS
 import codehax.design.chapterNameResource
 import codehax.lang.SourceFile
 import codehax.lesson.LeadsTo
@@ -93,6 +109,11 @@ private const val CODE_SIZE_KEY = "code_size"
 private const val SOUND_KEY = "sound"
 private const val VIBRATION_KEY = "vibration"
 private const val STORY = "story.json"
+private const val CODEX = "codex.json"
+
+/** From this width up the Codex leaves the code in sight beside it. */
+private val BESIDE = 600.dp
+private val PANEL = 420.dp
 private const val TOLD_KEY = "story_seen"
 private const val TOOLKIT_SEEN_KEY = "toolkit_seen"
 private const val SETTINGS = "settings"
@@ -152,6 +173,7 @@ class MainActivity : ComponentActivity() {
                 .associateBy { it.challenge.id }
         val store = RoomProgressStore.get(this)
         val story = Story.parse(assets.open(STORY).bufferedReader().use { it.readText() })
+        val reference = Codex.parse(assets.open(CODEX).bufferedReader().use { it.readText() })
         val chaptersWithLesson = assets.list(LESSONS).orEmpty().map { it.removeSuffix(".json") }
 
         setContent {
@@ -278,6 +300,9 @@ class MainActivity : ComponentActivity() {
                     toolkit = true
                 }
                 var tab by rememberSaveable { mutableStateOf(HomeTab.MAP) }
+                // Whether the Codex is open, and the lesson being read again from it.
+                var codexOpen by rememberSaveable { mutableStateOf(false) }
+                var codexLesson by rememberSaveable { mutableStateOf<String?>(null) }
                 // The program of the sandbox that is open.
                 var program by rememberSaveable { mutableStateOf<Long?>(null) }
                 val scope = rememberCoroutineScope()
@@ -308,6 +333,22 @@ class MainActivity : ComponentActivity() {
                 // On the way in: the prologue, or what was earned just before the app was closed.
                 LaunchedEffect(onboarded) {
                     if (onboarded && playing == null && reading == null && telling == null) tell {}
+                }
+
+                val codex: @Composable (Boolean, Modifier) -> Unit = { overCode, modifier ->
+                    val state by mapModel.state.collectAsStateWithLifecycle()
+                    state.map?.let { map ->
+                        val again = codexLesson
+                        if (again != null) {
+                            Read(again, null, theme, changeTheme, {}) { codexLesson = null }
+                        } else {
+                            Reference(reference, shelf(map, chaptersWithLesson), overCode, modifier, { chapter ->
+                                seen = seen + chapter
+                                preferences.edit().putStringSet(SEEN_KEY, seen).apply()
+                                codexLesson = chapter
+                            }) { codexOpen = false }
+                        }
+                    }
                 }
 
                 CompositionLocalProvider(
@@ -369,22 +410,53 @@ class MainActivity : ComponentActivity() {
                         }
                     } else if (current != null) {
                         SideEffect { last = current.challenge.id }
-                        val leave = { tell { playing = null } }
+                        val leave = {
+                            codexOpen = false
+                            codexLesson = null
+                            tell { playing = null }
+                        }
                         BackHandler(onBack = leave)
-                        // The next challenge takes the place of the solved one with nothing left over from it.
-                        key(current.challenge.id) {
-                            val challenges = { bundled.values.map { it.challenge } }
-                            val map = { mapModel.state.value.map }
-                            Play(current, store, theme, changeTheme, leave, challenges, map, openToolkit) {
-                                val chapter = it.node.challenge.chapter
-                                tell {
-                                    if (it.newChapter && chapter in chaptersWithLesson && chapter !in seen) {
-                                        playing = null
-                                        read(chapter, it.node.id)
-                                    } else {
-                                        playing = it.node.id
+                        BoxWithConstraints(Modifier.fillMaxSize()) {
+                            val beside = maxWidth >= BESIDE && codexLesson == null
+                            // Under something that covers all of it, a screen reader must not reach the challenge.
+                            val covered =
+                                if (codexOpen && !beside) Modifier.clearAndSetSemantics {} else Modifier
+                            Box(Modifier.fillMaxSize().then(covered)) {
+                                // The next challenge takes the place of the solved one with nothing left over from it.
+                                key(current.challenge.id) {
+                                    val challenges = { bundled.values.map { it.challenge } }
+                                    val map = { mapModel.state.value.map }
+                                    Play(current, store, theme, changeTheme, leave, challenges, map, openToolkit, {
+                                        codexOpen =
+                                            true
+                                    }) {
+                                        val chapter = it.node.challenge.chapter
+                                        tell {
+                                            if (it.newChapter && chapter in chaptersWithLesson && chapter !in seen) {
+                                                playing = null
+                                                read(chapter, it.node.id)
+                                            } else {
+                                                playing = it.node.id
+                                            }
+                                        }
                                     }
                                 }
+                            }
+                            if (codexOpen) {
+                                codex(
+                                    true,
+                                    if (beside) {
+                                        Modifier
+                                            // The code is on the right, so it stays in sight.
+                                            .align(Alignment.CenterStart)
+                                            .width(PANEL)
+                                            // What the phone keeps for itself at the far side is not this panel's concern.
+                                            .consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.End))
+                                            .border(1.dp, LocalStyle.current.colors.accent)
+                                    } else {
+                                        Modifier
+                                    },
+                                )
                             }
                         }
                     } else if (lesson != null) {
@@ -396,6 +468,8 @@ class MainActivity : ComponentActivity() {
                             reading = null
                             playing = leadsTo.id
                         }) { reading = null }
+                    } else if (codexOpen) {
+                        codex(false, Modifier)
                     } else {
                         val state by mapModel.state.collectAsStateWithLifecycle()
                         LaunchedEffect(Unit) { mapModel.onEvent(MapEvent.Shown) }
@@ -471,6 +545,9 @@ class MainActivity : ComponentActivity() {
                                         toolkitNew = toolkitNew,
                                         onStory = { logOpen = true },
                                         onToolkit = { openToolkit(null) },
+                                        onCodex = { codexOpen = true },
+                                        learned = map?.let { learned(reference, it) } ?: 0,
+                                        words = WORDS.size + reference.builtins.size,
                                         theme = theme,
                                         onThemeChange = changeTheme,
                                     )
@@ -508,9 +585,23 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
+    private fun Reference(
+        codex: Codex,
+        shelf: CodexShelf,
+        overCode: Boolean,
+        modifier: Modifier,
+        onLesson: (String) -> Unit,
+        onClose: () -> Unit,
+    ) {
+        val model = viewModel<CodexViewModel>()
+        val state by model.state.collectAsStateWithLifecycle()
+        CodexScreen(state, codex, shelf, model::onEvent, onLesson, onClose, modifier, overCode)
+    }
+
+    @Composable
     private fun Read(
         chapter: String,
-        leadsTo: LeadsTo,
+        leadsTo: LeadsTo?,
         theme: ThemeId,
         changeTheme: (ThemeId) -> Unit,
         onStart: () -> Unit,
@@ -549,6 +640,27 @@ class MainActivity : ComponentActivity() {
         )
     }
 
+    private fun shelf(
+        map: RelayMap,
+        lessons: List<String>,
+    ) = CodexShelf(
+        reached = reached(map),
+        acts = map.chapters.filter { it.id in lessons }.groupBy({ it.act }, { it.id }),
+        side = map.side.map { it.id }.filter { it in lessons },
+    )
+
+    /** The chapters and side tracks that are open to the player. */
+    private fun reached(map: RelayMap): Set<String> =
+        (map.chapters.filterNot { it.shut }.map { it.id } + map.side.filterNot { it.shut }.map { it.id }).toSet()
+
+    private fun learned(
+        codex: Codex,
+        map: RelayMap,
+    ): Int {
+        val reached = reached(map)
+        return WORDS.count { it.chapter in reached } + codex.builtins.count { it.chapter in reached }
+    }
+
     private fun read(path: String) = assets.open("$CONTENT/$path").bufferedReader().use { it.readText() }
 
     @Composable
@@ -562,6 +674,7 @@ class MainActivity : ComponentActivity() {
         /** The map as the player last saw it. */
         seenMap: () -> RelayMap?,
         onSaveTool: (String) -> Unit,
+        onCodex: () -> Unit,
         onNext: (Onward.Play) -> Unit,
     ) {
         val challenge = bundled.challenge
@@ -596,11 +709,12 @@ class MainActivity : ComponentActivity() {
             val model = viewModel<ReviewViewModel>(key = challenge.id, factory = factory)
             val state by model.state.collectAsStateWithLifecycle()
             val onward = onward(challenge.id, state.solved, store, challenges, seenMap)
-            ReviewScreen(state, model::onEvent, theme, changeTheme, onBack, onward) {
+            val next = {
                 // Coming back to this challenge must not bring the stars up again.
                 model.onEvent(ReviewEvent.StarsClosed)
                 if (onward is Onward.Play) onNext(onward)
             }
+            ReviewScreen(state, model::onEvent, theme, changeTheme, onBack, onward, next, onCodex)
         } else {
             val model = viewModel<ChallengeViewModel>(key = challenge.id, factory = factory)
             val state by model.state.collectAsStateWithLifecycle()
@@ -610,7 +724,7 @@ class MainActivity : ComponentActivity() {
             ChallengeWorkspaceScreen(state, model::onEvent, theme, changeTheme, onBack, onward, {
                 model.onEvent(ChallengeEvent.StarsClosed)
                 if (onward is Onward.Play) onNext(onward)
-            }, onSaveTool)
+            }, onSaveTool, onCodex = onCodex)
         }
     }
 

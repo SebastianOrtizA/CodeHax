@@ -10,7 +10,7 @@ import org.gradle.api.tasks.TaskAction
 import java.io.File
 
 /**
- * Puts every challenge and lesson, and the story, into the app's assets, with a list of their folders in `challenges/index.txt`.
+ * Puts every challenge and lesson, the story and the Codex, into the app's assets, with a list of their folders in `challenges/index.txt`.
  * A reference solution goes in only when the judge needs it: to work out generated tests, or as the
  * code a tdd challenge tests, along with its mutants. Content is not encrypted: the repository is
  * public, so it can be read there anyway.
@@ -33,6 +33,10 @@ abstract class BundleChallengesTask : DefaultTask() {
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val storyFile: RegularFileProperty
 
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val codexFile: RegularFileProperty
+
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
 
@@ -44,6 +48,7 @@ abstract class BundleChallengesTask : DefaultTask() {
         lessons.deleteRecursively()
         lessonDir.get().asFile.copyRecursively(lessons)
         storyFile.get().asFile.copyTo(outputDir.get().asFile.resolve("story.json"), overwrite = true)
+        codexFile.get().asFile.copyTo(outputDir.get().asFile.resolve("codex.json"), overwrite = true)
     }
 
     private fun bundle(

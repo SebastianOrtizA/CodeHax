@@ -66,6 +66,10 @@ fun ProfileScreen(
     onToolkit: () -> Unit,
     theme: ThemeId,
     onThemeChange: (ThemeId) -> Unit,
+    onCodex: () -> Unit = {},
+    /** How many of the Codex's words are unlocked, out of how many. */
+    learned: Int = 0,
+    words: Int = 0,
 ) {
     val style = LocalStyle.current
     var picking by rememberSaveable { mutableStateOf(false) }
@@ -95,6 +99,11 @@ fun ProfileScreen(
             ) {
                 Tiles(map)
                 Heading(R.string.profile_collection)
+                Entry(
+                    title = stringResource(R.string.profile_codex),
+                    about = stringResource(R.string.profile_codex_about, learned, words),
+                    onClick = onCodex,
+                )
                 Entry(
                     title = stringResource(R.string.profile_story),
                     about =

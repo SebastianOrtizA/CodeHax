@@ -29,6 +29,7 @@ include(
     ":core:editor",
     ":core:data",
     ":feature:challenge",
+    ":feature:codex",
     ":feature:lesson",
     ":feature:map",
     ":feature:onboarding",

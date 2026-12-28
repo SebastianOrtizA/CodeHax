@@ -22,6 +22,8 @@ import codehax.content.Challenge
 import codehax.design.BottomPanel
 import codehax.design.CodeFont
 import codehax.design.LocalStyle
+import codehax.design.Word
+import codehax.design.WordGroup
 
 /** Every word learned so far, each with what it does and an example. */
 @Composable

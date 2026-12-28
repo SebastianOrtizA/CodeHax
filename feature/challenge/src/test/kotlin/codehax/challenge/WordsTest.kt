@@ -2,6 +2,7 @@ package codehax.challenge
 
 import codehax.content.ChallengeLoader
 import codehax.content.Curriculum
+import codehax.design.WORDS
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
