@@ -51,6 +51,18 @@ class ChallengeViewModelTest {
     }
 
     @Test
+    fun aNewChallengeOpensOnItsProblem() {
+        assertEquals(Tab.PROBLEM, model().state.value.tab)
+    }
+
+    @Test
+    fun comingBackToChangedCodeOpensTheCode() {
+        model().onEvent(ChallengeEvent.CodeChanged(TextFieldValue("# mine")))
+
+        assertEquals(Tab.CODE, model().state.value.tab)
+    }
+
+    @Test
     fun passingTheExamplesIsNotCelebrated() {
         val state = run(sumTo.reference.single().source)
         // Heard, not celebrated.

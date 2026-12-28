@@ -256,9 +256,12 @@ class ChallengeViewModel(
                 CodeFile(it.name, TextFieldValue(text, TextRange(text.length)), it.name in locked)
             }
         val first = files.firstOrNull { !it.locked } ?: files.first()
+        // The task comes first. Someone back at code they have changed has read it.
+        val begun = files.zip(starter).any { (file, given) -> file.code.text != given.source }
         return ChallengeUiState(
             challenge,
             first.code,
+            tab = if (begun) Tab.CODE else Tab.PROBLEM,
             hintsShown = minOf(restored.progress.hintsShown, challenge.hints.size),
             misses = restored.progress.misses,
             freeHint = restored.progress.freeHint,
