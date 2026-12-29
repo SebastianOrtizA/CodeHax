@@ -23,8 +23,10 @@ import codehax.editor.nextBlank
 import codehax.editor.selectBlankOnLine
 import codehax.editor.snapToBlank
 import codehax.editor.without
+import codehax.i18n.Messages
 import codehax.judge.Judge
 import codehax.judge.Stars
+import codehax.judge.TestKind
 import codehax.judge.ToolUse
 import codehax.judge.Verdict
 import codehax.lang.HaxError
@@ -38,6 +40,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
+import java.util.Locale
 
 /** [DESIGN] is a tab only on wide screens; on a phone the design is a panel over the code. */
 enum class Tab { PROBLEM, CODE, TESTS, OUTPUT, DESIGN }
@@ -96,6 +99,8 @@ data class ChallengeUiState(
     val jump: LineJump? = null,
     /** "What does this mean?" is open. */
     val explaining: Boolean = false,
+    /** An example being stepped through, over the challenge. */
+    val stepping: StepState? = null,
 ) {
     /** The hints that count against the star for solving without them. */
     val paidHints: Int get() = hintsShown - if (freeHint && hintsShown > 0) 1 else 0
@@ -206,6 +211,11 @@ sealed interface ChallengeEvent {
     data object HintClosed : ChallengeEvent
 
     data object EffectShown : ChallengeEvent
+
+    /** Step through the visible example [number], counted from 1; a program of the sandbox has none. */
+    data class StepThrough(val number: Int = 0) : ChallengeEvent
+
+    data class Step(val event: StepEvent) : ChallengeEvent
 }
 
 internal const val MAIN_FILE = "main.hax"
@@ -228,6 +238,7 @@ class ChallengeViewModel(
     private val histories = mutableMapOf<String, EditorHistory>()
     private val history get() = histories.getOrPut(state.value.file) { EditorHistory() }
     private var job: Job? = null
+    private var recording: Job? = null
 
     /** When the player first opened this challenge: tools older than that cost less here. */
     private val openedAt =
@@ -317,7 +328,65 @@ class ChallengeViewModel(
                 mutableState.update {
                     it.copy(effect = null, starsOpen = it.starsOpen || (it.effect == Effect.PASSED && it.stars != null))
                 }
+            is ChallengeEvent.StepThrough -> record(event.number)
+            is ChallengeEvent.Step -> onStep(event.event)
         }
+    }
+
+    private fun onStep(event: StepEvent) {
+        val stepping = state.value.stepping ?: return
+        when (event) {
+            is StepEvent.Example -> record(event.index + 1)
+            StepEvent.Close -> {
+                recording?.cancel()
+                mutableState.update { it.copy(stepping = null) }
+            }
+            else -> mutableState.update { it.copy(stepping = stepping.on(event)) }
+        }
+    }
+
+    /** Runs one visible example again, recording it. */
+    private fun record(number: Int) {
+        if (state.value.running || recording?.isActive == true) return
+        val files = state.value.sources
+        val tools = state.value.tools
+        val uses = tools.map { ToolUse(it.name, it.source, it.price) }
+        val judge = Judge.of(challenge, reference, mutants, uses)
+        val spoken = Locale.getDefault()
+        recording =
+            viewModelScope.launch {
+                val traced =
+                    runInterruptible(dispatcher) {
+                        judge.trace(files, number) { Messages.format(it, spoken) }
+                    } ?: return@launch
+                mutableState.update {
+                    // The code may have changed while it ran: then the recording is of something else.
+                    if (it.sources != files) return@update it
+                    val function = challenge.signature?.name
+                    val results =
+                        it.verdict
+                            ?.cases
+                            .orEmpty()
+                            .filter { case -> case.kind == TestKind.VISIBLE }
+                    val calls =
+                        results.map { case ->
+                            function?.let { name -> case.details?.let { details -> "$name(${details.args})" } }
+                        }
+                    val sources = files + listOfNotNull(traced.script) + tools.map { tool -> tool.asFile() }
+                    it.copy(
+                        stepping =
+                            StepState(
+                                trace = traced.trace,
+                                files = sources,
+                                result = traced.result,
+                                examples = calls,
+                                checksOutput = challenge.check == "stdout",
+                                example = number - 1,
+                                marks = it.stepping?.marks.orEmpty(),
+                            ),
+                    )
+                }
+            }
     }
 
     private fun loadTools() {

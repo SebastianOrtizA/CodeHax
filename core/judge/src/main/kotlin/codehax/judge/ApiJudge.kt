@@ -6,6 +6,7 @@ import codehax.content.Localized
 import codehax.content.TestCase
 import codehax.lang.ClassDecl
 import codehax.lang.CompileOptions
+import codehax.lang.CompileResult
 import codehax.lang.EnumDecl
 import codehax.lang.ErrorCode
 import codehax.lang.FuncDecl
@@ -18,9 +19,6 @@ import codehax.lang.SourceFile
 import codehax.lang.Span
 import codehax.lang.Stmt
 import codehax.lang.TestBlock
-
-/** The file name test scripts are compiled under; player files cannot be called this. */
-private const val SCRIPT_FILE = "<test>"
 
 /** The file name the code of an extension test is compiled under. */
 private const val INJECTED_FILE = "<extension>"
@@ -141,6 +139,41 @@ class ApiJudge(challenge: Challenge) : Judge(challenge) {
         return runScript(player, TestKind.CONTRACT, number, test)
     }
 
+    override fun traceVisible(
+        player: List<SourceFile>,
+        program: Program,
+        number: Int,
+        describe: (HaxError) -> String,
+    ): Traced? {
+        val test = challenge.visibleTests.getOrNull(number - 1) ?: return null
+        val script = requireNotNull(test.script) { "an api test needs a script" }
+        val compiled = compileScript(player, script)
+        if (compiled.errors.isNotEmpty()) return null
+        val body = own(compiled.program)
+        val block = body.filterIsInstance<TestBlock>().single()
+        val trace = Hax.trace(Program(body), test = block, limits = limits(player.size), describe = describe)
+        val steps = trace.steps.map { if (it.file == SCRIPT_FILE) it.copy(line = it.line - 1) else it }
+        return Traced(
+            runScript(player, TestKind.VISIBLE, number, test),
+            trace.copy(steps = steps, error = trace.error?.let { it.copy(span = authorSpan(it.span)) }),
+            SourceFile(SCRIPT_FILE, script),
+        )
+    }
+
+    /** The player's program with a test's [script] run as a `test` block. */
+    private fun compileScript(
+        player: List<SourceFile>,
+        script: String,
+        injected: List<SourceFile> = emptyList(),
+    ): CompileResult {
+        val wrapped = SourceFile(SCRIPT_FILE, "test \"script\"\n$script\nend")
+        // Bans apply to the player only, who was already compiled with them: scripts may use any built-in.
+        return Hax.compile(player + injected + wrapped, CompileOptions(tools = options().tools))
+    }
+
+    /** The player's own `test` blocks are not part of the challenge. */
+    private fun own(program: Program) = program.body.filter { it !is TestBlock || it.span.file == SCRIPT_FILE }
+
     private fun runScript(
         player: List<SourceFile>,
         kind: TestKind,
@@ -149,16 +182,12 @@ class ApiJudge(challenge: Challenge) : Judge(challenge) {
         injected: List<SourceFile> = emptyList(),
     ): CaseResult {
         val script = requireNotNull(test.script) { "an api test needs a script" }
-        val wrapped = SourceFile(SCRIPT_FILE, "test \"script\"\n$script\nend")
-        // Bans apply to the player only, who was already compiled with them: scripts may use any built-in.
-        val compiled = Hax.compile(player + injected + wrapped, CompileOptions(tools = options().tools))
+        val compiled = compileScript(player, script, injected)
         var steps = 0L
         var output = ""
         var error = compiled.errors.firstOrNull()
         if (error == null) {
-            // The player's own `test` blocks are not part of the challenge.
-            val body = compiled.program.body.filter { it !is TestBlock || it.span.file == SCRIPT_FILE }
-            val result = Hax.runTests(Program(body), limits(player.size)).tests.single()
+            val result = Hax.runTests(Program(own(compiled.program)), limits(player.size)).tests.single()
             steps = result.steps
             output = result.output
             error = result.error

@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import codehax.content.Challenge
 import codehax.design.CodeFont
@@ -186,7 +187,7 @@ internal fun TestsPane(
         )
         if (tdd && state.verdict == null && !state.running) Note(R.string.tdd_how_to_run)
         if (state.nudge) NudgeCard(onEvent)
-        if (tdd) OwnTestResults(cases, state.submitted) else ChallengeResults(state, cases)
+        if (tdd) OwnTestResults(cases, state.submitted) else ChallengeResults(state, cases, onEvent)
         if (rules.isNotEmpty()) {
             GroupTitle(R.string.design_rules)
             rules.forEachIndexed { i, rule ->
@@ -224,6 +225,7 @@ internal fun TestsPane(
 private fun ChallengeResults(
     state: ChallengeUiState,
     cases: List<CaseResult>,
+    onEvent: (ChallengeEvent) -> Unit,
 ) {
     val contracts = cases.filter { it.kind == TestKind.CONTRACT }
     ContractResults(contracts)
@@ -236,10 +238,16 @@ private fun ChallengeResults(
         Appearing(visible, contracts.size) { HiddenSummary(visible) }
     } else {
         visible.forEachIndexed { i, case ->
+            val step = { onEvent(ChallengeEvent.StepThrough(case.number)) }
             if (function != null) {
-                TestRow(function, case, i)
+                TestRow(function, case, i, step)
             } else {
-                Appearing(case, i) { ScriptTest(case) }
+                Appearing(case, i) {
+                    Column {
+                        ScriptTest(case)
+                        StepButton(step)
+                    }
+                }
             }
         }
     }
@@ -293,51 +301,68 @@ private fun TestRow(
     function: String,
     case: CaseResult,
     index: Int,
+    onStep: () -> Unit,
 ) {
     val colors = LocalStyle.current.colors
     val color = if (case.passed) colors.pass else colors.fail
     Appearing(case, index) {
-        Row(
-            Modifier.semantics(mergeDescendants = true) {},
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(if (case.passed) "✔" else "✘", color = color, style = MaterialTheme.typography.titleLarge)
-            Column {
-                Text(
-                    resultTitle(case),
-                    color = color,
-                    style = MaterialTheme.typography.labelMedium,
-                )
-                val details = case.details ?: return@Column
-                Text(
-                    "$function(${details.args})",
-                    fontFamily = CodeFont,
-                    fontSize = codeSp(16),
-                    lineHeight = codeSp(24),
-                )
-                Text(
-                    stringResource(R.string.expected, details.expected),
-                    fontFamily = CodeFont,
-                    fontSize = codeSp(16),
-                    lineHeight = codeSp(24),
-                )
-                val actual = details.actual
-                if (!case.passed &&
-                    actual != null
-                ) {
+        Column {
+            Row(
+                Modifier.semantics(mergeDescendants = true) {},
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(if (case.passed) "✔" else "✘", color = color, style = MaterialTheme.typography.titleLarge)
+                Column {
                     Text(
-                        stringResource(R.string.got, actual),
+                        resultTitle(case),
+                        color = color,
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                    val details = case.details ?: return@Column
+                    Text(
+                        "$function(${details.args})",
                         fontFamily = CodeFont,
                         fontSize = codeSp(16),
                         lineHeight = codeSp(24),
                     )
-                }
-                details.error?.let {
-                    Text(inlineCode(Messages.format(it, LocalConfiguration.current.locales[0])), color = color)
+                    Text(
+                        stringResource(R.string.expected, details.expected),
+                        fontFamily = CodeFont,
+                        fontSize = codeSp(16),
+                        lineHeight = codeSp(24),
+                    )
+                    val actual = details.actual
+                    if (!case.passed &&
+                        actual != null
+                    ) {
+                        Text(
+                            stringResource(R.string.got, actual),
+                            fontFamily = CodeFont,
+                            fontSize = codeSp(16),
+                            lineHeight = codeSp(24),
+                        )
+                    }
+                    details.error?.let {
+                        Text(inlineCode(Messages.format(it, LocalConfiguration.current.locales[0])), color = color)
+                    }
                 }
             }
+            StepButton(onStep)
         }
     }
+}
+
+/** Runs the example again, one line at a time. */
+@Composable
+private fun StepButton(onClick: () -> Unit) {
+    val style = LocalStyle.current
+    OutlinedButton(
+        onClick = onClick,
+        shape = style.buttonShape,
+        border = BorderStroke(1.dp, style.colors.accent),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = style.colors.accent),
+        modifier = Modifier.padding(top = 8.dp).fillMaxWidth().defaultMinSize(minHeight = 48.dp),
+    ) { Text("▷ " + stringResource(R.string.step_this), textAlign = TextAlign.Center) }
 }
 
 @Composable

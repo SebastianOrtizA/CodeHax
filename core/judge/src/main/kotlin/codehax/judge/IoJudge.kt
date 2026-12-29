@@ -4,6 +4,7 @@ import codehax.content.Challenge
 import codehax.content.Localized
 import codehax.content.TestCase
 import codehax.lang.Hax
+import codehax.lang.HaxError
 import codehax.lang.Program
 import codehax.lang.RunLimits
 import codehax.lang.SourceFile
@@ -45,6 +46,18 @@ class IoJudge(
         return cases.map { case ->
             Test(case.kind, case.number, case.category) { runCase(program, case, limits) }
         }
+    }
+
+    override fun traceVisible(
+        player: List<SourceFile>,
+        program: Program,
+        number: Int,
+        describe: (HaxError) -> String,
+    ): Traced? {
+        val case = fixed(TestKind.VISIBLE, challenge.visibleTests).getOrNull(number - 1) ?: return null
+        val limits = limits(player.size)
+        val trace = Hax.trace(program, signature.name, case.args(), limits = limits, describe = describe)
+        return Traced(runCase(program, case, limits), trace)
     }
 
     private fun fixed(

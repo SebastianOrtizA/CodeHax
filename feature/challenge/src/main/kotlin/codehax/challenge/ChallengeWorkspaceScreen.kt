@@ -202,6 +202,7 @@ fun ChallengeWorkspaceScreen(
             val explaining = state.explaining && state.errorHere != null
             val covered =
                 if (starsOpen ||
+                    state.stepping != null ||
                     listing ||
                     importing ||
                     filing ||
@@ -400,6 +401,9 @@ fun ChallengeWorkspaceScreen(
                 )
             }
         }
+    }
+    state.stepping?.let { stepping ->
+        StepScreen(stepping, state.challenge.title.text()) { onEvent(ChallengeEvent.Step(it)) }
     }
     if (picking) SettingsSheet(theme, onThemeChange) { picking = false }
 }

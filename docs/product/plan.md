@@ -334,6 +334,7 @@ Updated 2026-12-27. Steps 1–6 are on `main`. Each step gets its own branch off
 14. **Codex** (`codex`): the in-game reference.
    - Built on `codex` and tried on the emulator: words and built-in functions, principles and patterns, lessons and error explanations, with one search over all four. It opens from Profile and from a book button in a challenge; sideways it sits over the task and leaves the code in sight. New texts are in `content/codex.json`. Mockup: `docs/design/mockups/codex.html`.
 15. **Step-through debugger** (`debugger`).
+    - Built on `debugger` and tried on the emulator: each visible example can be run line by line, forwards and back, with variables, calls, output, stop marks and a sentence for what just happened; the Sandbox has a button of its own. It records 2000 steps and costs no star. Not offered in `tdd` and `review` challenges. Mockup: `docs/design/mockups/debugger.html`.
 16. **Refactor helpers** (`refactor-helpers`): extract function, rename, extract class.
 17. **Easier entry** (`easy-entry`): Spanish keyword aliases, and block mode for Act I.
 

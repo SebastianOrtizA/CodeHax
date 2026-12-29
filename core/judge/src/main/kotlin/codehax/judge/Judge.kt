@@ -11,6 +11,7 @@ import codehax.lang.HaxError
 import codehax.lang.Program
 import codehax.lang.RunLimits
 import codehax.lang.SourceFile
+import codehax.lang.Trace
 import kotlin.random.Random
 
 /** One of the player's tools, as a challenge sees it: its [source], and the pieces importing it costs. */
@@ -18,6 +19,17 @@ data class ToolUse(
     val name: String,
     val source: String,
     val price: Int,
+)
+
+/**
+ * A visible test run again and recorded, to be stepped through.
+ *
+ * @property script an api test's own code, as the author wrote it
+ */
+data class Traced(
+    val result: CaseResult,
+    val trace: Trace,
+    val script: SourceFile? = null,
 )
 
 /** Compiles the player's program, runs a challenge's tests against it and scores the result. */
@@ -48,6 +60,30 @@ abstract class Judge(protected val challenge: Challenge) {
         player: List<SourceFile>,
         seed: Long = Random.nextLong(),
     ): Verdict = judge(player, submit = true, seed = seed)
+
+    /**
+     * The visible test [number], counted from 1, recorded step by step. Only visible tests can be:
+     * the others' data must not be seen.
+     *
+     * @param describe turns a language error into the text `catch` sees
+     * @return null if the program does not compile, or this kind of challenge cannot be stepped through
+     */
+    fun trace(
+        player: List<SourceFile>,
+        number: Int,
+        describe: (HaxError) -> String = { it.code.name },
+    ): Traced? {
+        val compiled = Hax.compile(sources(player), options())
+        if (compiled.errors.isNotEmpty() || reject(compiled.program).isNotEmpty()) return null
+        return traceVisible(player, compiled.program, number, describe)
+    }
+
+    protected open fun traceVisible(
+        player: List<SourceFile>,
+        program: Program,
+        number: Int,
+        describe: (HaxError) -> String,
+    ): Traced? = null
 
     /** The stars a submission earns. */
     fun stars(
@@ -134,6 +170,9 @@ abstract class Judge(protected val challenge: Challenge) {
     }
 
     companion object {
+        /** The file an api test's script is reported in. */
+        const val SCRIPT_FILE = "<test>"
+
         /**
          * The judge for [challenge]'s type.
          *

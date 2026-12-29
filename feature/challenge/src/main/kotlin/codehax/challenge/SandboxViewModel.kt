@@ -152,6 +152,7 @@ class SandboxViewModel(
     private var canMakeTools = false
     private val histories = mutableMapOf<String, EditorHistory>()
     private var job: Job? = null
+    private var recording: Job? = null
 
     private val editor get() = state.value.editor
     private val history get() = histories.getOrPut(editor?.file.orEmpty()) { EditorHistory() }
@@ -201,6 +202,8 @@ class SandboxViewModel(
                 job?.cancel()
                 update { it.copy(running = false) }
             }
+            is ChallengeEvent.StepThrough -> record()
+            is ChallengeEvent.Step -> onStep(event.event)
             // The rest belongs to challenges: tests, hints and stars.
             else -> Unit
         }
@@ -424,6 +427,32 @@ class SandboxViewModel(
                 val (result, compiled) =
                     runInterruptible(dispatcher) { execute(files, options, Locale.getDefault()) }
                 finish(files, result, compiled)
+            }
+    }
+
+    private fun onStep(event: StepEvent) {
+        if (event == StepEvent.Close) recording?.cancel()
+        update { it.copy(stepping = it.stepping?.takeIf { event != StepEvent.Close }?.on(event)) }
+    }
+
+    /** Runs the program recording it. One that cannot run is run instead, to show why. */
+    private fun record() {
+        val current = editor ?: return
+        if (current.running || recording?.isActive == true) return
+        val files = current.sources
+        val options = CompileOptions(tools = current.tools.associate { it.name to it.source })
+        val compiled = Hax.compile(files, options)
+        if (compiled.errors.isNotEmpty() || current.allFiles.any { blankLine(it.code.text) != null }) return run()
+        val spoken = Locale.getDefault()
+        val limits = RunLimits.forFiles(files.size)
+        recording =
+            viewModelScope.launch {
+                val trace =
+                    runInterruptible(dispatcher) {
+                        Hax.trace(compiled.program, limits = limits, describe = { Messages.format(it, spoken) })
+                    }
+                val shown = files + current.tools.map { it.asFile() }
+                update { if (it.sources != files) it else it.copy(stepping = StepState(trace, shown)) }
             }
     }
 

@@ -162,6 +162,26 @@ object Hax {
     ): RunResult = sandboxed(program, limits, describe) { it.execute(entry, args) }
 
     /**
+     * Runs a compiled program as [execute] does, or one of its `test` blocks, and records up to
+     * [maxSteps] moments of it to be stepped through. Never throws.
+     */
+    fun trace(
+        program: Program,
+        entry: String? = null,
+        args: List<Any?> = emptyList(),
+        test: TestBlock? = null,
+        limits: RunLimits = RunLimits(),
+        describe: (HaxError) -> String = { it.code.name },
+        maxSteps: Int = TRACE_STEPS,
+    ): Trace {
+        val tracer = Tracer(maxSteps)
+        val result = sandboxed(program, limits, describe, tracer) { it.execute(entry, args, test) }
+        return tracer.finish(result.output, result.error)
+    }
+
+    const val TRACE_STEPS = 2000
+
+    /**
      * Runs every `test` block of an already compiled program, in source order. Each test gets a
      * fresh interpreter that runs the top-level code first, so tests cannot affect each other,
      * and has the full [limits] to itself. Never throws.
@@ -202,9 +222,14 @@ object Hax {
         program: Program,
         limits: RunLimits,
         describe: (HaxError) -> String,
+        tracer: Tracer? = null,
         body: (Interpreter) -> Any?,
     ): RunResult {
-        val interpreter = Interpreter(program, limits, { Thread.currentThread().isInterrupted }, describe)
+        val interpreter =
+            Interpreter(program, limits, { Thread.currentThread().isInterrupted }, describe).also {
+                it.tracer =
+                    tracer
+            }
         var outcome: RunResult? = null
         val worker =
             Thread(null, {

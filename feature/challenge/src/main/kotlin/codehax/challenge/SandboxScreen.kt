@@ -30,6 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
@@ -53,6 +54,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -178,7 +180,7 @@ private fun SandboxEditor(
                         VerticalDivider(color = style.colors.line)
                         Column(Modifier.weight(1f).fillMaxHeight()) {
                             output(Modifier.weight(1f))
-                            if (!tiny) RunButton(editor.running, edit, Modifier.padding(16.dp, 8.dp))
+                            if (!tiny) RunRow(editor.running, edit, Modifier.padding(16.dp, 8.dp))
                         }
                     }
                 } else {
@@ -187,11 +189,14 @@ private fun SandboxEditor(
                             Box(Modifier.weight(1f)) {
                                 OutputTabs(state.outputShown) { onEvent(SandboxEvent.OutputShown(it)) }
                             }
-                            if (short) RunButton(editor.running, edit, Modifier.width(96.dp).padding(end = 8.dp), true)
+                            if (short) {
+                                StepButton(editor.running, edit, compact = true)
+                                RunButton(editor.running, edit, Modifier.width(96.dp).padding(end = 8.dp), true)
+                            }
                         }
                     }
                     if (state.outputShown) output(Modifier.weight(1f)) else code(Modifier.weight(1f))
-                    if (!short) RunButton(editor.running, edit, Modifier.padding(16.dp, 10.dp))
+                    if (!short) RunRow(editor.running, edit, Modifier.padding(16.dp, 10.dp))
                 }
             }
 
@@ -247,6 +252,7 @@ private fun SandboxEditor(
             }
         }
     }
+    editor.stepping?.let { stepping -> StepScreen(stepping, state.name) { edit(ChallengeEvent.Step(it)) } }
 }
 
 @Composable
@@ -460,6 +466,43 @@ private fun OutputView(
                     Text(stringResource(R.string.output_none), style = MaterialTheme.typography.bodyMedium)
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun RunRow(
+    running: Boolean,
+    onEvent: (ChallengeEvent) -> Unit,
+    modifier: Modifier,
+) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        StepButton(running, onEvent, compact = false)
+        RunButton(running, onEvent, Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun StepButton(
+    running: Boolean,
+    onEvent: (ChallengeEvent) -> Unit,
+    /** Little room: a sign alone. */
+    compact: Boolean,
+) {
+    val style = LocalStyle.current
+    val label = stringResource(R.string.step_button)
+    OutlinedButton(
+        { onEvent(ChallengeEvent.StepThrough()) },
+        Modifier.defaultMinSize(minHeight = if (compact) 48.dp else 52.dp),
+        enabled = !running,
+        shape = style.buttonShape,
+        border = BorderStroke(1.dp, style.colors.accent),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = style.colors.accent),
+    ) {
+        if (compact || LocalDensity.current.fontScale > 1.3f) {
+            Text("▷|", Modifier.clearAndSetSemantics { contentDescription = label })
+        } else {
+            Text(label, maxLines = 1)
         }
     }
 }

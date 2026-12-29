@@ -79,10 +79,12 @@ internal object Matchers {
         actual: Any?,
     ): Any? {
         if (actual !is HaxFunction) failed(c, "not_a_function", "actual" to shown(actual))
+        val depth = c.ip.tracer?.depth ?: 0
         try {
             c.ip.callFunction(actual, emptyList(), c.span)
         } catch (e: HaxException) {
             if (!e.error.code.isCatchable) throw e
+            c.ip.tracer?.unwind(depth)
             return null
         }
         failed(c, "throw")

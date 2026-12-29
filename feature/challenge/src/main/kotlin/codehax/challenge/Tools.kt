@@ -33,6 +33,7 @@ import codehax.lang.CompileOptions
 import codehax.lang.ErrorCode
 import codehax.lang.FuncDecl
 import codehax.lang.Hax
+import codehax.lang.SourceFile
 
 /** What importing a tool costs when it was built before the challenge was first opened. */
 internal const val FLAT_PRICE = 5
@@ -183,3 +184,6 @@ private fun ToolRow(
         Text(inlineCode(why), style = MaterialTheme.typography.bodySmall, color = colors.muted)
     }
 }
+
+/** The tool as a file of its own, under the name its errors and steps are reported in. */
+internal fun ToolOffer.asFile() = SourceFile(Hax.TOOL_FILE + name, source)

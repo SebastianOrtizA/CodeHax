@@ -15,6 +15,9 @@ class Interpreter(
     /** Turns a language error into the text `catch` sees as `e.message`. Pass the player's-language formatter here. */
     private val describe: (HaxError) -> String = { it.code.name },
 ) {
+    /** Records the run to be stepped through; null for an ordinary run. */
+    internal var tracer: Tracer? = null
+
     private val out = StringBuilder()
     private var outputLines = 0
     private val root = Environment(null)
@@ -43,6 +46,7 @@ class Interpreter(
     ): Any? {
         deadline = System.nanoTime() + limits.timeoutMs * 1_000_000
         declareTopLevel()
+        tracer?.start(globals, root, declaredNames()) { out.length }
         for (stmt in program.body) {
             val declaration = stmt is FuncDecl || stmt is ClassDecl || stmt is InterfaceDecl || stmt is EnumDecl
             if (!declaration && stmt !is TestBlock) exec(stmt, globals)
@@ -51,8 +55,19 @@ class Interpreter(
         if (entry == null) return null
         val fn = globals.lookup(entry)
         if (fn !is HaxFunction) fail(ErrorCode.E_ENTRY_NOT_FOUND, Span(1, 1), "name" to entry)
-        return callFunction(fn, args, Span(1, 1))
+        return callFunction(fn, args, Span(1, 1), fromHost = true)
     }
+
+    private fun declaredNames(): Set<String> =
+        program.body.mapNotNullTo(mutableSetOf()) {
+            when (it) {
+                is FuncDecl -> it.name
+                is ClassDecl -> it.name
+                is InterfaceDecl -> it.name
+                is EnumDecl -> it.name
+                else -> null
+            }
+        }
 
     /** Functions, interfaces, enums and classes exist before the first statement runs. */
     private fun declareTopLevel() {
@@ -145,6 +160,7 @@ class Interpreter(
         env: Environment,
     ): Signal? {
         tick(stmt.span)
+        if (stmt.runs) tracer?.at(stmt.span, env)
         when (stmt) {
             is Let -> {
                 val value = stmt.value
@@ -157,7 +173,9 @@ class Interpreter(
             is ExprStmt -> eval(stmt.expr, env)
             is If -> {
                 for (branch in stmt.branches) {
-                    if (condition(branch.condition, env)) return execBlock(branch.body, Environment(env))
+                    val holds = condition(branch.condition, env)
+                    tracer?.note(TraceNote.Condition(holds))
+                    if (holds) return execBlock(branch.body, Environment(env))
                 }
                 return stmt.elseBody?.let { execBlock(it, Environment(env)) }
             }
@@ -217,10 +235,13 @@ class Interpreter(
     ): Signal? {
         var signal: Signal? = null
         var pending: HaxException? = null
+        val depth = tracer?.depth ?: 0
         try {
             signal = execBlock(stmt.body, Environment(env))
         } catch (e: HaxException) {
             if (stmt.catchBody != null && e.error.code.isCatchable) {
+                tracer?.unwind(depth)
+                tracer?.note(TraceNote.Caught)
                 try {
                     val scope = Environment(env)
                     scope.declare(stmt.catchVar ?: "_", errorValueOf(e))
@@ -245,11 +266,17 @@ class Interpreter(
         stmt: While,
         env: Environment,
     ): Signal? {
-        while (condition(stmt.condition, env)) {
+        while (true) {
+            val holds = condition(stmt.condition, env)
+            tracer?.note(TraceNote.Condition(holds))
+            if (!holds) break
             tick(stmt.span)
-            val signal = execBlock(stmt.body, Environment(env))
+            val scope = Environment(env)
+            val signal = execBlock(stmt.body, scope)
             if (signal === BreakSignal) break
             if (signal is ReturnSignal) return signal
+            // Back to the top, where the condition is checked again.
+            tracer?.at(stmt.span, scope)
         }
         return null
     }
@@ -272,10 +299,13 @@ class Interpreter(
             tick(stmt.span)
             val scope = Environment(env)
             scope.declare(stmt.variable, items[i++])
+            tracer?.note(TraceNote.LoopTurn)
             val signal = execBlock(stmt.body, scope)
             if (signal === BreakSignal) break
             if (signal is ReturnSignal) return signal
+            tracer?.at(stmt.span, scope)
         }
+        tracer?.note(TraceNote.LoopDone)
         return null
     }
 
@@ -305,11 +335,14 @@ class Interpreter(
             tick(stmt.span)
             val scope = Environment(env)
             scope.declare(stmt.variable, value)
+            tracer?.note(TraceNote.LoopTurn)
             val signal = execBlock(stmt.body, scope)
             if (signal === BreakSignal) break
             if (signal is ReturnSignal) return signal
+            tracer?.at(stmt.span, scope)
             k++
         }
+        tracer?.note(TraceNote.LoopDone)
         return null
     }
 
@@ -324,10 +357,14 @@ class Interpreter(
         var i = 0L
         while (i++ < count) {
             tick(stmt.span)
-            val signal = execBlock(stmt.body, Environment(env))
+            val scope = Environment(env)
+            tracer?.note(TraceNote.LoopTurn)
+            val signal = execBlock(stmt.body, scope)
             if (signal === BreakSignal) break
             if (signal is ReturnSignal) return signal
+            tracer?.at(stmt.span, scope)
         }
+        tracer?.note(TraceNote.LoopDone)
         return null
     }
 
@@ -626,6 +663,7 @@ class Interpreter(
         fn: Any?,
         args: List<Any?>,
         span: Span,
+        fromHost: Boolean = false,
     ): Any? {
         tick(span)
         when (fn) {
@@ -642,8 +680,12 @@ class Interpreter(
                 val scope = Environment(fn.closure)
                 for (i in params.indices) scope.declare(params[i], args[i])
                 depth++
+                tracer?.enter(callLabel(fn, args), scope)
                 try {
-                    return (execBlock(fn.body, scope) as? ReturnSignal)?.value
+                    val result = (execBlock(fn.body, scope) as? ReturnSignal)?.value
+                    // Not reached on an error, which leaves the calls standing to be looked at.
+                    tracer?.exit(result, span.takeUnless { fromHost })
+                    return result
                 } finally {
                     depth--
                 }
@@ -651,6 +693,16 @@ class Interpreter(
             is HaxClass -> return construct(fn, args, span)
             else -> fail(ErrorCode.E_NOT_CALLABLE, span, "type" to Values.typeName(fn))
         }
+    }
+
+    /** `sum_to(3)`, or `Circle.area()` for a method. */
+    private fun callLabel(
+        fn: UserFunction,
+        args: List<Any?>,
+    ): String {
+        val self = fn.closure.lookup("self") as? HaxObject
+        val owner = self?.let { "${it.cls.name}." }.orEmpty()
+        return owner + fn.name + args.joinToString(", ", "(", ")") { Tracer.brief(it) }
     }
 
     private fun arity(fn: BuiltinFunction): String =
@@ -877,3 +929,11 @@ class Interpreter(
         return d
     }
 }
+
+/** Whether a statement does something when its turn comes, and so is a step. */
+private val Stmt.runs: Boolean
+    get() =
+        when (this) {
+            is FuncDecl, is ClassDecl, is InterfaceDecl, is EnumDecl, is TestBlock -> false
+            else -> true
+        }

@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeHax: Step through</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #22252b; color: #eef0f4; font: 14px/1.45 'CH Inter', system-ui, sans-serif; padding: 20px; display: flex; gap: 32px; align-items: flex-start; }
+aside { width: 300px; flex: none; }
+main { flex: 1; min-width: 0; }
+aside h1 { font: 700 22px 'CH SpaceGrotesk', sans-serif; margin-bottom: 8px; }
+aside p, aside li { color: #aab0bd; }
+aside ol { margin: 8px 0 4px 18px; }
+aside h2 { font: 700 13px 'CH SpaceGrotesk', sans-serif; margin: 16px 0 6px; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; }
+.controls button { font: inherit; color: inherit; background: #333844; border: 1px solid #4a5061; border-radius: 8px; padding: 7px 12px; }
+.controls button.on { background: #eef0f4; color: #16181d; }
+aside label { display: flex; gap: 8px; align-items: center; margin-top: 6px; cursor: pointer; }
+button { font-family: inherit; font-size: inherit; cursor: pointer; color: inherit; }
+
+.device { width: 390px; height: 844px; border: 10px solid #0b0b0d; border-radius: 46px; overflow: hidden; position: relative; display: flex; flex-direction: column; box-sizing: content-box;
+  background: var(--bg); color: var(--text); font-family: var(--body); box-shadow: 0 20px 60px #0008; }
+.device.landscape { width: 844px; height: 390px; }
+.status { display: flex; justify-content: space-between; padding: 8px 24px 0; font-size: 12px; color: var(--muted); flex: none; }
+.landscape .status { display: none; }
+header { display: flex; align-items: center; gap: 2px; padding: 4px 8px; flex: none; }
+header h2 { font: 700 17px var(--head); flex: 1; padding: 4px 8px; min-width: 0; }
+header h2 span { display: block; font: 400 12px var(--body); color: var(--muted); }
+.icon { min-width: 48px; height: 48px; flex: none; background: none; border: 0; color: var(--muted); font-size: 21px; }
+
+/* Which run is being followed */
+.which { display: flex; gap: 6px; padding: 0 12px 8px; flex: none; overflow-x: auto; }
+.which button { flex: none; min-height: 48px; padding: 0 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--btn); font: 12px 'CH JetBrainsMono', monospace; }
+.which button.on { border-color: var(--accent); color: var(--accent); }
+
+.code { flex: 1 1 0; min-height: 0; overflow: auto; background: var(--editor); border-block: 1px solid var(--line); padding: 6px 0; font: 13px 'CH JetBrainsMono', monospace; font-variant-ligatures: none; position: relative; }
+.ln { display: flex; min-height: 24px; align-items: center; position: relative; }
+.gutter { width: 48px; flex: none; align-self: stretch; background: none; border: 0; color: var(--muted); font: 12px 'CH JetBrainsMono', monospace; text-align: right; padding-right: 8px; display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.gutter .dot { color: var(--fail); font-size: 14px; }
+.ln pre { font: inherit; white-space: pre; line-height: 24px; position: relative; padding-right: 12px; }
+.mark { width: 14px; flex: none; color: var(--accent); position: relative; }
+#bar { position: absolute; left: 48px; right: 0; height: 24px; background: color-mix(in srgb, var(--accent) 18%, transparent); border-left: 3px solid var(--accent); transition: top .22s ease-out; pointer-events: none; }
+#bar.bad { background: color-mix(in srgb, var(--fail) 20%, transparent); border-color: var(--fail); }
+.kw { color: var(--kw); } .num { color: var(--numc); } .com { color: var(--muted); font-style: italic; }
+code { font-family: 'CH JetBrainsMono', monospace; color: var(--kw); }
+
+.panel { flex: 1.05 1 0; min-height: 0; display: flex; flex-direction: column; }
+.say { margin: 8px 12px 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); min-height: 58px; flex: none; }
+.say small { display: block; color: var(--muted); font-size: 11px; }
+.say.good { border-color: var(--pass); } .say.good b { color: var(--pass); }
+.say.bad { border-color: var(--fail); } .say.bad b { color: var(--fail); }
+.say.shake { animation: shake .3s; }
+.ptabs { display: flex; border-bottom: 1px solid var(--line); flex: none; margin-top: 4px; }
+.ptabs button { flex: 1; min-height: 48px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); font: 600 13px var(--head); }
+.ptabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+.body { flex: 1; min-height: 0; overflow: auto; padding: 4px 12px 8px; }
+.calls { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font: 12px 'CH JetBrainsMono', monospace; color: var(--muted); padding: 6px 0 2px; }
+.calls span { border: 1px solid var(--line); border-radius: var(--radius); padding: 3px 8px; }
+.calls span.now { color: var(--accent); border-color: var(--accent); }
+.var { display: flex; align-items: center; gap: 8px; min-height: 36px; border-bottom: 1px solid var(--line); font: 13px 'CH JetBrainsMono', monospace; }
+.var .name { color: var(--muted); }
+.var .val { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.var.changed { animation: flash .9s ease-out; }
+.tag { font: 600 10px var(--head); text-transform: uppercase; color: var(--hint); border: 1px solid var(--hint); border-radius: var(--radius); padding: 1px 5px; flex: none; }
+.empty { color: var(--muted); padding: 14px 0; }
+.out { font: 13px/22px 'CH JetBrainsMono', monospace; white-space: pre-wrap; padding-top: 6px; }
+
+.player { flex: none; background: var(--surface); border-top: 1px solid var(--line); padding: 4px 12px 10px; }
+.track { display: flex; align-items: center; gap: 10px; font: 12px 'CH JetBrainsMono', monospace; color: var(--muted); }
+input[type=range] { flex: 1; height: 40px; accent-color: var(--accent); }
+.buttons { display: flex; gap: 8px; }
+.buttons button { height: 52px; min-width: 56px; border-radius: var(--btn); border: 1px solid var(--line); background: var(--bg); font: 700 13px var(--head); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0 6px; }
+.buttons button i { font-style: normal; font-size: 16px; line-height: 18px; }
+.buttons .next { flex: 1; background: var(--accent); border-color: var(--accent); color: var(--on); font-size: 15px; flex-direction: row; gap: 8px; }
+.buttons button:disabled { opacity: .35; cursor: default; }
+.buttons button:active:not(:disabled) { transform: scale(.96); }
+
+/* Where it starts: the Tests tab of a challenge */
+.ctabs { display: flex; border-bottom: 1px solid var(--line); flex: none; }
+.ctabs span { flex: 1; min-height: 48px; display: grid; place-items: center; border-bottom: 3px solid transparent; color: var(--muted); font: 600 13px var(--head); }
+.ctabs .on { color: var(--accent); border-bottom-color: var(--accent); }
+.tests { flex: 1; overflow: auto; padding: 8px 12px; }
+.case { border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 8px; }
+.case b.f { color: var(--fail); } .case b.p { color: var(--pass); }
+.case p { font: 12px/20px 'CH JetBrainsMono', monospace; margin-top: 4px; }
+.case button { width: 100%; height: 48px; margin-top: 8px; border-radius: var(--btn); border: 1px solid var(--accent); background: none; color: var(--accent); font: 700 13px var(--head); }
+.foot { padding: 10px 16px; display: flex; gap: 8px; flex: none; }
+.foot span { flex: 1; height: 52px; display: grid; place-items: center; border-radius: var(--btn); border: 1px solid var(--accent); font: 700 14px var(--head); color: var(--accent); }
+.foot span:last-child { background: var(--accent); color: var(--on); }
+
+/* On its side: code left, the rest right */
+.landscape .stepper { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr auto; }
+.landscape header { grid-column: 1 / -1; padding-block: 0; }
+.landscape header h2 span { display: none; }
+.landscape .which { display: none; }
+.landscape .code { grid-column: 1; grid-row: 2 / -1; border-right: 1px solid var(--line); }
+.landscape .panel { grid-column: 2; grid-row: 2 / 4; }
+.landscape .player { grid-column: 2; grid-row: 4; padding-bottom: 6px; }
+.landscape .say { min-height: 0; margin-top: 4px; padding: 5px 10px; }
+.landscape .say small { display: none; }
+.landscape .ptabs button { min-height: 40px; }
+.landscape .track { display: none; }
+.stepper { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.arrive { animation: up .22s ease-out; }
+
+@keyframes up { from { opacity: 0; translate: 0 14px; } }
+@keyframes flash { from { background: color-mix(in srgb, var(--hint) 45%, transparent); translate: 0 4px; } }
+@keyframes shake { 25% { translate: -6px 0; } 75% { translate: 6px 0; } }
+.still *, .still *::after { animation: none !important; transition: none !important; }
+
+.relay { --bg:#0E1412; --surface:#16201C; --editor:#0A0F0D; --text:#E6F2EC; --muted:#8FA39A; --line:#26362F; --accent:#7CF29A; --on:#06210F; --hint:#FFB347; --kw:#B79CFF; --numc:#FFB347; --pass:#4FD1C5; --fail:#FF6B8B; --radius:16px; --btn:26px; --head:'CH SpaceGrotesk', sans-serif; --body:'CH Inter', sans-serif; }
+.terminal { --bg:#030603; --surface:#08100A; --editor:#000; --text:#C8FFD0; --muted:#5FA36C; --line:#17401F; --accent:#33FF66; --on:#001A06; --hint:#FFD23F; --kw:#6BE4FF; --numc:#FFD23F; --pass:#33FF66; --fail:#FF5C5C; --radius:2px; --btn:2px; --head:'CH JetBrainsMono', monospace; --body:'CH JetBrainsMono', monospace; font-size: 13px; }
+.terminal::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, #00000040 2px 3px); z-index: 9; }
+.terminal header h2::before { content: '> '; color: var(--accent); }
+.studio { --bg:#FAFAFC; --surface:#FFFFFF; --editor:#FFFFFF; --text:#171A22; --muted:#666D7E; --line:#E3E5EC; --accent:#4B45E5; --on:#FFFFFF; --hint:#9A5B00; --kw:#7B2FBE; --numc:#0B6E69; --pass:#0F7A46; --fail:#C02646; --radius:12px; --btn:12px; --head:'CH Inter', sans-serif; --body:'CH Inter', sans-serif; }
+
+@media (max-width: 900px) { body { flex-wrap: wrap; } main { flex-basis: 100%; } }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Step through</h1>
+  <p>Watch your program run one line at a time. A picture that moves, not the real app. Things to try:</p>
+  <ol>
+    <li>In <b>Tests</b>, tap <b>Step through this example</b>.</li>
+    <li>Tap <b>Next</b> a few times. The green line is the one about to run.</li>
+    <li>Tap <b>Back</b> to go back in time, or drag the slider.</li>
+    <li>Tap a <b>line number</b> to put a stop mark, then <b>To mark</b>.</li>
+    <li>Try each program below.</li>
+  </ol>
+  <h2>Program</h2>
+  <div class="controls" id="states"></div>
+  <h2>Screen</h2>
+  <div class="controls" id="devices">
+    <button data-device="phone">Phone</button>
+    <button data-device="landscape">Phone on its side</button>
+  </div>
+  <h2>View</h2>
+  <label><input type="checkbox" id="es"> Spanish</label>
+  <label><input type="checkbox" id="still"> Reduce motion</label>
+  <h2>Theme</h2>
+  <div class="controls" id="themes">
+    <button data-theme="terminal">Terminal</button>
+    <button data-theme="relay">Relay</button>
+    <button data-theme="studio">Studio</button>
+  </div>
+</aside>
+<main><div class="device"></div></main>
+
+<script>
+/* [English, Spanish] pairs; L() picks one. */
+const q = new URLSearchParams(location.search);
+const S = { state:q.get('state')||'tests', device:q.get('device')||'phone', theme:q.get('theme')||'terminal', lang:q.get('es')?1:0, at:+q.get('at')||0, tab:'vars', ex:0, marks:new Set(), playing:false, moved:false };
+const L = p => Array.isArray(p) ? p[S.lang] : p;
+const T = {
+  title:['Step through','Paso a paso'], vars:['Variables','Variables'], output:['Output','Salida'], next:['Next','Siguiente'], back:['Back','Atrás'], over:['Skip call','Saltar llamada'], mark:['To mark','A la marca'], restart:['Restart','Reiniciar'], play:['Play','Reproducir'], pause:['Pause','Pausa'],
+  just:['Just now','Ahora mismo'], start:['Nothing has run yet. Tap <b>Next</b>.','Todavía no se ha ejecutado nada. Toca <b>Siguiente</b>.'], novars:['No variables yet.','Todavía no hay variables.'], noout:['Nothing printed so far.','Todavía no se ha impreso nada.'],
+  changed:['changed','cambió'], isnew:['new','nueva'], problem:['Problem','Reto'], code:['Code','Código'], tests:['Tests','Pruebas'], run:['Run','Ejecutar'], submit:['Submit','Entregar'],
+  step:['Step through this example','Ver este ejemplo paso a paso'], expected:['expected','esperado'], got:['got','obtuvo']
+};
+const t = k => L(T[k]);
+
+/* ---- the runs. Each step: what just happened, the line about to run, and everything visible. ---- */
+function recorder() {
+  const steps = [], frames = [], out = [];
+  const snap = (line, say, extra) => steps.push({ line, say, calls:frames.map(f => f.label), vars:Object.entries(frames.at(-1)?.vars || {}), out:out.slice(), depth:frames.length, ...extra });
+  return { steps, frames, out, snap };
+}
+const set = (v) => Array.isArray(v) ? '[' + v.join(', ') + ']' : String(v);
+const became = (n, v) => [`\`${n}\` is now \`${v}\`.`, `\`${n}\` ahora vale \`${v}\`.`];
+
+function sumTo(n) {
+  const r = recorder(), { frames, snap } = r;
+  frames.push({ label:`sum_to(${n})`, vars:{ n } });
+  const v = frames[0].vars;
+  snap(2, [`\`sum_to\` was called with \`n = ${n}\`.`, `Se llamó a \`sum_to\` con \`n = ${n}\`.`]);
+  v.total = 0; snap(3, became('total', 0));
+  for (let i = 1; i <= n - 1; i++) {
+    v.i = i; snap(4, [`The loop starts a turn: \`i\` is \`${i}\` (it goes up to \`n - 1\`, which is \`${n-1}\`).`, `El bucle empieza una vuelta: \`i\` vale \`${i}\` (llega hasta \`n - 1\`, que es \`${n-1}\`).`]);
+    v.total += i; snap(3, became('total', v.total));
+  }
+  delete v.i; snap(6, ['The loop is over.', 'El bucle terminó.']);
+  snap(6, [`\`sum_to\` returned \`${v.total}\`, but the example expects \`${n*(n+1)/2}\`.`, `\`sum_to\` devolvió \`${v.total}\`, pero el ejemplo espera \`${n*(n+1)/2}\`.`], { end:'bad', title:['✘ Not the expected answer','✘ No es la respuesta esperada'] });
+  return r.steps;
+}
+
+function recursion(n) {
+  const r = recorder(), { frames, snap } = r;
+  const call = k => {
+    frames.push({ label:`sum_to(${k})`, vars:{ n:k } });
+    snap(2, [`\`sum_to\` was called with \`n = ${k}\`.`, `Se llamó a \`sum_to\` con \`n = ${k}\`.`]);
+    let res;
+    if (k === 0) {
+      snap(3, ['`n == 0` is true, so it goes inside.', '`n == 0` es cierto, así que entra.']); res = 0;
+    } else {
+      snap(5, ['`n == 0` is false.', '`n == 0` es falso.'], { call:true });
+      const sub = call(k - 1); res = k + sub;
+    }
+    frames.pop();
+    if (frames.length) snap(5, [`\`sum_to(${k})\` returned \`${res}\` to the line that called it.`, `\`sum_to(${k})\` devolvió \`${res}\` a la línea que lo llamó.`]);
+    else { frames.push({ label:`sum_to(${k})`, vars:{ n:k } }); snap(5, [`\`sum_to(${k})\` returned \`${res}\`, as expected.`, `\`sum_to(${k})\` devolvió \`${res}\`, como se esperaba.`], { end:'good', title:['✔ Example passed','✔ Ejemplo superado'] }); }
+    return res;
+  };
+  call(n);
+  return r.steps;
+}
+
+function crash(list) {
+  const r = recorder(), { frames, snap } = r;
+  frames.push({ label:`strongest(${set(list)})`, vars:{ signals:set(list) } });
+  const v = frames[0].vars;
+  snap(2, ['`strongest` was called.', 'Se llamó a `strongest`.']);
+  let best = list[0]; v.best = best; snap(3, became('best', best));
+  let i = 0; v.i = 0; snap(4, became('i', 0));
+  while (i <= list.length) {
+    snap(5, [`\`i <= len(signals)\` is true (\`${i} <= ${list.length}\`).`, `\`i <= len(signals)\` es cierto (\`${i} <= ${list.length}\`).`]);
+    if (i === list.length) break;
+    if (list[i] > best) { snap(6, ['The signal is stronger than `best`.', 'La señal es más fuerte que `best`.']); best = v.best = list[i]; snap(8, became('best', best)); }
+    else snap(8, ['The signal is not stronger than `best`.', 'La señal no es más fuerte que `best`.']);
+    i++; v.i = i; snap(4, became('i', i));
+  }
+  snap(5, [`Position ${i} doesn't exist. This has ${list.length} item(s), and positions start at 0.`, `La posición ${i} no existe. Esto tiene ${list.length} elemento(s) y las posiciones empiezan en 0.`], { end:'bad', title:['✘ The program stopped on line 5','✘ El programa se detuvo en la línea 5'] });
+  return r.steps;
+}
+
+function endless() {
+  const r = recorder(), { frames, snap, out } = r;
+  frames.push({ label:'main', vars:{} });
+  const v = frames[0].vars;
+  v.power = 1; snap(2, became('power', 1));
+  while (r.steps.length < 2000) {
+    snap(3, ['`power < 10` is true.', '`power < 10` es cierto.']);
+    out.push('charging…'); if (out.length > 6) out.shift();
+    snap(2, ['It printed a line. `power` is still `1`: nothing in the loop changes it.', 'Imprimió una línea. `power` sigue valiendo `1`: nada en el bucle lo cambia.']);
+  }
+  const last = r.steps.at(-1);
+  last.end = 'bad'; last.title = ['✘ Stopped after 2000 steps','✘ Detenido tras 2000 pasos'];
+  last.say = ['Your program ran too long. Is there an infinite loop?', 'Tu programa tardó demasiado. ¿Hay un bucle infinito?'];
+  return r.steps;
+}
+
+function objects() {
+  const r = recorder(), { frames, snap } = r;
+  const test = { label:'test', vars:{} };
+  frames.push(test);
+  snap(10, ['The example starts.', 'Empieza el ejemplo.'], { call:true });
+  frames.push({ label:'Circle.init', vars:{ self:'Circle { }', r:2 } });
+  snap(3, ['`Circle(2)` is building a new object.', '`Circle(2)` está creando un objeto nuevo.']);
+  frames.at(-1).vars.self = 'Circle { r: 2 }'; snap(3, ['`self.r` is now `2`.', '`self.r` ahora vale `2`.']);
+  frames.pop(); test.vars.c = 'Circle { r: 2 }'; snap(11, became('c', 'Circle { r: 2 }'), { call:true });
+  frames.push({ label:'c.area()', vars:{ self:'Circle { r: 2 }' } });
+  snap(6, ['`area` was called on `c`.', 'Se llamó a `area` sobre `c`.']);
+  frames.pop(); snap(11, ['`area` returned `12.56636`, as expected.', '`area` devolvió `12.56636`, como se esperaba.'], { end:'good', title:['✔ Example passed','✔ Ejemplo superado'] });
+  return r.steps;
+}
+
+const PROGRAMS = {
+  loop: { name:['A loop with a bug','Un bucle con un error'], title:['Charge the node','Carga el nodo'], runs:[['sum_to(3)', () => sumTo(3)], ['sum_to(10)', () => sumTo(10)]],
+    code:'func sum_to(n)\n  let total = 0\n  for i from 1 to n - 1 do\n    total += i\n  end\n  return total\nend' },
+  calls: { name:['Functions calling functions','Funciones que se llaman'], title:['Charge the node','Carga el nodo'], runs:[['sum_to(3)', () => recursion(3)]],
+    code:'func sum_to(n)\n  if n == 0 then\n    return 0\n  end\n  return n + sum_to(n - 1)\nend' },
+  crash: { name:['It crashes','Se detiene con error'], title:['Strongest signal','La señal más fuerte'], runs:[['strongest([3, 9, 4])', () => crash([3,9,4])], ['strongest([12, 5])', () => crash([12,5])]],
+    code:'func strongest(signals)\n  let best = signals[0]\n  let i = 0\n  while i <= len(signals) do\n    if signals[i] > best then\n      best = signals[i]\n    end\n    i += 1\n  end\n  return best\nend' },
+  endless: { name:['It never ends','No termina nunca'], title:['Sandbox · main.hax','Pruebas · main.hax'], runs:[['main.hax', endless]],
+    code:'let power = 1\nwhile power < 10 do\n  print("charging…")\nend' },
+  objects: { name:['Objects','Objetos'], title:['Shape Relay','El relé de formas'], runs:[[['Example 1','Ejemplo 1'], objects]],
+    code:'class Circle implements Shape\n  init(r)\n    self.r = r\n  end\n  func area()\n    return 3.14159 * self.r ** 2\n  end\nend\n# the example\nlet c = Circle(2)\nexpect(c.area()).toBeNear(12.566)' }
+};
+
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const color = s => esc(s).replace(/(#[^\n]*)|("[^"\n]*")|\b(let|if|then|else|end|for|from|to|in|do|while|func|return|class|implements|init|self)\b|\b(\d[\d.]*)\b/g,
+  (m,c,s2,k,n) => c ? `<span class="com">${c}</span>` : s2 ? s2 : k ? `<span class="kw">${k}</span>` : `<span class="num">${n}</span>`);
+const rich = s => esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+
+const $ = s => document.querySelector(s);
+const device = $('.device');
+let steps = [], timer = null;
+const prog = () => PROGRAMS[S.state];
+function load() { steps = prog().runs[S.ex][1](); S.at = Math.min(S.at, steps.length); }
+/* step 0 is "nothing has run": line 1 of the body is about to run */
+const current = () => S.at ? steps[S.at - 1] : null;
+
+function testsScreen() {
+  return `<div class="status"><span>9:41</span><span>▮▮▮</span></div>
+  <header><button class="icon" aria-label="Back">‹</button><h2>${L(['Charge the node','Carga el nodo'])}<span>${L(['Act I · Loops','Acto I · Bucles'])}</span></h2></header>
+  <div class="ctabs"><span>${t('problem')}</span><span>${t('code')}</span><span class="on">${t('tests')}</span><span>${t('output')}</span></div>
+  <div class="tests arrive">${[[3,6,3],[10,55,45]].map(([n,e,g],i) => `<div class="case"><b class="f">✘ ${L(['Example','Ejemplo'])} ${i+1}</b><p>sum_to(${n})<br>${t('expected')} ${e} · ${t('got')} ${g}</p><button data-go="${i}">▷ ${t('step')}</button></div>`).join('')}</div>
+  <div class="foot"><span>▶ ${t('run')}</span><span>${t('submit')}</span></div>`;
+}
+
+function stepperScreen() {
+  const s = current(), p = prog(), lines = p.code.split('\n');
+  return `<div class="status"><span>9:41</span><span>▮▮▮</span></div>
+  <div class="stepper ${S.moved?'':'arrive'}">
+  <header><button class="icon" data-close aria-label="Close">✕</button><h2>${t('title')}<span>${L(p.title)}</span></h2>
+    <button class="icon" data-restart aria-label="${t('restart')}">⟲</button><button class="icon" data-play aria-label="${t(S.playing?'pause':'play')}">${S.playing?'❚❚':'▷'}</button></header>
+  <div class="which">${p.runs.map(([n],i) => `<button class="${i===S.ex?'on':''}" data-ex="${i}">${L(n)}</button>`).join('')}</div>
+  <div class="code"><div id="bar"></div>${lines.map((l,i) => `<div class="ln" data-n="${i+1}"><button class="gutter" data-mark="${i+1}" aria-label="Stop mark on line ${i+1}">${S.marks.has(i+1)?'<span class="dot">●</span>':''}${i+1}</button><span class="mark">${lineNow()===i+1?(s?.end==='bad'?'✘':'▶'):''}</span><pre>${color(l)}</pre></div>`).join('')}</div>
+  <div class="panel">
+    <div class="say ${s?.end||''} ${s?.end==='bad'?'shake':''}" role="status">${s ? `<small>${s.end?L(['Finished','Terminado']):t('just')}</small>${s.title?`<b>${L(s.title)}</b><br>`:''}${rich(L(s.say))}` : t('start')}</div>
+    <div class="ptabs"><button class="${S.tab==='vars'?'on':''}" data-tab="vars">${t('vars')}</button><button class="${S.tab==='out'?'on':''}" data-tab="out">${t('output')}${s?.out.length?' •':''}</button></div>
+    <div class="body">${S.tab==='vars' ? varsView() : (s?.out.length ? `<div class="out">${s.out.map(esc).join('\n')}</div>` : `<p class="empty">${t('noout')}</p>`)}</div>
+  </div>
+  <div class="player">
+    <div class="track"><input type="range" min="0" max="${steps.length}" value="${S.at}" aria-label="Step"><span>${S.at} / ${steps.length}</span></div>
+    <div class="buttons">
+      <button data-back ${S.at?'':'disabled'}><i>◀</i>${t('back')}</button>
+      ${S.marks.size ? `<button data-tomark ${S.at<steps.length?'':'disabled'}><i>●▸</i>${t('mark')}</button>` : ''}
+      ${s?.call ? `<button data-over><i>↷</i>${t('over')}</button>` : ''}
+      <button class="next" data-next ${S.at<steps.length?'':'disabled'}>${t('next')} ▶</button>
+    </div>
+  </div></div>`;
+}
+function lineNow() { const s = current(); if (s) return s.line; return S.state==='objects' ? 10 : S.state==='endless' ? 1 : 2; }
+function varsView() {
+  const s = current(); if (!s) return `<p class="empty">${t('novars')}</p>`;
+  const before = S.at > 1 ? steps[S.at - 2] : null;
+  const same = before && before.calls.join() === s.calls.join();
+  const old = new Map(same ? before.vars : []);
+  const stack = s.calls.length > 1 ? `<div class="calls" aria-label="Calls">${s.calls.map((c,i) => `<span class="${i===s.calls.length-1?'now':''}">${c}</span>`).join('›')}</div>` : '';
+  const rows = s.vars.map(([n,v]) => {
+    const tag = !old.has(n) ? (same || !before ? 'isnew' : null) : old.get(n) !== v ? 'changed' : null;
+    return `<div class="var ${tag?'changed':''}"><span class="name">${n}</span><span>=</span><span class="val">${v}</span>${tag?`<span class="tag">${t(tag)}</span>`:''}</div>`;
+  }).join('');
+  return stack + (rows || `<p class="empty">${t('novars')}</p>`);
+}
+
+let barTop = null;
+function render() {
+  device.className = `device ${S.theme} ${S.device==='landscape'?'landscape':''}`;
+  document.body.classList.toggle('still', $('#still').checked);
+  if (S.state === 'tests') device.innerHTML = testsScreen();
+  else {
+    const top = $('.code')?.scrollTop || 0;
+    device.innerHTML = stepperScreen();
+    const code = $('.code'), row = $(`.ln[data-n="${lineNow()}"]`), bar = $('#bar');
+    code.scrollTop = top;
+    bar.style.transition = 'none'; bar.style.top = (barTop ?? row.offsetTop) + 'px'; bar.offsetTop; bar.style.transition = '';
+    bar.style.top = (barTop = row.offsetTop) + 'px';
+    bar.classList.toggle('bad', current()?.end === 'bad');
+    if (row.offsetTop < code.scrollTop + 24 || row.offsetTop > code.scrollTop + code.clientHeight - 48) code.scrollTop = row.offsetTop - code.clientHeight / 2;
+  }
+  S.moved = true;
+  document.querySelectorAll('#states button').forEach(b => b.classList.toggle('on', b.dataset.s === S.state));
+  document.querySelectorAll('#devices button').forEach(b => b.classList.toggle('on', b.dataset.device === S.device));
+  document.querySelectorAll('#themes button').forEach(b => b.classList.toggle('on', b.dataset.theme === S.theme));
+}
+function stop() { clearInterval(timer); S.playing = false; }
+function go(n) { S.at = Math.max(0, Math.min(steps.length, n)); render(); }
+function open(state, ex = 0) { stop(); Object.assign(S, { state, ex, at:0, tab:'vars', marks:new Set(), moved:false }); barTop = null; if (state !== 'tests') load(); render(); }
+
+device.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.go !== undefined) return open('loop', +d.go);
+  if ('close' in d) return open('tests');
+  if (d.ex !== undefined) return open(S.state, +d.ex);
+  if (d.mark) { const n = +d.mark; S.marks.has(n) ? S.marks.delete(n) : S.marks.add(n); return render(); }
+  if (d.tab) { S.tab = d.tab; return render(); }
+  if ('play' in d) {
+    if (S.playing) { stop(); return render(); }
+    if (S.at >= steps.length) S.at = 0;
+    S.playing = true; timer = setInterval(() => { if (S.at >= steps.length - 1 || S.marks.has(steps[S.at].line)) stop(); go(S.at + 1); }, 700); return render();
+  }
+  stop();
+  if ('restart' in d) go(0);
+  if ('next' in d) go(S.at + 1);
+  if ('back' in d) go(S.at - 1);
+  if ('over' in d) { const depth = current().depth; let n = S.at + 1; while (n < steps.length && steps[n-1].depth > depth) n++; go(n); }
+  if ('tomark' in d) { let n = S.at + 1; while (n < steps.length && !S.marks.has(steps[n-1].line)) n++; go(n); }
+});
+device.addEventListener('input', e => { if (e.target.type === 'range') { stop(); go(+e.target.value); $('input[type=range]').focus(); } });
+
+$('#states').innerHTML = `<button data-s="tests">Where it starts</button>` + Object.entries(PROGRAMS).map(([k,p]) => `<button data-s="${k}">${p.name[0]}</button>`).join('');
+$('#states').onclick = e => e.target.dataset.s && open(e.target.dataset.s);
+$('#devices').onclick = e => { if (e.target.dataset.device) { S.device = e.target.dataset.device; barTop = null; render(); } };
+$('#themes').onclick = e => { if (e.target.dataset.theme) { S.theme = e.target.dataset.theme; render(); } };
+$('#es').checked = !!S.lang;
+$('#es').onchange = e => { S.lang = e.target.checked ? 1 : 0; render(); };
+$('#still').checked = !!q.get('still');
+$('#still').onchange = render;
+if (S.state !== 'tests') load();
+render();
+</script>
+</body>
+</html>

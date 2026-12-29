@@ -39,10 +39,13 @@ internal class HaxInterface(val name: String)
  * [owner] is the class whose code is running here, if any.
  */
 internal class Environment(
-    private val parent: Environment?,
+    val parent: Environment?,
     val owner: HaxClass? = parent?.owner,
 ) {
-    private val vars = HashMap<String, Any?>()
+    private val vars = LinkedHashMap<String, Any?>()
+
+    /** This scope's own names, in the order they were made. */
+    val variables: Map<String, Any?> get() = vars
 
     fun declare(
         name: String,
