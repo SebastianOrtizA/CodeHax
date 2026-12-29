@@ -69,6 +69,7 @@
     <string name="map_side_show">Ver</string>
     <string name="map_boss">Misión especial</string>
     <string name="map_boss_optional">Opcional</string>
+    <string name="map_boss_required">Obligatoria</string>
     <string name="map_boss_locked">Se abre al superar todos los capítulos del Acto %1$s</string>
     <string name="map_boss_about">Un programa que usa todo el Acto %1$s</string>
     <string name="map_boss_stars">%1$d de 3 estrellas</string>

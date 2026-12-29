@@ -129,7 +129,7 @@ private sealed interface Item {
         override val key = node.id
     }
 
-    /** The optional mission under the chapters of its act. */
+    /** The mission that closes an act: an optional one under its chapters, or the required one that ends them. */
     data class Boss(
         val boss: MapChapter,
         /** Still drawn locked. */
@@ -200,7 +200,12 @@ private fun items(
             val skipped = chapters.any { it.skipped } && !nodes.all { it.solved }
             add(Item.Act(act, nodes, cleared, actOpen, skipped))
             chapters.forEach { chapter ->
-                if (shut(chapter)) {
+                if (chapter.id == Curriculum.FINALE) {
+                    // Like the other boss missions, it stays in sight once open.
+                    val locked = shut(chapter)
+                    if (actOpen || !locked) add(Item.Boss(chapter, locked))
+                    powered = chapter.nodes.all { it.solved }
+                } else if (shut(chapter)) {
                     if (actOpen) add(Item.Shut(chapter))
                     powered = false
                 } else {

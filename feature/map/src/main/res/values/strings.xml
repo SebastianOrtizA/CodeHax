@@ -70,6 +70,7 @@
     <string name="map_side_show">Show</string>
     <string name="map_boss">Boss mission</string>
     <string name="map_boss_optional">Optional</string>
+    <string name="map_boss_required">Required</string>
     <string name="map_boss_locked">Opens when every Act %1$s chapter is passed</string>
     <string name="map_boss_about">One program that uses all of Act %1$s</string>
     <string name="map_boss_stars">%1$d of 3 stars</string>

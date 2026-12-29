@@ -26,3 +26,11 @@ private val BOSSES =
         .toList()
 
 internal val WITH_BOSS = CHALLENGES + BOSSES
+
+/** The mission that ends Act III. */
+internal val FINALE =
+    File("../../content/challenges")
+        .walkTopDown()
+        .filter { it.name == ChallengeLoader.FILE_NAME }
+        .map { ChallengeLoader.parse(it.readText()) }
+        .first { it.chapter == Curriculum.FINALE }

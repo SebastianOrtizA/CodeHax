@@ -34,7 +34,10 @@ object Curriculum {
 
     fun sideTrack(id: String): SideTrack? = side.firstOrNull { it.id == id }
 
-    /** The boss missions that can be skipped. Act III ends in a chapter of the main path instead. */
+    /** The last chapter of Act III: one mission, shown as a boss mission that cannot be skipped. */
+    const val FINALE = "boss"
+
+    /** The boss missions that can be skipped. Act III ends in [FINALE], on the main path, instead. */
     val bosses: List<Boss> =
         listOf(Boss("boss_basics", "recursion"), Boss("boss_objects", "optionals"), Boss("boss_patterns", "choosing"))
 
@@ -74,7 +77,7 @@ object Curriculum {
             "liskov",
             "interface_segregation",
             "dependency_inversion",
-            "boss",
+            FINALE,
             // Act IV
             "factories",
             "singleton",

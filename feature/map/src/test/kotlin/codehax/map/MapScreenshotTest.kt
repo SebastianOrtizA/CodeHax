@@ -216,6 +216,16 @@ class MapScreenshotTest {
     @Test fun bossSolvedStudio() =
         screen("map_boss_solved_large_es", MapUiState(bossSolved), ThemeId.STUDIO, spanish = true, fontScale = 2f)
 
+    // The mission that ends Act III looks like the others, but is required.
+    private val beforeFinale =
+        RelayMap.of(CHALLENGES + FINALE, CHALLENGES.filter { it.act < 4 }.associate { it.id to 3 })
+
+    @Test fun finaleOpen() = screen("map_finale_open", MapUiState(beforeFinale))
+
+    @Test
+    fun finaleLargeSpanish() =
+        screen("map_finale_large_es", MapUiState(beforeFinale), ThemeId.STUDIO, spanish = true, fontScale = 2f)
+
     @Test fun actUnlockedWithBoss() =
         capture("act_unlocked_boss_es", ThemeId.TERMINAL, true, 1f) {
             val nodes = partway.nodes.filter { it.challenge.act == 1 }

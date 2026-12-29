@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import codehax.content.Curriculum
 import codehax.content.MapChapter
 import codehax.design.LocalStyle
 import codehax.design.language
@@ -38,7 +39,7 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /**
- * The optional mission that closes an act: amber and double-edged, so that it is not taken for a node.
+ * The mission that closes an act: amber and double-edged, so that it is not taken for a node.
  *
  * @param unlock how far it has opened; 0 while it stays locked
  */
@@ -53,6 +54,7 @@ internal fun BossCard(
     val style = LocalStyle.current
     val colors = style.colors
     val node = boss.nodes.single()
+    val required = boss.id == Curriculum.FINALE
     val tint = if (locked) colors.muted else colors.hint
     val act = ACT_NUMBERS[node.challenge.act - 1]
     val frame =
@@ -108,7 +110,8 @@ internal fun BossCard(
                     )
                 } else {
                     Text(
-                        stringResource(R.string.map_boss_optional).uppercase(),
+                        stringResource(if (required) R.string.map_boss_required else R.string.map_boss_optional)
+                            .uppercase(),
                         style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.sp),
                         color = tint,
                     )
@@ -123,7 +126,8 @@ internal fun BossCard(
             val about =
                 when {
                     locked -> R.string.map_boss_locked
-                    node.solved -> R.string.region_restored
+                    // Only an optional mission ends by restoring its region.
+                    node.solved && !required -> R.string.region_restored
                     else -> R.string.map_boss_about
                 }
             Text(stringResource(about, act), style = MaterialTheme.typography.bodySmall, color = colors.muted)
