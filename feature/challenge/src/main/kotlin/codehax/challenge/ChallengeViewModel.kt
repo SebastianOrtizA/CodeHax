@@ -101,6 +101,8 @@ data class ChallengeUiState(
     val explaining: Boolean = false,
     /** An example being stepped through, over the challenge. */
     val stepping: StepState? = null,
+    /** Renaming and taking out, as far as the player has got. */
+    val helpers: Helpers = Helpers(),
 ) {
     /** The hints that count against the star for solving without them. */
     val paidHints: Int get() = hintsShown - if (freeHint && hintsShown > 0) 1 else 0
@@ -148,7 +150,7 @@ data class ChallengeUiState(
     fun open(name: String): ChallengeUiState {
         val next = files.find { it.name == name }
         if (next == null || name == file) return this
-        return copy(files = allFiles, file = name, code = next.code, blankLine = null)
+        return copy(files = allFiles, file = name, code = next.code, blankLine = null, helpers = Helpers())
     }
 }
 
@@ -216,6 +218,8 @@ sealed interface ChallengeEvent {
     data class StepThrough(val number: Int = 0) : ChallengeEvent
 
     data class Step(val event: StepEvent) : ChallengeEvent
+
+    data class Refactor(val event: RefactorEvent) : ChallengeEvent
 }
 
 internal const val MAIN_FILE = "main.hax"
@@ -308,6 +312,7 @@ class ChallengeViewModel(
                 mutableState.update {
                     it.copy(
                         tab = event.tab,
+                        helpers = Helpers(),
                         hintOpen = false,
                         jump = null,
                     )
@@ -330,6 +335,7 @@ class ChallengeViewModel(
                 }
             is ChallengeEvent.StepThrough -> record(event.number)
             is ChallengeEvent.Step -> onStep(event.event)
+            is ChallengeEvent.Refactor -> onRefactor(event.event)
         }
     }
 
@@ -419,8 +425,12 @@ class ChallengeViewModel(
     private fun edit(value: TextFieldValue) {
         // A locked file can be read and selected from, never changed.
         if (state.value.locked && value.text != state.value.code.text) return
-        history.record(state.value.code, value)
+        val before = state.value.code
+        history.record(before, value)
         show(value)
+        if (value.text == before.text && value.selection != before.selection) {
+            mutableState.update { it.copy(helpers = Helpers(it.pick(value.selection))) }
+        }
     }
 
     private fun show(value: TextFieldValue) {
@@ -435,6 +445,55 @@ class ChallengeViewModel(
                 blankLine = if (changed) null else it.blankLine,
                 stars = if (changed) null else it.stars,
                 starsOpen = it.starsOpen && !changed,
+                canUndo = history.canUndo,
+                canRedo = history.canRedo,
+                helpers = if (changed) Helpers() else it.helpers,
+            )
+        }
+    }
+
+    private fun onRefactor(event: RefactorEvent) {
+        val current = state.value
+        when (event) {
+            RefactorEvent.Apply -> apply()
+            RefactorEvent.Undo -> takeBack()
+            else -> mutableState.update { current.helped(event) }
+        }
+    }
+
+    /** Makes the change the helper shows, as one step of undo in each file it touches. */
+    private fun apply() {
+        val current = state.value
+        val (changed, made) = current.change() ?: return
+        changed.forEach { (name, value) ->
+            val before = current.allFiles.first { it.name == name }.code
+            histories.getOrPut(name) { EditorHistory() }.record(before, value)
+            store.saveFile(challenge.id, name, value.text)
+        }
+        mutableState.update {
+            it.rewritten(changed, made).copy(
+                verdict = null,
+                blankLine = null,
+                stars = null,
+                starsOpen = false,
+                canUndo = history.canUndo,
+                canRedo = history.canRedo,
+            )
+        }
+    }
+
+    private fun takeBack() {
+        val made = state.value.helpers.made ?: return
+        val restored =
+            state.value.allFiles
+                .filter { made.files[it.name] == it.code.text }
+                .associate { it.name to histories.getOrPut(it.name) { EditorHistory() }.undo(it.code) }
+        restored.forEach { (name, value) -> store.saveFile(challenge.id, name, value.text) }
+        mutableState.update {
+            it.withFiles(restored).copy(
+                helpers = Helpers(),
+                verdict = null,
+                stars = null,
                 canUndo = history.canUndo,
                 canRedo = history.canRedo,
             )

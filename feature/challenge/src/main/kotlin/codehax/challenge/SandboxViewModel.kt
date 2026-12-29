@@ -204,6 +204,7 @@ class SandboxViewModel(
             }
             is ChallengeEvent.StepThrough -> record()
             is ChallengeEvent.Step -> onStep(event.event)
+            is ChallengeEvent.Refactor -> onRefactor(event.event)
             // The rest belongs to challenges: tests, hints and stars.
             else -> Unit
         }
@@ -347,6 +348,41 @@ class SandboxViewModel(
         val current = editor ?: return
         history.record(current.code, value)
         show(value)
+        if (value.text == current.code.text && value.selection != current.code.selection) {
+            update { it.copy(helpers = Helpers(it.pick(value.selection))) }
+        }
+    }
+
+    private fun onRefactor(event: RefactorEvent) {
+        when (event) {
+            RefactorEvent.Apply -> apply()
+            RefactorEvent.Undo -> takeBack()
+            else -> update { it.helped(event) }
+        }
+    }
+
+    private fun apply() {
+        val id = state.value.id ?: return
+        val current = editor ?: return
+        val (files, made) = current.change() ?: return
+        files.forEach { (name, value) ->
+            val before = current.allFiles.first { it.name == name }.code
+            histories.getOrPut(name) { EditorHistory() }.record(before, value)
+            store.saveProgramFile(id, name, value.text)
+        }
+        changed { it.rewritten(files, made) }
+    }
+
+    private fun takeBack() {
+        val id = state.value.id ?: return
+        val current = editor ?: return
+        val made = current.helpers.made ?: return
+        val restored =
+            current.allFiles
+                .filter { made.files[it.name] == it.code.text }
+                .associate { it.name to histories.getOrPut(it.name) { EditorHistory() }.undo(it.code) }
+        restored.forEach { (name, value) -> store.saveProgramFile(id, name, value.text) }
+        changed { it.withFiles(restored).copy(helpers = Helpers()) }
     }
 
     private fun show(value: TextFieldValue) {
@@ -361,6 +397,7 @@ class SandboxViewModel(
                 blankLine = if (changed) null else it.blankLine,
                 canUndo = history.canUndo,
                 canRedo = history.canRedo,
+                helpers = if (changed) Helpers() else it.helpers,
             )
         }
         if (changed) mutableState.update { it.copy(run = null) }

@@ -336,6 +336,7 @@ Updated 2026-12-27. Steps 1–6 are on `main`. Each step gets its own branch off
 15. **Step-through debugger** (`debugger`).
     - Built on `debugger` and tried on the emulator: each visible example can be run line by line, forwards and back, with variables, calls, output, stop marks and a sentence for what just happened; the Sandbox has a button of its own. It records 2000 steps and costs no star. Not offered in `tdd` and `review` challenges. Mockup: `docs/design/mockups/debugger.html`.
 16. **Refactor helpers** (`refactor-helpers`): extract function, rename, extract class.
+    - Built on `refactor-helpers` and tried on the emulator: tap a name to rename it everywhere it is meant, tap line numbers to extract a function (a private method when the lines use `self`), and select a class line to extract a class that keeps passing the calls on. The change is shown before it is made, can be undone, costs no star and works in challenges too; names the tests use stay. Mockup: `docs/design/mockups/refactor-helpers.html`.
 17. **Easier entry** (`easy-entry`): Spanish keyword aliases, and block mode for Act I.
 
 **Act V**

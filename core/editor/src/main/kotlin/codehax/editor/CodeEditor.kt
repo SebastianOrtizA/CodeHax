@@ -3,6 +3,7 @@ package codehax.editor
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -21,6 +22,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
@@ -30,6 +32,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -40,6 +43,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.OffsetMapping
@@ -83,6 +87,7 @@ fun colorCode(
 
 private const val FLASH_MS = 1100
 private const val FLASH_ALPHA = 0.28f
+private const val SELECTED_ALPHA = 0.24f
 
 /**
  * @param errorLine 1-based line to mark with a cross and a wavy underline
@@ -99,6 +104,10 @@ fun CodeEditor(
     /** The text can be read and selected, not changed. */
     readOnly: Boolean = false,
     jump: LineJump? = null,
+    /** Whole lines, counted from 1, picked out from the rest. */
+    selectedLines: IntRange? = null,
+    /** Set to have a tap on a line number pick that line. */
+    onLineTap: ((Int) -> Unit)? = null,
 ) {
     val colors = LocalStyle.current.colors
     val textStyle =
@@ -110,11 +119,17 @@ fun CodeEditor(
     val flash = remember { Animatable(0f) }
     val still = LocalReducedMotion.current
     val density = LocalDensity.current
+    var gutterLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val tapped by rememberUpdatedState(onLineTap)
     val gutter =
         buildAnnotatedString {
             for (line in 1..lines) {
                 if (line > 1) append('\n')
-                if (line == errorLine) {
+                if (selectedLines != null && line in selectedLines) {
+                    pushStyle(SpanStyle(color = colors.accent, fontWeight = FontWeight.Bold))
+                    append(if (line == errorLine) "✘" else line.toString())
+                    pop()
+                } else if (line == errorLine) {
                     pushStyle(SpanStyle(color = colors.fail))
                     append("✘")
                     pop()
@@ -156,7 +171,12 @@ fun CodeEditor(
                     Modifier
                         .widthIn(min = 40.dp)
                         .padding(start = 8.dp, top = 10.dp, end = 4.dp)
-                        .clearAndSetSemantics {},
+                        .pointerInput(Unit) {
+                            detectTapGestures { at ->
+                                gutterLayout?.let { tapped?.invoke(it.getLineForVerticalPosition(at.y) + 1) }
+                            }
+                        }.clearAndSetSemantics {},
+                onTextLayout = { gutterLayout = it },
             )
             // The scroll is around the field, not on it, or a screen reader takes the field for a list.
             // Inside it the field has no width limit, so lines do not wrap.
@@ -184,13 +204,22 @@ fun CodeEditor(
                             .semantics { contentDescription = label }
                             .drawBehind {
                                 val text = layout ?: return@drawBehind
-                                if (jump != null && flash.value > 0f && jump.line - 1 in 0 until text.lineCount) {
-                                    val top = text.getLineTop(jump.line - 1)
+
+                                fun light(
+                                    line: Int,
+                                    alpha: Float,
+                                ) {
+                                    if (line - 1 !in 0 until text.lineCount) return
+                                    val top = text.getLineTop(line - 1)
                                     drawRect(
-                                        colors.accent.copy(alpha = FLASH_ALPHA * flash.value),
+                                        colors.accent.copy(alpha = alpha),
                                         Offset(0f, top),
-                                        Size(size.width, text.getLineBottom(jump.line - 1) - top),
+                                        Size(size.width, text.getLineBottom(line - 1) - top),
                                     )
+                                }
+                                selectedLines?.forEach { light(it, SELECTED_ALPHA) }
+                                if (jump != null && flash.value > 0f) {
+                                    (jump.also + jump.line).forEach { light(it, FLASH_ALPHA * flash.value) }
                                 }
                                 val line = (errorLine ?: return@drawBehind) - 1
                                 if (line !in 0 until text.lineCount) return@drawBehind

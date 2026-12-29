@@ -4,4 +4,6 @@ package codehax.editor
 data class LineJump(
     val line: Int,
     val id: Int,
+    /** Other lines to light up with it. */
+    val also: Set<Int> = emptySet(),
 )

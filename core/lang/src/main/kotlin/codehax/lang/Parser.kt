@@ -74,6 +74,9 @@ private class ParseException(val error: HaxError) : RuntimeException(null, null,
  * carries on, so several problems can be reported from one run.
  */
 class Parser(private val tokens: List<Token>) {
+    /** Set to learn where the names and statements are. */
+    internal var index: NameIndex? = null
+
     private var current = 0
     private var blockDepth = 0
     private val errors = mutableListOf<HaxError>()
@@ -89,11 +92,15 @@ class Parser(private val tokens: List<Token>) {
         return ParseResult(Program(body), errors.toList(), imports.toList())
     }
 
+    private fun <T> scoped(body: () -> T): T = index?.scoped(body) ?: body()
+
     // ---- statements -------------------------------------------------------------------------
 
     private fun statementOrRecover(): Stmt? =
         try {
+            val first = peek()
             val stmt = statement()
+            index?.run { statements += NameIndex.Statement(first, tokens[current - 1], block, lambdas, stmt) }
             endOfStatement()
             stmt
         } catch (e: ParseException) {
@@ -166,7 +173,9 @@ class Parser(private val tokens: List<Token>) {
         val name = expectName()
         val type = typeAnnotation()
         expect(ASSIGN, "=")
-        return Let(name.text, expression(), kw.span, type)
+        val value = expression()
+        index?.declare(name)
+        return Let(name.text, value, kw.span, type)
     }
 
     private sealed interface ForHead {
@@ -188,13 +197,32 @@ class Parser(private val tokens: List<Token>) {
         kw: Token,
         fixedName: String?,
     ): FuncDecl {
-        val head =
-            header(RPAREN, Signature("_", emptyList(), emptyList(), null)) {
-                signature(fixedName ?: expectName().text, allowReturnType = fixedName == null)
+        var head = Signature("_", emptyList(), emptyList(), null)
+        val body =
+            scoped {
+                head =
+                    header(RPAREN, head) {
+                        signature(fixedName ?: functionName(), allowReturnType = fixedName == null)
+                    }
+                block()
             }
-        val body = block()
         closeWith(kw)
         return FuncDecl(head.name, head.params, body, kw.span, head.paramTypes, head.returnType)
+    }
+
+    /** Reads the name of a function, which at the top level is seen everywhere, or of a method. */
+    private fun functionName(): String {
+        val name = expectName()
+        index?.run {
+            if (blockDepth >
+                0
+            ) {
+                member(name, declares = true)
+            } else {
+                names += NameIndex.Name(name, global, true, false)
+            }
+        }
+        return name.text
     }
 
     private class Signature(
@@ -219,7 +247,9 @@ class Parser(private val tokens: List<Token>) {
         val types = mutableListOf<TypeRef?>()
         if (!check(RPAREN)) {
             do {
-                params += expectName().text
+                val param = expectName()
+                index?.declare(param)
+                params += param.text
                 types += typeAnnotation()
             } while (match(COMMA))
         }
@@ -231,6 +261,7 @@ class Parser(private val tokens: List<Token>) {
 
     private fun typeRef(): TypeRef {
         val name = expectName()
+        index?.use(name)
         val args = mutableListOf<TypeRef>()
         if (match(LT)) {
             do {
@@ -255,19 +286,29 @@ class Parser(private val tokens: List<Token>) {
         var init: FuncDecl? = null
     }
 
-    private fun nameRef(): NameRef = expectName().let { NameRef(it.text, it.span) }
+    private fun nameRef(value: Boolean = false): NameRef {
+        val name = expectName()
+        index?.run { if (value) member(name, declares = true) else use(name) }
+        return NameRef(name.text, name.span)
+    }
+
+    private fun typeName(): String {
+        val name = expectName()
+        index?.declare(name)
+        return name.text
+    }
 
     private fun classStatement(): Stmt {
         val kw = advance()
         if (blockDepth > 0) errors += HaxError(ErrorCode.E_CLASS_NOT_TOP_LEVEL, kw.span)
         val head =
             header(NEWLINE, ClassHead("_", null, emptyList())) {
-                val name = expectName().text
+                val name = typeName()
                 val superclass = if (match(TokenType.EXTENDS)) nameRef() else null
                 ClassHead(name, superclass, implemented())
             }
         val members = ClassMembers()
-        members(kw) { classMember(members) }
+        members(kw) { indexed(head.name) { classMember(members) } }
         return ClassDecl(
             head.name,
             head.superclass,
@@ -298,12 +339,12 @@ class Parser(private val tokens: List<Token>) {
         if (blockDepth > 0) errors += HaxError(ErrorCode.E_CLASS_NOT_TOP_LEVEL, kw.span)
         val head =
             header(NEWLINE, ClassHead("_", null, emptyList())) {
-                val name = expectName().text
+                val name = typeName()
                 if (check(TokenType.EXTENDS)) throw notInRecord("extends")
                 ClassHead(name, null, implemented())
             }
         val members = ClassMembers()
-        members(kw) { recordMember(members) }
+        members(kw) { indexed(head.name) { recordMember(members) } }
         return ClassDecl(
             head.name,
             null,
@@ -314,6 +355,22 @@ class Parser(private val tokens: List<Token>) {
             kw.span,
             isRecord = true,
         )
+    }
+
+    /** Reads one member of [owner], noting the lines it takes. */
+    private fun indexed(
+        owner: String,
+        read: () -> Unit,
+    ) {
+        val first = peek()
+        read()
+        val names = index ?: return
+        val private = first.type == TokenType.PRIVATE
+        val head = tokens[tokens.indexOf(first) + if (private) 1 else 0]
+        val method = head.type == FUNC || head.type == TokenType.INIT
+        val name = if (head.type == FUNC) tokens[tokens.indexOf(head) + 1] else head
+        if (head.type != TokenType.INIT && name.type != IDENT) return
+        names.members += NameIndex.Member(owner, name.text, method, private, first, tokens[current - 1])
     }
 
     private fun recordMember(members: ClassMembers) {
@@ -328,6 +385,7 @@ class Parser(private val tokens: List<Token>) {
             }
             check(IDENT) -> {
                 val name = advance()
+                index?.member(name, declares = true)
                 val type = typeAnnotation()
                 if (check(ASSIGN)) throw notInRecord("default")
                 members.fields += FieldDecl(name.text, type, null, false, name.span)
@@ -342,13 +400,13 @@ class Parser(private val tokens: List<Token>) {
     private fun enumStatement(): Stmt {
         val kw = advance()
         if (blockDepth > 0) errors += HaxError(ErrorCode.E_CLASS_NOT_TOP_LEVEL, kw.span)
-        val name = header(NEWLINE, "_") { expectName().text }
+        val name = header(NEWLINE, "_") { typeName() }
         val values = mutableListOf<NameRef>()
         val before = errors.size
         // Values go one to a line, or several to a line with commas between them.
         members(kw) {
             do {
-                values += nameRef()
+                values += nameRef(value = true)
             } while (match(COMMA) && !check(END))
         }
         if (values.isEmpty() && errors.size == before) {
@@ -392,6 +450,7 @@ class Parser(private val tokens: List<Token>) {
             }
             check(IDENT) -> {
                 val name = advance()
+                index?.member(name, declares = true)
                 val type = typeAnnotation()
                 val default = if (match(ASSIGN)) expression() else null
                 members.fields += FieldDecl(name.text, type, default, isPrivate, name.span)
@@ -412,12 +471,13 @@ class Parser(private val tokens: List<Token>) {
     private fun interfaceStatement(): Stmt {
         val kw = advance()
         if (blockDepth > 0) errors += HaxError(ErrorCode.E_CLASS_NOT_TOP_LEVEL, kw.span)
-        val name = header(NEWLINE, "_") { expectName().text }
+        val name = header(NEWLINE, "_") { typeName() }
         val methods = mutableListOf<MethodSig>()
         members(kw) {
             expect(FUNC, "func")
             val method = expectName()
-            val sig = signature(method.text, allowReturnType = true)
+            index?.member(method, declares = true)
+            val sig = scoped { signature(method.text, allowReturnType = true) }
             methods += MethodSig(sig.name, sig.params, sig.paramTypes, sig.returnType, method.span)
         }
         return InterfaceDecl(name, methods, kw.span)
@@ -446,9 +506,10 @@ class Parser(private val tokens: List<Token>) {
 
     private fun forStatement(): Stmt {
         val kw = advance()
+        var variableName: Token? = null
         val head: ForHead =
             header(DO, ForHead.Each("_", ListLit(emptyList(), kw.span))) {
-                val variable = expectName().text
+                val variable = expectName().also { variableName = it }.text
                 val parsed: ForHead =
                     when {
                         match(IN) -> ForHead.Each(variable, expression())
@@ -463,7 +524,11 @@ class Parser(private val tokens: List<Token>) {
                 expect(DO, "do")
                 parsed
             }
-        val body = block()
+        val body =
+            scoped {
+                variableName?.let { index?.declare(it) }
+                block()
+            }
         closeWith(kw)
         return when (head) {
             is ForHead.Each -> ForIn(head.variable, head.iterable, body, kw.span)
@@ -529,13 +594,16 @@ class Parser(private val tokens: List<Token>) {
                     MINUSEQ -> AssignOp.SUB
                     else -> AssignOp.SET
                 }
+            if (expr is Ident) index?.assigned(expr.span)
             return Assign(op, expr, expression(), start.span)
         }
         return ExprStmt(expr, start.span)
     }
 
     /** Statements up to (not including) the next `end`, `elif`, `else` or end of file. */
-    private fun block(): List<Stmt> {
+    private fun block(): List<Stmt> = index?.block(::statements) ?: statements()
+
+    private fun statements(): List<Stmt> {
         blockDepth++
         val body = mutableListOf<Stmt>()
         while (true) {
@@ -558,8 +626,11 @@ class Parser(private val tokens: List<Token>) {
         var catchBody: List<Stmt>? = null
         var finallyBody: List<Stmt>? = null
         if (match(TokenType.CATCH)) {
-            catchVar = header(NEWLINE, "_") { expectName().text }
-            catchBody = block()
+            catchBody =
+                scoped {
+                    catchVar = header(NEWLINE, "_") { expectName().also { index?.declare(it) }.text }
+                    block()
+                }
         }
         if (match(TokenType.FINALLY)) finallyBody = block()
         if (catchBody == null && finallyBody == null) errors += HaxError(ErrorCode.E_TRY_WITHOUT_CATCH, kw.span)
@@ -570,6 +641,15 @@ class Parser(private val tokens: List<Token>) {
     /** `fn(a, b) -> expression` or `fn(a, b) ... end`. */
     private fun lambdaExpression(): Expr {
         val kw = advance()
+        index?.let { it.lambdas++ }
+        try {
+            return scoped { lambdaAfter(kw) }
+        } finally {
+            index?.let { it.lambdas-- }
+        }
+    }
+
+    private fun lambdaAfter(kw: Token): Expr {
         val (params, types) = parameters()
         if (match(TokenType.ARROW)) {
             val result = expression()
@@ -706,6 +786,7 @@ class Parser(private val tokens: List<Token>) {
                     check(TokenType.DOT) -> {
                         advance()
                         val name = expectName()
+                        index?.member(name)
                         Member(expr, name.text, name.span)
                     }
                     else -> return expr
@@ -727,7 +808,7 @@ class Parser(private val tokens: List<Token>) {
             TRUE -> BoolLit(true, advance().span)
             FALSE -> BoolLit(false, advance().span)
             NIL -> NilLit(advance().span)
-            IDENT -> Ident(advance().text, token.span)
+            IDENT -> Ident(advance().also { index?.use(it) }.text, token.span)
             LPAREN -> {
                 advance()
                 val inner = expression()
@@ -749,7 +830,7 @@ class Parser(private val tokens: List<Token>) {
     private fun superExpression(): Expr {
         val kw = advance()
         expect(TokenType.DOT, ".")
-        val name = if (check(TokenType.INIT)) advance() else expectName()
+        val name = if (check(TokenType.INIT)) advance() else expectName().also { index?.member(it) }
         return SuperRef(name.text, kw.span)
     }
 

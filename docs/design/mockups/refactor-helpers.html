@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeHax: Refactor helpers</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #22252b; color: #eef0f4; font: 14px/1.45 'CH Inter', system-ui, sans-serif; padding: 20px; display: flex; gap: 32px; align-items: flex-start; }
+aside { width: 300px; flex: none; }
+main { flex: 1; min-width: 0; }
+aside h1 { font: 700 22px 'CH SpaceGrotesk', sans-serif; margin-bottom: 8px; }
+aside p, aside li { color: #aab0bd; }
+aside ol { margin: 8px 0 4px 18px; }
+aside h2 { font: 700 13px 'CH SpaceGrotesk', sans-serif; margin: 16px 0 6px; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; }
+.controls button { font: inherit; color: inherit; background: #333844; border: 1px solid #4a5061; border-radius: 8px; padding: 7px 12px; }
+.controls button.on { background: #eef0f4; color: #16181d; }
+aside label { display: flex; gap: 8px; align-items: center; margin-top: 6px; cursor: pointer; }
+button, input { font-family: inherit; font-size: inherit; color: inherit; }
+button { cursor: pointer; }
+
+.device { width: 390px; height: 844px; border: 10px solid #0b0b0d; border-radius: 46px; overflow: hidden; position: relative; display: flex; flex-direction: column; box-sizing: content-box;
+  background: var(--bg); color: var(--text); font-family: var(--body); box-shadow: 0 20px 60px #0008; }
+.status { display: flex; justify-content: space-between; padding: 8px 24px 0; font-size: 12px; color: var(--muted); flex: none; }
+header { display: flex; align-items: center; padding: 4px 8px; flex: none; }
+header h2 { font: 700 17px var(--head); flex: 1; padding: 4px 8px; }
+header h2 span { display: block; font: 400 12px var(--body); color: var(--muted); }
+.icon { min-width: 48px; height: 48px; background: none; border: 0; color: var(--muted); font-size: 20px; }
+.icon:disabled { opacity: .3; }
+.ctabs { display: flex; border-bottom: 1px solid var(--line); flex: none; }
+.ctabs span { flex: 1; min-height: 48px; display: grid; place-items: center; border-bottom: 3px solid transparent; color: var(--muted); font: 600 13px var(--head); }
+.ctabs .on { color: var(--accent); border-bottom-color: var(--accent); }
+
+.code { flex: 1; min-height: 0; overflow: auto; background: var(--editor); padding: 6px 0; font: 13px 'CH JetBrainsMono', monospace; font-variant-ligatures: none; }
+.ln { display: flex; min-height: 26px; }
+.ln.sel { background: color-mix(in srgb, var(--accent) 24%, transparent); }
+.ln.new { animation: flash 1.2s ease-out; }
+.gutter { width: 44px; flex: none; background: none; border: 0; color: var(--muted); font: 12px 'CH JetBrainsMono', monospace; text-align: right; padding-right: 10px; }
+.ln.sel .gutter { color: var(--accent); font-weight: 700; }
+pre { font: inherit; white-space: pre; line-height: 26px; padding-right: 12px; }
+.w { border-radius: 3px; }
+.w.sel { background: var(--accent); color: var(--on); }
+.w.sel * { color: inherit; }
+.kw { color: var(--kw); } .num { color: var(--numc); } .str { color: var(--hint); }
+
+.bar { flex: none; background: var(--surface); border-top: 1px solid var(--line); padding: 8px; }
+.keys { display: flex; gap: 6px; margin-bottom: 6px; }
+.keys:last-child { margin: 0; }
+.keys span { flex: 1; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); font: 13px 'CH JetBrainsMono', monospace; }
+.tools { animation: up .2s ease-out; }
+.tools .what { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 12px; min-height: 40px; padding: 0 4px; }
+.tools .row { display: flex; gap: 6px; }
+.tools button.act { flex: 1; min-height: 52px; border: 1px solid var(--accent); border-radius: var(--btn); background: none; color: var(--accent); font: 700 13px var(--head); }
+.foot { display: flex; gap: 8px; padding: 10px 16px; flex: none; }
+.foot span { flex: 1; height: 52px; display: grid; place-items: center; border: 1px solid var(--accent); border-radius: var(--btn); font: 700 14px var(--head); color: var(--accent); }
+.foot span:last-child { background: var(--accent); color: var(--on); }
+
+.scrim { position: absolute; inset: 0; background: #000a; z-index: 5; animation: fade .2s; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 90%; z-index: 6; background: var(--surface); border-top: 1px solid var(--accent); border-radius: var(--radius) var(--radius) 0 0; display: flex; flex-direction: column; }
+.sheet.arrive { animation: sheet .24s ease-out; }
+.sheet .in { overflow: auto; padding: 14px 16px 4px; }
+.sheet h3 { font: 700 17px var(--head); margin-bottom: 8px; }
+.sheet .label { display: block; color: var(--muted); font-size: 12px; margin: 10px 0 4px; }
+.sheet input[type=text] { width: 100%; height: 48px; padding: 0 12px; background: var(--editor); border: 1px solid var(--line); border-radius: var(--radius); font: 14px 'CH JetBrainsMono', monospace; }
+.sheet input[type=text]:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+.diff { background: var(--editor); border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 0; overflow-x: auto; font: 12px 'CH JetBrainsMono', monospace; font-variant-ligatures: none; }
+.diff div { display: flex; white-space: pre; line-height: 21px; }
+.diff i { width: 22px; flex: none; text-align: center; font-style: normal; font-weight: 700; }
+.diff .add { background: color-mix(in srgb, var(--pass) 16%, transparent); } .diff .add i { color: var(--pass); }
+.diff .del { background: color-mix(in srgb, var(--fail) 14%, transparent); } .diff .del i { color: var(--fail); }
+.diff .gap { color: var(--muted); padding-left: 22px; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 48px; border-bottom: 1px solid var(--line); font: 13px 'CH JetBrainsMono', monospace; margin: 0; }
+.check input { width: 20px; height: 20px; accent-color: var(--accent); }
+.no { border: 1px solid var(--fail); border-radius: var(--radius); padding: 10px 12px; margin-top: 10px; }
+.no b { color: var(--fail); display: block; font-family: var(--head); }
+.note { color: var(--muted); font-size: 12px; margin-top: 8px; }
+.sheet .end { display: flex; gap: 8px; padding: 10px 16px 14px; flex: none; }
+.sheet .end button { flex: 1; min-height: 52px; border-radius: var(--btn); border: 1px solid var(--line); background: none; font: 700 14px var(--head); }
+.sheet .end .go { background: var(--accent); border-color: var(--accent); color: var(--on); }
+.sheet .end .go:disabled { opacity: .35; }
+code { font-family: 'CH JetBrainsMono', monospace; color: var(--kw); }
+
+.toast { position: absolute; left: 12px; right: 12px; bottom: 190px; z-index: 4; display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--pass); border-radius: var(--radius); padding: 4px 6px 4px 14px; animation: up .22s ease-out; }
+.toast span { flex: 1; }
+.toast button { min-height: 48px; padding: 0 14px; background: none; border: 0; color: var(--accent); font-weight: 700; }
+
+@keyframes up { from { opacity: 0; translate: 0 12px; } }
+@keyframes sheet { from { translate: 0 100%; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes flash { from { background: color-mix(in srgb, var(--pass) 45%, transparent); } }
+.still *, .still *::after { animation: none !important; transition: none !important; }
+
+.relay { --bg:#0E1412; --surface:#16201C; --editor:#0A0F0D; --text:#E6F2EC; --muted:#8FA39A; --line:#26362F; --accent:#7CF29A; --on:#06210F; --hint:#FFB347; --kw:#B79CFF; --numc:#FFB347; --pass:#4FD1C5; --fail:#FF6B8B; --radius:16px; --btn:26px; --head:'CH SpaceGrotesk', sans-serif; --body:'CH Inter', sans-serif; }
+.terminal { --bg:#030603; --surface:#08100A; --editor:#000; --text:#C8FFD0; --muted:#5FA36C; --line:#17401F; --accent:#33FF66; --on:#001A06; --hint:#FFD23F; --kw:#6BE4FF; --numc:#FFD23F; --pass:#33FF66; --fail:#FF5C5C; --radius:2px; --btn:2px; --head:'CH JetBrainsMono', monospace; --body:'CH JetBrainsMono', monospace; font-size: 13px; }
+.terminal::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, #00000040 2px 3px); z-index: 9; }
+.terminal header h2::before { content: '> '; color: var(--accent); }
+.studio { --bg:#FAFAFC; --surface:#FFFFFF; --editor:#FFFFFF; --text:#171A22; --muted:#666D7E; --line:#E3E5EC; --accent:#4B45E5; --on:#FFFFFF; --hint:#9A5B00; --kw:#7B2FBE; --numc:#0B6E69; --pass:#0F7A46; --fail:#C02646; --radius:12px; --btn:12px; --head:'CH Inter', sans-serif; --body:'CH Inter', sans-serif; }
+@media (max-width: 900px) { body { flex-wrap: wrap; } main { flex-basis: 100%; } }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Refactor helpers</h1>
+  <p>Three changes the app makes for you, without breaking the program. A picture that moves, not the real app.</p>
+  <ol>
+    <li><b>Rename:</b> tap a name in the code, such as <b>c</b> or <b>t</b>, then <b>Rename</b>.</li>
+    <li><b>Extract function:</b> tap a <b>line number</b>, then another to select everything between them.</li>
+    <li><b>Extract class:</b> open that program, tap inside the class, then <b>Extract class</b>.</li>
+    <li>Try to break it: select half a loop, or reuse a name.</li>
+  </ol>
+  <h2>Program</h2>
+  <div class="controls" id="progs"></div>
+  <h2>Jump to a moment</h2>
+  <div class="controls" id="states"></div>
+  <h2>View</h2>
+  <label><input type="checkbox" id="es"> Spanish</label>
+  <label><input type="checkbox" id="still"> Reduce motion</label>
+  <h2>Theme</h2>
+  <div class="controls" id="themes">
+    <button data-theme="terminal">Terminal</button><button data-theme="relay">Relay</button><button data-theme="studio">Studio</button>
+  </div>
+</aside>
+<main><div class="device"></div></main>
+
+<script>
+const q = new URLSearchParams(location.search);
+const L = (en, es) => S.lang ? es : en;
+const PROGRAMS = {
+  names: { button:'Unclear names', title:['Say what you mean','Di lo que quieres decir'],
+    code:'func fittingWeight(c, l)\n  let t = 0\n  for x in c do\n    if x <= l then\n      t += x\n    end\n  end\n  return t\nend' },
+  long: { button:'A long function', title:['Pull it out','Sácalo fuera'],
+    code:'func receipt(prices)\n  let total = 0\n  for price in prices do\n    total += price\n  end\n  if total > 100 then\n    total -= 10\n  end\n  return "total: " + str(total)\nend' },
+  cls: { button:'A class that does too much', title:['Sandbox · main.hax','Taller · main.hax'],
+    code:'class Report\n  private readings = []\n  private mark = "="\n\n  func add(value)\n    push(self.readings, value)\n  end\n\n  func total()\n    return sum(self.readings)\n  end\n\n  func rule()\n    return self.mark + self.mark\n  end\n\n  func header(title)\n    return self.rule() + " " + title\n  end\nend' }
+};
+const WORDS = new Set('func let for in do end if then return class private self while else elif repeat times break continue and or not true false nil init fn from to step'.split(' '));
+const BUILTINS = new Set('print str sum push len min max abs'.split(' '));
+const S = { prog:q.get('prog')||'names', theme:q.get('theme')||'terminal', lang:q.get('es')?1:0, code:'', past:[], word:null, lines:null, inClass:false, sheet:null, name:'', picked:new Set(), toast:null, fresh:new Set(), arrived:false };
+
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const lines = () => S.code.split('\n');
+const idents = text => (text.replace(/"[^"]*"/g,'""').match(/(?<![.\w])[A-Za-z_]\w*/g) || []).filter(w => !WORDS.has(w) && !BUILTINS.has(w));
+const word = w => new RegExp(`(?<![.\\w])${w}(?!\\w)`, 'g');
+const uniq = a => [...new Set(a)];
+const validName = n => /^[A-Za-z_]\w*$/.test(n) && !WORDS.has(n) && !BUILTINS.has(n);
+function nameProblem(n) {
+  if (!n) return '';
+  if (!/^[A-Za-z_]\w*$/.test(n)) return L('A name is letters, numbers and _, and starts with a letter.','Un nombre lleva letras, números y _, y empieza por una letra.');
+  if (WORDS.has(n) || BUILTINS.has(n)) return L(`\`${n}\` already means something in Hax.`, `\`${n}\` ya significa algo en Hax.`);
+  if (idents(S.code).includes(n) || new RegExp(`class ${n}\\b`).test(S.code)) return L(`\`${n}\` is already used here.`, `\`${n}\` ya se usa aquí.`);
+  return '';
+}
+
+/* A simple line diff, enough to show what changes */
+function diff(a, b) {
+  const x = a.split('\n'), y = b.split('\n'), t = Array.from({length:x.length+1}, () => Array(y.length+1).fill(0));
+  for (let i = x.length-1; i >= 0; i--) for (let j = y.length-1; j >= 0; j--) t[i][j] = x[i] === y[j] ? t[i+1][j+1] + 1 : Math.max(t[i+1][j], t[i][j+1]);
+  const out = []; let i = 0, j = 0;
+  while (i < x.length || j < y.length) {
+    if (i < x.length && j < y.length && x[i] === y[j]) { out.push([' ', y[j], j]); i++; j++; }
+    else if (j < y.length && (i >= x.length || t[i][j+1] > t[i+1][j])) { out.push(['+', y[j], j]); j++; }
+    else out.push(['−', x[i++], -1]);
+  }
+  return out;
+}
+
+/* ---- the three changes: each returns { code } or { no: why } ---- */
+function rename(from, to) {
+  return { code: S.code.replace(/"[^"]*"|(?<![.\w])[A-Za-z_]\w*/g, m => m === from ? to : m), count: (S.code.match(word(from))||[]).length };
+}
+function extractFunction([a, b], name) {
+  const all = lines(), picked = all.slice(a, b+1);
+  let depth = 0;
+  for (const l of picked) {
+    const s = l.trim();
+    if (s === 'end') depth--;
+    else if (/^(func|for|if|while|class|repeat)\b/.test(s)) depth++;
+    if (depth < 0 || /^(else|elif)\b/.test(s) && depth === 0) break;
+  }
+  if (depth !== 0) return { no: L('The selection cuts a block in half. Take it from its first line to its `end`.','La selección parte un bloque por la mitad. Cógelo desde su primera línea hasta su `end`.') };
+  if (picked.some(l => /^\s*(func|class)\b/.test(l))) return { no: L('Select lines from inside a function.','Selecciona líneas de dentro de una función.') };
+  if (picked.some(l => /^\s*return\b/.test(l))) return { no: L('It has a `return`, which would end the new function, not this one. Leave that line out.','Tiene un `return`, que terminaría la función nueva y no esta. Deja fuera esa línea.') };
+  let start = a; while (start > 0 && !/^func\b/.test(all[start])) start--;
+  const before = all.slice(start, a).join('\n'), after = all.slice(b+1).join('\n'), body = picked.join('\n');
+  const made = t => uniq([...t.matchAll(/\b(?:let|for)\s+(\w+)/g)].map(m => m[1]));
+  const head = before.match(/^func \w+\(([^)]*)\)/);
+  const outer = uniq([...(head ? head[1].split(',').map(s => s.trim()).filter(Boolean) : []), ...made(before)]);
+  const used = uniq(idents(body));
+  const params = outer.filter(v => used.includes(v));
+  const changed = v => new RegExp(`(?<![.\\w])${v}\\s*[-+*/]?=(?!=)`).test(body);
+  const results = uniq([...made(picked.filter(l => l.search(/\S/) === picked[0].search(/\S/)).join('\n')), ...outer.filter(changed)]).filter(v => word(v).test(after) && !picked.some(l => new RegExp(`\\bfor\\s+${v}\\b`).test(l)));
+  if (results.length > 1) return { no: L(`Two values are needed afterwards, \`${results.join('` and `')}\`, and a function returns one. Select fewer lines.`, `Después se necesitan dos valores, \`${results.join('` y `')}\`, y una función devuelve uno. Selecciona menos líneas.`) };
+  const indent = picked[0].search(/\S/);
+  const inner = picked.map(l => '  ' + l.slice(indent));
+  const out = results[0];
+  if (out) inner.push(`  return ${out}`);
+  const call = `${name}(${params.join(', ')})`;
+  const line = ' '.repeat(indent) + (!out ? call : made(body).includes(out) ? `let ${out} = ${call}` : `${out} = ${call}`);
+  const fn = [`func ${name}(${params.join(', ')})`, ...inner, 'end', ''];
+  const next = [...all.slice(0, start), ...fn, ...all.slice(start, a), line, ...all.slice(b+1)];
+  return { code: next.join('\n'), params, out };
+}
+function methods() {
+  const all = lines(), found = [];
+  all.forEach((l, i) => {
+    const m = l.match(/^  func (\w+)/);
+    if (m) { let j = i; while (all[j] !== '  end') j++; found.push({ name:m[1], from:i, to:j, text:all.slice(i, j+1).join('\n') }); }
+  });
+  return found;
+}
+function extractClass(names, name) {
+  const all = lines(), ms = methods(), move = ms.filter(m => names.has(m.name)), stay = ms.filter(m => !names.has(m.name));
+  const cls = all[0].split(' ')[1];
+  const fields = all.map((l, i) => ({ i, m:l.match(/^  private (\w+)/), l })).filter(f => f.m).map(f => ({ name:f.m[1], i:f.i, l:f.l }));
+  const uses = (m, n) => new RegExp(`self\\.${n}\\b`).test(m.text);
+  for (const m of move) {
+    for (const s of stay) if (uses(m, s.name)) return { no: L(`\`${m.name}\` uses \`${s.name}\`, which would stay behind. Move it too.`, `\`${m.name}\` usa \`${s.name}\`, que se quedaría atrás. Muévelo también.`) };
+    for (const f of fields) { const other = stay.find(s => uses(s, f.name)); if (uses(m, f.name) && other) return { no: L(`\`${m.name}\` and \`${other.name}\` both use \`${f.name}\`. Move both, or neither.`, `\`${m.name}\` y \`${other.name}\` usan \`${f.name}\`. Mueve las dos o ninguna.`) }; }
+  }
+  const taken = fields.filter(f => move.some(m => uses(m, f.name)));
+  const holder = name[0].toLowerCase() + name.slice(1);
+  // Methods still asked for from outside stay as a line that passes the call on.
+  const forwards = move.filter(m => !move.some(o => o !== m && uses(o, m.name))).map(m => {
+    const args = m.text.match(/\(([^)]*)\)/)[1];
+    return `  func ${m.name}(${args})\n    return self.${holder}.${m.name}(${args})\n  end`;
+  });
+  const fresh = [`class ${name}`, ...taken.map(f => f.l), ...(taken.length ? [''] : []), move.map(m => m.text).join('\n\n'), 'end', ''].join('\n');
+  const kept = [`class ${cls}`, ...fields.filter(f => !taken.includes(f)).map(f => f.l), `  private ${holder} = ${name}()`, '', [...stay.map(m => m.text), ...forwards].join('\n\n'), 'end'].join('\n');
+  return { code: fresh + '\n' + kept, forwards: forwards.length };
+}
+
+/* ---- screen ---- */
+const color = s => s.replace(/("[^"]*")|(?<![.\w])([A-Za-z_]\w*)|\b(\d+)\b|([^"\w]+|\.\w+)/g, (m, str, id, num) =>
+  str ? `<span class="str">${esc(str)}</span>` : id ? (WORDS.has(id) ? `<span class="kw">${id}</span>` : BUILTINS.has(id) ? id : `<span class="w ${S.word===id?'sel':''}" data-w="${id}">${id}</span>`) : num ? `<span class="num">${num}</span>` : esc(m));
+const rich = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+const $ = s => document.querySelector(s);
+const device = $('.device');
+
+function result() {
+  if (!S.sheet) return {};
+  if (S.sheet === 'class' && !S.picked.size) return {};
+  if (S.sheet === 'function') { const r = extractFunction(S.lines, S.name || 'helper'); if (r.no) return r; }
+  if (S.sheet === 'class') { const r = extractClass(S.picked, S.name || 'NewClass'); if (r.no) return r; }
+  const why = nameProblem(S.name);
+  if (why) return { no: why };
+  if (!S.name) return {};
+  return S.sheet === 'rename' ? rename(S.word, S.name) : S.sheet === 'function' ? extractFunction(S.lines, S.name) : extractClass(S.picked, S.name);
+}
+function preview(r) {
+  if (!r.code) return '';
+  const rows = diff(S.code, r.code), near = rows.map((x, i) => rows.slice(Math.max(0, i-1), i+2).some(y => y[0] !== ' '));
+  let html = '', gap = false;
+  rows.forEach(([k, t], i) => {
+    if (!near[i]) { if (!gap) html += '<div class="gap">⋯</div>'; gap = true; return; }
+    gap = false;
+    html += `<div class="${k==='+'?'add':k==='−'?'del':''}"><i>${k}</i>${esc(t)}</div>`;
+  });
+  const said = S.sheet === 'rename' ? L(`${r.count} places change.`, `Cambian ${r.count} sitios.`)
+    : S.sheet === 'function' ? L(`It takes ${r.params.join(', ') || 'nothing'} and ${r.out ? 'gives back ' + r.out : 'returns nothing'}.`, `Recibe ${r.params.join(', ') || 'nada'} y ${r.out ? 'devuelve ' + r.out : 'no devuelve nada'}.`)
+    : r.forwards ? L('The old class keeps a one-line method that passes the call on, so nothing that uses it breaks.','La clase de antes conserva un método de una línea que pasa la llamada, así no se rompe nada de lo que la usa.') : '';
+  return `<span class="label">${L('What will change','Lo que va a cambiar')}</span><div class="diff">${html}</div><p class="note">${said}</p>`;
+}
+function body() {
+  const r = result();
+  const ready = r.code && S.name;
+  return `${r.no ? `<div class="no" role="alert"><b>✘ ${L('Not possible yet','Todavía no se puede')}</b>${rich(r.no)}</div>` : preview(r)}<span hidden data-ready="${ready?1:0}"></span>`;
+}
+function sheet() {
+  if (!S.sheet) return '';
+  const title = { rename:L(`Rename ${S.word}`, `Renombrar ${S.word}`), function:L('Extract function','Extraer función'), class:L('Extract class','Extraer clase') }[S.sheet];
+  const pick = S.sheet === 'class' ? `<span class="label">${L('What moves to the new class','Qué pasa a la clase nueva')}</span>${methods().map(m => `<label class="check"><input type="checkbox" data-m="${m.name}" ${S.picked.has(m.name)?'checked':''}>${m.name}()</label>`).join('')}` : '';
+  const label = { rename:L('New name','Nombre nuevo'), function:L('Name of the new function','Nombre de la función nueva'), class:L('Name of the new class','Nombre de la clase nueva') }[S.sheet];
+  return `<div class="scrim" data-cancel></div><div class="sheet ${S.arrived?'':'arrive'}" role="dialog" aria-label="${title}">
+    <div class="in"><h3>${title}</h3>${pick}<span class="label">${label}</span><input type="text" id="name" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.name)}"><div id="body">${body()}</div></div>
+    <div class="end"><button data-cancel>${L('Cancel','Cancelar')}</button><button class="go" data-apply ${result().code && S.name ? '' : 'disabled'}>${L('Change it','Cambiar')}</button></div></div>`;
+}
+function bar() {
+  const acts = [];
+  if (S.word) acts.push(['rename', L('Rename','Renombrar')]);
+  if (S.lines) acts.push(['function', L('Extract function','Extraer función')]);
+  if (S.inClass) acts.push(['class', L('Extract class','Extraer clase')]);
+  if (!acts.length) return `<div class="keys"><span>if</span><span>for</span><span>func</span><span>let</span><span>return</span><span>⋯</span></div><div class="keys"><span>=</span><span>+</span><span>(</span><span>)</span><span>.</span><span>›</span></div>`;
+  const what = S.word ? L(`Selected: ${S.word}`, `Seleccionado: ${S.word}`) : S.lines ? (S.lines[0] === S.lines[1] ? L(`Line ${S.lines[0]+1} selected`, `Línea ${S.lines[0]+1} seleccionada`) : L(`Lines ${S.lines[0]+1} to ${S.lines[1]+1} selected`, `Líneas ${S.lines[0]+1} a ${S.lines[1]+1} seleccionadas`)) : L('Inside a class','Dentro de una clase');
+  return `<div class="tools"><div class="what"><span>${esc(what)}</span><button class="icon" data-clear aria-label="${L('Back to the keys','Volver a las teclas')}">✕</button></div><div class="row">${acts.map(([k, t]) => `<button class="act" data-open="${k}">${t}</button>`).join('')}</div></div>`;
+}
+function render() {
+  const p = PROGRAMS[S.prog], scroll = $('.code')?.scrollTop || 0, top = $('.sheet .in')?.scrollTop || 0;
+  device.className = `device ${S.theme}`;
+  document.body.classList.toggle('still', $('#still').checked);
+  device.innerHTML = `<div class="status"><span>9:41</span><span>▮▮▮</span></div>
+    <header><button class="icon">‹</button><h2>${L(...p.title)}<span>${L('Act III · Refactoring','Acto III · Refactorización')}</span></h2>
+      <button class="icon" data-undo ${S.past.length?'':'disabled'} aria-label="${L('Undo','Deshacer')}">↶</button></header>
+    <div class="ctabs"><span>${L('Problem','Reto')}</span><span class="on">${L('Code','Código')}</span><span>${L('Tests','Pruebas')}</span><span>${L('Output','Salida')}</span></div>
+    <div class="code">${lines().map((l, i) => `<div class="ln ${S.lines && i>=S.lines[0] && i<=S.lines[1]?'sel':''} ${S.fresh.has(i)?'new':''}" data-n="${i}"><button class="gutter" data-line="${i}" aria-label="${L('Select line','Seleccionar línea')} ${i+1}">${i+1}</button><pre>${color(l)}</pre></div>`).join('')}</div>
+    <div class="bar">${bar()}</div>
+    <div class="foot"><span>▶ ${L('Run','Ejecutar')}</span><span>${L('Submit','Entregar')}</span></div>
+    ${S.toast ? `<div class="toast" role="status"><span>✔ ${S.toast()}</span><button data-undo>${L('Undo','Deshacer')}</button></div>` : ''}
+    ${sheet()}`;
+  $('.code').scrollTop = scroll;
+  if (S.sheet) { $('.sheet .in').scrollTop = top; S.arrived = true; }
+  S.fresh = new Set();
+  for (const [id, key, v] of [['#progs','p',S.prog], ['#themes','theme',S.theme]]) document.querySelectorAll(id+' button').forEach(b => b.classList.toggle('on', b.dataset[key] === v));
+}
+function clear() { Object.assign(S, { word:null, lines:null, inClass:false, sheet:null, name:'', picked:new Set(), arrived:false }); }
+function open(prog) { S.prog = prog; S.code = PROGRAMS[prog].code; S.past = []; S.toast = null; clear(); }
+
+device.addEventListener('click', e => {
+  const t = e.target, b = t.closest('button, .w, .ln, [data-cancel]'); if (!b) return;
+  const d = b.dataset;
+  if ('cancel' in d) { S.sheet = null; S.name = ''; S.arrived = false; }
+  else if ('clear' in d) clear();
+  else if ('undo' in d) { S.code = S.past.pop() ?? S.code; S.toast = null; clear(); }
+  else if (d.open) { S.sheet = d.open; S.toast = null; S.name = ''; if (d.open === 'class') S.picked = new Set(); }
+  else if ('apply' in d) {
+    const r = result(), kind = S.sheet, from = S.word, to = S.name;
+    S.fresh = new Set(diff(S.code, r.code).filter(x => x[0] === '+').map(x => x[2]));
+    S.past.push(S.code); S.code = r.code; clear();
+    S.toast = () => kind === 'rename' ? L(`${from} is now ${to}`, `${from} ahora es ${to}`) : L(`${to} was made`, `Se creó ${to}`);
+  }
+  else if (d.w) { clear(); S.word = d.w; S.toast = null; }
+  else if (d.line !== undefined) {
+    const n = +d.line, old = S.lines; clear(); S.toast = null;
+    S.lines = !old ? [n, n] : old[0] === old[1] && n !== old[0] ? [Math.min(n, old[0]), Math.max(n, old[0])] : [n, n];
+  }
+  else if (b.classList.contains('ln')) { clear(); S.inClass = /^class /m.test(S.code); }
+  else return;
+  render();
+});
+device.addEventListener('input', e => {
+  if (e.target.id === 'name') { S.name = e.target.value.trim(); $('#body').innerHTML = body(); $('.go').disabled = !(result().code && S.name); }
+});
+device.addEventListener('change', e => { if (e.target.dataset.m) { e.target.checked ? S.picked.add(e.target.dataset.m) : S.picked.delete(e.target.dataset.m); render(); } });
+
+const MOMENTS = {
+  selected: ['A name selected', () => { open('names'); S.word = 'c'; }],
+  rename: ['Rename', () => { open('names'); S.word = 'c'; S.sheet = 'rename'; S.name = 'crates'; }],
+  taken: ['Name taken', () => { open('names'); S.word = 'c'; S.sheet = 'rename'; S.name = 'l'; }],
+  lines: ['Lines selected', () => { open('long'); S.lines = [1, 4]; }],
+  function: ['Extract function', () => { open('long'); S.lines = [1, 4]; S.sheet = 'function'; S.name = 'add_up'; }],
+  half: ['Half a loop', () => { open('long'); S.lines = [1, 3]; S.sheet = 'function'; }],
+  class: ['Extract class', () => { open('cls'); S.inClass = true; S.sheet = 'class'; S.picked = new Set(['rule','header']); S.name = 'Banner'; }],
+  stuck: ['Shared data', () => { open('cls'); S.inClass = true; S.sheet = 'class'; S.picked = new Set(['total']); }],
+  done: ['Done', () => { open('names'); S.past = [S.code]; S.code = S.code.replace(/\bc\b/g, 'crates'); S.fresh = new Set([0, 2]); S.toast = () => L('c is now crates', 'c ahora es crates'); }]
+};
+$('#progs').innerHTML = Object.entries(PROGRAMS).map(([k, p]) => `<button data-p="${k}">${p.button}</button>`).join('');
+$('#progs').onclick = e => { if (e.target.dataset.p) { open(e.target.dataset.p); render(); } };
+$('#states').innerHTML = Object.entries(MOMENTS).map(([k, [n]]) => `<button data-s="${k}">${n}</button>`).join('');
+$('#states').onclick = e => { if (e.target.dataset.s) { MOMENTS[e.target.dataset.s][1](); render(); } };
+$('#themes').onclick = e => { if (e.target.dataset.theme) { S.theme = e.target.dataset.theme; render(); } };
+$('#es').checked = !!S.lang;
+$('#es').onchange = e => { S.lang = e.target.checked ? 1 : 0; render(); };
+$('#still').checked = !!q.get('still');
+$('#still').onchange = render;
+open(S.prog);
+if (MOMENTS[q.get('state')]) MOMENTS[q.get('state')][1]();
+render();
+</script>
+</body>
+</html>

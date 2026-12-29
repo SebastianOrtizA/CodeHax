@@ -203,6 +203,7 @@ fun ChallengeWorkspaceScreen(
             val covered =
                 if (starsOpen ||
                     state.stepping != null ||
+                    state.helpers.sheet != null ||
                     listing ||
                     importing ||
                     filing ||
@@ -404,6 +405,11 @@ fun ChallengeWorkspaceScreen(
     }
     state.stepping?.let { stepping ->
         StepScreen(stepping, state.challenge.title.text()) { onEvent(ChallengeEvent.Step(it)) }
+    }
+    state.helpers.sheet?.let { sheet ->
+        state.helpers.picked?.let { picked ->
+            RefactorPanel(picked, sheet) { onEvent(ChallengeEvent.Refactor(it)) }
+        }
     }
     if (picking) SettingsSheet(theme, onThemeChange) { picking = false }
 }
@@ -632,6 +638,8 @@ private fun CodePane(
                 label = stringResource(R.string.code_field),
                 errorLine = state.blankLine ?: error?.span?.line,
                 jump = state.jump,
+                selectedLines = state.helpers.picked?.lines,
+                onLineTap = { onEvent(ChallengeEvent.Refactor(RefactorEvent.LineTapped(it))) },
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 readOnly = state.locked,
             )
@@ -669,6 +677,7 @@ private fun CodePane(
         }
         // Nothing to type into a locked file.
         if (state.locked) return@Column
+        state.helpers.made?.let { MadeNotice(it) { onEvent(ChallengeEvent.Refactor(RefactorEvent.Undo)) } }
         state.challenge.stars.quality?.maxTokens?.let { par ->
             val sources = state.sources
             val prices = state.prices

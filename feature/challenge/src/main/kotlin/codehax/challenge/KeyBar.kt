@@ -142,7 +142,12 @@ internal fun KeyBar(
             }
             Key("⋯", description = stringResource(R.string.words_all), onClick = onAllWords)
         }
-        Symbols(state, onEvent, withUndo)
+        val picked = state.helpers.picked
+        if (picked == null) {
+            Symbols(state, onEvent, withUndo)
+        } else {
+            HelperKeys(picked) { onEvent(ChallengeEvent.Refactor(it)) }
+        }
     }
 }
 

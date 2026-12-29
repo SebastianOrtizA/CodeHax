@@ -136,7 +136,7 @@ private fun SandboxEditor(
             val tiny = maxHeight < if (wide) 240.dp else 200.dp
             val explaining = editor.explaining && editor.errorHere != null
             val covered =
-                if (sheet != null || listing || importing || designing || explaining) {
+                if (sheet != null || editor.helpers.sheet != null || listing || importing || designing || explaining) {
                     Modifier.clearAndSetSemantics {}
                 } else {
                     Modifier
@@ -252,6 +252,11 @@ private fun SandboxEditor(
             }
         }
     }
+    editor.helpers.sheet?.let { sheet ->
+        editor.helpers.picked?.let { picked ->
+            RefactorPanel(picked, sheet) { edit(ChallengeEvent.Refactor(it)) }
+        }
+    }
     editor.stepping?.let { stepping -> StepScreen(stepping, state.name) { edit(ChallengeEvent.Step(it)) } }
 }
 
@@ -364,6 +369,8 @@ private fun SandboxCodePane(
                 label = stringResource(R.string.code_field),
                 errorLine = state.blankLine ?: error?.span?.line,
                 jump = state.jump,
+                selectedLines = state.helpers.picked?.lines,
+                onLineTap = { onEvent(ChallengeEvent.Refactor(RefactorEvent.LineTapped(it))) },
                 modifier = Modifier.weight(1f).fillMaxWidth(),
             )
         }
@@ -396,6 +403,7 @@ private fun SandboxCodePane(
                 },
             )
         }
+        state.helpers.made?.let { MadeNotice(it) { onEvent(ChallengeEvent.Refactor(RefactorEvent.Undo)) } }
         KeyBar(state, completion, onEvent, onAllWords, withUndo = short, onTools, marksNew = false)
     }
 }
