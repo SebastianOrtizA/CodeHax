@@ -16,7 +16,10 @@ import codehax.lang.Type.Companion.TEXT
  * A value typed as an interface can only be used through the interface's methods, which is what
  * lets a challenge require that a class depends on an abstraction.
  */
-internal class TypeChecker(private val program: Program) {
+internal class TypeChecker(
+    private val program: Program,
+    private val visibility: (String, Span) -> HaxError? = { _, _ -> null },
+) {
     /**
      * @property declared true when the player annotated it, so assignments must respect [type].
      * An inferred type (a loop variable) is forgotten on assignment instead.
@@ -39,7 +42,11 @@ internal class TypeChecker(private val program: Program) {
     /** The annotated return type of the function being checked, with its name. */
     private var returns: Pair<String, Type>? = null
 
+    /** The type parameters of the declarations being checked. */
+    private var typeVars = emptySet<String>()
+
     fun check(): List<HaxError> {
+        checkTypeParams()
         // Function bodies can use any top-level variable, so annotated ones are collected first.
         for (stmt in program.body) {
             if (stmt is Let) globals[stmt.name] = variable(stmt.type?.let(::typeOf))
@@ -62,6 +69,7 @@ internal class TypeChecker(private val program: Program) {
     /** The type an annotation names. Problems with it are reported by [validate]. */
     private fun typeOf(ref: TypeRef): Type {
         val args = ref.args.map(::typeOf)
+        if (ref.name in typeVars) return Type.Var(ref.name)
         return when (ref.name) {
             "number" -> NUMBER
             "text" -> TEXT
@@ -69,28 +77,191 @@ internal class TypeChecker(private val program: Program) {
             "function" -> FUNCTION
             "list" -> Type.ListOf(args.getOrElse(0) { ANY })
             "map" -> Type.MapOf(args.getOrElse(0) { ANY }, args.getOrElse(1) { ANY })
+            "task" -> Type.TaskOf(args.getOrElse(0) { ANY })
             ERROR_CLASS -> ERROR
-            in interfaces -> Type.Interface(ref.name)
+            in interfaces -> Type.Interface(ref.name, padded(args, typeParams(ref.name)))
             in enums -> Type.Enum(ref.name)
-            else -> if (classes.find(ref.name) != null) Type.Instance(ref.name) else ANY
+            else ->
+                classes.find(ref.name)?.let { Type.Instance(ref.name, padded(args, it.typeParams)) } ?: ANY
+        }
+    }
+
+    // ---- generics ----------------------------------------------------------------------------
+
+    private fun typeParams(name: String): List<NameRef> =
+        classes.find(name)?.typeParams ?: interfaces[name]?.typeParams.orEmpty()
+
+    /** One type for each parameter, "any" where none was given. */
+    private fun padded(
+        args: List<Type>,
+        params: List<NameRef>,
+    ): List<Type> = List(params.size) { args.getOrElse(it) { ANY } }
+
+    private inline fun <T> withTypeVars(
+        params: List<NameRef>,
+        body: () -> T,
+    ): T {
+        val saved = typeVars
+        typeVars = saved + params.map { it.name }
+        return body().also { typeVars = saved }
+    }
+
+    /** [type] with each type parameter replaced by what [bound] says it stands for. */
+    private fun substitute(
+        type: Type,
+        bound: Map<String, Type>,
+    ): Type {
+        fun of(t: Type) = substitute(t, bound)
+        return when (type) {
+            is Type.Var -> bound[type.name] ?: ANY
+            is Type.ListOf -> Type.ListOf(of(type.item))
+            is Type.MapOf -> Type.MapOf(of(type.key), of(type.value))
+            is Type.TaskOf -> Type.TaskOf(of(type.result))
+            is Type.Instance -> Type.Instance(type.name, type.args.map(::of))
+            is Type.Interface -> Type.Interface(type.name, type.args.map(::of))
+            else -> type
+        }
+    }
+
+    /** The annotation [ref], written inside a declaration whose parameters are [bound]. */
+    private fun declared(
+        ref: TypeRef?,
+        bound: Map<String, Type>,
+    ): Type {
+        if (ref == null) return ANY
+        val saved = typeVars
+        typeVars = bound.keys
+        return substitute(typeOf(ref), bound).also { typeVars = saved }
+    }
+
+    private fun bindings(
+        params: List<NameRef>,
+        args: List<Type>,
+    ): Map<String, Type> = params.indices.associate { params[it].name to args.getOrElse(it) { ANY } }
+
+    /**
+     * [type] and every class and interface above it, each with the types its own parameters have
+     * when seen from [type].
+     */
+    private fun ancestry(type: Type): Sequence<Pair<String, Map<String, Type>>> =
+        sequence {
+            var (name, args) =
+                when (type) {
+                    is Type.Instance -> type.name to type.args
+                    is Type.Interface -> type.name to type.args
+                    else -> return@sequence
+                }
+            val seen = HashSet<String>()
+            while (seen.add(name)) {
+                val bound = bindings(typeParams(name), args)
+                yield(name to bound)
+                val decl = classes.find(name) ?: break
+                for (ref in decl.interfaces) {
+                    val contract = interfaces[ref.name] ?: continue
+                    val given = ref.args.map { declared(it, bound) }
+                    yield(ref.name to bindings(contract.typeParams, given))
+                }
+                val parent = decl.superclass ?: break
+                args = parent.args.map { declared(it, bound) }
+                name = parent.name
+            }
+        }
+
+    /**
+     * Learns in [bound] what the type parameters in [expected] stand for from a value of type
+     * [actual]. The first clear answer wins, so that a later disagreement is reported.
+     */
+    private fun unify(
+        expected: Type,
+        actual: Type,
+        bound: MutableMap<String, Type>,
+    ) {
+        if (actual == ANY || actual == NIL) return
+        when (expected) {
+            is Type.Var -> {
+                if (expected.name !in bound) return
+                val known = bound.getValue(expected.name)
+                bound[expected.name] =
+                    when {
+                        known == UNBOUND -> actual
+                        fits(actual, known) -> known
+                        // Two classes may share a parent or an interface, so nothing is certain.
+                        known is Type.Instance && actual is Type.Instance -> ANY
+                        else -> known
+                    }
+            }
+            is Type.ListOf -> if (actual is Type.ListOf) unify(expected.item, actual.item, bound)
+            is Type.TaskOf -> if (actual is Type.TaskOf) unify(expected.result, actual.result, bound)
+            is Type.MapOf ->
+                if (actual is Type.MapOf) {
+                    unify(expected.key, actual.key, bound)
+                    unify(expected.value, actual.value, bound)
+                }
+            is Type.Instance, is Type.Interface -> {
+                val (name, args) =
+                    if (expected is Type.Instance) {
+                        expected.name to expected.args
+                    } else {
+                        (expected as Type.Interface).name to expected.args
+                    }
+                val found = ancestry(actual).firstOrNull { it.first == name }?.second ?: return
+                typeParams(name).forEachIndexed { i, param ->
+                    unify(args.getOrElse(i) { ANY }, found[param.name] ?: ANY, bound)
+                }
+            }
+            else -> Unit
+        }
+    }
+
+    /** A type parameter may not repeat, nor take the name of a type that is already there. */
+    private fun checkTypeParams() {
+        val lists =
+            program.body.flatMap { stmt ->
+                when (stmt) {
+                    is FuncDecl -> listOf(stmt.typeParams)
+                    is InterfaceDecl -> listOf(stmt.typeParams)
+                    is ClassDecl ->
+                        stmt.methods.map { stmt.typeParams + it.function.typeParams } +
+                            listOf(stmt.typeParams)
+                    else -> emptyList()
+                }
+            }
+        for (params in lists) {
+            val seen = HashSet<String>()
+            for (param in params) {
+                val taken =
+                    param.name in BUILT_IN_TYPES ||
+                        param.name in interfaces ||
+                        param.name in enums ||
+                        classes.find(param.name) != null
+                if (!seen.add(param.name) || taken) {
+                    error(ErrorCode.E_ALREADY_DECLARED, param.span, "name" to param.name)
+                }
+            }
         }
     }
 
     private fun validate(ref: TypeRef?) {
         if (ref == null) return
         val known =
-            ref.name in BUILT_IN_TYPES || ref.name in interfaces || ref.name in enums || classes.find(ref.name) != null
+            ref.name in BUILT_IN_TYPES ||
+                ref.name in typeVars ||
+                ref.name in interfaces ||
+                ref.name in enums ||
+                classes.find(ref.name) != null
         if (!known) {
             error(ErrorCode.E_UNKNOWN_TYPE, ref.span, "name" to ref.name)
             return
         }
+        if (ref.name !in typeVars) visibility(ref.name, ref.span)?.let { errors += it }
         val allowed =
             when (ref.name) {
-                "list" -> 1
+                "list", "task" -> 1
                 "map" -> 2
-                else -> 0
+                in typeVars -> 0
+                else -> typeParams(ref.name).size
             }
-        // `list` and `map` may also be written bare.
+        // `list`, `map`, `task` and generic types may also be written bare.
         if (ref.args.isNotEmpty() && ref.args.size != allowed) {
             error(ErrorCode.E_TYPE_ARGUMENTS, ref.span, "name" to ref.name, "expected" to "$allowed")
         }
@@ -111,41 +282,68 @@ internal class TypeChecker(private val program: Program) {
         when (stmt) {
             is FuncDecl -> validate(stmt)
             is InterfaceDecl ->
-                stmt.methods.forEach { m ->
-                    m.paramTypes.forEach(::validate)
-                    validate(m.returnType)
+                withTypeVars(stmt.typeParams) {
+                    stmt.methods.forEach { m ->
+                        m.paramTypes.forEach(::validate)
+                        validate(m.returnType)
+                    }
                 }
-            is ClassDecl -> {
-                stmt.fields.forEach { validate(it.type) }
-                stmt.init?.let(::validate)
-                stmt.methods.forEach { validate(it.function) }
-                checkOverrides(stmt)
-                checkContracts(stmt)
-            }
+            is ClassDecl ->
+                withTypeVars(stmt.typeParams) {
+                    stmt.superclass?.args?.forEach(::validate)
+                    stmt.interfaces.forEach { checkTypeArguments(it) }
+                    stmt.fields.forEach { validate(it.type) }
+                    stmt.init?.let(::validate)
+                    stmt.methods.forEach { validate(it.function) }
+                    checkOverrides(stmt)
+                    checkContracts(stmt)
+                }
             else -> Unit
         }
     }
 
-    private fun validate(decl: FuncDecl) {
-        decl.paramTypes.forEach(::validate)
-        validate(decl.returnType)
+    private fun checkTypeArguments(ref: NameRef) {
+        ref.args.forEach(::validate)
+        val expected = typeParams(ref.name).size
+        if (ref.args.isNotEmpty() && ref.args.size != expected) {
+            error(ErrorCode.E_TYPE_ARGUMENTS, ref.span, "name" to ref.name, "expected" to "$expected")
+        }
     }
+
+    private fun validate(decl: FuncDecl) =
+        withTypeVars(decl.typeParams) {
+            decl.paramTypes.forEach(::validate)
+            validate(decl.returnType)
+        }
 
     private fun checkOverrides(decl: ClassDecl) {
         val ancestors = classes.lineage(decl).drop(1)
+        val seen = ancestry(own(decl)).toMap()
         for (method in decl.methods) {
             val f = method.function
             val (owner, parent) =
                 ancestors.firstNotNullOfOrNull { c ->
                     c.methods.firstOrNull { it.function.name == f.name && !it.isPrivate }?.let { c to it.function }
                 } ?: continue
-            compatible(decl, f, owner.name, f.span, parent.paramTypes, parent.returnType)
+            val bound = seen[owner.name].orEmpty()
+            compatible(
+                decl,
+                f,
+                owner.name,
+                f.span,
+                parent.paramTypes.map { declared(it, bound) },
+                declared(parent.returnType, bound),
+            )
         }
     }
+
+    /** The class as its own code sees it, with its type parameters left standing. */
+    private fun own(decl: ClassDecl) = Type.Instance(decl.name, decl.typeParams.map { Type.Var(it.name) })
 
     private fun checkContracts(decl: ClassDecl) {
         for (ref in decl.interfaces) {
             val contract = interfaces[ref.name] ?: continue
+            val bound = bindings(contract.typeParams, ref.args.map(::typeOf))
             for (required in contract.methods) {
                 val f =
                     classes
@@ -154,7 +352,14 @@ internal class TypeChecker(private val program: Program) {
                             c.methods.firstOrNull { it.function.name == required.name }
                         }?.function ?: continue
                 val span = if (decl.methods.any { it.function === f }) f.span else ref.span
-                compatible(decl, f, ref.name, span, required.paramTypes, required.returnType)
+                compatible(
+                    decl,
+                    f,
+                    ref.name,
+                    span,
+                    required.paramTypes.map { declared(it, bound) },
+                    declared(required.returnType, bound),
+                )
             }
         }
     }
@@ -168,11 +373,12 @@ internal class TypeChecker(private val program: Program) {
         method: FuncDecl,
         other: String,
         span: Span,
-        paramTypes: List<TypeRef?>,
-        returnType: TypeRef?,
-    ) {
-        val paramsFit = method.params.indices.all { fits(paramType(paramTypes, it), paramType(method.paramTypes, it)) }
-        val resultFits = fits(method.returnType?.let(::typeOf) ?: ANY, returnType?.let(::typeOf) ?: ANY)
+        paramTypes: List<Type>,
+        returnType: Type,
+    ) = withTypeVars(method.typeParams) {
+        val paramsFit =
+            method.params.indices.all { fits(paramTypes.getOrElse(it) { ANY }, paramType(method.paramTypes, it)) }
+        val resultFits = fits(method.returnType?.let(::typeOf) ?: ANY, returnType)
         if (!paramsFit || !resultFits) {
             error(
                 ErrorCode.E_SIGNATURE_MISMATCH,
@@ -195,20 +401,32 @@ internal class TypeChecker(private val program: Program) {
             from == ANY || to == ANY || from == NIL || from == to -> true
             from is Type.ListOf && to is Type.ListOf -> fits(from.item, to.item)
             from is Type.MapOf && to is Type.MapOf -> fits(from.key, to.key) && fits(from.value, to.value)
-            from is Type.Instance -> instanceFits(from.name, to)
+            from is Type.TaskOf && to is Type.TaskOf -> fits(from.result, to.result)
+            from is Type.Instance || from is Type.Interface -> instanceFits(from, to)
             else -> false
         }
 
     private fun instanceFits(
-        name: String,
+        from: Type,
         to: Type,
     ): Boolean {
-        val lineage = classes.find(name)?.let(classes::lineage) ?: return false
-        return when (to) {
-            is Type.Interface -> lineage.any { c -> c.interfaces.any { it.name == to.name } }
-            ERROR -> lineage.last().superclass?.name == ERROR_CLASS
-            is Type.Instance -> lineage.any { it.name == to.name }
-            else -> false
+        val (name, args) =
+            when (to) {
+                ERROR -> {
+                    val decl = (from as? Type.Instance)?.let { classes.find(it.name) } ?: return false
+                    return classes
+                        .lineage(decl)
+                        .last()
+                        .superclass
+                        ?.name == ERROR_CLASS
+                }
+                is Type.Instance -> to.name to to.args
+                is Type.Interface -> to.name to to.args
+                else -> return false
+            }
+        val found = ancestry(from).firstOrNull { it.first == name }?.second ?: return false
+        return typeParams(name).withIndex().all { (i, param) ->
+            fits(found[param.name] ?: ANY, args.getOrElse(i) { ANY })
         }
     }
 
@@ -373,7 +591,7 @@ internal class TypeChecker(private val program: Program) {
     private fun function(
         decl: FuncDecl,
         name: String,
-    ) {
+    ) = withTypeVars(decl.typeParams) {
         val savedScopes = scopes
         val savedReturns = returns
         scopes = arrayListOf(HashMap())
@@ -386,7 +604,12 @@ internal class TypeChecker(private val program: Program) {
         returns = savedReturns
     }
 
-    private fun classDecl(decl: ClassDecl) {
+    private fun classDecl(decl: ClassDecl) =
+        withTypeVars(decl.typeParams) {
+            classBody(decl)
+        }
+
+    private fun classBody(decl: ClassDecl) {
         val savedClass = currentClass
         currentClass = decl
         for (field in decl.fields) {
@@ -425,8 +648,10 @@ internal class TypeChecker(private val program: Program) {
             }
             is Lambda -> lambda(expr)
             is Member -> enumMember(expr) ?: member(infer(expr.target), expr.name, expr.span, expr.target is SelfRef)
-            is SelfRef -> currentClass?.let { Type.Instance(it.name) } ?: ANY
+            is SelfRef -> currentClass?.let(::own) ?: ANY
             is SuperRef -> FUNCTION
+            is TaskExpr -> Type.TaskOf(call(expr.call))
+            is AwaitExpr -> awaited(expr)
         }
 
     /** What `Color.RED` or `Color.values` is; null when [expr] is not read from an enum's name. */
@@ -436,6 +661,16 @@ internal class TypeChecker(private val program: Program) {
         val value = Type.Enum(name)
         return if (expr.name == ENUM_VALUES) Type.ListOf(value) else value
     }
+
+    private fun awaited(expr: AwaitExpr): Type =
+        when (val task = infer(expr.task)) {
+            is Type.TaskOf -> task.result
+            ANY, NIL -> ANY
+            else -> {
+                error(ErrorCode.E_NOT_A_TASK, expr.span, "got" to "$task")
+                ANY
+            }
+        }
 
     /** The type all of [types] share exactly, or "any". */
     private fun common(types: List<Type>): Type = types.distinct().singleOrNull() ?: ANY
@@ -514,6 +749,7 @@ internal class TypeChecker(private val program: Program) {
         return when (owner) {
             is Type.Interface ->
                 if (interfaces.getValue(owner.name).methods.any { it.name == name }) FUNCTION else missing()
+            is Type.TaskOf -> missing()
             ERROR -> if (name == "message" || name == "kind") TEXT else ANY
             is Type.Enum -> if (name == ENUM_NAME) TEXT else missing()
             is Type.Instance -> {
@@ -527,7 +763,7 @@ internal class TypeChecker(private val program: Program) {
                         .superclass
                         ?.name == ERROR_CLASS
                 when {
-                    field != null -> field.type?.let(::typeOf) ?: ANY
+                    field != null -> declared(field.type, inherited(owner) { c -> field in c.fields })
                     method(decl, name) != null -> FUNCTION
                     isError && (name == "message" || name == "kind") -> TEXT
                     // A method may rely on `self` having something only a subclass provides.
@@ -537,6 +773,16 @@ internal class TypeChecker(private val program: Program) {
             }
             else -> ANY
         }
+    }
+
+    /** The type parameters of the class in [owner]'s lineage that [declares] something. */
+    private fun inherited(
+        owner: Type.Instance,
+        declares: (ClassDecl) -> Boolean,
+    ): Map<String, Type> {
+        val decl = classes.find(owner.name) ?: return emptyMap()
+        val from = classes.lineage(decl).firstOrNull(declares) ?: return emptyMap()
+        return ancestry(owner).firstOrNull { it.first == from.name }?.second.orEmpty()
     }
 
     // ---- calls -------------------------------------------------------------------------------
@@ -558,12 +804,21 @@ internal class TypeChecker(private val program: Program) {
         return ANY
     }
 
+    /**
+     * Checks the arguments of a call to something declared with these [params] and [types].
+     * [bound] holds what the type parameters around it stand for, and the [open] ones are worked
+     * out from the arguments. Returns what every parameter stands for in this call.
+     */
     private fun arguments(
         call: Call,
         name: String,
         params: List<String>,
         types: List<TypeRef?>,
-    ) {
+        bound: Map<String, Type> = emptyMap(),
+        open: List<NameRef> = emptyList(),
+    ): Map<String, Type> {
+        val found = LinkedHashMap(bound)
+        open.forEach { found[it.name] = UNBOUND }
         if (call.args.size != params.size) {
             error(
                 ErrorCode.E_WRONG_ARG_COUNT,
@@ -573,9 +828,18 @@ internal class TypeChecker(private val program: Program) {
                 "got" to "${call.args.size}",
             )
             arguments(call)
-            return
+            return found.mapValues { if (it.value == UNBOUND) ANY else it.value }
         }
-        call.args.forEachIndexed { i, arg -> expect(arg, paramType(types, i), Slot("argument", name, i + 1)) }
+        val saved = typeVars
+        typeVars = found.keys.toSet()
+        val wanted = List(params.size) { paramType(types, it) }
+        typeVars = saved
+        if (open.isNotEmpty()) call.args.forEachIndexed { i, arg -> unify(wanted[i], infer(arg), found) }
+        val result = found.mapValues { if (it.value == UNBOUND) ANY else it.value }
+        call.args.forEachIndexed { i, arg ->
+            expect(arg, substitute(wanted[i], result), Slot("argument", name, i + 1))
+        }
+        return result
     }
 
     private fun namedCall(
@@ -584,8 +848,8 @@ internal class TypeChecker(private val program: Program) {
     ): Type {
         if (lookup(name) != null) return arguments(call)
         functions[name]?.let {
-            arguments(call, name, it.params, it.paramTypes)
-            return it.returnType?.let(::typeOf) ?: ANY
+            val bound = arguments(call, name, it.params, it.paramTypes, open = it.typeParams)
+            return declared(it.returnType, bound)
         }
         classes.find(name)?.let { return construction(it, call) }
         return builtinCall(name, call)
@@ -596,13 +860,28 @@ internal class TypeChecker(private val program: Program) {
         call: Call,
     ): Type {
         val init = classes.lineage(decl).firstNotNullOfOrNull { it.init }
+        var bound = emptyMap<String, Type>()
         when {
-            decl.isRecord -> arguments(call, decl.name, decl.fields.map { it.name }, decl.fields.map { it.type })
+            decl.isRecord ->
+                bound =
+                    arguments(
+                        call,
+                        decl.name,
+                        decl.fields.map { it.name },
+                        decl.fields.map { it.type },
+                        open = decl.typeParams,
+                    )
             // Without an `init` the arity was already checked by the resolver.
             init == null -> arguments(call)
-            else -> arguments(call, decl.name, init.params, init.paramTypes)
+            // Only a class's own `init` can say what its type parameters are.
+            init === decl.init ->
+                bound = arguments(call, decl.name, init.params, init.paramTypes, open = decl.typeParams)
+            else -> {
+                val above = inherited(Type.Instance(decl.name)) { it.init === init }
+                arguments(call, decl.name, init.params, init.paramTypes, above)
+            }
         }
-        return Type.Instance(decl.name)
+        return Type.Instance(decl.name, decl.typeParams.map { bound[it.name] ?: ANY })
     }
 
     private fun builtinCall(
@@ -611,6 +890,7 @@ internal class TypeChecker(private val program: Program) {
     ): Type {
         val args = call.args.map(::infer)
         val first = args.firstOrNull()
+        if (name == "pause") return NIL
         // Adding to an annotated list must respect what it holds.
         if (first is Type.ListOf && (name == "push" && args.size == 2 || name == "insert" && args.size == 3)) {
             report(first.item, args.last(), call.args.last().span, Slot("argument", name, args.size))
@@ -636,13 +916,16 @@ internal class TypeChecker(private val program: Program) {
         if (owner is Type.Interface) {
             val sig = interfaces.getValue(owner.name).methods.firstOrNull { it.name == callee.name }
             if (sig == null) return arguments(call)
-            arguments(call, sig.name, sig.params, sig.paramTypes)
-            return sig.returnType?.let(::typeOf) ?: ANY
+            val around = bindings(typeParams(owner.name), owner.args)
+            val bound = arguments(call, sig.name, sig.params, sig.paramTypes, around)
+            return declared(sig.returnType, bound)
         }
-        val decl = (owner as? Type.Instance)?.let { classes.find(it.name) } ?: return arguments(call)
+        val instance = owner as? Type.Instance ?: return arguments(call)
+        val decl = classes.find(instance.name) ?: return arguments(call)
         val method = method(decl, callee.name) ?: return arguments(call)
-        arguments(call, method.name, method.params, method.paramTypes)
-        return method.returnType?.let(::typeOf) ?: ANY
+        val around = inherited(instance) { c -> c.methods.any { it.function === method } }
+        val bound = arguments(call, method.name, method.params, method.paramTypes, around, method.typeParams)
+        return declared(method.returnType, bound)
     }
 
     private fun superCall(
@@ -656,11 +939,17 @@ internal class TypeChecker(private val program: Program) {
             } else {
                 method(parent, callee.name)
             } ?: return arguments(call)
-        arguments(call, callee.name, target.params, target.paramTypes)
-        return target.returnType?.let(::typeOf) ?: ANY
+        val self = currentClass?.let(::own) ?: return arguments(call)
+        val around =
+            inherited(self) { c -> c.init === target || c.methods.any { it.function === target } }
+        val bound = arguments(call, callee.name, target.params, target.paramTypes, around, target.typeParams)
+        return declared(target.returnType, bound)
     }
 
     private companion object {
-        val BUILT_IN_TYPES = setOf("number", "text", "bool", "function", "list", "map", "any", ERROR_CLASS)
+        val BUILT_IN_TYPES = setOf("number", "text", "bool", "function", "list", "map", "task", "any", ERROR_CLASS)
+
+        /** A type parameter that no argument has said anything about yet. */
+        val UNBOUND = Type.Simple("?")
     }
 }

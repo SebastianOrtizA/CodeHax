@@ -90,6 +90,8 @@ object AstPrinter {
             is Member -> "(. ${expr(e.target)} ${e.name})"
             is SelfRef -> "self"
             is SuperRef -> "(super ${e.name})"
+            is TaskExpr -> "(task ${expr(e.call)})"
+            is AwaitExpr -> "(await ${expr(e.task)})"
             is MapLit -> "(map${e.entries.joinToString("") { " (${expr(it.first)} ${expr(it.second)})" }})"
         }
 }

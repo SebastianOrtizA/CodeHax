@@ -8,6 +8,7 @@ Hax is the beginner-friendly language players write in CodeHax. It grows with th
 - Statements end at a newline. There are no semicolons. A line ending in an operator or `,` continues on the next line, as does anything inside `()`, `[]` or `{}`.
 - Keywords (English only in v1; the lexer uses a table so aliases can be added):
   `let func return if then elif else end while do for in from to step repeat times break continue and or not true false nil class interface extends implements private init self super try catch finally throw fn test import`
+- `module`, `task` and `await` are contextual too: `module` only as the first line of a file, `task` and `await` only with a name right after them.
 - `record` and `enum` are **contextual**: they declare a type only at the start of a line with a name after them. Anywhere else they are ordinary names (`journal.record(x)`, `let record = 0`).
 - Numbers: `42`, `3.14`. Text: `"..."` with escapes `\n \t \" \\`.
 
@@ -207,9 +208,9 @@ Challenges can ban built-ins (`bannedBuiltins`); using a banned one is reported 
 ## 11. Program entry and I/O
 There is no `input()` in v1. A challenge names a function, such as `func solve(a, b)`; the judge calls it and compares the **return value**. `print` output is always captured, and a challenge may compare stdout instead (`check: "stdout"`). 
 
-**Multi-file programs** list their files in order and form one program with one set of top-level names (a name declared in two files is an error). Each file must be complete on its own: a block cannot start in one and end in another. Top-level code runs file by file, so it sees the variables of earlier files only; functions, classes and interfaces are visible from every file. Errors name the file they are in. The files of one program see each other without `import`.
+**Multi-file programs** list their files in order and form one program with one set of top-level names (a name declared in two files is an error). Each file must be complete on its own: a block cannot start in one and end in another. Top-level code runs file by file, so it sees the variables of earlier files only; functions, classes and interfaces are visible from every file. Errors name the file they are in. The files of one program see each other without `import`, except modules (section 15).
 
-**Tools.** `import name` brings in a tool the player saved: one function or one small class, named after it. It goes at the top level (`E_IMPORT_NOT_TOP_LEVEL` elsewhere) and is the only kind of import. The caller passes the saved sources in `CompileOptions.tools`; a name that is not there is `E_UNKNOWN_TOOL`, and a tool that uses a built-in the challenge bans is `E_TOOL_BANNED`. A tool is checked when it is saved: it compiles on its own, with at most 12 lines, complexity 5, 4 parameters and 5 methods (`ToolCheck` in `core/analysis`). In the size of a solution, an `import` line is not counted and each imported tool adds its price once.
+**Tools.** `import name` brings in a tool the player saved: one function or one small class, named after it. It goes at the top level (`E_IMPORT_NOT_TOP_LEVEL` elsewhere) unless a module of the program has that name (section 15). The caller passes the saved sources in `CompileOptions.tools`; a name that is not there is `E_UNKNOWN_TOOL`, and a tool that uses a built-in the challenge bans is `E_TOOL_BANNED`. A tool is checked when it is saved: it compiles on its own, with at most 12 lines, complexity 5, 4 parameters and 5 methods (`ToolCheck` in `core/analysis`). In the size of a solution, an `import` line is not counted and each imported tool adds its price once.
 
 ## 12. Sandbox limits (defaults)
 - 1,000,000 steps (every statement and call counts); exceeding it raises `E_STEP_LIMIT`.
@@ -228,5 +229,58 @@ Every error is `HaxError(code, span, args)`; the text comes from `core/i18n` in 
 - `E_STEP_LIMIT`: "Your program ran too long. Is there an infinite loop?"
 - `E_INTERFACE_NOT_IMPLEMENTED {class, method}`
 
-## 14. Out of scope for v1
-Generics, `module` (and any `import` other than of a saved tool), async, closures over loop variables beyond the rules above. These arrive before the first release, with Act V.
+## 14. Generics
+```
+class Stack<T>
+  private items: list<T> = []
+  func add(x: T)
+    push(self.items, x)
+  end
+end
+func first<T>(xs: list<T>): T
+  return xs[0]
+end
+let s: Stack<number> = Stack()
+```
+- Functions, methods, classes, records and interfaces can take type parameters. `extends` and `implements` can give them: `implements Source<number>`. A type parameter cannot repeat or take the name of a type.
+- Types are never written at a call (`Stack<number>()` is not Hax). They come from the annotation on the variable, or are worked out from the arguments of a function, a record or an `init`. With neither, they are `any`.
+- They are checked before running only, like other annotations (section 8). Inside the declaration, `T` is one unknown type: a number is not a `T`.
+- There are no bounds such as `T implements Shape`.
+
+## 15. Modules
+```
+# storage.hax
+module storage
+private let items = []
+func save(item)
+  push(items, item)
+end
+
+# main.hax
+import storage
+save("a")
+```
+- A file whose first line is `module name` is a module. What it declares at the top level is seen by that file and by files that `import name`. `private` before a `func`, `class`, `record`, `enum`, `interface` or `let` keeps it to the file.
+- Files without the line share their names with every file, modules included, as in section 11.
+- There is still one set of top-level names: two files cannot declare the same one, private or not. Imports are not passed on, and two modules may import each other.
+- An `import` names a module of the program or, failing that, one of the player's tools. Test scripts written by the game need no `import`, but see no private names.
+
+## 16. Tasks
+```
+func deposit(account, amount)
+  let seen = account.balance
+  pause()
+  account.balance = seen + amount
+end
+let a = task deposit(account, 10)
+let b = task deposit(account, 5)
+await a
+await b
+```
+- `task f(x)` works out `f` and `x` at once and gives back a task for the call, which has not started yet. `task` goes only before a call.
+- One task runs at a time, and it is only left at `await` or `pause`. Tasks take their turns in the order they were made, so a program behaves the same on every run.
+- `await t` lets the others have a turn, even when `t` is done, and then gives its result, or raises the error it ended with. Any function can use it. Tasks that wait for each other stop with `E_TASK_DEADLOCK`.
+- `pause()` gives the others a turn. `pause(n)` waits for `n` ticks of made-up time, which only moves when every task is waiting.
+- When the program's own code ends, the tasks left run to their end. An error nobody awaited stops the program then. A test block, and the function the judge calls, wait the same way.
+- The step, output and time limits are shared by all tasks. At most 100 tasks may be unfinished (`E_TASK_LIMIT`), and calls are counted per task.
+- The type of a task is `task` or `task<number>`, `type(t)` is `"task"` and it prints as `<task>`.

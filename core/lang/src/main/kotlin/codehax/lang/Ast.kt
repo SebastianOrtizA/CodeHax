@@ -48,6 +48,12 @@ data class Lambda(
     val paramTypes: List<TypeRef?> = emptyList(),
 ) : Expr
 
+/** `task f(x)`: runs the call as a task of its own and gives the task back at once. */
+data class TaskExpr(val call: Call, override val span: Span) : Expr
+
+/** `await t`: lets other tasks run, and gives the result of [task] once it is done. */
+data class AwaitExpr(val task: Expr, override val span: Span) : Expr
+
 /** `target.name` */
 data class Member(val target: Expr, val name: String, override val span: Span) : Expr
 
@@ -102,6 +108,8 @@ data class FuncDecl(
     /** One entry per parameter, or empty when none is annotated. */
     val paramTypes: List<TypeRef?> = emptyList(),
     val returnType: TypeRef? = null,
+    /** The `<T, U>` after the name. */
+    val typeParams: List<NameRef> = emptyList(),
 ) : Stmt
 
 data class ExprStmt(val expr: Expr, override val span: Span) : Stmt
@@ -120,8 +128,11 @@ data class Try(
 /** A type annotation such as `number` or `list<Shape>`. Stored for the type checker; ignored at run time. */
 data class TypeRef(val name: String, val args: List<TypeRef>, val span: Span)
 
-/** A name with the place it was written, such as the class after `extends` or a value of an enum. */
-data class NameRef(val name: String, val span: Span)
+/**
+ * A name with the place it was written, such as the class after `extends` or a value of an enum.
+ * [args] are the types given to a generic class or interface, as in `implements Source<number>`.
+ */
+data class NameRef(val name: String, val span: Span, val args: List<TypeRef> = emptyList())
 
 data class FieldDecl(
     val name: String,
@@ -147,6 +158,7 @@ data class ClassDecl(
      * never changed, and two records with equal fields are equal. It has no parent and no `init`.
      */
     val isRecord: Boolean = false,
+    val typeParams: List<NameRef> = emptyList(),
 ) : Stmt
 
 /** `enum name ... end`: a type with a fixed set of values, read as `name.VALUE`. */
@@ -169,6 +181,7 @@ data class InterfaceDecl(
     val name: String,
     val methods: List<MethodSig>,
     override val span: Span,
+    val typeParams: List<NameRef> = emptyList(),
 ) : Stmt
 
 /** `test "name" ... end`. Skipped by a normal run; the host runs tests one at a time. */

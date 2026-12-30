@@ -73,6 +73,8 @@ object Explanations {
         types()
         values()
         limits()
+        modules()
+        tasks()
     }
 
     /** What stops a program from being read at all. */
@@ -526,9 +528,9 @@ object Explanations {
         explain(
             ErrorCode.E_TYPE_ARGUMENTS,
             "The wrong number of types in `< >`",
-            "A `list<...>` takes one type, the items'. A `map<..., ...>` takes two, the keys' and the values'.",
+            "A `list<...>` takes one type, a `map<..., ...>` takes two, and a generic class as many as it declares.",
             "Cantidad de tipos equivocada en `< >`",
-            "Una `list<...>` lleva un tipo, el de sus elementos. Un `map<..., ...>` lleva dos, el de las claves y el de los valores.",
+            "Una `list<...>` lleva un tipo, un `map<..., ...>` lleva dos y una clase genérica los que declare.",
             "let x: list<number, text> = []",
             "let x: list<number> = []",
         )
@@ -786,6 +788,82 @@ object Explanations {
             "This one is not yours. Changing the code a little may get round it.",
             "Un fallo del juego",
             "Este no es culpa tuya. Cambiar un poco el código puede evitarlo.",
+        )
+    }
+
+    private fun modules() {
+        group = ErrorGroup.NAMES
+        explain(
+            ErrorCode.E_MODULE_NOT_FIRST,
+            "A `module` line in the wrong place",
+            "`module` names the whole file, so it goes on its first line.",
+            "Una línea `module` fuera de sitio",
+            "`module` da nombre a todo el archivo, así que va en su primera línea.",
+            "print(1)\nmodule storage",
+            "module storage\nprint(1)",
+        )
+        explain(
+            ErrorCode.E_PRIVATE_OUTSIDE_MODULE,
+            "`private` with nothing to hide from",
+            "Outside a class, `private` keeps a name inside its module. The file has to start with `module`.",
+            "`private` sin de quién esconder",
+            "Fuera de una clase, `private` deja un nombre dentro de su módulo. El archivo debe empezar con `module`.",
+            "private func secret()\nend",
+            "module vault\nprivate func secret()\nend",
+        )
+        explain(
+            ErrorCode.E_NOT_IMPORTED,
+            "A name from a module you have not imported",
+            "A module shares its names only with the files that ask for it. Add `import` and its name.",
+            "Un nombre de un módulo sin importar",
+            "Un módulo solo comparte sus nombres con los archivos que lo piden. Añade `import` y su nombre.",
+        )
+        explain(
+            ErrorCode.E_PRIVATE_NAME,
+            "A name the module keeps to itself",
+            "A `private` name can only be used in its own file. Use what the module offers instead.",
+            "Un nombre que el módulo se guarda",
+            "Un nombre `private` solo se usa en su propio archivo. Usa lo que el módulo ofrece.",
+        )
+    }
+
+    private fun tasks() {
+        group = ErrorGroup.RUNNING
+        explain(
+            ErrorCode.E_TASK_NEEDS_CALL,
+            "`task` without a call",
+            "A task is a call that waits for its turn, so `task` goes before a function call.",
+            "`task` sin una llamada",
+            "Una tarea es una llamada que espera su turno, así que `task` va antes de llamar a una función.",
+            "let n = 1\nlet t = task n",
+            "let t = task str(1)",
+        )
+        explain(
+            ErrorCode.E_NOT_A_TASK,
+            "Waiting for something that is not a task",
+            "`await` takes what `task` gave back.",
+            "Esperar algo que no es una tarea",
+            "`await` recibe lo que devolvió `task`.",
+            "let n = 1\nawait n",
+            "let t = task str(1)\nawait t",
+        )
+        explain(
+            ErrorCode.E_TASK_DEADLOCK,
+            "Tasks waiting for each other",
+            "A task cannot end while it waits for one that is waiting for it. Break the circle.",
+            "Tareas que se esperan entre sí",
+            "Una tarea no puede terminar si espera a otra que la está esperando a ella. Rompe el círculo.",
+            "func f()\n  await t\nend\nlet t = task f()\nawait t",
+            "func f()\nend\nlet t = task f()\nawait t",
+        )
+        explain(
+            ErrorCode.E_TASK_LIMIT,
+            "Too many tasks at once",
+            "Only so many tasks can be unfinished. Await some before you start more.",
+            "Demasiadas tareas a la vez",
+            "Solo puede haber cierto número de tareas sin terminar. Espera algunas antes de empezar más.",
+            "func f()\nend\nrepeat 200 times\n  task f()\nend",
+            "func f()\nend\nrepeat 200 times\n  await task f()\nend",
         )
     }
 }

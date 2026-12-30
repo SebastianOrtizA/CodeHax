@@ -59,6 +59,10 @@ data class ParseResult(
     val program: Program,
     val errors: List<HaxError>,
     val imports: List<Import> = emptyList(),
+    /** Set for a file that starts with `module name`. */
+    val module: NameRef? = null,
+    /** The names declared with `private` at the top level of a module. */
+    val privates: Set<String> = emptySet(),
 ) {
     val ok: Boolean get() = errors.isEmpty()
 }
@@ -81,15 +85,60 @@ class Parser(private val tokens: List<Token>) {
     private var blockDepth = 0
     private val errors = mutableListOf<HaxError>()
     private val imports = mutableListOf<Import>()
+    private var module: NameRef? = null
+    private val privates = mutableSetOf<String>()
 
     fun parse(): ParseResult {
         val body = mutableListOf<Stmt>()
         skipNewlines()
+        if (declares(Keywords.MODULE)) moduleOrRecover()
         while (!check(EOF)) {
-            if (check(TokenType.IMPORT)) importOrRecover() else statementOrRecover()?.let(body::add)
+            when {
+                check(TokenType.IMPORT) -> importOrRecover()
+                declares(Keywords.MODULE) -> {
+                    errors += HaxError(ErrorCode.E_MODULE_NOT_FIRST, peek().span)
+                    synchronize()
+                }
+                check(TokenType.PRIVATE) -> privateOrRecover()?.let(body::add)
+                else -> statementOrRecover()?.let(body::add)
+            }
             skipNewlines()
         }
-        return ParseResult(Program(body), errors.toList(), imports.toList())
+        return ParseResult(Program(body), errors.toList(), imports.toList(), module, privates.toSet())
+    }
+
+    private fun moduleOrRecover() {
+        try {
+            advance()
+            val name = expectName()
+            endOfStatement()
+            module = NameRef(name.text, name.span)
+        } catch (e: ParseException) {
+            errors += e.error
+            synchronize()
+        }
+    }
+
+    /** `private` before a declaration at the top level of a module keeps it to that module. */
+    private fun privateOrRecover(): Stmt? {
+        val keyword = advance()
+        if (module == null) errors += HaxError(ErrorCode.E_PRIVATE_OUTSIDE_MODULE, keyword.span)
+        val stmt = statementOrRecover()
+        val name =
+            when (stmt) {
+                is FuncDecl -> stmt.name
+                is ClassDecl -> stmt.name
+                is InterfaceDecl -> stmt.name
+                is EnumDecl -> stmt.name
+                is Let -> stmt.name
+                null -> null
+                else -> {
+                    errors += HaxError(ErrorCode.E_PRIVATE_OUTSIDE_MODULE, keyword.span, mapOf("reason" to "what"))
+                    null
+                }
+            }
+        name?.let(privates::add)
+        return stmt
     }
 
     private fun <T> scoped(body: () -> T): T = index?.scoped(body) ?: body()
@@ -198,16 +247,19 @@ class Parser(private val tokens: List<Token>) {
         fixedName: String?,
     ): FuncDecl {
         var head = Signature("_", emptyList(), emptyList(), null)
+        var typeParams = emptyList<NameRef>()
         val body =
             scoped {
                 head =
                     header(RPAREN, head) {
-                        signature(fixedName ?: functionName(), allowReturnType = fixedName == null)
+                        val name = fixedName ?: functionName()
+                        if (fixedName == null) typeParams = typeParameters()
+                        signature(name, allowReturnType = fixedName == null)
                     }
                 block()
             }
         closeWith(kw)
-        return FuncDecl(head.name, head.params, body, kw.span, head.paramTypes, head.returnType)
+        return FuncDecl(head.name, head.params, body, kw.span, head.paramTypes, head.returnType, typeParams)
     }
 
     /** Reads the name of a function, which at the top level is seen everywhere, or of a method. */
@@ -262,6 +314,11 @@ class Parser(private val tokens: List<Token>) {
     private fun typeRef(): TypeRef {
         val name = expectName()
         index?.use(name)
+        return TypeRef(name.text, typeArguments(), name.span)
+    }
+
+    /** `<number, list<T>>`, if it is there. */
+    private fun typeArguments(): List<TypeRef> {
         val args = mutableListOf<TypeRef>()
         if (match(LT)) {
             do {
@@ -269,7 +326,21 @@ class Parser(private val tokens: List<Token>) {
             } while (match(COMMA))
             expect(GT, ">")
         }
-        return TypeRef(name.text, args, name.span)
+        return args
+    }
+
+    /** The `<T, U>` that makes a function, class or interface generic, if it is there. */
+    private fun typeParameters(): List<NameRef> {
+        val params = mutableListOf<NameRef>()
+        if (match(LT)) {
+            do {
+                val name = expectName()
+                index?.declare(name)
+                params += NameRef(name.text, name.span)
+            } while (match(COMMA))
+            expect(GT, ">")
+        }
+        return params
     }
 
     // ---- classes and interfaces --------------------------------------------------------------
@@ -278,6 +349,7 @@ class Parser(private val tokens: List<Token>) {
         val name: String,
         val superclass: NameRef?,
         val interfaces: List<NameRef>,
+        val typeParams: List<NameRef> = emptyList(),
     )
 
     private class ClassMembers {
@@ -289,7 +361,7 @@ class Parser(private val tokens: List<Token>) {
     private fun nameRef(value: Boolean = false): NameRef {
         val name = expectName()
         index?.run { if (value) member(name, declares = true) else use(name) }
-        return NameRef(name.text, name.span)
+        return NameRef(name.text, name.span, if (value) emptyList() else typeArguments())
     }
 
     private fun typeName(): String {
@@ -304,8 +376,9 @@ class Parser(private val tokens: List<Token>) {
         val head =
             header(NEWLINE, ClassHead("_", null, emptyList())) {
                 val name = typeName()
+                val typeParams = typeParameters()
                 val superclass = if (match(TokenType.EXTENDS)) nameRef() else null
-                ClassHead(name, superclass, implemented())
+                ClassHead(name, superclass, implemented(), typeParams)
             }
         val members = ClassMembers()
         members(kw) { indexed(head.name) { classMember(members) } }
@@ -317,6 +390,7 @@ class Parser(private val tokens: List<Token>) {
             members.init,
             members.methods,
             kw.span,
+            typeParams = head.typeParams,
         )
     }
 
@@ -340,8 +414,9 @@ class Parser(private val tokens: List<Token>) {
         val head =
             header(NEWLINE, ClassHead("_", null, emptyList())) {
                 val name = typeName()
+                val typeParams = typeParameters()
                 if (check(TokenType.EXTENDS)) throw notInRecord("extends")
-                ClassHead(name, null, implemented())
+                ClassHead(name, null, implemented(), typeParams)
             }
         val members = ClassMembers()
         members(kw) { indexed(head.name) { recordMember(members) } }
@@ -354,6 +429,7 @@ class Parser(private val tokens: List<Token>) {
             members.methods,
             kw.span,
             isRecord = true,
+            typeParams = head.typeParams,
         )
     }
 
@@ -471,7 +547,8 @@ class Parser(private val tokens: List<Token>) {
     private fun interfaceStatement(): Stmt {
         val kw = advance()
         if (blockDepth > 0) errors += HaxError(ErrorCode.E_CLASS_NOT_TOP_LEVEL, kw.span)
-        val name = header(NEWLINE, "_") { typeName() }
+        var typeParams = emptyList<NameRef>()
+        val name = header(NEWLINE, "_") { typeName().also { typeParams = typeParameters() } }
         val methods = mutableListOf<MethodSig>()
         members(kw) {
             expect(FUNC, "func")
@@ -480,7 +557,7 @@ class Parser(private val tokens: List<Token>) {
             val sig = scoped { signature(method.text, allowReturnType = true) }
             methods += MethodSig(sig.name, sig.params, sig.paramTypes, sig.returnType, method.span)
         }
-        return InterfaceDecl(name, methods, kw.span)
+        return InterfaceDecl(name, methods, kw.span, typeParams)
     }
 
     private fun ifStatement(): Stmt {
@@ -794,8 +871,23 @@ class Parser(private val tokens: List<Token>) {
         }
     }
 
+    /** True at `task f()` or `await t`; the word alone, or called, is an ordinary name. */
+    private fun startsWith(word: String) =
+        check(IDENT) &&
+            peek().text == word &&
+            tokens[current + 1].type.let { it == IDENT || it == TokenType.SELF }
+
+    private fun taskExpression(): Expr {
+        val keyword = advance()
+        val call = postfix()
+        if (call !is Call) throw ParseException(HaxError(ErrorCode.E_TASK_NEEDS_CALL, keyword.span))
+        return TaskExpr(call, keyword.span)
+    }
+
     private fun primary(): Expr {
         val token = peek()
+        if (startsWith(Keywords.TASK)) return taskExpression()
+        if (startsWith(Keywords.AWAIT)) return AwaitExpr(advance().let { postfix() }, token.span)
         return when (token.type) {
             NUMBER -> {
                 advance()

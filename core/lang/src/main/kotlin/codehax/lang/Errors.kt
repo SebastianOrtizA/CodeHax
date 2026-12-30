@@ -105,6 +105,18 @@ enum class ErrorCode {
     E_RECORD_IMMUTABLE,
     E_EXPECT_FAILED,
 
+    // Modules
+    E_MODULE_NOT_FIRST,
+    E_PRIVATE_OUTSIDE_MODULE,
+    E_NOT_IMPORTED,
+    E_PRIVATE_NAME,
+
+    // Tasks
+    E_TASK_NEEDS_CALL,
+    E_NOT_A_TASK,
+    E_TASK_DEADLOCK,
+    E_TASK_LIMIT,
+
     // Sandbox limits
     E_STEP_LIMIT,
     E_RECURSION_DEPTH,
@@ -137,6 +149,7 @@ val ErrorCode.isCatchable: Boolean
             ErrorCode.E_OUTPUT_LIMIT,
             ErrorCode.E_TIMEOUT,
             ErrorCode.E_INTERNAL,
+            ErrorCode.E_TASK_LIMIT,
             -> false
             else -> true
         }

@@ -38,7 +38,10 @@ private val TEXT_OR_COMMENT = Regex(""""(?:\\.|[^"\\])*"?|#.*""")
 
 // `record` and `enum` open a block only with a name after them: alone they are ordinary names.
 private val OPENER =
-    Regex("""^((private\s+)?(func|if|for|while|repeat|class|interface|init|try|test)\b|(record|enum)\s+[\p{L}_▢])""")
+    Regex(
+        """^((private\s+)?(func|if|for|while|repeat|class|interface|init|try|test)\b""" +
+            """|(private\s+)?(record|enum)\s+[\p{L}_▢])""",
+    )
 private val LAMBDA_BLOCK = Regex("""\bfn\s*\([^)]*\)\s*$""")
 private val CLOSED_ON_ITS_LINE = Regex("""\bend$""")
 

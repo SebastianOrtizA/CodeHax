@@ -12,6 +12,9 @@ data class RunLimits(
     val timeoutMs: Long = 2_000,
     /** Stack size of the thread the program runs on. */
     val stackBytes: Long = 16L * 1024 * 1024,
+    /** Tasks that may be unfinished at once. Each has a thread of its own. */
+    val maxTasks: Int = 100,
+    val taskStackBytes: Long = 2L * 1024 * 1024,
 ) {
     companion object {
         /** The default budget for a program of [count] files: multi-file programs get more time. */

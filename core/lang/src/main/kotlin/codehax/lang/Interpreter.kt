@@ -24,6 +24,24 @@ class Interpreter(
     private val globals = Environment(root)
     private var depth = 0
     private var deadline = Long.MAX_VALUE
+    private val scheduler =
+        Scheduler(
+            limits,
+            // Each task has its own calls, so their depth and what the debugger sees go with them.
+            keep = {
+                val mine = depth
+                val frames = tracer?.frames
+                return@Scheduler {
+                    depth = mine
+                    if (frames != null) tracer?.frames = frames
+                }
+            },
+            begin = {
+                depth = 0
+                tracer?.fork()
+            },
+            cancel = { fail(ErrorCode.E_TIMEOUT, Span(1, 1)) },
+        )
 
     var steps = 0L
         private set
@@ -45,6 +63,18 @@ class Interpreter(
         test: TestBlock? = null,
     ): Any? {
         deadline = System.nanoTime() + limits.timeoutMs * 1_000_000
+        try {
+            return run(entry, args, test)
+        } finally {
+            scheduler.close()
+        }
+    }
+
+    private fun run(
+        entry: String?,
+        args: List<Any?>,
+        test: TestBlock?,
+    ): Any? {
         declareTopLevel()
         tracer?.start(globals, root, declaredNames()) { out.length }
         for (stmt in program.body) {
@@ -52,10 +82,50 @@ class Interpreter(
             if (!declaration && stmt !is TestBlock) exec(stmt, globals)
         }
         if (test != null) execBlock(test.body, Environment(globals))
+        // Tasks that were never awaited run once the program's own code ends.
+        scheduler.drain()
         if (entry == null) return null
         val fn = globals.lookup(entry)
         if (fn !is HaxFunction) fail(ErrorCode.E_ENTRY_NOT_FOUND, Span(1, 1), "name" to entry)
-        return callFunction(fn, args, Span(1, 1), fromHost = true)
+        return callFunction(fn, args, Span(1, 1), fromHost = true).also { scheduler.drain() }
+    }
+
+    // ---- tasks -------------------------------------------------------------------------------
+
+    private fun startTask(
+        expr: TaskExpr,
+        env: Environment,
+    ): TaskValue {
+        // What to call and with what is decided now; only the call itself waits for its turn.
+        val call = expr.call
+        val fn = eval(call.callee, env)
+        val args = ArrayList<Any?>(call.args.size)
+        for (arg in call.args) args.add(eval(arg, env))
+        tick(expr.span)
+        if (scheduler.isFull) fail(ErrorCode.E_TASK_LIMIT, expr.span, "max" to "${limits.maxTasks}")
+        return TaskValue(scheduler.start { callFunction(fn, args, call.span, fromHost = true) })
+    }
+
+    private fun awaitTask(
+        expr: AwaitExpr,
+        env: Environment,
+    ): Any? {
+        val value = eval(expr.task, env)
+        val task =
+            (value as? TaskValue)?.task
+                ?: fail(ErrorCode.E_NOT_A_TASK, expr.span, "got" to Values.typeName(value))
+        tick(expr.span)
+        if (!scheduler.await(task)) fail(ErrorCode.E_TASK_DEADLOCK, expr.span)
+        task.error?.let { throw it }
+        return task.result
+    }
+
+    internal fun pause(
+        ticks: Long,
+        span: Span,
+    ) {
+        tick(span)
+        scheduler.pause(ticks)
     }
 
     private fun declaredNames(): Set<String> =
@@ -456,6 +526,8 @@ class Interpreter(
             is Binary -> evalBinary(expr, env)
             is Unary -> evalUnary(expr, env)
             is Call -> evalCall(expr, env)
+            is TaskExpr -> startTask(expr, env)
+            is AwaitExpr -> awaitTask(expr, env)
             is Index -> index(eval(expr.target, env), eval(expr.index, env), expr.span)
             is Lambda -> lambda(expr, env)
             is Member -> member(eval(expr.target, env), expr.name, expr.span, env)

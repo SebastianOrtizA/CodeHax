@@ -1,6 +1,7 @@
 package codehax.analysis
 
 import codehax.lang.Assign
+import codehax.lang.AwaitExpr
 import codehax.lang.Binary
 import codehax.lang.BoolLit
 import codehax.lang.Break
@@ -32,6 +33,7 @@ import codehax.lang.Return
 import codehax.lang.SelfRef
 import codehax.lang.StrLit
 import codehax.lang.SuperRef
+import codehax.lang.TaskExpr
 import codehax.lang.TestBlock
 import codehax.lang.Throw
 import codehax.lang.Try
@@ -60,6 +62,8 @@ private fun Node.children(): List<Node> =
         is MapLit -> entries.flatMap { listOf(it.first, it.second) }
         is Lambda -> body
         is Member -> listOf(target)
+        is TaskExpr -> listOf(call)
+        is AwaitExpr -> listOf(task)
         is Let -> listOf(value)
         is Assign -> listOf(target, value)
         is If -> branches.flatMap { listOf(it.condition) + it.body } + elseBody.orEmpty()

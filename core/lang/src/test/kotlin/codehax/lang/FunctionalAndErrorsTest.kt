@@ -461,6 +461,7 @@ class FunctionalAndErrorsTest {
                 ErrorCode.E_OUTPUT_LIMIT,
                 ErrorCode.E_TIMEOUT,
                 ErrorCode.E_INTERNAL,
+                ErrorCode.E_TASK_LIMIT,
             )
         for (c in ErrorCode.entries) assertEquals(c !in uncatchable, c.isCatchable, "$c")
     }

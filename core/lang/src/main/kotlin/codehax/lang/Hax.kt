@@ -1,5 +1,7 @@
 package codehax.lang
 
+import java.util.concurrent.atomic.AtomicBoolean
+
 /** One file of a program. */
 data class SourceFile(val name: String, val source: String)
 
@@ -8,6 +10,8 @@ data class CompileOptions(
     val bannedBuiltins: Set<String> = emptySet(),
     /** What `import` can bring in: the source of each tool by its name. */
     val tools: Map<String, String> = emptyMap(),
+    /** Files the game adds to the program, which may use what modules declare without importing them. */
+    val hostFiles: Set<String> = emptySet(),
 )
 
 data class CompileResult(val program: Program, val errors: List<HaxError>) {
@@ -73,12 +77,16 @@ object Hax {
     ): CompileResult =
         try {
             val parsed = files.map { Parser.parse(it.source, it.name) }
-            val tools = Tools(options)
-            parsed.flatMap { it.imports }.forEach(tools::add)
+            val modules = Modules(files.map { it.name }.zip(parsed), options.hostFiles)
+            val tools = Tools(options, modules.names)
+            // An `import` names a module of the program or, failing that, one of the player's tools.
+            parsed.flatMap { it.imports }.filter { it.name !in modules.names }.forEach(tools::add)
             // Tools go first, so a name the player also uses is reported in the player's code.
             val program = Program(tools.body + parsed.flatMap { it.program.body })
             val errors =
-                parsed.flatMap { it.errors }.ifEmpty { tools.errors.ifEmpty { check(program, options) } }
+                parsed.flatMap { it.errors }.ifEmpty {
+                    (modules.errors + tools.errors).ifEmpty { check(program, options, modules) }
+                }
             // The checks order errors by line; the sort is stable, so this groups them by file.
             val order = files.map { it.name }
             CompileResult(program, errors.sortedBy { order.indexOf(it.span.file) })
@@ -89,6 +97,7 @@ object Hax {
     /** Gathers the tools a program imports, each one once. */
     private class Tools(
         private val options: CompileOptions,
+        private val modules: Set<String>,
     ) {
         val body = mutableListOf<Stmt>()
         val errors = mutableListOf<HaxError>()
@@ -114,9 +123,13 @@ object Hax {
         }
 
         private fun unknown(import: Import): HaxError {
-            val close = closest(import.name, options.tools.keys)
+            val close = closest(import.name, options.tools.keys + modules)
             val details = mutableMapOf("name" to import.name)
-            if (close != null) details["suggestion"] = close else details["reason"] = "plain"
+            when {
+                close != null -> details["suggestion"] = close
+                modules.isNotEmpty() -> details["reason"] = "module"
+                else -> details["reason"] = "plain"
+            }
             return HaxError(ErrorCode.E_UNKNOWN_TOOL, import.span, details)
         }
     }
@@ -125,7 +138,11 @@ object Hax {
     private fun check(
         program: Program,
         options: CompileOptions,
-    ): List<HaxError> = Resolver(program, options.bannedBuiltins).resolve().ifEmpty { TypeChecker(program).check() }
+        modules: Modules,
+    ): List<HaxError> =
+        Resolver(program, options.bannedBuiltins, modules::problem)
+            .resolve()
+            .ifEmpty { TypeChecker(program, modules::problem).check() }
 
     /** Compiles and runs [source]. Compile errors are reported as the [RunResult.error] (the first one). */
     fun run(
@@ -225,11 +242,10 @@ object Hax {
         tracer: Tracer? = null,
         body: (Interpreter) -> Any?,
     ): RunResult {
+        // Tasks run on threads of their own, so being out of time is told to all of them here.
+        val stop = AtomicBoolean()
         val interpreter =
-            Interpreter(program, limits, { Thread.currentThread().isInterrupted }, describe).also {
-                it.tracer =
-                    tracer
-            }
+            Interpreter(program, limits, { stop.get() }, describe).also { it.tracer = tracer }
         var outcome: RunResult? = null
         val worker =
             Thread(null, {
@@ -251,6 +267,7 @@ object Hax {
         worker.start()
         worker.join(limits.timeoutMs + GRACE_MS)
         if (worker.isAlive) {
+            stop.set(true)
             worker.interrupt()
             worker.join(GRACE_MS)
         }

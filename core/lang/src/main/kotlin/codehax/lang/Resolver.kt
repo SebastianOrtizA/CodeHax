@@ -15,6 +15,8 @@ package codehax.lang
 class Resolver(
     private val program: Program,
     private val banned: Set<String> = emptySet(),
+    /** Set for a program of files, to keep what modules hide hidden. */
+    private val visibility: (String, Span) -> HaxError? = { _, _ -> null },
 ) {
     private val errors = mutableListOf<HaxError>()
     private val functions = LinkedHashMap<String, FuncDecl>()
@@ -136,11 +138,10 @@ class Resolver(
                 expression(stmt.value)
                 when (val target = stmt.target) {
                     is Ident ->
-                        if (!isDeclared(
-                                target.name,
-                            )
-                        ) {
+                        if (!isDeclared(target.name)) {
                             unknown(ErrorCode.E_ASSIGN_UNDECLARED, target.name, target.span)
+                        } else {
+                            checkVisible(target)
                         }
                     else -> {
                         expression(target)
@@ -226,6 +227,9 @@ class Resolver(
     private fun classDecl(decl: ClassDecl) {
         val savedClass = currentClass
         currentClass = decl
+        for (ref in listOfNotNull(decl.superclass) + decl.interfaces) {
+            visibility(ref.name, ref.span)?.let { errors += it }
+        }
         // Field defaults see every top-level name, like a function body, but there is no `self` yet.
         currentClass = null
         decl.fields.forEach { field -> field.default?.let { detached { expression(it) } } }
@@ -319,6 +323,8 @@ class Resolver(
             is Lambda -> lambda(expr)
             is SelfRef -> if (currentClass == null) errors += HaxError(ErrorCode.E_SELF_OUTSIDE_CLASS, expr.span)
             is SuperRef -> superRef(expr)
+            is TaskExpr -> expression(expr.call)
+            is AwaitExpr -> expression(expr.task)
             is ListLit -> expr.items.forEach(::expression)
             is MapLit ->
                 expr.entries.forEach { (k, v) ->
@@ -379,9 +385,14 @@ class Resolver(
         }
     }
 
+    /** A name from the top level may belong to a module this file cannot see. */
+    private fun checkVisible(ident: Ident) {
+        if (scopes.indexOfLast { ident.name in it } <= 0) visibility(ident.name, ident.span)?.let { errors += it }
+    }
+
     private fun use(ident: Ident) {
         when {
-            isDeclared(ident.name) -> Unit
+            isDeclared(ident.name) -> checkVisible(ident)
             ident.name in Builtins.names ->
                 if (ident.name in banned) {
                     errors += HaxError(ErrorCode.E_BUILTIN_BANNED, ident.span, mapOf("name" to ident.name))

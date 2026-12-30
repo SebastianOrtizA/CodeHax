@@ -4,6 +4,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CompletionTest {
@@ -82,6 +83,12 @@ class CompletionTest {
     fun anInterfaceListsItsMethods() {
         val shape = "interface Shape\n  func area(): number\nend\n"
         assertEquals(listOf("area()"), names(shape + "func total(shape: Shape)\n  return shape.|\nend"))
+    }
+
+    @Test
+    fun genericAndPrivateDeclarationsAreRead() {
+        val found = names("class Stack<T>\n  func top()\n  end\nend\nprivate func first<T>(items)\nend\nfir|")
+        assertTrue(found.toString(), "first()" in found)
     }
 
     @Test

@@ -95,7 +95,14 @@ object Keywords {
      */
     const val RECORD = "record"
     const val ENUM = "enum"
-    val contextual: Set<String> = setOf(RECORD, ENUM)
+
+    /** `module name`, only as the first line of a file. */
+    const val MODULE = "module"
+
+    /** `task f()` and `await t`: words of their own only with a name right after them. */
+    const val TASK = "task"
+    const val AWAIT = "await"
+    val contextual: Set<String> = setOf(RECORD, ENUM, MODULE, TASK, AWAIT)
 
     /** True for tokens that are reserved words (used for friendlier "pick another name" errors). */
     fun isKeyword(type: TokenType): Boolean = english.containsValue(type)

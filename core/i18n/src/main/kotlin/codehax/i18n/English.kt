@@ -49,6 +49,19 @@ internal object English {
                 "`{record}` is a record, so `{name}` can't be changed. Make a new `{record}` instead.",
             "E_UNKNOWN_TOOL" to "There is no tool called `{name}`. Did you mean `{suggestion}`?",
             "E_UNKNOWN_TOOL.plain" to "There is no tool called `{name}`. Make it in your toolkit first.",
+            "E_UNKNOWN_TOOL.module" to "There is no module or tool called `{name}`.",
+            "E_MODULE_NOT_FIRST" to "`module` goes on the first line of its file.",
+            "E_PRIVATE_OUTSIDE_MODULE" to
+                "`private` here needs a module. Start the file with `module` and a name.",
+            "E_PRIVATE_OUTSIDE_MODULE.what" to
+                "`private` goes before a `func`, `class`, `record`, `enum`, `interface` or `let`.",
+            "E_NOT_IMPORTED" to "`{name}` is in the module `{module}`. Add `import {module}` to this file.",
+            "E_PRIVATE_NAME" to "`{name}` is private to the module `{module}`, so only that file can use it.",
+            "E_TASK_NEEDS_CALL" to "`task` goes before a call, such as `task load()`.",
+            "E_NOT_A_TASK" to "`await` waits for a task, but this is {got}.",
+            "E_TASK_DEADLOCK" to "Every task is waiting for another one, so none of them can go on.",
+            "E_TASK_LIMIT" to
+                "More than {max} tasks were waiting to finish. Await some before starting more.",
             "E_TOOL_BANNED" to "The tool `{name}` uses `{builtin}`, which this challenge does not allow.",
             // Runtime
             "E_NOT_CALLABLE" to "A value of type {type} can't be called like a function.",

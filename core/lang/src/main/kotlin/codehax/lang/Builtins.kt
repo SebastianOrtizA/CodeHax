@@ -100,6 +100,13 @@ internal object Builtins {
 
     private fun defineGeneral() {
         def("expect", 1) { c -> Expectation(c.args[0]) }
+        // Lets the other tasks run; with a number, not before that much made-up time has passed.
+        def("pause", 0, 1) { c ->
+            val ticks = if (c.args.isEmpty()) 0L else Values.asIntegral(c.args[0]) ?: c.wrongType(0, "number")
+            if (ticks < 0) c.bad("negative")
+            c.ip.pause(ticks, c.span)
+            null
+        }
         def("print", 0, Int.MAX_VALUE) { c ->
             c.ip.emit(c.args.joinToString(" ") { Values.show(it) }, c.span)
             null

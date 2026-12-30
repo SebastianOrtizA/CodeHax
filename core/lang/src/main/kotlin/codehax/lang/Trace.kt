@@ -62,14 +62,21 @@ data class Trace(
 internal class Tracer(
     private val maxSteps: Int,
 ) {
-    private class Frame(
+    class Frame(
         val label: String,
         var env: Environment,
         /** Scopes from here outwards are not this call's own. */
         val boundary: Environment,
     )
 
-    private val frames = mutableListOf<Frame>()
+    /** The calls of the task that is running. */
+    var frames = mutableListOf<Frame>()
+
+    /** A new task starts from the top level. */
+    fun fork() {
+        frames = mutableListOf(Frame("", requireNotNull(globals), requireNotNull(root)))
+    }
+
     private val steps = mutableListOf<TraceStep>()
     private val notes = mutableListOf<TraceNote>()
     private var globals: Environment? = null

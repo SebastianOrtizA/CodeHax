@@ -12,8 +12,9 @@ class CodexTest {
 
     @Test
     fun `every built-in function is described`() {
-        // These two are listed with the words, and Error is a class.
-        val elsewhere = setOf("print", "expect", "Error")
+        // The first two are listed with the words, Error is a class, and `pause` is described once
+        // Act V has a chapter to unlock it.
+        val elsewhere = setOf("print", "expect", "Error", "pause")
         codex.builtins.map { it.name } shouldContainExactlyInAnyOrder (Hax.builtinNames - elsewhere).toList()
     }
 

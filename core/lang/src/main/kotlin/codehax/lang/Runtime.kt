@@ -31,6 +31,9 @@ internal object ContinueSignal : Signal
 
 internal class ReturnSignal(val value: Any?) : Signal
 
+/** A task as a program holds it. */
+internal class TaskValue(val task: Task)
+
 /** An interface name at run time. It can only be named: what it requires is checked before running. */
 internal class HaxInterface(val name: String)
 
@@ -106,6 +109,7 @@ object Values {
             is HaxEnum -> "enum"
             is HaxEnumValue -> v.type
             is Expectation -> "expectation"
+            is TaskValue -> "task"
             is HaxObject -> if (v.cls.name == ERROR_CLASS) "error" else v.cls.name
             else -> "unknown"
         }
@@ -145,6 +149,7 @@ object Values {
             is HaxEnum -> "<enum ${v.name}>"
             is HaxEnumValue -> "${v.type}.${v.name}"
             is Expectation -> "<expectation>"
+            is TaskValue -> "<task>"
             is HaxObject -> showObject(v, depth)
             else -> v.toString()
         }

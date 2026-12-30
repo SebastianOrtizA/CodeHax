@@ -168,7 +168,10 @@ class ApiJudge(challenge: Challenge) : Judge(challenge) {
     ): CompileResult {
         val wrapped = SourceFile(SCRIPT_FILE, "test \"script\"\n$script\nend")
         // Bans apply to the player only, who was already compiled with them: scripts may use any built-in.
-        return Hax.compile(player + injected + wrapped, CompileOptions(tools = options().tools))
+        return Hax.compile(
+            player + injected + wrapped,
+            CompileOptions(tools = options().tools, hostFiles = setOf(SCRIPT_FILE, INJECTED_FILE)),
+        )
     }
 
     /** The player's own `test` blocks are not part of the challenge. */
