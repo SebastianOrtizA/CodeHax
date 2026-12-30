@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeHax: Block mode</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #22252b; color: #eef0f4; font: 14px/1.45 'CH Inter', system-ui, sans-serif; padding: 20px; display: flex; gap: 32px; align-items: flex-start; }
+aside { width: 300px; flex: none; }
+main { flex: 1; min-width: 0; }
+h1 { font: 700 22px 'CH SpaceGrotesk', sans-serif; margin-bottom: 8px; }
+aside p, aside li { color: #aab0bd; }
+aside ol { margin: 8px 0 4px 18px; }
+aside h2 { font: 700 13px 'CH SpaceGrotesk', sans-serif; margin: 16px 0 6px; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; }
+.controls button { font: inherit; color: inherit; background: #333844; border: 1px solid #4a5061; border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+.controls button.on { background: #eef0f4; color: #16181d; }
+aside label { display: flex; gap: 8px; align-items: center; margin-top: 6px; cursor: pointer; }
+
+.frame { transform-origin: top left; width: max-content; }
+.device { width: 390px; height: 844px; border: 10px solid #0b0b0d; border-radius: 46px; overflow: hidden; position: relative; display: flex; flex-direction: column; box-sizing: content-box;
+  background: var(--bg); color: var(--text); font-family: var(--body); box-shadow: 0 20px 60px #0008; }
+.status { display: flex; justify-content: space-between; padding: 8px 24px 0; font-size: 12px; color: var(--muted); flex: none; }
+button { font-family: inherit; cursor: pointer; }
+header { display: flex; align-items: center; gap: 4px; padding: 4px 8px; flex: none; }
+header h2 { font: 700 18px var(--head); flex: 1; padding: 0 4px; }
+header .sub { display: block; font: 400 12px var(--body); color: var(--muted); }
+.icon { width: 48px; height: 48px; flex: none; background: none; border: 0; color: var(--muted); font-size: 21px; }
+.icon:disabled { opacity: .35; }
+.tabs { display: flex; border-bottom: 1px solid var(--line); flex: none; }
+.tabs button { flex: 1; height: 44px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); font: 600 13px var(--head); }
+.tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+
+.mode { display: flex; padding: 4px 12px; background: var(--editor); flex: none; border-bottom: 1px solid var(--line); }
+.mode div { display: flex; flex: 1; border: 1px solid var(--line); border-radius: var(--btn); overflow: hidden; }
+.mode button { flex: 1; min-height: 48px; border: 0; background: none; color: var(--muted); font: 600 13px var(--head); }
+.mode button.on { background: var(--accent); color: var(--on); }
+
+.editor { flex: 1; min-height: 0; display: flex; background: var(--editor); overflow: auto; font: 14px/24px 'CH JetBrainsMono', monospace; font-variant-ligatures: none; animation: fade .2s; }
+.gutter { padding: 10px 8px; text-align: right; color: var(--muted); min-width: 36px; height: max-content; }
+.gutter span { display: block; }
+.gutter span.bad { color: var(--fail); font-weight: 700; }
+pre { font: inherit; white-space: pre; padding: 10px 0; height: max-content; flex: 1; }
+pre div { padding: 0 12px; min-height: 24px; cursor: text; }
+pre div.at::after { content: ''; display: inline-block; width: 2px; height: 18px; vertical-align: -3px; background: var(--accent); animation: blink 1s steps(1) infinite; }
+.squiggle { text-decoration: underline wavy var(--fail); text-underline-offset: 4px; }
+.kw { color: var(--kw); } .num { color: var(--numc); } .com { color: var(--muted); font-style: italic; }
+.editor, .blocks, .chips { scrollbar-width: none; }
+.slot, .chips button, .palette button, .field { font-variant-ligatures: none; }
+.chips { mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); padding-right: 36px; }
+.gap { color: var(--hint); }
+
+.blocks { flex: 1; min-height: 0; overflow: auto; background: var(--editor); padding: 8px 10px 40px; animation: fade .2s; font: 14px/22px 'CH JetBrainsMono', monospace; font-variant-ligatures: none; }
+.line { display: flex; align-items: stretch; }
+.rail { width: 14px; flex: none; margin-left: 4px; border-left: 3px solid var(--kw); opacity: .55; }
+.blk { flex: 1; min-width: 0; min-height: 48px; margin: 2px 0; padding: 4px 10px; display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; row-gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-block); cursor: pointer; }
+.blk.head { border-left: 4px solid var(--kw); }
+.blk.foot { min-height: 34px; flex: none; min-width: 96px; border-left: 4px solid var(--kw); color: var(--muted); }
+.blk.note { border-style: dashed; color: var(--muted); font-style: italic; }
+.blk.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.blk.new { animation: drop .25s cubic-bezier(.3,1.5,.5,1); }
+.blk.bad { border-color: var(--fail); }
+.slot { min-width: 40px; min-height: 36px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
+.slot.empty { border: 1px dashed var(--hint); color: var(--hint); }
+.slot.open { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.lock { margin-left: auto; color: var(--muted); font-size: 12px; }
+.here { min-height: 26px; display: flex; align-items: center; margin: 2px 0; }
+.here span { flex: 1; border: 1px dashed var(--accent); color: var(--accent); border-radius: var(--radius-block); font: 600 12px var(--head); padding: 3px 10px; }
+
+.tray { background: var(--surface); border-top: 1px solid var(--line); padding: 8px; flex: none; animation: up .18s ease-out; }
+.tools { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; min-height: 48px; }
+.tools .title { flex: 1; min-width: 0; font: 700 12px var(--head); color: var(--muted); padding: 0 4px; }
+.tools button { min-width: 48px; height: 48px; padding: 0 10px; border-radius: var(--radius-key); border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 600 14px var(--head); }
+.tools button:disabled { opacity: .35; }
+.tools button.main { border-color: var(--accent); color: var(--accent); }
+.palette { display: flex; flex-wrap: wrap; gap: 6px; }
+.palette button, .chips button { min-height: 48px; min-width: 48px; padding: 0 10px; border-radius: var(--radius-key); border: 1px solid var(--line); border-left: 4px solid var(--kw); background: var(--bg); color: var(--text); font: 14px 'CH JetBrainsMono', monospace; flex: 1 0 auto; }
+.palette button.fresh { border-color: var(--hint); }
+.chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 6px; }
+.chips button { border-left-width: 1px; flex: none; }
+.chips button.name { color: var(--accent); border-color: var(--accent); }
+.field { width: 100%; height: 48px; margin-bottom: 6px; padding: 0 12px; background: var(--editor); color: var(--text); border: 1px solid var(--accent); border-radius: var(--radius-key); font: 15px 'CH JetBrainsMono', monospace; }
+
+.banner { background: var(--surface); border-top: 2px solid var(--fail); padding: 8px 12px; animation: up .22s ease-out; flex: none; }
+.banner b { color: var(--fail); }
+.banner button { width: 100%; min-height: 48px; margin-top: 6px; border-radius: var(--btn); border: 1px solid var(--accent); background: var(--bg); color: var(--accent); font: 600 13px var(--head); }
+code { font-family: 'CH JetBrainsMono', monospace; color: var(--kw); }
+
+.keys { background: var(--surface); border-top: 1px solid var(--line); padding: 8px; display: grid; gap: 6px; flex: none; }
+.keys div { display: flex; gap: 6px; }
+.keys button { flex: 1; min-width: 0; height: 48px; border-radius: var(--radius-key); border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 14px 'CH JetBrainsMono', monospace; }
+
+.actions { display: flex; gap: 10px; padding: 10px 16px; flex: none; }
+.actions button { height: 52px; border-radius: var(--btn); font: 700 15px var(--head); background: var(--surface); border: 1px solid var(--accent); color: var(--accent); flex: 1; }
+.actions .hint { flex: 0 0 92px; border-color: var(--line); color: var(--hint); }
+.actions .fill { background: var(--accent); color: var(--on); }
+
+.pane { flex: 1; min-height: 0; overflow: auto; }
+.summary { padding: 14px 16px 4px; font: 700 15px var(--head); }
+.result { margin: 8px 16px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); display: flex; gap: 10px; animation: up .22s ease-out backwards; }
+.result small { display: block; color: var(--muted); }
+.pass { color: var(--pass); }
+.empty-note { padding: 24px 16px; color: var(--muted); }
+
+.shake { animation: shake .3s; }
+@keyframes shake { 20% { translate: -9px; } 40% { translate: 8px; } 60% { translate: -5px; } 80% { translate: 3px; } }
+@keyframes up { from { opacity: 0; translate: 0 14px; } }
+@keyframes drop { from { opacity: 0; scale: .9; translate: 0 -10px; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes blink { 50% { opacity: 0; } }
+.still *, .still *::after, .still *::before { animation: none !important; transition: none !important; }
+
+.relay { --bg:#0E1412; --surface:#16201C; --editor:#0A0F0D; --text:#E6F2EC; --muted:#8FA39A; --line:#26362F; --accent:#7CF29A; --on:#06210F; --hint:#FFB347; --kw:#B79CFF; --numc:#FFB347; --pass:#4FD1C5; --fail:#FF6B8B; --radius:16px; --radius-key:14px; --radius-block:14px; --btn:26px; --head:'CH SpaceGrotesk', sans-serif; --body:'CH Inter', sans-serif; }
+.terminal { --bg:#030603; --surface:#08100A; --editor:#000; --text:#C8FFD0; --muted:#5FA36C; --line:#17401F; --accent:#33FF66; --on:#001A06; --hint:#FFD23F; --kw:#6BE4FF; --numc:#FFD23F; --pass:#33FF66; --fail:#FF5C5C; --radius:2px; --radius-key:2px; --radius-block:2px; --btn:2px; --head:'CH JetBrainsMono', monospace; --body:'CH JetBrainsMono', monospace; font-size: 13px; }
+.terminal::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, #00000040 2px 3px); z-index: 9; }
+.terminal header h2::before { content: '> '; color: var(--accent); }
+.studio { --bg:#FAFAFC; --surface:#FFFFFF; --editor:#F1F2F7; --text:#171A22; --muted:#666D7E; --line:#E3E5EC; --accent:#4B45E5; --on:#FFFFFF; --hint:#9A5B00; --kw:#7B2FBE; --numc:#0B6E69; --pass:#0F7A46; --fail:#C02646; --radius:12px; --radius-key:12px; --radius-block:12px; --btn:12px; --head:'CH Inter', sans-serif; --body:'CH Inter', sans-serif; }
+
+@media (max-width: 900px) { body { flex-wrap: wrap; } main { flex-basis: 100%; } }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Block mode</h1>
+  <p>A picture that moves, not the real app. Things to try:</p>
+  <ol>
+    <li><b>Add:</b> tap a block at the bottom. It lands at the dashed line.</li>
+    <li><b>Choose where:</b> tap any block. The next one goes below it, or inside it.</li>
+    <li><b>Fill a gap:</b> tap a yellow box, then tap names and signs, or type.</li>
+    <li><b>Move or delete:</b> tap a block, then ↑ ↓ or 🗑.</li>
+    <li><b>Same program:</b> tap Text, then Blocks again.</li>
+  </ol>
+  <h2>Moment</h2>
+  <div class="controls" id="states">
+    <button data-go="text">Text (as today)</button>
+    <button data-go="start">Blocks: start</button>
+    <button data-go="adding">Building</button>
+    <button data-go="fill">Filling a gap</button>
+    <button data-go="selected">Block selected</button>
+    <button data-go="gaps">Run with a gap</button>
+    <button data-go="done">Finished</button>
+    <button data-go="passed">Tests pass</button>
+    <button data-go="broken">Text with a mistake</button>
+  </div>
+  <h2>View</h2>
+  <label><input type="checkbox" id="es"> Spanish</label>
+  <label><input type="checkbox" id="still"> Reduce motion</label>
+  <h2>Theme</h2>
+  <div class="controls" id="themes">
+    <button data-theme="terminal">Terminal</button>
+    <button data-theme="relay">Relay</button>
+    <button data-theme="studio">Studio</button>
+  </div>
+</aside>
+<main><div class="frame"><div class="device"></div></div></main>
+
+<script>
+const T = {
+  en: { title:'Stop before overload', sub:'Act I · Loops', tabs:{problem:'Problem',code:'Code',tests:'Tests',output:'Output'}, textMode:'Text', blockMode:'Blocks',
+    hint:'Hint', run:'▶ Run', submit:'✓ Submit', back:'Back', settings:'Settings', here:'＋ the next block goes here', add:'Add a block', sel:'Selected block',
+    up:'Move up', down:'Move down', del:'Delete', done:'Done', next:'Next gap ▸', fill:'Fill the gap', gap:'empty gap', type:'type here, or tap below', locked:'the challenge needs this',
+    line:n=>`Line ${n}`, gapMsg:'This has a gap to fill.', show:'Show me', missing:'The <code>func</code> on line 2 needs an <code>end</code>.', fixFirst:'Fix this to see it as blocks.', jump:'Jump to line',
+    none:'Run to see the results.', passed:'✔ Both examples passed', ex:n=>`Example ${n}`, ok:'Passed', problem:'Add cells 1 to n to a node. Skip every fourth one, and never go over limit.' },
+  es: { title:'Para antes de la sobrecarga', sub:'Acto I · Bucles', tabs:{problem:'Reto',code:'Código',tests:'Pruebas',output:'Salida'}, textMode:'Texto', blockMode:'Bloques',
+    hint:'Pista', run:'▶ Ejecutar', submit:'✓ Entregar', back:'Atrás', settings:'Ajustes', here:'＋ el próximo bloque va aquí', add:'Añadir un bloque', sel:'Bloque elegido',
+    up:'Subir', down:'Bajar', del:'Borrar', done:'Listo', next:'Otro hueco ▸', fill:'Rellena el hueco', gap:'hueco vacío', type:'escribe o toca abajo', locked:'el reto lo necesita',
+    line:n=>`Línea ${n}`, gapMsg:'Aquí falta rellenar un hueco.', show:'Ver', missing:'El <code>func</code> de la línea 2 necesita un <code>end</code>.', fixFirst:'Corrígelo para verlo en bloques.', jump:'Ir a la línea',
+    none:'Ejecuta para ver los resultados.', passed:'✔ Los dos ejemplos superados', ex:n=>`Ejemplo ${n}`, ok:'Superada', problem:'Suma las celdas del 1 al n a un nodo. Salta cada cuarta celda y no pases de limit.' },
+};
+
+/* A program is a tree of statements; both views are drawn from it, so they can never differ. */
+let ids = 0;
+const N = (t, v = [], extra = {}) => ({ id: ++ids, t, v, ...extra });
+const com = x => N('com', [x]);
+const func = body => N('func', [], { body, locked: true });
+const let_ = (a, b) => N('let', [a, b]);
+const if_ = (c, body) => N('if', [c], { body, els: null, elifs: [] });
+const for_ = (a, b, c, body) => N('for', [a, b, c], { body });
+const word = t => N(t);
+const ret = v => N('return', [v]);
+const NOTE = '# Add cells 1 to n, skip every fourth one, and never go over limit';
+
+const PROGRAMS = {
+  start: () => [com(NOTE), func([ret('0')])],
+  adding: () => [com(NOTE), func([let_('total','0'), for_('i','1','n',[ if_('i % 4 == 0',[word('continue')]) ]), ret('0')])],
+  fill: () => [com(NOTE), func([let_('total','0'), for_('i','1','n',[ if_('i % 4 == 0',[word('continue')]), if_('',[word('break')]) ]), ret('total')])],
+  done: () => [com(NOTE), func([let_('total','0'), for_('i','1','n',[ if_('i % 4 == 0',[word('continue')]), if_('total + i > limit',[word('break')]), N('add',['total','i']) ]), ret('total')])],
+};
+
+/* Each line is a list of words and gaps: {g: index of the value, or 'name'}. */
+function shape(n) {
+  const g = i => ({ g: i });
+  switch (n.t) {
+    case 'com': return [n.v[0]];
+    case 'func': return ['func', 'safe_charge(n, limit)'];
+    case 'let': return ['let', g(0), '=', g(1)];
+    case 'set': return [g(0), '=', g(1)];
+    case 'add': return [g(0), '+=', g(1)];
+    case 'if': return ['if', g(0), 'then'];
+    case 'for': return ['for', g(0), 'from', g(1), 'to', g(2), 'do'];
+    case 'while': return ['while', g(0), 'do'];
+    case 'repeat': return ['repeat', g(0), 'times'];
+    case 'print': return ['print(', g(0), ')'];
+    case 'return': return ['return', g(0)];
+    default: return [n.t];
+  }
+}
+
+const S = { state:'text', theme:'terminal', lang:'en', tab:'code', mode:'text', tree:[], at:null, sel:false, slot:null, fresh:null, undo:[], redo:[], banner:null };
+const $ = s => document.querySelector(s);
+const t = () => T[S.lang];
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+/* key names a line: the node, and which part of it. */
+function lines(list = S.tree, depth = 0, out = []) {
+  list.forEach(n => {
+    out.push({ n, depth, key: `${n.id}`, kind: n.body ? 'head' : n.t === 'com' ? 'note' : 'stmt', parts: shape(n), list });
+    if (!n.body) return;
+    lines(n.body, depth + 1, out);
+    if (n.els) { out.push({ n, depth, key: `${n.id}:else`, kind: 'head', parts: ['else'] }); lines(n.els, depth + 1, out); }
+    out.push({ n, depth, key: `${n.id}:end`, kind: 'foot', parts: ['end'], list });
+  });
+  return out;
+}
+const current = () => lines().find(l => l.key === S.at);
+const node = id => lines().find(l => l.n.id === +id && !l.key.includes(':')).n;
+const gaps = () => lines().flatMap(l => l.parts.filter(p => p && p.g !== undefined).map(p => ({ line: l, i: p.g, v: l.n.v[p.g] })));
+
+const paint = s => esc(s).replace(/(#.*$)|\b(func|let|for|from|to|in|do|end|return|if|then|else|while|repeat|times|break|continue|and|or|not)\b|\b(\d+)\b/g,
+  (m,c,k,d) => c ? `<span class="com">${c}</span>` : k ? `<span class="kw">${k}</span>` : `<span class="num">${d}</span>`);
+const textOf = l => l.parts.map(p => typeof p === 'string' ? p : (l.n.v[p.g] || '▢')).join(' ').replace(/\( /,'(').replace(/ \)$/,')');
+
+function save() { S.undo.push(JSON.stringify(S.tree)); S.redo = []; }
+
+function add(type) {
+  const made = {
+    let: () => let_('', ''), set: () => N('set', ['', '']), add: () => N('add', ['', '']), if: () => if_('', []),
+    for: () => for_('i', '', '', []), while: () => N('while', [''], { body: [] }), repeat: () => N('repeat', [''], { body: [] }),
+    print: () => N('print', ['']), return: () => ret(''), break: () => word('break'), continue: () => word('continue'),
+  }[type]();
+  save();
+  const l = current();
+  if (l && l.kind === 'head') (l.key.endsWith(':else') ? l.n.els : l.n.body).unshift(made);
+  else if (l) l.list.splice(l.list.indexOf(l.n) + 1, 0, made);
+  else S.tree.push(made);
+  S.at = `${made.id}`; S.sel = false; S.fresh = made.id; S.banner = null;
+}
+
+function codeLines() {
+  const ls = lines();
+  const broken = S.state === 'broken';
+  let rows = ls.map(l => ({ text: '  '.repeat(l.depth) + textOf(l), key: l.key }));
+  if (broken) rows.splice(rows.findIndex(r => r.text.trim() === 'continue') + 1, 1);
+  return rows;
+}
+
+function textView() {
+  const rows = codeLines(), broken = S.state === 'broken';
+  return `<div class="editor"><div class="gutter">${rows.map((_,i)=>`<span class="${broken&&i===1?'bad':''}">${broken&&i===1?'✘':i+1}</span>`).join('')}</div><pre>${rows.map((r,i)=>{
+    const body = paint(r.text).replace(/▢/g,'<span class="gap">▢</span>');
+    return `<div class="${r.key===S.at&&!broken?'at':''}" data-line="${r.key}">${broken&&i===1?`<span class="squiggle">${body}</span>`:body}</div>`;
+  }).join('')}</pre></div>`;
+}
+
+function blockView() {
+  return `<div class="blocks">${lines().map(l => {
+    const rails = '<span class="rail"></span>'.repeat(l.depth);
+    const parts = l.parts.map(p => {
+      if (typeof p === 'string') return `<span>${l.kind==='note'?esc(p):paint(p)}</span>`;
+      const v = l.n.v[p.g], open = S.slot && S.slot.id === l.n.id && S.slot.i === p.g;
+      return `<button class="slot ${v?'':'empty'} ${open?'open':''}" data-slot="${l.n.id}:${p.g}" aria-label="${v?esc(v):t().gap}">${v?paint(v):'▢'}</button>`;
+    }).join('');
+    const here = l.key === S.at;
+    const bad = S.banner && S.banner.key === l.key;
+    const block = `<div class="line">${rails}<div class="blk ${l.kind} ${here&&S.sel?'sel':''} ${S.fresh===l.n.id&&l.kind!=='foot'?'new':''} ${bad?'bad shake':''}" data-blk="${l.key}">${parts}${l.n.locked&&l.kind==='head'?`<span class="lock" aria-label="${t().locked}">🔒</span>`:''}</div></div>`;
+    const inner = l.kind === 'head' ? 1 : 0;
+    return block + (here && !S.slot ? `<div class="line">${'<span class="rail"></span>'.repeat(l.depth + inner)}<div class="here" style="flex:1"><span>${t().here}</span></div></div>` : '');
+  }).join('')}</div>`;
+}
+
+function namesInScope() {
+  const found = ['n', 'limit'];
+  lines().forEach(l => { if (['let','for'].includes(l.n.t) && l.n.v[0] && !found.includes(l.n.v[0])) found.push(l.n.v[0]); });
+  return found;
+}
+
+function tray() {
+  const x = t();
+  if (S.slot) {
+    const n = node(S.slot.id);
+    return `<div class="tray"><div class="tools"><span class="title">${x.fill}</span><button data-act="next">${x.next}</button><button class="main" data-act="done">${x.done}</button></div>
+      <input class="field" placeholder="${x.type}" aria-label="${x.fill}" value="${esc(n.v[S.slot.i])}" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="chips">${namesInScope().map(c=>`<button class="name" data-chip="${c}">${c}</button>`).join('')}${['0','1'].map(c=>`<button data-chip="${c}">${c}</button>`).join('')}</div>
+      <div class="chips">${['+','-','*','/','%','==','!=','<','>','<=','>=','and','or','not','"'].map(c=>`<button data-chip="${esc(c)}">${esc(c)}</button>`).join('')}<button data-chip="⌫">⌫</button></div></div>`;
+  }
+  const l = current(), on = S.sel && l && !l.n.locked && l.n.t !== 'com';
+  const i = on ? l.list?.indexOf(l.n) : -1;
+  const tools = on && l.list
+    ? `<span class="title">${x.sel}</span>${l.n.t==='if'&&!l.n.els?'<button data-act="else">+ else</button>':''}<button data-act="up" aria-label="${x.up}" ${i<=0?'disabled':''}>↑</button><button data-act="down" aria-label="${x.down}" ${i>=l.list.length-1?'disabled':''}>↓</button><button data-act="del" aria-label="${x.del}">🗑</button>`
+    : `<span class="title">${x.add}</span>`;
+  const palette = ['let','set','add','if','for','while','repeat','break','continue','return','print'];
+  const label = { set:'x = …', add:'x += …', for:'for from', print:'print()' };
+  return `<div class="tray"><div class="tools">${tools}</div><div class="palette">${palette.map(p=>`<button class="${['break','continue'].includes(p)?'fresh':''}" data-add="${p}">${label[p]||p}</button>`).join('')}</div></div>`;
+}
+
+function banner() {
+  const x = t();
+  if (S.state === 'broken') return `<div class="banner shake" role="alert"><b>✘ ${x.line(2)}</b> ${x.missing}<br>${x.fixFirst}<button data-act="fix">${x.jump}</button></div>`;
+  if (!S.banner) return '';
+  return `<div class="banner" role="alert"><b>✘ ${x.line(S.banner.line)}</b> ${x.gapMsg}<button data-act="showgap">${x.show}</button></div>`;
+}
+
+function keys() {
+  const row = l => l.map(k => `<button>${k}</button>`).join('');
+  return `<div class="keys"><div>${row(['for','if','let','break','return','⋯'])}</div><div>${row(['(',')','.','=','+=','>','›'])}</div></div>`;
+}
+
+function pane() {
+  const x = t();
+  if (S.tab === 'problem') return `<div class="pane"><p class="empty-note">${x.problem}</p></div>`;
+  if (S.tab === 'output') return `<div class="pane"></div>`;
+  if (S.tab === 'tests') return S.state !== 'passed' ? `<div class="pane"><p class="empty-note">${x.none}</p></div>`
+    : `<div class="pane"><p class="summary pass" role="status">${x.passed}</p>${[['safe_charge(5, 100)','11'],['safe_charge(10, 10)','6']].map((r,i)=>`<div class="result" style="animation-delay:${i*90}ms"><b class="pass">✔</b><div>${x.ex(i+1)} · ${x.ok}<small><code>${r[0]}</code> → ${r[1]}</small></div></div>`).join('')}</div>`;
+  const sw = `<div class="mode"><div role="radiogroup">${[['text',x.textMode],['blocks',x.blockMode]].map(([m,n])=>`<button role="radio" aria-checked="${S.mode===m}" class="${S.mode===m?'on':''}" data-mode="${m}">${n}</button>`).join('')}</div></div>`;
+  return sw + (S.mode === 'text' ? textView() + banner() + (S.state==='broken'?'':keys()) : blockView() + banner() + tray());
+}
+
+function render() {
+  const x = t(), d = $('.device');
+  const top = d.querySelector('.blocks')?.scrollTop || 0;
+  d.className = `device ${S.theme}`;
+  d.innerHTML = `<div class="status"><span>9:41</span><span>▮▮▮</span></div>
+    <header><button class="icon" aria-label="${x.back}">←</button><h2>${x.title}<span class="sub">${x.sub}</span></h2><button class="icon" data-act="undo" ${S.undo.length?'':'disabled'}>↶</button><button class="icon" data-act="redo" ${S.redo.length?'':'disabled'}>↷</button><button class="icon" aria-label="${x.settings}">⚙</button></header>
+    <nav class="tabs">${Object.keys(x.tabs).map(k=>`<button class="${k===S.tab?'on':''}" data-tab="${k}">${x.tabs[k]}</button>`).join('')}</nav>
+    ${pane()}
+    <div class="actions"><button class="hint">${x.hint}</button><button class="${S.state==='done'?'':'fill'}" data-act="run">${x.run}</button><button class="${S.state==='done'?'fill':''}" data-act="run">${x.submit}</button></div>`;
+  const b = d.querySelector('.blocks');
+  if (b) {
+    b.scrollTop = top;
+    const see = b.querySelector('.slot.open') || b.querySelector('.here');
+    if (see) {
+      const r = see.getBoundingClientRect(), box = b.getBoundingClientRect(), k = box.height / b.clientHeight;
+      if (r.bottom > box.bottom) b.scrollTop += (r.bottom - box.bottom) / k + 8;
+      if (r.top < box.top) b.scrollTop -= (box.top - r.top) / k + 8;
+    }
+  }
+  S.fresh = null;
+  document.querySelectorAll('[data-go]').forEach(e=>e.classList.toggle('on', e.dataset.go===S.state));
+  document.querySelectorAll('#themes button').forEach(e=>e.classList.toggle('on', e.dataset.theme===S.theme));
+  fit();
+}
+
+function fit() {
+  const d = $('.device');
+  $('.frame').style.transform = `scale(${Math.min(1, $('main').clientWidth / d.offsetWidth, (innerHeight - 40) / d.offsetHeight)})`;
+}
+
+function go(state) {
+  ids = 0;
+  Object.assign(S, { state, tab: state==='passed'?'tests':'code', mode: ['text','broken'].includes(state)?'text':'blocks', sel:false, slot:null, undo:[], redo:[], banner:null, fresh:null });
+  S.tree = PROGRAMS[{ text:'start', start:'start', adding:'adding', fill:'fill', selected:'done', gaps:'fill', done:'done', passed:'done', broken:'done' }[state]]();
+  const ls = lines(), find = text => ls.find(l => textOf(l).startsWith(text));
+  S.at = (state==='adding' ? find('continue') : state==='selected' ? find('if total') : state==='start' ? find('func') : find('return')).key;
+  if (state==='fill') { const g = gaps().find(g => !g.v); S.slot = { id: g.line.n.id, i: g.i }; S.at = g.line.key; }
+  if (state==='selected') S.sel = true;
+  if (state==='gaps') run();
+  render();
+}
+
+function run() {
+  const all = lines(), g = gaps().find(g => !g.v);
+  S.slot = null; S.sel = false;
+  if (g) { const i = all.findIndex(l => l.key === g.line.key); S.banner = { line: i + 1, key: g.line.key, id: g.line.n.id, i: g.i }; S.at = g.line.key; S.tab = 'code'; }
+  else { S.tab = 'tests'; S.state = 'passed'; }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button, [data-blk], [data-line]'); if (!b) return;
+  const d = b.dataset;
+  if (d.go) return go(d.go);
+  if (b.closest('#themes')) { S.theme = d.theme; return render(); }
+  if (d.tab) S.tab = d.tab;
+  else if (d.mode) { if (S.state==='broken') return render(); S.mode = d.mode; S.slot = null; S.sel = false; S.banner = null; }
+  else if (d.line) S.at = d.line;
+  else if (d.slot) { const [id, i] = d.slot.split(':').map(Number); save(); S.slot = { id, i }; S.at = `${id}`; S.sel = false; S.banner = null; }
+  else if (d.blk) { S.sel = !(S.sel && S.at === d.blk); S.at = d.blk; S.slot = null; }
+  else if (d.add) add(d.add);
+  else if (d.chip) {
+    const n = node(S.slot.id), v = n.v[S.slot.i], c = d.chip;
+    n.v[S.slot.i] = c === '⌫' ? v.trimEnd().replace(/(\w+|[^\w\s]+)$/,'').trimEnd() : c === '"' ? v + '"' : (v ? v.trimEnd() + ' ' : '') + c;
+    S.banner = null;
+  }
+  else if (d.act === 'done') S.slot = null;
+  else if (d.act === 'next') {
+    const all = gaps(), i = all.findIndex(g => g.line.n.id === S.slot.id && g.i === S.slot.i);
+    const g = [...all.slice(i + 1), ...all.slice(0, i)].find(g => !g.v) || all[(i + 1) % all.length];
+    S.slot = { id: g.line.n.id, i: g.i }; S.at = g.line.key;
+  }
+  else if (d.act === 'else') { save(); current().n.els = []; S.at = `${current().n.id}:else`; S.sel = false; }
+  else if (['up','down','del'].includes(d.act)) {
+    const l = current(), i = l.list.indexOf(l.n), to = d.act === 'up' ? i - 1 : i + 1;
+    save();
+    if (d.act === 'del') { const all = lines(), at = all.findIndex(x => x.n === l.n); l.list.splice(i, 1); S.at = all[at - 1].key; S.sel = false; }
+    else { [l.list[i], l.list[to]] = [l.list[to], l.list[i]]; S.at = `${l.n.id}`; }
+  }
+  else if (d.act === 'undo' || d.act === 'redo') {
+    const from = d.act === 'undo' ? S.undo : S.redo, into = d.act === 'undo' ? S.redo : S.undo;
+    into.push(JSON.stringify(S.tree)); S.tree = JSON.parse(from.pop()); S.sel = false; S.slot = null; S.at = lines().at(-2).key;
+  }
+  else if (d.act === 'showgap') { S.slot = { id: S.banner.id, i: S.banner.i }; S.banner = null; }
+  else if (d.act === 'fix') { S.state = 'text'; S.at = lines().find(l => textOf(l) === 'continue').key; }
+  else if (d.act === 'run') run();
+  else return;
+  render();
+});
+/* Typing in the gap changes the block above it without redrawing the field. */
+document.addEventListener('input', e => {
+  if (!e.target.matches('.field')) return;
+  node(S.slot.id).v[S.slot.i] = e.target.value;
+  const s = $(`[data-slot="${S.slot.id}:${S.slot.i}"]`);
+  s.innerHTML = e.target.value ? paint(e.target.value) : '▢';
+  s.classList.toggle('empty', !e.target.value);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.field')) { S.slot = null; render(); } });
+$('#es').onchange = e => { S.lang = e.target.checked?'es':'en'; render(); };
+$('#still').onchange = e => document.body.classList.toggle('still', e.target.checked);
+addEventListener('resize', fit);
+
+const p = new URLSearchParams(location.search);
+if (p.get('lang')==='es') { S.lang='es'; $('#es').checked = true; }
+if (p.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches) { $('#still').checked = true; document.body.classList.add('still'); }
+if (['relay','studio'].includes(p.get('theme'))) S.theme = p.get('theme');
+document.fonts.ready.then(() => go(p.get('state') || 'text'));
+</script>
+</body>
+</html>

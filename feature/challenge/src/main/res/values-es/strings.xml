@@ -390,4 +390,23 @@
         <item quantity="one">Cambia %1$d sitio.</item>
         <item quantity="other">Cambian %1$d sitios.</item>
     </plurals>
+    <string name="challenge_blocks_text">Texto</string>
+    <string name="challenge_blocks_blocks">Bloques</string>
+    <string name="challenge_blocks_here">el próximo bloque va aquí</string>
+    <string name="challenge_blocks_add">Añadir un bloque</string>
+    <string name="challenge_blocks_add_spoken">Añadir %1$s</string>
+    <string name="challenge_blocks_selected">Bloque elegido</string>
+    <string name="challenge_blocks_up">Subir</string>
+    <string name="challenge_blocks_down">Bajar</string>
+    <string name="challenge_blocks_delete">Borrar</string>
+    <string name="challenge_blocks_fill">Rellena el hueco</string>
+    <string name="challenge_blocks_type">escribe o toca abajo</string>
+    <string name="challenge_blocks_next">Otro hueco ▸</string>
+    <string name="challenge_blocks_done">Listo</string>
+    <string name="challenge_blocks_gap">hueco vacío</string>
+    <string name="challenge_blocks_gap_holds">hueco, %1$s</string>
+    <string name="challenge_blocks_erase">Borrar la última pieza</string>
+    <string name="challenge_blocks_fixed">el reto lo necesita</string>
+    <string name="challenge_blocks_refused">Corrígelo para verlo en bloques.</string>
+    <string name="challenge_blocks_unshown">Este código no se puede mostrar en bloques.</string>
 </resources>

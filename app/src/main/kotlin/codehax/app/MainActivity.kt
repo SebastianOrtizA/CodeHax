@@ -105,6 +105,7 @@ private const val CONTENT = "challenges"
 private const val LESSONS = "lessons"
 private const val SEEN_KEY = "lessons_seen"
 private const val TEMPLATES_KEY = "code_templates"
+private const val BLOCKS_KEY = "block_mode"
 private const val CODE_SIZE_KEY = "code_size"
 private const val SOUND_KEY = "sound"
 private const val VIBRATION_KEY = "vibration"
@@ -197,6 +198,7 @@ class MainActivity : ComponentActivity() {
                     CodeSize.entries.find { it.name == preferences.getString(CODE_SIZE_KEY, null) } ?: CodeSize.NORMAL,
                 )
             }
+            var blocks by remember { mutableStateOf(preferences.getBoolean(BLOCKS_KEY, false)) }
             var sound by remember { mutableStateOf(preferences.getBoolean(SOUND_KEY, true)) }
             var vibration by remember { mutableStateOf(preferences.getBoolean(VIBRATION_KEY, true)) }
             val view = LocalView.current
@@ -218,6 +220,11 @@ class MainActivity : ComponentActivity() {
                         preferences.edit().putString(CODE_SIZE_KEY, it.name).apply()
                     },
                     setLanguage = changeLanguage,
+                    blocks = blocks,
+                    setBlocks = {
+                        blocks = it
+                        preferences.edit().putBoolean(BLOCKS_KEY, it).apply()
+                    },
                     sound = sound,
                     setSound = {
                         sound = it

@@ -149,7 +149,7 @@ private fun spokenName(
     ).joinToString()
 
 @Composable
-private fun Lock(color: Color) =
+internal fun Lock(color: Color) =
     Icon(painterResource(DesignR.drawable.ic_lock), null, Modifier.size(14.dp), tint = color)
 
 /** Says why a locked file does not take typing. */

@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
@@ -79,6 +80,7 @@ import codehax.content.Curriculum
 import codehax.content.Localized
 import codehax.content.Onward
 import codehax.design.DurationTokens
+import codehax.design.LocalAppSettings
 import codehax.design.LocalCodeTemplates
 import codehax.design.LocalReducedMotion
 import codehax.design.LocalStyle
@@ -94,12 +96,19 @@ import codehax.editor.Branch
 import codehax.editor.CodeEditor
 import codehax.editor.DesignMemory
 import codehax.i18n.Messages
+import codehax.lang.Parser
 import codehax.lang.Span
 import codehax.design.R as DesignR
 
 /** The share of a wide screen for what goes beside the code. */
 private const val SIDE = 0.42f
 private const val TABS_WITH_DESIGN = 0.7f
+
+/** The most of the screen's height the blocks to add may take; more scrolls. */
+private const val TRAY_SHARE = 0.34f
+
+/** A screen lower than this, in dp, has no room for the switch over the text. */
+private const val SWITCH_HEIGHT = 600
 
 private val ACTS = listOf("I", "II", "III", "IV", "V")
 
@@ -269,6 +278,8 @@ fun ChallengeWorkspaceScreen(
                 }
 
                 val hasDesign = state.hasDesign
+                // The placement test measures writing code, so it is always text.
+                val blocks = rememberBlocks(state, onEvent, test == null && offersBlocks(state.challenge))
 
                 @Composable
                 fun code(modifier: Modifier) {
@@ -279,7 +290,19 @@ fun ChallengeWorkspaceScreen(
                             state.challenge.rules.isNotEmpty() &&
                             rememberDesign(state, designs).breaks.isNotEmpty()
                     val design = DesignButton(broken, listDesign).takeIf { !wide && hasDesign }
-                    CodePane(shown, onEvent, !tiny, short, keysUndo, listWords, imports, listFiles, design, modifier)
+                    CodePane(
+                        shown,
+                        onEvent,
+                        !tiny,
+                        short,
+                        keysUndo,
+                        listWords,
+                        imports,
+                        listFiles,
+                        design,
+                        blocks,
+                        modifier,
+                    )
                 }
 
                 @Composable
@@ -521,7 +544,7 @@ internal fun Header(
 }
 
 @Composable
-private fun UndoRedo(
+internal fun UndoRedo(
     state: ChallengeUiState,
     onEvent: (ChallengeEvent) -> Unit,
 ) {
@@ -616,6 +639,8 @@ private fun CodePane(
     onTools: () -> Unit,
     onAllFiles: () -> Unit,
     design: DesignButton?,
+    /** Set where the program can also be built from blocks. */
+    blocks: Blocks?,
     modifier: Modifier,
 ) {
     val completion =
@@ -630,68 +655,141 @@ private fun CodePane(
             FileStrip(state, { onEvent(ChallengeEvent.FileSelected(it)) }, onAllFiles, design)
         }
         if (state.locked && showTools) LockedNote()
-        // Each file keeps its own place in the scroll.
-        key(state.file) {
-            CodeEditor(
-                value = state.code,
-                onValueChange = { onEvent(ChallengeEvent.CodeChanged(it)) },
-                label = stringResource(R.string.code_field),
-                errorLine = state.blankLine ?: error?.span?.line,
-                jump = state.jump,
-                selectedLines = state.helpers.picked?.lines,
-                onLineTap = { onEvent(ChallengeEvent.Refactor(RefactorEvent.LineTapped(it))) },
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                readOnly = state.locked,
-            )
+        val built = blocks?.blocks
+        val settings = LocalAppSettings.current
+        val focus = LocalFocusManager.current
+        // Over the text, the switch gives way before the last lines of code do. Over blocks it
+        // stays, as the way back.
+        val wrong = state.blankLine != null || error != null
+        val tight =
+            LocalConfiguration.current.screenHeightDp < SWITCH_HEIGHT ||
+                (wrong && LocalDensity.current.fontScale > 1.3f)
+        if (blocks != null && showTools && !cramped && (built != null || !tight)) {
+            ModeSwitch(built != null) { wanted ->
+                focus.clearFocus()
+                keyboard?.hide()
+                settings.setBlocks(wanted)
+                blocks.view.open = null
+                blocks.view.selected = false
+                blocks.view.shown = wanted && blocks.canShow(state.code.text)
+                blocks.view.refused = wanted && !blocks.view.shown
+            }
         }
-        if (!showTools) {
+        if (blocks != null && built != null) {
+            val line = state.blankLine ?: error?.span?.line
+            BlockList(built, state, blocks.view, line, onEvent, Modifier.weight(1f).fillMaxWidth())
+        } else {
+            // Each file keeps its own place in the scroll.
+            key(state.file) {
+                CodeEditor(
+                    value = state.code,
+                    onValueChange = { onEvent(ChallengeEvent.CodeChanged(it)) },
+                    label = stringResource(R.string.code_field),
+                    errorLine = state.blankLine ?: error?.span?.line,
+                    jump = state.jump,
+                    selectedLines = state.helpers.picked?.lines,
+                    onLineTap = { onEvent(ChallengeEvent.Refactor(RefactorEvent.LineTapped(it))) },
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    readOnly = state.locked,
+                )
+            }
+        }
+        // The gap being filled keeps its field: taken away, the keyboard that left no room would close.
+        val filling = built != null && blocks.view.open != null
+        if (!showTools && !filling) {
             // Only the suggestions are worth a row when there is room for nothing else.
             completion?.let { SuggestionBar(it, onEvent) }
             return@Column
         }
-        val jump = { onEvent(ChallengeEvent.JumpToLine) }
-        val locale = LocalConfiguration.current.locales[0]
-        if (state.blankLine != null) {
-            ErrorBanner(
-                state.file.takeIf {
-                    state.manyFiles
-                },
-                state.blankLine,
-                AnnotatedString(stringResource(R.string.fill_blank)),
-                compact = cramped,
-                onJump = jump,
-                onExplain = null,
-            )
-        } else if (error != null) {
-            ErrorBanner(
-                state.file.takeIf { state.manyFiles },
-                error.span.line,
-                inlineCode(Messages.format(error, locale)),
-                compact = cramped,
-                onJump = jump,
-                onExplain = {
-                    keyboard?.hide()
-                    onEvent(ChallengeEvent.Explain)
-                },
-            )
-        }
-        // Nothing to type into a locked file.
-        if (state.locked) return@Column
-        state.helpers.made?.let { MadeNotice(it) { onEvent(ChallengeEvent.Refactor(RefactorEvent.Undo)) } }
-        state.challenge.stars.quality?.maxTokens?.let { par ->
-            val sources = state.sources
-            val prices = state.prices
-            val size = remember(sources, prices) { Metrics.size(sources, prices) }
-            val imports =
-                remember(sources, prices) {
-                    prices.toList().filter { (name, _) ->
-                        val line = Regex("""(?m)^\s*import\s+$name\b""")
-                        sources.any { line.containsMatchIn(it.source) }
+        if (showTools) {
+            val jump = { onEvent(ChallengeEvent.JumpToLine) }
+            val locale = LocalConfiguration.current.locales[0]
+            val refused = blocks != null && built == null && settings.blocks && blocks.view.refused
+            val unread =
+                remember(
+                    state.code.text,
+                    refused,
+                ) { if (refused) Parser.parse(state.code.text).errors else emptyList() }
+            if (refused && state.blankLine == null && error == null) {
+                val first = unread.firstOrNull()
+                val why = first?.let { Messages.format(it, locale) + " " }.orEmpty()
+                ErrorBanner(
+                    null,
+                    first?.span?.line ?: 1,
+                    inlineCode(
+                        why +
+                            stringResource(
+                                if (first ==
+                                    null
+                                ) {
+                                    R.string.challenge_blocks_unshown
+                                } else {
+                                    R.string.challenge_blocks_refused
+                                },
+                            ),
+                    ),
+                    compact = cramped,
+                    onJump = { onEvent(ChallengeEvent.ShowLine(state.file, first?.span?.line ?: 1)) },
+                    onExplain = null,
+                )
+            } else if (state.blankLine != null && blocks?.view?.open == null) {
+                ErrorBanner(
+                    state.file.takeIf {
+                        state.manyFiles
+                    },
+                    state.blankLine,
+                    AnnotatedString(stringResource(R.string.fill_blank)),
+                    compact = cramped,
+                    onJump = jump,
+                    onExplain = null,
+                )
+            } else if (error != null) {
+                ErrorBanner(
+                    state.file.takeIf { state.manyFiles },
+                    error.span.line,
+                    inlineCode(Messages.format(error, locale)),
+                    compact = cramped,
+                    onJump = jump,
+                    onExplain = {
+                        keyboard?.hide()
+                        onEvent(ChallengeEvent.Explain)
+                    },
+                )
+            }
+            // Nothing to type into a locked file.
+            if (state.locked) return@Column
+            state.helpers.made?.let { MadeNotice(it) { onEvent(ChallengeEvent.Refactor(RefactorEvent.Undo)) } }
+            state.challenge.stars.quality?.maxTokens?.let { par ->
+                val sources = state.sources
+                val prices = state.prices
+                val size = remember(sources, prices) { Metrics.size(sources, prices) }
+                val imports =
+                    remember(sources, prices) {
+                        prices.toList().filter { (name, _) ->
+                            val line = Regex("""(?m)^\s*import\s+$name\b""")
+                            sources.any { line.containsMatchIn(it.source) }
+                        }
                     }
-                }
-            SizeBar(size, par, imports)
+                SizeBar(size, par, imports)
+            }
         }
-        KeyBar(state, completion, onEvent, onAllWords, withUndo, onTools)
+        if (blocks != null && built != null) {
+            val most = (LocalConfiguration.current.screenHeightDp * TRAY_SHARE).dp
+            val oneRow = cramped || LocalDensity.current.fontScale > 1.3f
+            BlockTray(
+                built,
+                state,
+                blocks.view,
+                onEvent,
+                oneRow,
+                withUndo,
+                onTools,
+                Modifier.heightIn(max = most),
+                fieldOnly = !showTools,
+            )
+        } else {
+            KeyBar(state, completion, onEvent, onAllWords, withUndo, onTools)
+        }
     }
 }
 

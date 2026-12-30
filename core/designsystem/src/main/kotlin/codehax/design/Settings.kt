@@ -77,6 +77,9 @@ class AppSettings(
     val setVibration: (Boolean) -> Unit = {},
     /** The phone is on silent, so no sound will be heard. */
     val silenced: () -> Boolean = { false },
+    /** Write Act I programs with blocks. */
+    val blocks: Boolean = false,
+    val setBlocks: (Boolean) -> Unit = {},
 )
 
 val LocalAppSettings = compositionLocalOf { AppSettings() }

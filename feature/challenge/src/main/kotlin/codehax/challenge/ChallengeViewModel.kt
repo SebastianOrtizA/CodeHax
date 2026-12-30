@@ -20,6 +20,7 @@ import codehax.editor.blankLine
 import codehax.editor.complete
 import codehax.editor.insert
 import codehax.editor.nextBlank
+import codehax.editor.onLine
 import codehax.editor.selectBlankOnLine
 import codehax.editor.snapToBlank
 import codehax.editor.without
@@ -171,6 +172,12 @@ sealed interface ChallengeEvent {
 
     data class BranchPressed(val branch: Branch, val template: Boolean) : ChallengeEvent
 
+    /** A change made with blocks, which is a change to the code like any other. */
+    data class BlocksEdited(val value: TextFieldValue) : ChallengeEvent
+
+    /** A block picked: the cursor goes to its line. */
+    data class CursorMoved(val line: Int) : ChallengeEvent
+
     /** A suggestion for the name whose first part, [typed], is there. */
     data class Suggested(val typed: String, val suggestion: Suggestion, val template: Boolean) : ChallengeEvent
 
@@ -295,6 +302,8 @@ class ChallengeViewModel(
             is ChallengeEvent.KeyPressed -> edit(current.code.insert(event.text))
             is ChallengeEvent.WordPressed -> edit(current.code.addWord(event.word, event.template))
             is ChallengeEvent.BranchPressed -> edit(current.code.addBranch(event.branch, event.template))
+            is ChallengeEvent.BlocksEdited -> edit(event.value)
+            is ChallengeEvent.CursorMoved -> show(current.code.onLine(event.line))
             is ChallengeEvent.Suggested -> edit(current.code.suggested(event))
             ChallengeEvent.JumpToLine -> jumpToError()
             is ChallengeEvent.ShowLine -> showLine(event.file, event.line)

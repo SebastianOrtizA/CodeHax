@@ -390,4 +390,23 @@
         <item quantity="one">%1$d place changes.</item>
         <item quantity="other">%1$d places change.</item>
     </plurals>
+    <string name="challenge_blocks_text">Text</string>
+    <string name="challenge_blocks_blocks">Blocks</string>
+    <string name="challenge_blocks_here">the next block goes here</string>
+    <string name="challenge_blocks_add">Add a block</string>
+    <string name="challenge_blocks_add_spoken">Add %1$s</string>
+    <string name="challenge_blocks_selected">Selected block</string>
+    <string name="challenge_blocks_up">Move up</string>
+    <string name="challenge_blocks_down">Move down</string>
+    <string name="challenge_blocks_delete">Delete</string>
+    <string name="challenge_blocks_fill">Fill the gap</string>
+    <string name="challenge_blocks_type">type here, or tap below</string>
+    <string name="challenge_blocks_next">Next gap ▸</string>
+    <string name="challenge_blocks_done">Done</string>
+    <string name="challenge_blocks_gap">empty gap</string>
+    <string name="challenge_blocks_gap_holds">gap, %1$s</string>
+    <string name="challenge_blocks_erase">Erase the last piece</string>
+    <string name="challenge_blocks_fixed">the challenge needs this</string>
+    <string name="challenge_blocks_refused">Fix this to see it as blocks.</string>
+    <string name="challenge_blocks_unshown">This code cannot be shown as blocks.</string>
 </resources>

@@ -20,7 +20,7 @@ Revision 2 adds a new request: the game must go **from the basics to expert-leve
 The plan comes from three planning agents (Product Owner, UX/UI, Software Engineer). It was then extended for the expert curriculum.
 
 ## Unified decisions
-- **Language:** **Hax**. Blocks look like `if … then … end`. Keywords are in English; lessons, errors and hints are in both languages. Keyword lookup is table-driven, so Spanish keyword aliases can come later.
+- **Language:** **Hax**. Blocks look like `if … then … end`. Keywords are in English; lessons, errors and hints are in both languages. Keywords stay English in the Spanish app too; there are no Spanish aliases (decided 2026-12-29).
 - **Setting:** **"Overgrown Relay"**. A data relay has gone quiet in the year 2140, and glowing moss now covers it. Every challenge you solve sends power back to a node, and the node blooms. **Sprig** is a small drone that guides you.
 - **Themes:** the player picks Hacker terminal (the default), Overgrown Relay or Clean studio. Themes change the look, not layout or wording. See `.claude/skills/ui-builder/references/design-direction.md`.
   - Later acts give the story more depth: you go from fixing single nodes to *redesigning* the relay's architecture.
@@ -90,7 +90,7 @@ Each chapter has a lesson and 3–5 challenges. Challenge types are explained in
 11. **Accessibility:** TalkBack, 200% text, WCAG AA, icon plus text for pass/fail (never color alone), and a reduce-motion option.
 
 **Releases:**
-- **First release (v1.0):** all five acts, each with a boss mission, plus the sandbox, a Codex reference, Spanish keyword aliases, a step-through debugger, refactor helpers and block mode (Act I only). There is no date: it ships when this is complete. (Updated 2026-12-27; Acts IV and V and these features were planned as v1.1 and v1.2.)
+- **First release (v1.0):** all five acts, each with a boss mission, plus the sandbox, a Codex reference, a step-through debugger, refactor helpers and block mode (Act I only). Spanish keyword aliases were dropped on 2026-12-29. There is no date: it ships when this is complete. (Updated 2026-12-27; Acts IV and V and these features were planned as v1.1 and v1.2.)
 - **v2, after the first release:**
   - Cloud sync, daily challenges, leaderboards.
   - Challenges made by players.
@@ -337,7 +337,8 @@ Updated 2026-12-27. Steps 1–6 are on `main`. Each step gets its own branch off
     - Built on `debugger` and tried on the emulator: each visible example can be run line by line, forwards and back, with variables, calls, output, stop marks and a sentence for what just happened; the Sandbox has a button of its own. It records 2000 steps and costs no star. Not offered in `tdd` and `review` challenges. Mockup: `docs/design/mockups/debugger.html`.
 16. **Refactor helpers** (`refactor-helpers`): extract function, rename, extract class.
     - Built on `refactor-helpers` and tried on the emulator: tap a name to rename it everywhere it is meant, tap line numbers to extract a function (a private method when the lines use `self`), and select a class line to extract a class that keeps passing the calls on. The change is shown before it is made, can be undone, costs no star and works in challenges too; names the tests use stay. Mockup: `docs/design/mockups/refactor-helpers.html`.
-17. **Easier entry** (`easy-entry`): Spanish keyword aliases, and block mode for Act I.
+17. **Easier entry** (`easy-entry`): block mode for Act I. Blocks are added by tapping, and a Blocks / Text switch in every Act I challenge shows the same program either way (decided 2026-12-29).
+    - Built on `easy-entry` and tried on the emulator. The blocks are drawn from the code itself, so undo, saving and running are the same in both views. Mockup: `docs/design/mockups/block-mode.html`.
 
 **Act V**
 
