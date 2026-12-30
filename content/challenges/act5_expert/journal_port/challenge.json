@@ -1,0 +1,35 @@
+{
+  "id": "act5_journal_port", "act": 5, "chapter": "architecture", "order": 1, "version": 1, "type": "api",
+  "title": { "en": "Ports and adapters", "es": "Puertos y adaptadores" },
+  "description": { "en": "`Store` is a port. Write the adapter `MemoryStore`, and the core `Journal(store)`: `add(entry)` saves the entry without the spaces around it, ignoring empty ones, and `count()` says how many are kept. `Journal` must not know which store it has.", "es": "`Store` es un puerto. Escribe el adaptador `MemoryStore` y el núcleo `Journal(store)`: `add(entry)` guarda la entrada sin los espacios de alrededor, ignorando las vacías, y `count()` dice cuántas hay. `Journal` no debe saber qué almacén tiene." },
+  "story": { "en": "The disks will be replaced one day. The journal should not notice.", "es": "Algún día cambiarán los discos. El diario no debería enterarse." },
+  "topics": ["hexagonal", "dependency_injection"],
+  "files": [
+    { "name": "Store.hax", "starter": "Store.hax", "readonly": true },
+    { "name": "main.hax", "starter": "starter.hax" }
+  ],
+  "visibleTests": [
+    { "script": "let store = MemoryStore()\nlet journal = Journal(store)\njournal.add(\"  on  \")\njournal.add(\"off\")\nexpect(store.all()).toBe([\"on\", \"off\"])\nexpect(journal.count()).toBe(2)" }
+  ],
+  "hiddenTests": [
+    { "script": "let journal = Journal(MemoryStore())\njournal.add(\"   \")\nexpect(journal.count()).toBe(0)", "category": { "en": "only spaces", "es": "solo espacios" } },
+    { "script": "let a = MemoryStore()\nlet b = MemoryStore()\nJournal(a).add(\"x\")\nexpect(b.all()).toBe([])", "category": { "en": "two stores", "es": "dos almacenes" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class Spy implements Store\n  private seen: list<text> = []\n  func save(line: text)\n    push(self.seen, \"spy:\" + line)\n  end\n  func all(): list<text>\n    return self.seen\n  end\nend",
+      "script": "let spy = Spy()\nlet journal = Journal(spy)\njournal.add(\"hi\")\nexpect(spy.all()).toBe([\"spy:hi\"])\nexpect(journal.count()).toBe(1)",
+      "category": { "en": "a store you have not seen", "es": "un almacén que no has visto" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noConstructionInClasses", "message": "rule.noConstructionInClasses" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "The core receives its adapter. It never creates one.", "es": "El núcleo recibe su adaptador. Nunca lo crea." },
+    { "en": "`Journal` keeps a `Store` given to `init`, and only calls `save` and `all`.", "es": "`Journal` guarda el `Store` que recibe en `init` y solo llama a `save` y `all`." },
+    { "en": "class Journal\n  private store: Store\n  init(store: Store)\n    self.store = store\n  end\n  ...\nend", "es": "class Journal\n  private store: Store\n  init(store: Store)\n    self.store = store\n  end\n  ...\nend" }
+  ]
+}

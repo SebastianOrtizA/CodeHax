@@ -1,0 +1,12 @@
+record Reading
+  node: text
+  power: number
+end
+
+func boosted(reading: Reading, extra: number): Reading
+  return Reading(reading.node, reading.power + extra)
+end
+
+func boost_all(readings: list<Reading>, extra: number): list<Reading>
+  return map(readings, fn(r) -> boosted(r, extra))
+end

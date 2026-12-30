@@ -1,0 +1,27 @@
+func hops(links, start, goal)
+  let near = {}
+  for link in links do
+    for i from 0 to 1 do
+      if not has(near, link[i]) then
+        near[link[i]] = []
+      end
+      push(near[link[i]], link[1 - i])
+    end
+  end
+  let distance = {start: 0}
+  let queue = [start]
+  for node in queue do
+    if node == goal then
+      return distance[node]
+    end
+    if has(near, node) then
+      for next in near[node] do
+        if not has(distance, next) then
+          distance[next] = distance[node] + 1
+          push(queue, next)
+        end
+      end
+    end
+  end
+  return -1
+end

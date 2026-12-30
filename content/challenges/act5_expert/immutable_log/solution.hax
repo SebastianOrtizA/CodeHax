@@ -1,0 +1,11 @@
+func with_alarm(log, alarm)
+  let next = copy(log)
+  push(next, alarm)
+  return next
+end
+
+func without_first(log)
+  let next = copy(log)
+  remove_at(next, 0)
+  return next
+end

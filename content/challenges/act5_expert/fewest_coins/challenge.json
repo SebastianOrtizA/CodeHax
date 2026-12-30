@@ -1,0 +1,27 @@
+{
+  "id": "act5_fewest_coins", "act": 5, "chapter": "algorithms", "order": 4, "version": 1, "type": "io",
+  "title": { "en": "Just enough cells", "es": "Las celdas justas" },
+  "description": { "en": "`cells` lists the sizes of power cell you have, as many of each as you like. Write `fewest(cells, needed)`: the smallest number of cells that add up to exactly `needed`, or `-1` if none do.", "es": "`cells` lista los tamaños de celda que tienes, con todas las unidades que quieras de cada uno. Escribe `fewest(cells, needed)`: el menor número de celdas que suman exactamente `needed`, o `-1` si no se puede." },
+  "story": { "en": "Every slot in the transmitter is precious.", "es": "Cada ranura del transmisor vale oro." },
+  "topics": ["dynamic_programming"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "fewest", "params": ["cells", "needed"] },
+  "visibleTests": [
+    { "args": [[1, 5, 10], 17], "expected": 4 },
+    { "args": [[1, 3, 4], 6], "expected": 2 },
+    { "args": [[4, 6], 7], "expected": -1 }
+  ],
+  "hiddenTests": [
+    { "args": [[2], 0], "expected": 0, "category": { "en": "nothing needed", "es": "no se necesita nada" } },
+    { "args": [[1, 7, 10], 14], "expected": 2, "category": { "en": "the biggest first is not best", "es": "la mayor primero no es lo mejor" } },
+    { "args": [[5, 3], 11], "expected": 3, "category": { "en": "no cell of size one", "es": "sin celdas de tamaño uno" } },
+    { "args": [[1, 6, 9], 100], "expected": 12, "category": { "en": "a big amount", "es": "una cantidad grande" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 5000 } },
+  "hints": [
+    { "en": "Taking the biggest cell first is not always best: try `[1, 3, 4]` and `6`.", "es": "Coger primero la mayor no siempre es lo mejor: prueba con `[1, 3, 4]` y `6`." },
+    { "en": "Work out the answer for 1, then 2, and so on. Each one uses the answers before it.", "es": "Calcula la respuesta para 1, luego para 2, y así. Cada una usa las anteriores." },
+    { "en": "best[amount] is one more than the smallest best[amount - cell] that is not -1.", "es": "best[amount] es uno más que el menor best[amount - cell] que no sea -1." }
+  ]
+}

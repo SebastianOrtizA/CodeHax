@@ -1,0 +1,23 @@
+{
+  "id": "act5_one_queue", "act": 5, "chapter": "generics", "order": 3, "version": 1, "type": "refactor",
+  "title": { "en": "One queue", "es": "Una sola cola" },
+  "description": { "en": "`NumberQueue` and `TextQueue` differ only in a type. Replace them with one `Queue<T>`. `numbers()` and `words()` must go on working.", "es": "`NumberQueue` y `TextQueue` solo se diferencian en un tipo. Cámbialas por una `Queue<T>`. `numbers()` y `words()` deben seguir funcionando." },
+  "story": { "en": "A third queue was about to be copied.", "es": "Estaban a punto de copiar una tercera cola." },
+  "topics": ["generics", "refactoring"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let q = numbers()\nq.add(1)\nq.add(2)\nexpect(q.take()).toBe(1)" },
+    { "script": "let q = words()\nq.add(\"a\")\nq.add(\"b\")\nexpect(q.take()).toBe(\"a\")\nexpect(q.take()).toBe(\"b\")" }
+  ],
+  "hiddenTests": [
+    { "script": "let a = numbers()\nlet b = numbers()\na.add(1)\nb.add(2)\nexpect(a.take()).toBe(1)\nexpect(b.take()).toBe(2)", "category": { "en": "two queues at once", "es": "dos colas a la vez" } }
+  ],
+  "rules": [{ "rule": "maxTypes", "message": "rule.maxTypes", "params": { "max": 1 } }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "What is the only thing that differs between the two classes?", "es": "¿Qué es lo único que cambia entre las dos clases?" },
+    { "en": "Give the class a type parameter, and say which one in the annotation of a variable.", "es": "Dale a la clase un parámetro de tipo y di cuál en la anotación de una variable." },
+    { "en": "func numbers()\n  let queue: Queue<number> = Queue()\n  return queue\nend", "es": "func numbers()\n  let queue: Queue<number> = Queue()\n  return queue\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 100 } }
+}

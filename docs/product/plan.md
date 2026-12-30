@@ -345,6 +345,7 @@ Updated 2026-12-27. Steps 1–6 are on `main`. Each step gets its own branch off
 18. **Language for Act V** (`lang-v5`): generics, `module`/`import` across files, and `task`/`await` on a deterministic scheduler. Tasks switch only at `await` and `pause`, and a file becomes a module with a `module name` first line (decided 2026-12-29).
     - Built on `lang-v5`, tested on the desktop and on the emulator. The key bar, the Codex entry for `pause` and highlighting of the new words come with Act V's lessons.
 19. **Act V: Expert** (`act5`): lessons, challenges and the code review mission.
+    - Built on `act5`: eight chapters (Immutability, Generics, Data structures, Algorithms, Concurrency, Architecture, Domain modelling, Code review), 32 challenges and the boss mission "The fast lane". The code review mission is the last chapter of the main path. `task`, `await`, `module`, `import` and `pause` are in the key bar, the Codex and the highlighting.
 
 **Release**
 

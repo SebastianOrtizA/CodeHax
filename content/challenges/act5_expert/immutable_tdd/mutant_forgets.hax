@@ -1,0 +1,3 @@
+func with_reading(log, value)
+  return [value]
+end

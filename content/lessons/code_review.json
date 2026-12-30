@@ -1,0 +1,13 @@
+{
+  "chapter": "code_review",
+  "cards": [
+    { "title": { "en": "Read before you judge", "es": "Lee antes de juzgar" }, "body": { "en": "A review asks: does it work, can the next person read it, and what will hurt when it changes?", "es": "Una revisión pregunta: ¿funciona?, ¿lo entenderá la siguiente persona?, ¿qué dolerá cuando cambie?" } },
+    { "title": { "en": "Name the problem", "es": "Nombra el problema" }, "body": { "en": "Point at lines and say which principle they break: **SRP**, **OCP**, **LSP**, **ISP**, **DIP**, **DRY** or **YAGNI**. Be specific, and kind: you review the code, not the person.", "es": "Señala líneas y di qué principio rompen: **SRP**, **OCP**, **LSP**, **ISP**, **DIP**, **DRY** o **YAGNI**. Sé concreto y amable: revisas el código, no a la persona." } },
+    { "title": { "en": "Good code too", "es": "También hay código bueno" }, "body": { "en": "Sometimes the right review is that nothing is wrong. Do not invent a problem to have something to say.", "es": "A veces la revisión correcta es que no hay nada mal. No inventes un problema para tener algo que decir." } }
+  ],
+  "summary": [
+    { "en": "Look for what will hurt later", "es": "Buscar lo que dolerá después" },
+    { "en": "Point at lines and name the principle", "es": "Señalar líneas y nombrar el principio" },
+    { "en": "Say when code is fine", "es": "Decir cuándo el código está bien" }
+  ]
+}

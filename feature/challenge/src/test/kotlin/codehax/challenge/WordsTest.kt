@@ -19,8 +19,13 @@ class WordsTest {
 
     private val names = WORDS.map { it.text }.toSet()
 
-    // `record` and `enum` are words only where they declare a type.
-    private val notDeclaring = Regex("""(?m)(?<!^)\b(record|enum)\b|^(record|enum)\b(?!\s+[A-Za-z_])""")
+    // `record`, `enum` and `module` are words only at the start of a line, and `task` and `await` only
+    // before a name. Anywhere else they are ordinary names.
+    private val notDeclaring =
+        Regex(
+            """(?m)(?<!^)\b(record|enum|module)\b|^(record|enum|module)\b(?!\s+[A-Za-z_])|""" +
+                """\b(task|await)\b(?![ \t]+[A-Za-z_])""",
+        )
 
     private fun wordsIn(code: String) =
         Regex("""[A-Za-z_]+""")

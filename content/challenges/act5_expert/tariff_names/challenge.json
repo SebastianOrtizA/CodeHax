@@ -1,0 +1,21 @@
+{
+  "id": "act5_tariff_names", "act": 5, "chapter": "domain", "order": 3, "version": 1, "type": "refactor",
+  "title": { "en": "Say what it means", "es": "Di lo que significa" },
+  "description": { "en": "`7`, `4` and `25` mean something to the people who sell power, and nothing to a reader. Give each its name. Both prices must stay the same.", "es": "`7`, `4` y `25` significan algo para quien vende energía y nada para quien lee. Pon nombre a cada uno. Ambos precios deben seguir igual." },
+  "story": { "en": "Someone raised the fee and changed only half of it.", "es": "Alguien subió la cuota y cambió solo la mitad." },
+  "topics": ["ubiquitous_language", "refactoring"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(day_price(10)).toBe(95)\nexpect(night_price(10)).toBe(65)" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(day_price(0)).toBe(25)\nexpect(night_price(1)).toBe(29)", "category": { "en": "small amounts", "es": "cantidades pequeñas" } }
+  ],
+  "rules": [{ "rule": "noMagicNumbers", "message": "rule.noMagicNumbers" }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "A number is named when it is the whole value of a variable.", "es": "Un número tiene nombre cuando es todo el valor de una variable." },
+    { "en": "Use the names the business uses: day rate, night rate, connection fee.", "es": "Usa las palabras del negocio: tarifa de día, de noche y cuota de conexión." },
+    { "en": "let CONNECTION_FEE = 25", "es": "let CONNECTION_FEE = 25" }
+  ]
+}

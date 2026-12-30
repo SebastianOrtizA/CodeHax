@@ -1,0 +1,24 @@
+{
+  "id": "act5_safe_deposit", "act": 5, "chapter": "concurrency", "order": 2, "version": 1, "type": "api",
+  "title": { "en": "The lost deposit", "es": "El ingreso perdido" },
+  "description": { "en": "Two deposits run at once, and one of them disappears. Fix `deposit(account, amount)`. It must still call `account.confirm()` once for each deposit.", "es": "Dos ingresos se ejecutan a la vez y uno desaparece. Arregla `deposit(account, amount)`. Debe seguir llamando a `account.confirm()` una vez por ingreso." },
+  "story": { "en": "The power ledger is short, and no single line of it is wrong.", "es": "Faltan unidades en el libro de energía y ninguna línea está mal por sí sola." },
+  "topics": ["race_condition", "tasks"],
+  "files": [
+    { "name": "Account.hax", "starter": "Account.hax", "readonly": true },
+    { "name": "main.hax", "starter": "starter.hax" }
+  ],
+  "visibleTests": [
+    { "script": "let account = Account()\nlet a = task deposit(account, 10)\nlet b = task deposit(account, 5)\nawait a\nawait b\nexpect(account.balance).toBe(15)\nexpect(account.confirmed).toBe(2)" }
+  ],
+  "hiddenTests": [
+    { "script": "let account = Account()\ndeposit(account, 7)\nexpect(account.balance).toBe(7)\nexpect(account.confirmed).toBe(1)", "category": { "en": "one on its own", "es": "uno solo" } },
+    { "script": "let account = Account()\nlet all = []\nfor i from 1 to 10 do\n  push(all, task deposit(account, i))\nend\nfor job in all do\n  await job\nend\nexpect(account.balance).toBe(55)", "category": { "en": "ten at once", "es": "diez a la vez" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Follow both tasks. What did each one read, and when?", "es": "Sigue las dos tareas. ¿Qué leyó cada una y cuándo?" },
+    { "en": "The balance is read before the wait and written after it, so it is out of date.", "es": "El saldo se lee antes de la espera y se escribe después, así que está anticuado." },
+    { "en": "Wait first. Then read and write in one line.", "es": "Espera primero. Luego lee y escribe en una sola línea." }
+  ]
+}

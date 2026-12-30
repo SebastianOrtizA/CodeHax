@@ -1,0 +1,23 @@
+{
+  "id": "act5_generic_pair", "act": 5, "chapter": "generics", "order": 2, "version": 1, "type": "api",
+  "title": { "en": "Any two", "es": "Dos cualesquiera" },
+  "description": { "en": "Write the record `Pair<A, B>` with `left` and `right`, and `swapped(pair)`, which returns them the other way round. Then write `first_match(items, wanted, fallback)`: the first item `wanted` says yes to, or `fallback`.", "es": "Escribe el record `Pair<A, B>` con `left` y `right`, y `swapped(pair)`, que los devuelve al revés. Después escribe `first_match(items, wanted, fallback)`: el primer elemento al que `wanted` diga que sí, o `fallback`." },
+  "story": { "en": "Write the tool once, and it fits every cable.", "es": "Escribe la herramienta una vez y servirá para todos los cables." },
+  "topics": ["generics", "records"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(swapped(Pair(1, \"a\"))).toBe(Pair(\"a\", 1))" },
+    { "script": "expect(first_match([1, 8, 9], fn(n) -> n > 5, 0)).toBe(8)\nexpect(first_match([\"a\"], fn(t) -> t == \"z\", \"none\")).toBe(\"none\")" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(first_match([], fn(n) -> true, 7)).toBe(7)", "category": { "en": "an empty list", "es": "una lista vacía" } },
+    { "script": "expect(swapped(swapped(Pair(true, 3)))).toBe(Pair(true, 3))", "category": { "en": "swapping twice", "es": "intercambiar dos veces" } }
+  ],
+  "rules": [{ "rule": "allTyped", "message": "rule.allTyped" }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "A function takes type names too: `func swapped<A, B>(…)`.", "es": "Una función también admite tipos: `func swapped<A, B>(…)`." },
+    { "en": "`swapped` takes a `Pair<A, B>` and returns a `Pair<B, A>`. `wanted` is a `function`.", "es": "`swapped` recibe un `Pair<A, B>` y devuelve un `Pair<B, A>`. `wanted` es una `function`." },
+    { "en": "func first_match<T>(items: list<T>, wanted: function, fallback: T): T\n  ...\nend", "es": "func first_match<T>(items: list<T>, wanted: function, fallback: T): T\n  ...\nend" }
+  ]
+}

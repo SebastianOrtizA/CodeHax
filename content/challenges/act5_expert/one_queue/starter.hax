@@ -1,0 +1,31 @@
+class NumberQueue
+  private items: list<number> = []
+
+  func add(item: number)
+    push(self.items, item)
+  end
+
+  func take(): number
+    return remove_at(self.items, 0)
+  end
+end
+
+class TextQueue
+  private items: list<text> = []
+
+  func add(item: text)
+    push(self.items, item)
+  end
+
+  func take(): text
+    return remove_at(self.items, 0)
+  end
+end
+
+func numbers()
+  return NumberQueue()
+end
+
+func words()
+  return TextQueue()
+end

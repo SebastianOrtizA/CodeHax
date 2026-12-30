@@ -1,0 +1,30 @@
+func visit(node, near, seen)
+  if seen[node] then
+    return nil
+  end
+  seen[node] = true
+  for next in near[node] do
+    visit(next, near, seen)
+  end
+end
+
+func groups(count, links)
+  let near = []
+  let seen = []
+  repeat count times
+    push(near, [])
+    push(seen, false)
+  end
+  for link in links do
+    push(near[link[0]], link[1])
+    push(near[link[1]], link[0])
+  end
+  let found = 0
+  for node from 0 to count - 1 do
+    if not seen[node] then
+      found += 1
+      visit(node, near, seen)
+    end
+  end
+  return found
+end

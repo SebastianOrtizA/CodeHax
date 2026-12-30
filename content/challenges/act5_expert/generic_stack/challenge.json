@@ -1,0 +1,26 @@
+{
+  "id": "act5_generic_stack", "act": 5, "chapter": "generics", "order": 1, "version": 1, "type": "api",
+  "title": { "en": "A stack of anything", "es": "Una pila de lo que sea" },
+  "description": { "en": "Write `Stack<T>`. `add(item)` puts it on top, `take()` removes and returns the top one, and `size()` counts them. Taking from an empty stack throws an error.", "es": "Escribe `Stack<T>`. `add(item)` lo pone arriba, `take()` quita y devuelve el de arriba, y `size()` los cuenta. Sacar de una pila vacía lanza un error." },
+  "story": { "en": "Packets, tools, numbers: the relay piles up all of them the same way.", "es": "Paquetes, herramientas, números: el repetidor los apila todos igual." },
+  "topics": ["generics"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let s: Stack<number> = Stack()\ns.add(1)\ns.add(2)\nexpect(s.take()).toBe(2)\nexpect(s.size()).toBe(1)" },
+    { "script": "let s: Stack<text> = Stack()\ns.add(\"a\")\nexpect(s.take()).toBe(\"a\")" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(fn() -> Stack().take()).toThrow()", "category": { "en": "taking from nothing", "es": "sacar de la nada" } },
+    { "script": "let a = Stack()\nlet b = Stack()\na.add(1)\nexpect(b.size()).toBe(0)", "category": { "en": "two stacks", "es": "dos pilas" } }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "allTyped", "message": "rule.allTyped" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "`T` stands for whatever type the stack holds. Write it once after the class name.", "es": "`T` representa el tipo que guarde la pila. Escríbelo una vez tras el nombre de la clase." },
+    { "en": "Keep a `private items: list<T> = []`. `push` and `pop` work on its end.", "es": "Guarda `private items: list<T> = []`. `push` y `pop` trabajan en su final." },
+    { "en": "class Stack<T>\n  private items: list<T> = []\n  func add(item: T)\n    ...\n  end\nend", "es": "class Stack<T>\n  private items: list<T> = []\n  func add(item: T)\n    ...\n  end\nend" }
+  ]
+}

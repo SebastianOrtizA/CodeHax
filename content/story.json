@@ -197,6 +197,49 @@
       { "who": "sprig", "text": { "en": "Will you come back up, M.? We could use you.", "es": "¿Vas a subir, M.? Nos vendrías bien." } },
       { "who": "unknown", "text": { "en": "Yes. There is a bigger network out there. It is slow.", "es": "Sí. Ahí fuera hay una red más grande. Y va muy lenta." } },
       { "who": "you", "text": { "en": "Report filed. Next: make it fast.", "es": "Informe enviado. Siguiente: hacerla rápida." } }
+    ] },
+    { "id": "immutability", "scene": "scan", "title": { "en": "The long wire", "es": "El cable largo" }, "lines": [
+      { "who": "system", "text": { "en": "Outer network reached. 40 stations, 1 reply every 9 seconds.", "es": "Red exterior alcanzada. 40 estaciones, 1 respuesta cada 9 segundos." } },
+      { "who": "you", "text": { "en": "They keep changing each other's readings.", "es": "Se cambian las lecturas unas a otras." } },
+      { "who": "unknown", "text": { "en": "Now nothing changes behind your back. M. is listening.", "es": "Ahora nada cambia a tus espaldas. M. escucha." } }
+    ] },
+    { "id": "generics", "scene": "power", "title": { "en": "One shape for all", "es": "Una forma para todo" }, "lines": [
+      { "who": "system", "text": { "en": "Duplicate containers removed: 31.", "es": "Contenedores duplicados eliminados: 31." } },
+      { "who": "sprig", "text": { "en": "One box, and everything fits in it!", "es": "¡Una sola caja y todo cabe!" } },
+      { "who": "you", "text": { "en": "Fewer copies, fewer places to forget.", "es": "Menos copias, menos sitios que olvidar." } }
+    ] },
+    { "id": "structures", "scene": "decode", "title": { "en": "The map", "es": "El mapa" }, "message": { "en": "40 NODES\n112 LINKS\n3 LOOPS", "es": "40 NODOS\n112 ENLACES\n3 CICLOS" }, "lines": [
+      { "who": "system", "text": { "en": "Network graph built.", "es": "Grafo de la red construido." } },
+      { "who": "you", "text": { "en": "Packets were circling in three loops. That is half the delay.", "es": "Había paquetes dando vueltas en tres ciclos. Es la mitad del retraso." } },
+      { "who": "sprig", "text": { "en": "They have been going round for years?", "es": "¿Llevan años dando vueltas?" } }
+    ] },
+    { "id": "algorithms", "scene": "scan", "title": { "en": "Short paths", "es": "Caminos cortos" }, "lines": [
+      { "who": "system", "text": { "en": "Routes recalculated. Average hops: 9 → 3.", "es": "Rutas recalculadas. Saltos medios: 9 → 3." } },
+      { "who": "unknown", "text": { "en": "I tried every route, one by one, all night.", "es": "Yo probaba todas las rutas, una a una, toda la noche." } },
+      { "who": "you", "text": { "en": "You did it by hand. Now the code remembers for you.", "es": "Lo hacías a mano. Ahora el código lo recuerda por ti." } }
+    ] },
+    { "id": "concurrency", "scene": "uplink", "title": { "en": "All at once", "es": "Todo a la vez" }, "lines": [
+      { "who": "system", "text": { "en": "Stations answering in parallel: 40 of 40.", "es": "Estaciones respondiendo a la vez: 40 de 40." } },
+      { "who": "sprig", "text": { "en": "They are all talking at the same time, and nothing gets lost!", "es": "¡Hablan todas a la vez y no se pierde nada!" } },
+      { "who": "you", "text": { "en": "Because no one trusts what they read before waiting.", "es": "Porque nadie se fía de lo que leyó antes de esperar." } }
+    ] },
+    { "id": "architecture", "scene": "breach", "title": { "en": "Doors and walls", "es": "Puertas y muros" }, "lines": [
+      { "who": "system", "text": { "en": "Core isolated behind 4 ports.", "es": "Núcleo aislado tras 4 puertos." } },
+      { "who": "unknown", "text": { "en": "In my design, the alarm knew the radio by name.", "es": "En mi diseño, la alarma conocía la radio por su nombre." } },
+      { "who": "you", "text": { "en": "Now any radio will do, and none can bring it down.", "es": "Ahora vale cualquier radio y ninguna puede tumbarla." } }
+    ] },
+    { "id": "domain", "scene": "power", "title": { "en": "Plain words", "es": "Palabras claras" }, "lines": [
+      { "who": "system", "text": { "en": "Trust ledger balanced. Negative entries: 0.", "es": "Libro del Trust cuadrado. Entradas negativas: 0." } },
+      { "who": "sprig", "text": { "en": "I can read the code! It says what we say.", "es": "¡Puedo leer el código! Dice lo mismo que nosotros." } },
+      { "who": "you", "text": { "en": "Then you can tell us when it is wrong.", "es": "Entonces puedes avisarnos cuando se equivoque." } }
+    ] },
+    { "id": "code_review", "scene": "core", "title": { "en": "A second pair of eyes", "es": "Otro par de ojos" }, "lines": [
+      { "who": "system", "text": { "en": "Review complete. Network delay: 0.2 seconds.", "es": "Revisión completa. Retraso de la red: 0,2 segundos." } },
+      { "who": "unknown", "text": { "en": "Nobody ever read my code with me. Thank you.", "es": "Nunca nadie leyó mi código conmigo. Gracias." } },
+      { "who": "sprig", "text": { "en": "Then stay. Read the next person's with them.", "es": "Pues quédate. Lee con la próxima persona el suyo." } },
+      { "who": "unknown", "text": { "en": "I will. My name is Mara.", "es": "Lo haré. Me llamo Mara." } },
+      { "who": "you", "text": { "en": "Final report: the relay is fast, and it is not one person's any more.", "es": "Informe final: el repetidor es rápido y ya no es de una sola persona." } }
     ] }
+
   ]
 }

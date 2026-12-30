@@ -1,0 +1,3 @@
+func fewest(cells, needed)
+  # the fewest cells that add up to needed, or -1
+end

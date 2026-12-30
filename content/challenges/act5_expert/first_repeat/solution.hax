@@ -1,0 +1,10 @@
+func first_repeat(ids)
+  let seen = {}
+  for id in ids do
+    if has(seen, id) then
+      return id
+    end
+    seen[id] = true
+  end
+  return -1
+end

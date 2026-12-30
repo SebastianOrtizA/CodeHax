@@ -1,0 +1,17 @@
+func balanced(code)
+  let opens = {")": "(", "]": "["}
+  let stack = []
+  for c in code do
+    if c == "(" or c == "[" then
+      push(stack, c)
+    elif has(opens, c) then
+      if len(stack) == 0 then
+        return false
+      end
+      if pop(stack) != opens[c] then
+        return false
+      end
+    end
+  end
+  return len(stack) == 0
+end

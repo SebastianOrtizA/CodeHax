@@ -1,0 +1,21 @@
+{
+  "id": "act5_station_layers", "act": 5, "chapter": "architecture", "order": 2, "version": 1, "type": "refactor",
+  "title": { "en": "Wire it outside", "es": "Conéctalo desde fuera" },
+  "description": { "en": "The rule about heat builds its own screen, so it can never be shown anywhere else. Give the screen to `Thermostat`, and put the two together in `station`, the only place that knows both.", "es": "La regla del calor construye su propia pantalla, así que nunca podrá mostrarse en otro sitio. Entrega la pantalla a `Thermostat` y junta ambos en `station`, el único sitio que conoce a los dos." },
+  "story": { "en": "The control room moved. The thermostat still writes to the old wall.", "es": "La sala de control se mudó. El termostato sigue escribiendo en la pared vieja." },
+  "topics": ["layers", "dependency_injection", "refactoring"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(station(35)).toBe([\"hot\"])\nexpect(station(20)).toBe([\"fine\"])" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(station(30)).toBe([\"fine\"])", "category": { "en": "exactly at the limit", "es": "justo en el límite" } }
+  ],
+  "rules": [{ "rule": "noConstructionInClasses", "message": "rule.noConstructionInClasses" }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Which line of `Thermostat` creates something?", "es": "¿Qué línea de `Thermostat` crea algo?" },
+    { "en": "Declare the field without a value, and set it in `init`.", "es": "Declara el campo sin valor y asígnalo en `init`." },
+    { "en": "func station(degrees)\n  return Thermostat(Screen()).report(degrees)\nend", "es": "func station(degrees)\n  return Thermostat(Screen()).report(degrees)\nend" }
+  ]
+}

@@ -1,0 +1,24 @@
+class Network
+  private links = {}
+
+  func connect(a: text, b: text)
+    self.add(a, b)
+    self.add(b, a)
+  end
+
+  private func add(one: text, other: text)
+    if not has(self.links, one) then
+      self.links[one] = []
+    end
+    if not contains(self.links[one], other) then
+      push(self.links[one], other)
+    end
+  end
+
+  func neighbors(node: text): list<text>
+    if not has(self.links, node) then
+      return []
+    end
+    return sort(self.links[node])
+  end
+end

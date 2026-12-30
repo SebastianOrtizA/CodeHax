@@ -1,0 +1,58 @@
+# The port to the outer network. Sending takes a while.
+interface Link
+  func send(words: text)
+end
+
+# A stand-in for the network, which writes down what happens to it.
+class Recorder implements Link
+  private heard: list<text> = []
+
+  func send(words: text)
+    push(self.heard, "start " + words)
+    pause()
+    push(self.heard, "end " + words)
+  end
+
+  func lines(): list<text>
+    return self.heard
+  end
+end
+
+class Queue<T>
+  private items: list<T> = []
+
+  func add(item: T)
+    push(self.items, item)
+  end
+
+  func drain(): list<T>
+    let taken = self.items
+    self.items = []
+    return taken
+  end
+end
+
+class Sender
+  private link: Link
+  private waiting: Queue<text>
+
+  init(link: Link, waiting: Queue<text>)
+    self.link = link
+    self.waiting = waiting
+  end
+
+  func post(words: text)
+    self.waiting.add(words)
+  end
+
+  func flush(): number
+    let running = []
+    for words in self.waiting.drain() do
+      push(running, task self.link.send(words))
+    end
+    for job in running do
+      await job
+    end
+    return len(running)
+  end
+end

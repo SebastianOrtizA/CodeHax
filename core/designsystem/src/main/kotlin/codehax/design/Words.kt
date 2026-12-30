@@ -10,6 +10,8 @@ enum class WordGroup(
     ERRORS(R.string.words_errors),
     OBJECTS(R.string.words_objects),
     TESTS(R.string.words_tests),
+    TASKS(R.string.words_tasks),
+    MODULES(R.string.words_modules),
 }
 
 /** A word of the language, with what the word list says about it. */
@@ -56,4 +58,8 @@ val WORDS =
         Word("expect", "testing", WordGroup.TESTS, R.string.word_expect, "expect(area).toBe(4)"),
         Word("record", "factories", WordGroup.OBJECTS, R.string.word_record, "record Point\n  x: number\nend"),
         Word("enum", "factories", WordGroup.OBJECTS, R.string.word_enum, "enum Color\n  RED, BLUE\nend"),
+        Word("task", "concurrency", WordGroup.TASKS, R.string.word_task, "let job = task charge(cell)"),
+        Word("await", "concurrency", WordGroup.TASKS, R.string.word_await, "let done = await job"),
+        Word("module", "architecture", WordGroup.MODULES, R.string.word_module, "module storage"),
+        Word("import", "architecture", WordGroup.MODULES, R.string.word_import, "import storage"),
     )

@@ -1,0 +1,7 @@
+test "several at once"
+  expect(count_all(3)).toBe(3)
+end
+
+test "none"
+  expect(count_all(0)).toBe(0)
+end

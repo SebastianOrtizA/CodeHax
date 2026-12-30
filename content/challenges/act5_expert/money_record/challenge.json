@@ -1,0 +1,23 @@
+{
+  "id": "act5_money_record", "act": 5, "chapter": "domain", "order": 1, "version": 1, "type": "api",
+  "title": { "en": "Never below zero", "es": "Nunca bajo cero" },
+  "description": { "en": "Make `Credits` a record with an `amount`. `credits(amount)` creates one and throws an error if it is negative. `plus(a, b)` and `minus(a, b)` return new `Credits`, and can never give a negative amount.", "es": "Haz de `Credits` un record con un `amount`. `credits(amount)` crea uno y lanza un error si es negativo. `plus(a, b)` y `minus(a, b)` devuelven `Credits` nuevos y nunca pueden dar una cantidad negativa." },
+  "story": { "en": "A station once owed minus forty units of power to nobody.", "es": "Una estación llegó a deber menos cuarenta unidades de energía a nadie." },
+  "topics": ["value_object", "invariants"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(plus(credits(3), credits(4))).toBe(credits(7))\nexpect(minus(credits(9), credits(4))).toBe(credits(5))" },
+    { "script": "expect(fn() -> credits(0 - 1)).toThrow()" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(fn() -> minus(credits(1), credits(2))).toThrow()", "category": { "en": "spending too much", "es": "gastar de más" } },
+    { "script": "expect(minus(credits(2), credits(2)).amount).toBe(0)", "category": { "en": "spending it all", "es": "gastarlo todo" } }
+  ],
+  "rules": [{ "rule": "allTyped", "message": "rule.allTyped" }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Check the rule in one place only.", "es": "Comprueba la regla en un solo sitio." },
+    { "en": "`plus` and `minus` should build their result through `credits`.", "es": "`plus` y `minus` deben crear su resultado con `credits`." },
+    { "en": "func minus(a: Credits, b: Credits): Credits\n  return credits(a.amount - b.amount)\nend", "es": "func minus(a: Credits, b: Credits): Credits\n  return credits(a.amount - b.amount)\nend" }
+  ]
+}

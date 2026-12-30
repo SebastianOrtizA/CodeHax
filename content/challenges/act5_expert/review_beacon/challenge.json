@@ -1,0 +1,19 @@
+{
+  "id": "act5_review_beacon", "act": 5, "chapter": "code_review", "order": 2, "version": 1, "type": "review",
+  "title": { "en": "A broken promise", "es": "Una promesa rota" },
+  "description": { "en": "Everything that uses a Beacon expects flash() to return how many flashes are left. Tap the line that breaks this.", "es": "Todo el que usa un Beacon espera que flash() devuelva cuántos destellos quedan. Toca la línea que lo incumple." },
+  "story": { "en": "The child class passes every test of its own.", "es": "La clase hija supera todas sus propias pruebas." },
+  "topics": ["solid"],
+  "review": {
+    "code": "class Beacon\n  private left = 3\n\n  func flash(): number\n    self.left = max(self.left - 1, 0)\n    return self.left\n  end\nend\n\nclass BrokenBeacon extends Beacon\n  func flash(): number\n    throw Error(\"no lamp\")\n  end\nend",
+    "answerLines": [12],
+    "principle": "LSP",
+    "nudge": { "en": "Can every child stand in for its parent?", "es": "¿Puede cada hija ocupar el lugar de su madre?" },
+    "explanation": { "en": "Code written for Beacon never expects an error. BrokenBeacon cannot replace it.", "es": "El código escrito para Beacon no espera un error. BrokenBeacon no puede sustituirlo." }
+  },
+  "hints": [
+    { "en": "Compare what each flash() does.", "es": "Compara lo que hace cada flash()." },
+    { "en": "One of them does not return anything.", "es": "Una de ellas no devuelve nada." },
+    { "en": "The principle: substitution.", "es": "El principio: sustitución." }
+  ]
+}

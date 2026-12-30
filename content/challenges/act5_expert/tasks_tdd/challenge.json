@@ -1,0 +1,22 @@
+{
+  "id": "act5_tasks_tdd", "act": 5, "chapter": "concurrency", "order": 4, "version": 1, "type": "tdd",
+  "title": { "en": "Catch the race", "es": "Caza la carrera" },
+  "description": { "en": "`count_all(signals)` counts each signal in a task of its own and returns the total. Some versions of it lose signals, but not always. Write tests that catch them.", "es": "`count_all(signals)` cuenta cada señal en una tarea propia y devuelve el total. Algunas versiones pierden señales, pero no siempre. Escribe pruebas que las cacen." },
+  "story": { "en": "It worked when there was one signal. There is never one signal.", "es": "Funcionaba con una señal. Nunca hay una sola señal." },
+  "topics": ["race_condition", "testing"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "count_all", "params": ["signals"] },
+  "referenceTests": "reference_tests.hax",
+  "mutants": [
+    { "file": "mutant_race.hax", "category": { "en": "tasks that overwrite each other", "es": "tareas que se pisan" } },
+    { "file": "mutant_no_wait.hax", "category": { "en": "not waiting", "es": "no esperar" } },
+    { "file": "mutant_at_least_one.hax", "category": { "en": "no signals at all", "es": "ninguna señal" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "A race needs at least two runners.", "es": "Una carrera necesita al menos dos corredores." },
+    { "en": "Count several signals, and also none.", "es": "Cuenta varias señales y también ninguna." },
+    { "en": "expect(count_all(3)).toBe(3)\nexpect(count_all(0)).toBe(0)", "es": "expect(count_all(3)).toBe(3)\nexpect(count_all(0)).toBe(0)" }
+  ],
+  "stars": { "quality": { "maxTokens": 60 } }
+}

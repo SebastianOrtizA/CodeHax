@@ -1,0 +1,28 @@
+{
+  "id": "act5_bracket_check", "act": 5, "chapter": "structures", "order": 2, "version": 1, "type": "io",
+  "title": { "en": "Closed in order", "es": "Cerrados en orden" },
+  "description": { "en": "Write `balanced(code)`: `true` when every `(` and `[` is closed by its own kind, the last one opened first. Other characters do not count.", "es": "Escribe `balanced(code)`: `true` cuando cada `(` y `[` se cierra con el suyo, primero el último que se abrió. Los demás caracteres no cuentan." },
+  "story": { "en": "The old messages arrive with their brackets scrambled.", "es": "Los mensajes antiguos llegan con los paréntesis revueltos." },
+  "topics": ["stack"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "balanced", "params": ["code"] },
+  "visibleTests": [
+    { "args": ["a[0](b)"], "expected": true },
+    { "args": ["([)]"], "expected": false },
+    { "args": ["((x)"], "expected": false }
+  ],
+  "hiddenTests": [
+    { "args": [""], "expected": true, "category": { "en": "nothing at all", "es": "nada de nada" } },
+    { "args": [")("], "expected": false, "category": { "en": "closing first", "es": "cerrar primero" } },
+    { "args": ["[[([])]]"], "expected": true, "category": { "en": "deeply nested", "es": "muy anidado" } },
+    { "args": ["x]"], "expected": false, "category": { "en": "never opened", "es": "nunca abierto" } }
+  ],
+  "generator": { "count": 3, "args": [{ "type": "text", "len": [1, 8] }] },
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "The bracket to close is always the one opened last.", "es": "El que toca cerrar es siempre el último que se abrió." },
+    { "en": "Use a list as a stack: `push` when one opens, `pop` when one closes, and compare.", "es": "Usa una lista como pila: `push` al abrir, `pop` al cerrar, y compara." },
+    { "en": "Three ways to fail: nothing to pop, the wrong kind, or something left at the end.", "es": "Hay tres formas de fallar: no hay nada que sacar, no es del mismo tipo o queda algo al final." }
+  ],
+  "stars": { "quality": { "maxTokens": 130 } }
+}

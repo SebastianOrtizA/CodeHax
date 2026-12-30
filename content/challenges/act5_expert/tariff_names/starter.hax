@@ -1,0 +1,7 @@
+func day_price(units)
+  return units * 7 + 25
+end
+
+func night_price(units)
+  return units * 4 + 25
+end

@@ -1,0 +1,9 @@
+test "adds at the end of a new list"
+  let log = [1, 2]
+  expect(with_reading(log, 3)).toBe([1, 2, 3])
+  expect(log).toBe([1, 2])
+end
+
+test "empty"
+  expect(with_reading([], 5)).toBe([5])
+end

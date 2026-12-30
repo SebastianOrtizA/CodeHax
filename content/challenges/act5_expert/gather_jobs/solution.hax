@@ -1,0 +1,11 @@
+func gather(jobs)
+  let running = []
+  for job in jobs do
+    push(running, task job())
+  end
+  let results = []
+  for started in running do
+    push(results, await started)
+  end
+  return results
+end

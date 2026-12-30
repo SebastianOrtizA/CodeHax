@@ -1,0 +1,17 @@
+{
+  "chapter": "architecture",
+  "cards": [
+    { "title": { "en": "Layers", "es": "Capas" }, "body": { "en": "Keep the rules of your problem apart from screens, disks and radios. Outer layers may know the core; the core never knows them.", "es": "Separa las reglas del problema de pantallas, discos y radios. Las capas de fuera pueden conocer el núcleo; el núcleo nunca las conoce." } },
+    { "title": { "en": "Ports and adapters", "es": "Puertos y adaptadores" }, "body": { "en": "A **port** is an interface the core asks for. An **adapter** is a class that fulfils it. This is **hexagonal** architecture.", "es": "Un **puerto** es una interfaz que pide el núcleo. Un **adaptador** es una clase que la cumple. Es la arquitectura **hexagonal**." },
+      "compare": {
+        "before": { "code": "class Alarm\n  private screen = Screen()\nend\n\nclass Screen\nend", "note": { "en": "The alarm is tied to this screen.", "es": "La alarma queda atada a esta pantalla." } },
+        "after": { "code": "interface Output\n  func show(line: text)\nend\n\nclass Alarm\n  private output: Output\n\n  init(output: Output)\n    self.output = output\n  end\nend", "note": { "en": "Any output fits the port.", "es": "Cualquier salida encaja en el puerto." } }
+      } },
+    { "title": { "en": "Modules", "es": "Módulos" }, "body": { "en": "A file that starts with `module name` is a module. Others use it with `import name`, and what is `private` stays inside.", "es": "Un archivo que empieza con `module name` es un módulo. Los demás lo usan con `import name`, y lo `private` se queda dentro." } }
+  ],
+  "summary": [
+    { "en": "Keep the core free of technology", "es": "Mantener el núcleo libre de tecnología" },
+    { "en": "Let the core ask through ports", "es": "Que el núcleo pida por puertos" },
+    { "en": "Hide what others do not need", "es": "Esconder lo que otros no necesitan" }
+  ]
+}

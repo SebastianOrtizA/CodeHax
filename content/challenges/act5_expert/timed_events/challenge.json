@@ -1,0 +1,23 @@
+{
+  "id": "act5_timed_events", "act": 5, "chapter": "concurrency", "order": 3, "version": 1, "type": "api",
+  "title": { "en": "In their own time", "es": "A su tiempo" },
+  "description": { "en": "Each event is a pair `[delay, name]`. Write `replay(events)`: give every event its own task that waits `delay` ticks with `pause(delay)`, and return the names in the order they happen. No `sort` here.", "es": "Cada evento es una pareja `[delay, name]`. Escribe `replay(events)`: da a cada evento su propia tarea, que espere `delay` tics con `pause(delay)`, y devuelve los nombres en el orden en que ocurren. Aquí no vale `sort`." },
+  "story": { "en": "Replay the last night of the relay, in the order it happened.", "es": "Reproduce la última noche del repetidor en el orden en que ocurrió." },
+  "topics": ["events", "tasks"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "bannedBuiltins": ["sort"],
+  "visibleTests": [
+    { "script": "expect(replay([[3, \"alarm\"], [1, \"spark\"], [2, \"smoke\"]])).toBe([\"spark\", \"smoke\", \"alarm\"])" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(replay([])).toBe([])", "category": { "en": "a quiet night", "es": "una noche tranquila" } },
+    { "script": "expect(replay([[2, \"a\"], [2, \"b\"]])).toBe([\"a\", \"b\"])", "category": { "en": "two at the same moment", "es": "dos en el mismo instante" } },
+    { "script": "expect(replay([[500, \"late\"], [0, \"now\"]])).toBe([\"now\", \"late\"])", "category": { "en": "a long wait", "es": "una espera larga" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "The waiting does the ordering for you.", "es": "La espera ordena por ti." },
+    { "en": "Write a second function that pauses and then pushes the name into a shared list.", "es": "Escribe otra función que haga la pausa y luego meta el nombre en una lista compartida." },
+    { "en": "func fire(delay, name, heard)\n  pause(delay)\n  push(heard, name)\nend", "es": "func fire(delay, name, heard)\n  pause(delay)\n  push(heard, name)\nend" }
+  ]
+}

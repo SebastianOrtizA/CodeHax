@@ -1,0 +1,26 @@
+{
+  "id": "act5_hop_count", "act": 5, "chapter": "algorithms", "order": 1, "version": 1, "type": "io",
+  "title": { "en": "Fewest hops", "es": "Menos saltos" },
+  "description": { "en": "`links` is a list of pairs such as `[\"a\", \"b\"]`, usable both ways. Write `hops(links, start, goal)`: the fewest links to travel from `start` to `goal`, or `-1` if it cannot be reached.", "es": "`links` es una lista de parejas como `[\"a\", \"b\"]`, que sirven en ambos sentidos. Escribe `hops(links, start, goal)`: la menor cantidad de enlaces para ir de `start` a `goal`, o `-1` si no se puede llegar." },
+  "story": { "en": "Every hop adds delay. Take the fewest.", "es": "Cada salto añade retraso. Da los menos posibles." },
+  "topics": ["bfs", "graph"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "hops", "params": ["links", "start", "goal"] },
+  "visibleTests": [
+    { "args": [[["a", "b"], ["b", "c"]], "a", "c"], "expected": 2 },
+    { "args": [[["a", "b"], ["b", "c"], ["a", "c"]], "a", "c"], "expected": 1 },
+    { "args": [[["a", "b"]], "a", "z"], "expected": -1 }
+  ],
+  "hiddenTests": [
+    { "args": [[], "a", "a"], "expected": 0, "category": { "en": "already there", "es": "ya estás allí" } },
+    { "args": [[["b", "a"], ["c", "b"]], "a", "c"], "expected": 2, "category": { "en": "links written backwards", "es": "enlaces escritos al revés" } },
+    { "args": [[["a", "b"], ["b", "c"], ["c", "a"], ["c", "d"]], "a", "d"], "expected": 2, "category": { "en": "a loop on the way", "es": "un ciclo por el camino" } },
+    { "args": [[["a", "b"], ["c", "d"]], "a", "d"], "expected": -1, "category": { "en": "two separate networks", "es": "dos redes separadas" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Look at all the nodes one hop away, then all those two hops away, and so on. This is breadth-first search.", "es": "Mira todos los nodos a un salto, luego todos a dos, y así. Es la búsqueda en anchura (BFS)." },
+    { "en": "First build a map of neighbors. Then keep a queue, and the distance to each node already seen.", "es": "Primero crea un mapa de vecinos. Luego lleva una cola y la distancia a cada nodo ya visto." },
+    { "en": "for node in queue do\n  for next in near[node] do\n    if not has(distance, next) then ...", "es": "for node in queue do\n  for next in near[node] do\n    if not has(distance, next) then ..." }
+  ]
+}

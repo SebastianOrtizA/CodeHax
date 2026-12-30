@@ -1,0 +1,23 @@
+{
+  "id": "act5_immutable_tdd", "act": 5, "chapter": "immutability", "order": 3, "version": 1, "type": "tdd",
+  "title": { "en": "Is it pure?", "es": "¿Es pura?" },
+  "description": { "en": "`with_reading(log, value)` returns a new list with the value at the end, and never changes `log`. Write tests that would notice if it did.", "es": "`with_reading(log, value)` devuelve una lista nueva con el valor al final, y nunca cambia `log`. Escribe pruebas que lo notarían si lo hiciera." },
+  "story": { "en": "It returns the right answer. That is not the whole promise.", "es": "Devuelve la respuesta correcta. Esa no es toda la promesa." },
+  "topics": ["immutability", "testing"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "with_reading", "params": ["log", "value"] },
+  "referenceTests": "reference_tests.hax",
+  "mutants": [
+    { "file": "mutant_changes.hax", "category": { "en": "changing the old list", "es": "cambiar la lista anterior" } },
+    { "file": "mutant_front.hax", "category": { "en": "adding at the front", "es": "añadir al principio" } },
+    { "file": "mutant_forgets.hax", "category": { "en": "forgetting the old values", "es": "olvidar los valores anteriores" } },
+    { "file": "mutant_empty.hax", "category": { "en": "an empty log", "es": "un registro vacío" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Keep the list in a variable before you call, and look at it afterwards.", "es": "Guarda la lista en una variable antes de llamar y mírala después." },
+    { "en": "Use a list with two values, so their order shows. Try an empty list too.", "es": "Usa una lista con dos valores para que se vea el orden. Prueba también una vacía." },
+    { "en": "let log = [1, 2]\nexpect(with_reading(log, 3)).toBe([1, 2, 3])\nexpect(log).toBe([1, 2])", "es": "let log = [1, 2]\nexpect(with_reading(log, 3)).toBe([1, 2, 3])\nexpect(log).toBe([1, 2])" }
+  ],
+  "stars": { "quality": { "maxTokens": 110 } }
+}

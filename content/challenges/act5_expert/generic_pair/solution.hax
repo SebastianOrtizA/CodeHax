@@ -1,0 +1,17 @@
+record Pair<A, B>
+  left: A
+  right: B
+end
+
+func swapped<A, B>(pair: Pair<A, B>): Pair<B, A>
+  return Pair(pair.right, pair.left)
+end
+
+func first_match<T>(items: list<T>, wanted: function, fallback: T): T
+  for item in items do
+    if wanted(item) then
+      return item
+    end
+  end
+  return fallback
+end

@@ -1,0 +1,26 @@
+{
+  "id": "act5_immutable_boost", "act": 5, "chapter": "immutability", "order": 1, "version": 1, "type": "api",
+  "title": { "en": "A new reading", "es": "Una lectura nueva" },
+  "description": { "en": "A `Reading` cannot change. Write `boosted(reading, extra)`, which returns a new one with `extra` more power, and `boost_all(readings, extra)`, which returns a new list with every reading boosted. The old list stays as it was.", "es": "Una `Reading` no puede cambiar. Escribe `boosted(reading, extra)`, que devuelve una nueva con `extra` más de energía, y `boost_all(readings, extra)`, que devuelve una lista nueva con todas las lecturas reforzadas. La lista anterior queda igual." },
+  "story": { "en": "Two machines share these readings. Neither may change them under the other.", "es": "Dos máquinas comparten estas lecturas. Ninguna puede cambiárselas a la otra." },
+  "topics": ["immutability", "records"],
+  "files": [
+    { "name": "Reading.hax", "starter": "Reading.hax", "readonly": true },
+    { "name": "main.hax", "starter": "starter.hax" }
+  ],
+  "visibleTests": [
+    { "script": "let old = Reading(\"a\", 5)\nexpect(boosted(old, 3)).toBe(Reading(\"a\", 8))\nexpect(old.power).toBe(5)" },
+    { "script": "let all = [Reading(\"a\", 1), Reading(\"b\", 2)]\nexpect(boost_all(all, 10)).toBe([Reading(\"a\", 11), Reading(\"b\", 12)])\nexpect(all).toBe([Reading(\"a\", 1), Reading(\"b\", 2)])" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(boost_all([], 4)).toBe([])", "category": { "en": "no readings", "es": "ninguna lectura" } },
+    { "script": "expect(boosted(Reading(\"z\", 7), 0 - 7)).toBe(Reading(\"z\", 0))", "category": { "en": "taking power away", "es": "quitar energía" } }
+  ],
+  "rules": [{ "rule": "allTyped", "message": "rule.allTyped" }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "You cannot write `reading.power = …`. Build another `Reading`.", "es": "No puedes escribir `reading.power = …`. Construye otra `Reading`." },
+    { "en": "`map` makes a new list, so it is all `boost_all` needs.", "es": "`map` crea una lista nueva, así que es todo lo que necesita `boost_all`." },
+    { "en": "func boosted(reading: Reading, extra: number): Reading\n  return Reading(reading.node, ...)\nend", "es": "func boosted(reading: Reading, extra: number): Reading\n  return Reading(reading.node, ...)\nend" }
+  ]
+}

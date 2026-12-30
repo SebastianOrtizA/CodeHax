@@ -1,0 +1,26 @@
+{
+  "id": "act5_order_states", "act": 5, "chapter": "domain", "order": 2, "version": 1, "type": "api",
+  "title": { "en": "Only in order", "es": "Solo en orden" },
+  "description": { "en": "Write `Order`. It starts in `Stage.NEW`, `pay()` makes it `PAID`, and `send()` makes a paid one `SENT`. Any other step throws an error and changes nothing. `stage()` tells where it is.", "es": "Escribe `Order`. Empieza en `Stage.NEW`, `pay()` lo deja `PAID`, y `send()` deja `SENT` uno pagado. Cualquier otro paso lanza un error y no cambia nada. `stage()` dice en qué punto está." },
+  "story": { "en": "Spare parts were shipped that nobody had paid for.", "es": "Se enviaron repuestos que nadie había pagado." },
+  "topics": ["domain_model", "enum", "invariants"],
+  "files": [
+    { "name": "Stage.hax", "starter": "Stage.hax", "readonly": true },
+    { "name": "main.hax", "starter": "starter.hax" }
+  ],
+  "visibleTests": [
+    { "script": "let order = Order()\nexpect(order.stage()).toBe(Stage.NEW)\norder.pay()\norder.send()\nexpect(order.stage()).toBe(Stage.SENT)" },
+    { "script": "let order = Order()\nexpect(fn() -> order.send()).toThrow()\nexpect(order.stage()).toBe(Stage.NEW)" }
+  ],
+  "hiddenTests": [
+    { "script": "let order = Order()\norder.pay()\nexpect(fn() -> order.pay()).toThrow()\nexpect(order.stage()).toBe(Stage.PAID)", "category": { "en": "paying twice", "es": "pagar dos veces" } },
+    { "script": "let order = Order()\norder.pay()\norder.send()\nexpect(fn() -> order.send()).toThrow()", "category": { "en": "sending twice", "es": "enviar dos veces" } }
+  ],
+  "rules": [{ "rule": "noPublicFields", "message": "rule.noPublicFields" }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "If the stage is private, only your methods can move it.", "es": "Si la etapa es privada, solo tus métodos pueden moverla." },
+    { "en": "Each step is allowed from exactly one stage. One private method can check that for both.", "es": "Cada paso solo se permite desde una etapa. Un método privado puede comprobarlo para los dos." },
+    { "en": "private func move(needed: Stage, next: Stage)\n  if self.current != needed then\n    throw Error(\"not now\")\n  end\n  self.current = next\nend", "es": "private func move(needed: Stage, next: Stage)\n  if self.current != needed then\n    throw Error(\"not now\")\n  end\n  self.current = next\nend" }
+  ]
+}

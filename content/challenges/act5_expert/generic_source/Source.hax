@@ -1,0 +1,3 @@
+interface Source<T>
+  func next(): T
+end

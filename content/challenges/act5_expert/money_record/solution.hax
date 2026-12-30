@@ -1,0 +1,18 @@
+record Credits
+  amount: number
+end
+
+func credits(amount: number): Credits
+  if amount < 0 then
+    throw Error("negative")
+  end
+  return Credits(amount)
+end
+
+func plus(a: Credits, b: Credits): Credits
+  return credits(a.amount + b.amount)
+end
+
+func minus(a: Credits, b: Credits): Credits
+  return credits(a.amount - b.amount)
+end

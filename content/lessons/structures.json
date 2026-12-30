@@ -1,0 +1,25 @@
+{
+  "chapter": "structures",
+  "cards": [
+    { "title": { "en": "Stack and queue", "es": "Pila y cola" }, "body": { "en": "A **stack** gives back the last thing you put in. A **queue** gives back the first.", "es": "Una **pila** devuelve lo último que metiste. Una **cola** devuelve lo primero." },
+      "tryIt": {
+        "code": "let stack = [1, 2, 3]\nprint(pop(stack))\n\nlet queue = [1, 2, 3]\nprint(remove_at(queue, 0))",
+        "changes": []
+      } },
+    { "title": { "en": "Sets, trees, graphs", "es": "Conjuntos, árboles, grafos" }, "body": { "en": "A map can be a **set** of things seen. A **tree** is nodes with children. A **graph** is nodes joined any way: keep a map from each node to its neighbors.", "es": "Un mapa puede ser un **conjunto** de cosas vistas. Un **árbol** son nodos con hijos. Un **grafo** son nodos unidos como sea: guarda un mapa de cada nodo a sus vecinos." },
+      "tryIt": {
+        "code": "let near = {\"a\": [\"b\", \"c\"], \"b\": [\"a\"], \"c\": [\"a\"]}\nprint(near[\"a\"])\nprint(has(near, \"z\"))",
+        "changes": []
+      } },
+    { "title": { "en": "How the work grows", "es": "Cómo crece el trabajo" }, "body": { "en": "**Big-O** says how the work grows with the size `n`. A map lookup is O(1): the same however big. A loop over a list is O(n). A loop inside a loop is O(n²).", "es": "**Big-O** dice cómo crece el trabajo con el tamaño `n`. Buscar en un mapa es O(1): igual sea como sea de grande. Recorrer una lista es O(n). Un bucle dentro de otro es O(n²)." },
+      "compare": {
+        "before": { "code": "func seen(ids, id)\n  for other in ids do\n    if other == id then\n      return true\n    end\n  end\n  return false\nend", "note": { "en": "Looks at every item: O(n).", "es": "Mira cada elemento: O(n)." } },
+        "after": { "code": "func seen(ids, id)\n  return has(ids, id)\nend\n\nprint(seen({4: true}, 4))", "note": { "en": "With a map: O(1).", "es": "Con un mapa: O(1)." } }
+      } }
+  ],
+  "summary": [
+    { "en": "Pick the structure that fits the question", "es": "Elegir la estructura que encaja con la pregunta" },
+    { "en": "Use a map to remember what you saw", "es": "Usar un mapa para recordar lo visto" },
+    { "en": "Ask how the work grows", "es": "Preguntar cómo crece el trabajo" }
+  ]
+}

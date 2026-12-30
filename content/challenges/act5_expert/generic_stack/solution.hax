@@ -1,0 +1,18 @@
+class Stack<T>
+  private items: list<T> = []
+
+  func add(item: T)
+    push(self.items, item)
+  end
+
+  func take(): T
+    if self.size() == 0 then
+      throw Error("empty")
+    end
+    return pop(self.items)
+  end
+
+  func size(): number
+    return len(self.items)
+  end
+end

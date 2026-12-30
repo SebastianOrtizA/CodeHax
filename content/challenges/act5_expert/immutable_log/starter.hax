@@ -1,0 +1,9 @@
+func with_alarm(log, alarm)
+  push(log, alarm)
+  return log
+end
+
+func without_first(log)
+  remove_at(log, 0)
+  return log
+end

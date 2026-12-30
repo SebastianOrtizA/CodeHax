@@ -1,0 +1,25 @@
+{
+  "chapter": "concurrency",
+  "cards": [
+    { "title": { "en": "Tasks take turns", "es": "Las tareas se turnan" }, "body": { "en": "`task f(x)` prepares a call. `await` waits for its result. Only one task runs at a time, and it lets go only at `await` or `pause()`.", "es": "`task f(x)` prepara una llamada. `await` espera su resultado. Solo corre una tarea a la vez, y solo cede en `await` o `pause()`." },
+      "tryIt": {
+        "code": "func say(name)\n  print(name, 1)\n  pause()\n  print(name, 2)\nend\n\nlet a = task say(\"a\")\nlet b = task say(\"b\")\nawait a\nawait b",
+        "changes": [
+          { "label": { "en": "Wait before starting b", "es": "Esperar antes de crear b" }, "code": "func say(name)\n  print(name, 1)\n  pause()\n  print(name, 2)\nend\n\nawait task say(\"a\")\nawait task say(\"b\")" }
+        ]
+      } },
+    { "title": { "en": "Race conditions", "es": "Condiciones de carrera" }, "body": { "en": "If a task reads a value, pauses and writes it back, another task may have changed it meanwhile. That is a **race condition**.", "es": "Si una tarea lee un valor, hace una pausa y lo escribe, otra puede haberlo cambiado entretanto. Eso es una **condición de carrera**." },
+      "tryIt": {
+        "code": "let total = {\"n\": 0}\n\nfunc add()\n  let seen = total[\"n\"]\n  pause()\n  total[\"n\"] = seen + 1\nend\n\nlet a = task add()\nlet b = task add()\nawait a\nawait b\nprint(total[\"n\"])",
+        "changes": [
+          { "label": { "en": "Read after the pause", "es": "Leer después de la pausa" }, "code": "let total = {\"n\": 0}\n\nfunc add()\n  pause()\n  total[\"n\"] += 1\nend\n\nlet a = task add()\nlet b = task add()\nawait a\nawait b\nprint(total[\"n\"])" }
+        ]
+      } },
+    { "title": { "en": "Events and time", "es": "Eventos y tiempo" }, "body": { "en": "`pause(n)` waits `n` ticks of made-up time, so tasks can act out events. Every run gives the same result.", "es": "`pause(n)` espera `n` tics de tiempo inventado, así las tareas pueden representar eventos. Cada ejecución da el mismo resultado." } }
+  ],
+  "summary": [
+    { "en": "Start tasks, then await them", "es": "Crear las tareas y luego esperarlas" },
+    { "en": "Do not trust what you read before waiting", "es": "No fiarte de lo leído antes de esperar" },
+    { "en": "Use `pause(n)` for events in time", "es": "Usar `pause(n)` para eventos en el tiempo" }
+  ]
+}

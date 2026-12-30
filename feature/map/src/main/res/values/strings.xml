@@ -80,6 +80,7 @@
         <item>Every machine on the relay runs again.</item>
         <item>The core runs without a tangle.</item>
         <item>The relay is built to grow.</item>
+        <item>The whole network answers at once.</item>
     </string-array>
     <string name="act_boss_opened">A boss mission also opened. It is optional.</string>
     <string name="act_boss_try">Try the Act %1$s boss mission</string>

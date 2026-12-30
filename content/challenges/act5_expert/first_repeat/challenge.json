@@ -1,0 +1,27 @@
+{
+  "id": "act5_first_repeat", "act": 5, "chapter": "structures", "order": 1, "version": 1, "type": "io",
+  "title": { "en": "Seen before", "es": "Ya visto" },
+  "description": { "en": "Write `first_repeat(ids)`: reading left to right, the first id that had already appeared, or `-1` if none does. For the second star it must stay quick with hundreds of ids.", "es": "Escribe `first_repeat(ids)`: leyendo de izquierda a derecha, el primer id que ya había aparecido, o `-1` si no hay ninguno. Para la segunda estrella debe seguir siendo rápido con cientos de ids." },
+  "story": { "en": "A packet is circling the network. Find the one that came back.", "es": "Un paquete da vueltas por la red. Encuentra el que ha vuelto." },
+  "topics": ["hash_map", "big_o"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "first_repeat", "params": ["ids"] },
+  "visibleTests": [
+    { "args": [[4, 7, 4]], "expected": 4 },
+    { "args": [[1, 2, 3]], "expected": -1 },
+    { "args": [[5, 9, 9, 5]], "expected": 9 }
+  ],
+  "hiddenTests": [
+    { "args": [[]], "expected": -1, "category": { "en": "no ids", "es": "ningún id" } },
+    { "args": [[8]], "expected": -1, "category": { "en": "a single id", "es": "un solo id" } },
+    { "args": [[2, 3, 4, 5, 2]], "expected": 2, "category": { "en": "a repeat at the end", "es": "una repetición al final" } }
+  ],
+  "generator": { "count": 5, "args": [{ "type": "list", "len": [300, 300], "of": { "type": "int", "range": [1, 1000000] } }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 5000 } },
+  "hints": [
+    { "en": "Comparing each id with all the earlier ones works, but the work grows with the square of the list.", "es": "Comparar cada id con todos los anteriores funciona, pero el trabajo crece con el cuadrado de la lista." },
+    { "en": "A map answers `has` in one step, however much it holds.", "es": "Un mapa responde a `has` en un solo paso, guarde lo que guarde." },
+    { "en": "let seen = {}\nfor id in ids do\n  if has(seen, id) then ...", "es": "let seen = {}\nfor id in ids do\n  if has(seen, id) then ..." }
+  ]
+}

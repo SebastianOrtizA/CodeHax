@@ -1,0 +1,19 @@
+{
+  "id": "act5_review_adapter", "act": 5, "chapter": "architecture", "order": 4, "version": 1, "type": "review",
+  "title": { "en": "An arrow the wrong way", "es": "Una flecha al revés" },
+  "description": { "en": "The rule that decides when to warn should not depend on how warnings are sent. Tap the line that ties it down.", "es": "La regla que decide cuándo avisar no debería depender de cómo se envían los avisos. Toca la línea que la ata." },
+  "story": { "en": "The radio died, and the warning rule died with it.", "es": "Murió la radio y la regla de aviso murió con ella." },
+  "topics": ["hexagonal", "dependency_inversion"],
+  "review": {
+    "code": "class Radio\n  func send(words: text)\n    print(words)\n  end\nend\n\nclass Overheat\n  private radio = Radio()\n\n  func check(degrees: number)\n    if degrees > 90 then\n      self.radio.send(\"hot\")\n    end\n  end\nend",
+    "answerLines": [8],
+    "principle": "DIP",
+    "nudge": { "en": "Who decides which radio `Overheat` uses?", "es": "¿Quién decide qué radio usa `Overheat`?" },
+    "explanation": { "en": "The core rule creates a concrete `Radio`. It should depend on a port, an interface, and receive the adapter through `init`.", "es": "La regla central crea una `Radio` concreta. Debería depender de un puerto, una interfaz, y recibir el adaptador en `init`." }
+  },
+  "hints": [
+    { "en": "Look for a class that is created inside another.", "es": "Busca una clase que se crea dentro de otra." },
+    { "en": "It is in a field of `Overheat`.", "es": "Está en un campo de `Overheat`." },
+    { "en": "The principle: depend on abstractions.", "es": "El principio: depende de abstracciones." }
+  ]
+}

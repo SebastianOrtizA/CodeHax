@@ -1,0 +1,39 @@
+{
+  "id": "act5_boss_relay", "act": 5, "chapter": "boss_expert", "order": 1, "version": 1, "type": "api",
+  "title": { "en": "The fast lane", "es": "El carril rápido" },
+  "description": { "en": "Build the new sender. `Queue<T>` has `add(item)` and `drain()`, which returns everything in order and leaves it empty. `Sender(link, queue)` has `post(words)`, which only queues them, and `flush()`, which sends everything queued **at once**, one task each, waits, and returns how many it sent.", "es": "Construye el nuevo emisor. `Queue<T>` tiene `add(item)` y `drain()`, que devuelve todo en orden y la deja vacía. `Sender(link, queue)` tiene `post(words)`, que solo los pone en cola, y `flush()`, que envía todo lo encolado **a la vez**, una tarea por mensaje, espera y devuelve cuántos envió." },
+  "story": { "en": "The outer network is slow because it says one thing at a time. Fix that, for good.", "es": "La red exterior es lenta porque dice las cosas de una en una. Arréglalo del todo." },
+  "topics": ["architecture", "generics", "tasks"],
+  "files": [
+    { "name": "Link.hax", "starter": "Link.hax", "readonly": true },
+    { "name": "main.hax", "starter": "starter.hax" }
+  ],
+  "visibleTests": [
+    { "script": "let network = Recorder()\nlet sender = Sender(network, Queue())\nsender.post(\"a\")\nsender.post(\"b\")\nexpect(network.lines()).toBe([])\nexpect(sender.flush()).toBe(2)\nexpect(network.lines()).toBe([\"start a\", \"start b\", \"end a\", \"end b\"])" },
+    { "script": "let q: Queue<number> = Queue()\nq.add(1)\nq.add(2)\nexpect(q.drain()).toBe([1, 2])\nexpect(q.drain()).toBe([])" }
+  ],
+  "hiddenTests": [
+    { "script": "let network = Recorder()\nexpect(Sender(network, Queue()).flush()).toBe(0)\nexpect(network.lines()).toBe([])", "category": { "en": "nothing to send", "es": "nada que enviar" } },
+    { "script": "let network = Recorder()\nlet sender = Sender(network, Queue())\nsender.post(\"a\")\nsender.flush()\nexpect(sender.flush()).toBe(0)\nexpect(network.lines()).toBe([\"start a\", \"end a\"])", "category": { "en": "flushing twice", "es": "vaciar dos veces" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class Broken implements Link\n  func send(words: text)\n    pause()\n    throw Error(\"down\")\n  end\nend",
+      "script": "let sender = Sender(Broken(), Queue())\nsender.post(\"a\")\nexpect(fn() -> sender.flush()).toThrow()",
+      "category": { "en": "a link that fails", "es": "un enlace que falla" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "noConstructionInClasses", "message": "rule.noConstructionInClasses" },
+    { "rule": "maxMethodsPerClass", "message": "rule.maxMethodsPerClass", "params": { "max": 2 } },
+    { "rule": "maxMethodLines", "message": "rule.maxMethodLines", "params": { "max": 11 } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Three ideas of this act meet here: a port, a generic type and tasks.", "es": "Aquí se juntan tres ideas de este acto: un puerto, un tipo genérico y las tareas." },
+    { "en": "Start one task for each queued message before you await any of them.", "es": "Arranca una tarea por cada mensaje en cola antes de esperar ninguna." },
+    { "en": "for words in self.waiting.drain() do\n  push(running, task self.link.send(words))\nend", "es": "for words in self.waiting.drain() do\n  push(running, task self.link.send(words))\nend" }
+  ],
+  "stars": { "quality": { "maxTokens": 280 } }
+}

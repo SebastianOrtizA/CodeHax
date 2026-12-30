@@ -1,0 +1,25 @@
+{
+  "chapter": "algorithms",
+  "cards": [
+    { "title": { "en": "Breadth first", "es": "En anchura" }, "body": { "en": "**BFS** visits everything one step away, then two steps, and so on. It uses a queue, and finds the shortest way.", "es": "**BFS** visita todo lo que está a un paso, luego a dos, y así. Usa una cola y encuentra el camino más corto." },
+      "tryIt": {
+        "code": "let near = {\"a\": [\"b\", \"c\"], \"b\": [\"d\"], \"c\": [], \"d\": []}\nlet queue = [\"a\"]\nfor node in queue do\n  for next in near[node] do\n    push(queue, next)\n  end\nend\nprint(queue)",
+        "changes": []
+      } },
+    { "title": { "en": "Depth first", "es": "En profundidad" }, "body": { "en": "**DFS** follows one path to its end before trying the next. Recursion does it for you.", "es": "**DFS** sigue un camino hasta el final antes de probar otro. La recursión lo hace por ti." },
+      "tryIt": {
+        "code": "let near = {\"a\": [\"b\", \"c\"], \"b\": [\"d\"], \"c\": [], \"d\": []}\n\nfunc visit(node)\n  print(node)\n  for next in near[node] do\n    visit(next)\n  end\nend\n\nvisit(\"a\")",
+        "changes": []
+      } },
+    { "title": { "en": "Remember the answers", "es": "Recordar las respuestas" }, "body": { "en": "**Dynamic programming** solves small cases first and keeps them, so nothing is worked out twice.", "es": "La **programación dinámica** resuelve primero los casos pequeños y los guarda, así nada se calcula dos veces." },
+      "compare": {
+        "before": { "code": "func fib(n)\n  if n < 2 then\n    return n\n  end\n  return fib(n - 1) + fib(n - 2)\nend", "note": { "en": "The same values, again and again.", "es": "Los mismos valores una y otra vez." } },
+        "after": { "code": "func fib(n)\n  let row = [0, 1]\n  for i from 2 to n do\n    push(row, row[i - 1] + row[i - 2])\n  end\n  return row[n]\nend", "note": { "en": "Each value once.", "es": "Cada valor una sola vez." } }
+      } }
+  ],
+  "summary": [
+    { "en": "Use a queue for the shortest way", "es": "Usar una cola para el camino más corto" },
+    { "en": "Use recursion to explore", "es": "Usar la recursión para explorar" },
+    { "en": "Keep small answers to build big ones", "es": "Guardar respuestas pequeñas para las grandes" }
+  ]
+}

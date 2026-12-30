@@ -1,0 +1,3 @@
+func hops(links, start, goal)
+  # the fewest links from start to goal, or -1
+end

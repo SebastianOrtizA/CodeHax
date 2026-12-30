@@ -42,6 +42,14 @@
     <string name="chapter_observer">Observer</string>
     <string name="chapter_command_state">Command y State</string>
     <string name="chapter_choosing">Elegir un patrón</string>
+    <string name="chapter_immutability">Inmutabilidad</string>
+    <string name="chapter_generics">Genéricos</string>
+    <string name="chapter_structures">Estructuras de datos</string>
+    <string name="chapter_algorithms">Algoritmos</string>
+    <string name="chapter_concurrency">Concurrencia</string>
+    <string name="chapter_architecture">Arquitectura</string>
+    <string name="chapter_domain">Modelado del dominio</string>
+    <string name="chapter_code_review">Revisión de código</string>
     <string name="chapter_boss_mission">Misión especial</string>
     <string name="chapter_open_closed">Abierto/Cerrado</string>
     <string name="chapter_testing">Pruebas</string>
@@ -107,4 +115,10 @@
     <string name="word_expect">Dice cuál debe ser un resultado.</string>
     <string name="word_record">Un valor hecho de campos que no cambian.</string>
     <string name="word_enum">Un conjunto fijo de valores con nombre.</string>
+    <string name="words_tasks">Tareas</string>
+    <string name="words_modules">Módulos</string>
+    <string name="word_task">Prepara una llamada que se turna con otras.</string>
+    <string name="word_await">Deja avanzar a las demás y toma el resultado.</string>
+    <string name="word_module">Da a este archivo un nombre de módulo.</string>
+    <string name="word_import">Trae un módulo o una de tus herramientas.</string>
 </resources>

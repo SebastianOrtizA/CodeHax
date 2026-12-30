@@ -1,0 +1,5 @@
+func with_reading(log, value)
+  let next = copy(log)
+  push(next, value)
+  return next
+end

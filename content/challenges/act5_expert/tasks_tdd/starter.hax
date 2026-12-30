@@ -1,0 +1,5 @@
+# count_all is already written. Test it.
+
+test "one signal"
+  expect(count_all(1)).toBe(1)
+end

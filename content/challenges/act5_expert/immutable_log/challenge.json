@@ -1,0 +1,22 @@
+{
+  "id": "act5_immutable_log", "act": 5, "chapter": "immutability", "order": 2, "version": 1, "type": "api",
+  "title": { "en": "Hands off", "es": "Sin tocar" },
+  "description": { "en": "`with_alarm(log, alarm)` and `without_first(log)` give the right answer but also change the log they are given. Make both **pure**: return a new list and leave the old one alone.", "es": "`with_alarm(log, alarm)` y `without_first(log)` dan la respuesta correcta, pero además cambian el registro que reciben. Hazlas **puras**: que devuelvan una lista nueva sin tocar la anterior." },
+  "story": { "en": "The night log keeps losing lines, and nobody deleted them on purpose.", "es": "El registro de la noche pierde líneas y nadie las borró a propósito." },
+  "topics": ["immutability", "pure_functions"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let log = [\"heat\"]\nexpect(with_alarm(log, \"smoke\")).toBe([\"heat\", \"smoke\"])\nexpect(log).toBe([\"heat\"])" },
+    { "script": "let log = [\"a\", \"b\"]\nexpect(without_first(log)).toBe([\"b\"])\nexpect(log).toBe([\"a\", \"b\"])" }
+  ],
+  "hiddenTests": [
+    { "script": "let log = []\nexpect(with_alarm(log, \"x\")).toBe([\"x\"])\nexpect(log).toBe([])", "category": { "en": "an empty log", "es": "un registro vacío" } },
+    { "script": "let log = [\"a\"]\nlet one = with_alarm(log, \"b\")\nlet two = with_alarm(log, \"c\")\nexpect(one).toBe([\"a\", \"b\"])\nexpect(two).toBe([\"a\", \"c\"])", "category": { "en": "two from the same log", "es": "dos a partir del mismo registro" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "`push` and `remove_at` change the list you hand them.", "es": "`push` y `remove_at` cambian la lista que les das." },
+    { "en": "`copy(list)` gives you a list of your own to change.", "es": "`copy(list)` te da una lista propia que puedes cambiar." },
+    { "en": "let next = copy(log)\npush(next, alarm)\nreturn next", "es": "let next = copy(log)\npush(next, alarm)\nreturn next" }
+  ]
+}

@@ -1,0 +1,3 @@
+func first_repeat(ids)
+  # return the first id that was seen before, or -1
+end

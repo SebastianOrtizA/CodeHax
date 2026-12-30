@@ -1,0 +1,19 @@
+{
+  "id": "act5_review_customer", "act": 5, "chapter": "domain", "order": 4, "version": 1, "type": "review",
+  "title": { "en": "One name, three jobs", "es": "Un nombre, tres trabajos" },
+  "description": { "en": "This class has more than one reason to change. Tap the lines that declare the methods which do not belong to a customer.", "es": "Esta clase tiene más de un motivo para cambiar. Toca las líneas que declaran los métodos que no son cosa de un cliente." },
+  "story": { "en": "Every team edits Customer, and every team breaks it.", "es": "Todos los equipos editan Customer y todos lo rompen." },
+  "topics": ["solid"],
+  "review": {
+    "code": "class Customer\n  private name: text = \"\"\n\n  func rename(name: text)\n    self.name = name\n  end\n\n  func save_to_disk()\n    print(\"saving \" + self.name)\n  end\n\n  func print_invoice()\n    print(\"invoice for \" + self.name)\n  end\nend",
+    "answerLines": [8, 12],
+    "principle": "SRP",
+    "nudge": { "en": "Which methods would change if the disk or the paper changed?", "es": "¿Qué métodos cambiarían si cambiara el disco o el papel?" },
+    "explanation": { "en": "Storing and printing are separate jobs. The domain object should only know about customers.", "es": "Guardar e imprimir son trabajos aparte. El objeto del dominio solo debe saber de clientes." }
+  },
+  "hints": [
+    { "en": "Think about who would ask for each change.", "es": "Piensa en quién pediría cada cambio." },
+    { "en": "Two methods are about technology, not about the customer.", "es": "Dos métodos tratan de tecnología, no del cliente." },
+    { "en": "The principle: one reason to change.", "es": "El principio: un solo motivo para cambiar." }
+  ]
+}

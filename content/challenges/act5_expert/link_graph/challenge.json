@@ -1,0 +1,22 @@
+{
+  "id": "act5_link_graph", "act": 5, "chapter": "structures", "order": 3, "version": 1, "type": "api",
+  "title": { "en": "Who touches whom", "es": "Quién toca a quién" },
+  "description": { "en": "Write `Network`, a graph. `connect(a, b)` links two nodes both ways. `neighbors(node)` returns the nodes linked to it, sorted, each once. An unknown node has none.", "es": "Escribe `Network`, un grafo. `connect(a, b)` une dos nodos en ambos sentidos. `neighbors(node)` devuelve los nodos unidos a él, ordenados y sin repetir. Un nodo desconocido no tiene ninguno." },
+  "story": { "en": "Nobody has a map of the outer network. Draw one.", "es": "Nadie tiene un mapa de la red exterior. Dibuja uno." },
+  "topics": ["graph", "hash_map"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "let net = Network()\nnet.connect(\"a\", \"c\")\nnet.connect(\"a\", \"b\")\nexpect(net.neighbors(\"a\")).toBe([\"b\", \"c\"])\nexpect(net.neighbors(\"c\")).toBe([\"a\"])" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(Network().neighbors(\"x\")).toBe([])", "category": { "en": "an unknown node", "es": "un nodo desconocido" } },
+    { "script": "let net = Network()\nnet.connect(\"a\", \"b\")\nnet.connect(\"b\", \"a\")\nexpect(net.neighbors(\"a\")).toBe([\"b\"])", "category": { "en": "the same link twice", "es": "el mismo enlace dos veces" } }
+  ],
+  "rules": [{ "rule": "noPublicFields", "message": "rule.noPublicFields" }],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Keep a map from each node to the list of its neighbors.", "es": "Guarda un mapa de cada nodo a la lista de sus vecinos." },
+    { "en": "A link goes both ways, so add it twice. A private method saves writing it twice.", "es": "Un enlace va en los dos sentidos, así que añádelo dos veces. Un método privado evita repetirlo." },
+    { "en": "if not has(self.links, one) then\n  self.links[one] = []\nend", "es": "if not has(self.links, one) then\n  self.links[one] = []\nend" }
+  ]
+}

@@ -1,0 +1,3 @@
+func groups(count, links)
+  # how many separate networks do nodes 0 to count - 1 form?
+end

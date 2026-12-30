@@ -1,0 +1,5 @@
+# with_reading is already written. Test it.
+
+test "adds the value"
+  expect(with_reading([1], 2)).toBe([1, 2])
+end

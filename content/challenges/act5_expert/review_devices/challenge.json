@@ -1,0 +1,19 @@
+{
+  "id": "act5_review_devices", "act": 5, "chapter": "code_review", "order": 3, "version": 1, "type": "review",
+  "title": { "en": "Buttons that do nothing", "es": "Botones que no hacen nada" },
+  "description": { "en": "This lamp is forced to promise things it cannot do. Tap the lines where it pretends.", "es": "A esta lámpara la obligan a prometer cosas que no puede hacer. Toca las líneas donde finge." },
+  "story": { "en": "One interface to rule every machine.", "es": "Una interfaz para gobernar todas las máquinas." },
+  "topics": ["solid"],
+  "review": {
+    "code": "interface Device\n  func on()\n  func record()\n  func fly()\nend\n\nclass Lamp implements Device\n  func on()\n    print(\"light\")\n  end\n  func record() end\n  func fly() end\nend",
+    "answerLines": [11, 12],
+    "principle": "ISP",
+    "nudge": { "en": "Which methods does a lamp have no use for?", "es": "¿Qué métodos no le sirven de nada a una lámpara?" },
+    "explanation": { "en": "The interface is too wide. Split it, so each device implements only what it can do.", "es": "La interfaz es demasiado amplia. Divídela para que cada aparato implemente solo lo que sabe hacer." }
+  },
+  "hints": [
+    { "en": "Look for methods with nothing inside.", "es": "Busca métodos vacíos." },
+    { "en": "There are two of them in Lamp.", "es": "Hay dos en Lamp." },
+    { "en": "The principle: small interfaces.", "es": "El principio: interfaces pequeñas." }
+  ]
+}

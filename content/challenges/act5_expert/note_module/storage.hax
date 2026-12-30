@@ -1,0 +1,11 @@
+module storage
+
+private let kept = []
+
+func keep(note: text)
+  push(kept, note)
+end
+
+func kept_notes(): list<text>
+  return copy(kept)
+end

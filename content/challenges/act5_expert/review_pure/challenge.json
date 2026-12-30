@@ -1,0 +1,19 @@
+{
+  "id": "act5_review_pure", "act": 5, "chapter": "immutability", "order": 4, "version": 1, "type": "review",
+  "title": { "en": "Quiet functions", "es": "Funciones discretas" },
+  "description": { "en": "These functions only work with what they are given. Is anything wrong? Tap the lines that are, or answer that the code is fine.", "es": "Estas funciones solo usan lo que reciben. ¿Hay algo mal? Toca las líneas que lo estén o responde que el código está bien." },
+  "story": { "en": "Not every review finds a fault.", "es": "No toda revisión encuentra un fallo." },
+  "topics": ["pure_functions"],
+  "review": {
+    "code": "record Cell\n  charge: number\nend\n\nfunc drained(cell: Cell, used: number): Cell\n  return Cell(max(cell.charge - used, 0))\nend\n\nfunc total(cells: list<Cell>): number\n  return sum(map(cells, fn(c) -> c.charge))\nend",
+    "answerLines": [],
+    "principle": "none",
+    "nudge": { "en": "Does any line change something it did not create?", "es": "¿Alguna línea cambia algo que no creó?" },
+    "explanation": { "en": "Each function does one thing, changes nothing and depends only on its parameters. There is nothing to fix.", "es": "Cada función hace una cosa, no cambia nada y solo depende de sus parámetros. No hay nada que arreglar." }
+  },
+  "hints": [
+    { "en": "Look for a change to a parameter or to something outside.", "es": "Busca un cambio en un parámetro o en algo de fuera." },
+    { "en": "A record cannot change, and `map` makes a new list.", "es": "Un record no puede cambiar y `map` crea una lista nueva." },
+    { "en": "The code is fine.", "es": "El código está bien." }
+  ]
+}

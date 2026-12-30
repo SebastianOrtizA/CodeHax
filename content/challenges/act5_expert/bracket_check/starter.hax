@@ -1,0 +1,3 @@
+func balanced(code)
+  # is every bracket closed by its own kind, in order?
+end

@@ -1,0 +1,16 @@
+func fewest(cells, needed)
+  let best = [0]
+  for amount from 1 to needed do
+    let found = -1
+    for cell in cells do
+      if cell <= amount then
+        let rest = best[amount - cell]
+        if rest >= 0 and (found < 0 or rest + 1 < found) then
+          found = rest + 1
+        end
+      end
+    end
+    push(best, found)
+  end
+  return best[needed]
+end

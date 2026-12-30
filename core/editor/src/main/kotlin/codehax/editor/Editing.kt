@@ -29,21 +29,26 @@ fun highlight(code: String): List<CodeSpan> =
                     match.groups[2] != null -> SpanKind.TEXT
                     match.groups[4] != null -> SpanKind.NUMBER
                     match.value in Keywords.english -> SpanKind.KEYWORD
-                    match.value in Keywords.contextual && declares(code, match.range) -> SpanKind.KEYWORD
+                    match.value in Keywords.contextual && isWord(code, match) -> SpanKind.KEYWORD
                     else -> return@mapNotNull null
                 }
             CodeSpan(match.range.first, match.range.last + 1, kind)
         }.toList()
 
-/** True when the word at [range] starts its line and is followed by a name, as in `record Point`. */
-private fun declares(
+/**
+ * True when a contextual word is used as a word: `task` and `await` with a name right after them,
+ * the others only at the start of a line, as in `record Point`.
+ */
+private fun isWord(
     code: String,
-    range: IntRange,
+    match: MatchResult,
 ): Boolean {
+    val range = match.range
+    val anywhere = match.value == Keywords.TASK || match.value == Keywords.AWAIT
     val before = code.substring(0, range.first).substringAfterLast('\n')
     val after = code.substring(range.last + 1).substringBefore('\n')
     val name = after.trimStart()
-    return before.isBlank() && name.length < after.length && name.firstOrNull()?.let(::startsName) == true
+    return (anywhere || before.isBlank()) && name.length < after.length && name.firstOrNull()?.let(::startsName) == true
 }
 
 private fun startsName(char: Char) = char.isLetter() || char == '_' || char == BLANK

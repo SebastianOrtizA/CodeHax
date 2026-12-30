@@ -1,0 +1,24 @@
+{
+  "id": "act5_note_module", "act": 5, "chapter": "architecture", "order": 3, "version": 1, "type": "api",
+  "title": { "en": "Through the front door", "es": "Por la puerta principal" },
+  "description": { "en": "The module `storage` hides its list and offers `keep` and `kept_notes`. In `main.hax`, import it and write `add_note(note)`: it keeps a note of 1 to 20 characters and returns `true`, and returns `false` for any other.", "es": "El módulo `storage` esconde su lista y ofrece `keep` y `kept_notes`. En `main.hax`, impórtalo y escribe `add_note(note)`: guarda una nota de 1 a 20 caracteres y devuelve `true`, y con cualquier otra devuelve `false`." },
+  "story": { "en": "The old code reached into everything. This drawer has a handle and nothing else.", "es": "El código antiguo metía mano en todo. Este cajón tiene un tirador y nada más." },
+  "topics": ["modules", "encapsulation"],
+  "files": [
+    { "name": "storage.hax", "starter": "storage.hax", "readonly": true },
+    { "name": "main.hax", "starter": "starter.hax" }
+  ],
+  "visibleTests": [
+    { "script": "expect(add_note(\"hi\")).toBe(true)\nexpect(kept_notes()).toBe([\"hi\"])" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(add_note(\"\")).toBe(false)\nexpect(kept_notes()).toBe([])", "category": { "en": "an empty note", "es": "una nota vacía" } },
+    { "script": "expect(add_note(\"12345678901234567890\")).toBe(true)\nexpect(add_note(\"123456789012345678901\")).toBe(false)", "category": { "en": "the longest note allowed", "es": "la nota más larga permitida" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "A module's names are seen by the files that import it.", "es": "Los nombres de un módulo los ven los archivos que lo importan." },
+    { "en": "Start `main.hax` with `import storage`. You cannot touch `kept`, only call the two functions.", "es": "Empieza `main.hax` con `import storage`. No puedes tocar `kept`, solo llamar a las dos funciones." },
+    { "en": "import storage\n\nfunc add_note(note: text): bool\n  ...\nend", "es": "import storage\n\nfunc add_note(note: text): bool\n  ...\nend" }
+  ]
+}

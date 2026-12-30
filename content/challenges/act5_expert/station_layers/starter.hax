@@ -1,0 +1,28 @@
+class Screen
+  private shown: list<text> = []
+
+  func show(line: text)
+    push(self.shown, line)
+  end
+
+  func lines(): list<text>
+    return self.shown
+  end
+end
+
+class Thermostat
+  private screen: Screen = Screen()
+
+  func report(degrees: number): list<text>
+    if degrees > 30 then
+      self.screen.show("hot")
+    else
+      self.screen.show("fine")
+    end
+    return self.screen.lines()
+  end
+end
+
+func station(degrees)
+  return Thermostat().report(degrees)
+end

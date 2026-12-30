@@ -1,0 +1,19 @@
+{
+  "id": "act5_review_alerts", "act": 5, "chapter": "code_review", "order": 1, "version": 1, "type": "review",
+  "title": { "en": "The growing chain", "es": "La cadena que crece" },
+  "description": { "en": "A new kind of alert is coming every month. Tap the lines that will have to be edited each time.", "es": "Cada mes llega un tipo de aviso nuevo. Toca las líneas que habrá que editar cada vez." },
+  "story": { "en": "First review of the pile M. left behind.", "es": "Primera revisión del montón que dejó M." },
+  "topics": ["solid"],
+  "review": {
+    "code": "func sound(kind: text): text\n  if kind == \"fire\" then\n    return \"siren\"\n  elif kind == \"flood\" then\n    return \"horn\"\n  end\n  return \"beep\"\nend",
+    "answerLines": [2, 4],
+    "principle": "OCP",
+    "nudge": { "en": "What must you open to add a storm alert?", "es": "¿Qué hay que abrir para añadir un aviso de tormenta?" },
+    "explanation": { "en": "Each new alert means editing this function. With one class per alert, a new one is added without touching the old ones.", "es": "Cada aviso nuevo obliga a editar esta función. Con una clase por aviso, se añade sin tocar las demás." }
+  },
+  "hints": [
+    { "en": "Look for decisions based on a kind.", "es": "Busca decisiones según un tipo." },
+    { "en": "They are the branches that test the text.", "es": "Son las ramas que comparan el texto." },
+    { "en": "The principle: open to extension, closed to change.", "es": "El principio: abierto a extenderse, cerrado a modificarse." }
+  ]
+}

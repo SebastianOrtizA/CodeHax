@@ -1,0 +1,17 @@
+let kept = []
+
+func keep(note: text)
+  push(kept, note)
+end
+
+func kept_notes(): list<text>
+  return copy(kept)
+end
+
+func add_note(note: text): bool
+  if len(note) == 0 or len(note) > 20 then
+    return false
+  end
+  keep(note)
+  return true
+end

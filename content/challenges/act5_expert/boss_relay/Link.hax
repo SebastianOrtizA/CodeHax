@@ -1,0 +1,19 @@
+# The port to the outer network. Sending takes a while.
+interface Link
+  func send(words: text)
+end
+
+# A stand-in for the network, which writes down what happens to it.
+class Recorder implements Link
+  private heard: list<text> = []
+
+  func send(words: text)
+    push(self.heard, "start " + words)
+    pause()
+    push(self.heard, "end " + words)
+  end
+
+  func lines(): list<text>
+    return self.heard
+  end
+end

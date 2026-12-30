@@ -39,7 +39,12 @@ object Curriculum {
 
     /** The boss missions that can be skipped. Act III ends in [FINALE], on the main path, instead. */
     val bosses: List<Boss> =
-        listOf(Boss("boss_basics", "recursion"), Boss("boss_objects", "optionals"), Boss("boss_patterns", "choosing"))
+        listOf(
+            Boss("boss_basics", "recursion"),
+            Boss("boss_objects", "optionals"),
+            Boss("boss_patterns", "choosing"),
+            Boss("boss_expert", "code_review"),
+        )
 
     fun boss(id: String): Boss? = bosses.firstOrNull { it.id == id }
 
@@ -87,6 +92,15 @@ object Curriculum {
             "observer",
             "command_state",
             "choosing",
+            // Act V
+            "immutability",
+            "generics",
+            "structures",
+            "algorithms",
+            "concurrency",
+            "architecture",
+            "domain",
+            "code_review",
         )
 }
 

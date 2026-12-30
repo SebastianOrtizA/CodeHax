@@ -1,0 +1,16 @@
+func record_one(tally)
+  pause()
+  tally["n"] += 1
+end
+
+func count_all(signals)
+  let tally = {"n": 0}
+  let running = []
+  repeat signals times
+    push(running, task record_one(tally))
+  end
+  for job in running do
+    await job
+  end
+  return tally["n"]
+end

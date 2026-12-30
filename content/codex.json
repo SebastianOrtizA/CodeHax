@@ -37,7 +37,8 @@
     { "name": "has", "chapter": "maps", "about": { "en": "Ask whether a map has a key.", "es": "Pregunta si un mapa tiene una clave." }, "example": "let m = {\"a\": 1}\nif has(m, \"a\") then\n  print(m[\"a\"])\nend" },
     { "name": "map", "chapter": "functional", "about": { "en": "A new list with each item changed.", "es": "Una lista nueva con cada elemento cambiado." }, "example": "print(map([1, 2], fn(x) -> x * 2))" },
     { "name": "filter", "chapter": "functional", "about": { "en": "A new list with the items that pass a test.", "es": "Una lista nueva con los elementos que cumplen." }, "example": "print(filter([1, 2, 3], fn(x) -> x > 1))" },
-    { "name": "reduce", "chapter": "functional", "about": { "en": "Fold a list into one value.", "es": "Resume una lista en un solo valor." }, "example": "print(reduce([1, 2, 3], fn(total, x) -> total + x, 0))" }
+    { "name": "reduce", "chapter": "functional", "about": { "en": "Fold a list into one value.", "es": "Resume una lista en un solo valor." }, "example": "print(reduce([1, 2, 3], fn(total, x) -> total + x, 0))" },
+    { "name": "pause", "chapter": "concurrency", "about": { "en": "Give the other tasks a turn, or wait some ticks.", "es": "Cede el turno a las demás tareas, o espera unos tics." }, "example": "func say(word)\n  pause()\n  print(word)\nend\n\nlet job = task say(\"later\")\nprint(\"first\")\nawait job" }
   ],
   "principles": [
     { "name": "DRY", "chapter": "clean_code", "about": { "en": "Don't repeat yourself: write each rule in one place.", "es": "No te repitas: escribe cada regla en un solo sitio." }, "example": "func area(side)\n  return side * side\nend\n\nprint(area(2) + area(3))" },

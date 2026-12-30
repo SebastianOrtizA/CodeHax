@@ -1,0 +1,28 @@
+{
+  "chapter": "generics",
+  "cards": [
+    { "title": { "en": "A type as a blank", "es": "Un tipo como hueco" }, "body": { "en": "A **generic** class or function leaves a type open, written `<T>`. Each use fills it in.", "es": "Una clase o función **genérica** deja un tipo abierto, escrito `<T>`. Cada uso lo rellena." },
+      "tryIt": {
+        "code": "class Box<T>\n  private item: T\n\n  init(item: T)\n    self.item = item\n  end\n\n  func open(): T\n    return self.item\n  end\nend\n\nlet box: Box<number> = Box(7)\nprint(box.open())",
+        "changes": [
+          { "label": { "en": "Fill it with text", "es": "Llenarla de texto" }, "code": "class Box<T>\n  private item: T\n\n  init(item: T)\n    self.item = item\n  end\n\n  func open(): T\n    return self.item\n  end\nend\n\nlet box: Box<text> = Box(\"spare\")\nprint(box.open())" },
+          { "label": { "en": "Break the promise", "es": "Romper la promesa" }, "code": "class Box<T>\n  private item: T\n\n  init(item: T)\n    self.item = item\n  end\nend\n\nlet box: Box<number> = Box(\"seven\")", "fails": "E_WRONG_TYPE" }
+        ]
+      } },
+    { "title": { "en": "Functions too", "es": "También funciones" }, "body": { "en": "A function can take `<T>` as well. Its types are worked out from what you hand it.", "es": "Una función también puede tener `<T>`. Sus tipos se deducen de lo que le das." },
+      "tryIt": {
+        "code": "func last<T>(items: list<T>): T\n  return items[len(items) - 1]\nend\n\nprint(last([1, 2, 3]))\nprint(last([\"a\", \"b\"]))",
+        "changes": []
+      } },
+    { "title": { "en": "Write it once", "es": "Escríbelo una vez" }, "body": { "en": "Two classes that differ only in a type are one generic class.", "es": "Dos clases que solo cambian en un tipo son una sola clase genérica." },
+      "compare": {
+        "before": { "code": "class Numbers\n  private items: list<number> = []\nend\n\nclass Words\n  private items: list<text> = []\nend", "note": { "en": "A new type means a new copy.", "es": "Cada tipo nuevo, otra copia." } },
+        "after": { "code": "class Items<T>\n  private items: list<T> = []\nend", "note": { "en": "One class for every type.", "es": "Una clase para todos los tipos." } }
+      } }
+  ],
+  "summary": [
+    { "en": "Leave a type open with `<T>`", "es": "Dejar un tipo abierto con `<T>`" },
+    { "en": "Say which type on the variable", "es": "Indicar el tipo en la variable" },
+    { "en": "Replace copies with one generic", "es": "Cambiar copias por una genérica" }
+  ]
+}

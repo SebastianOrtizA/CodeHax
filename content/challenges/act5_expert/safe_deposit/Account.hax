@@ -1,0 +1,10 @@
+class Account
+  balance = 0
+  confirmed = 0
+
+  # Asking the bank takes a while, and other tasks run in the meantime.
+  func confirm()
+    pause()
+    self.confirmed += 1
+  end
+end

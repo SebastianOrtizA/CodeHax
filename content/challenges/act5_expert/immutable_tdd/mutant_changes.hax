@@ -1,0 +1,4 @@
+func with_reading(log, value)
+  push(log, value)
+  return log
+end

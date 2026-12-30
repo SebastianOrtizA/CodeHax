@@ -1,0 +1,23 @@
+{
+  "chapter": "domain",
+  "cards": [
+    { "title": { "en": "Speak the problem", "es": "Hablar como el problema" }, "body": { "en": "Name classes and values with the words of the people who have the problem: `Order`, `CONNECTION_FEE`, not `obj` or `25`.", "es": "Nombra clases y valores con las palabras de quien tiene el problema: `Order`, `CONNECTION_FEE`, no `obj` ni `25`." },
+      "compare": {
+        "before": { "code": "func f(u)\n  return u * 7 + 25\nend", "note": { "en": "What are these numbers?", "es": "¿Qué son estos números?" } },
+        "after": { "code": "let DAY_RATE = 7\nlet CONNECTION_FEE = 25\n\nfunc day_price(units)\n  return units * DAY_RATE + CONNECTION_FEE\nend", "note": { "en": "It reads like the bill.", "es": "Se lee como la factura." } }
+      } },
+    { "title": { "en": "Values and states", "es": "Valores y estados" }, "body": { "en": "A **value object** such as money is a record that is checked when it is made. An `enum` names the states something can be in.", "es": "Un **objeto valor** como el dinero es un record que se comprueba al crearse. Un `enum` nombra los estados en que puede estar algo." },
+      "tryIt": {
+        "code": "record Power\n  units: number\nend\n\nfunc power(units)\n  if units < 0 then\n    throw Error(\"negative\")\n  end\n  return Power(units)\nend\n\nprint(power(3))",
+        "changes": [
+          { "label": { "en": "Ask for less than nothing", "es": "Pedir menos que nada" }, "code": "record Power\n  units: number\nend\n\nfunc power(units)\n  if units < 0 then\n    throw Error(\"negative\")\n  end\n  return Power(units)\nend\n\nprint(power(0 - 3))", "fails": "E_UNCAUGHT" }
+        ]
+      } },
+    { "title": { "en": "Keep the rules inside", "es": "Las reglas, dentro" }, "body": { "en": "An object should never be in a state the business forbids. Make its fields private and offer only the steps that are allowed.", "es": "Un objeto nunca debe estar en un estado que el negocio prohíbe. Haz privados sus campos y ofrece solo los pasos permitidos." } }
+  ],
+  "summary": [
+    { "en": "Use the words of the problem", "es": "Usar las palabras del problema" },
+    { "en": "Check values when they are made", "es": "Comprobar los valores al crearlos" },
+    { "en": "Allow only the steps that make sense", "es": "Permitir solo los pasos con sentido" }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "act5_review_clean", "act": 5, "chapter": "code_review", "order": 5, "version": 1, "type": "review",
+  "title": { "en": "The last file", "es": "El último archivo" },
+  "description": { "en": "The new core of the relay. Tap the lines that break a principle, or answer that the code is fine.", "es": "El nuevo núcleo del repetidor. Toca las líneas que rompan un principio o responde que el código está bien." },
+  "story": { "en": "M. wrote this one last week, and asks you to look.", "es": "M. lo escribió la semana pasada y te pide que lo mires." },
+  "topics": ["solid"],
+  "review": {
+    "code": "interface Link\n  func send(words: text)\nend\n\nclass Core\n  private link: Link\n\n  init(link: Link)\n    self.link = link\n  end\n\n  func announce(nodes: list<text>)\n    for node in nodes do\n      self.link.send(node)\n    end\n  end\nend",
+    "answerLines": [],
+    "principle": "none",
+    "nudge": { "en": "Who does Core depend on, and how many jobs does it have?", "es": "¿De quién depende Core y cuántos trabajos tiene?" },
+    "explanation": { "en": "Core depends on a port, receives it from outside and does one thing. This is good code.", "es": "Core depende de un puerto, lo recibe de fuera y hace una sola cosa. Es buen código." }
+  },
+  "hints": [
+    { "en": "Do not invent a problem.", "es": "No inventes un problema." },
+    { "en": "Check the field, the init and the single method.", "es": "Revisa el campo, el init y el único método." },
+    { "en": "The code is fine.", "es": "El código está bien." }
+  ]
+}

@@ -1,0 +1,26 @@
+enum Stage
+  NEW, PAID, SENT
+end
+
+class Order
+  private current: Stage = Stage.NEW
+
+  func stage(): Stage
+    return self.current
+  end
+
+  func pay()
+    self.move(Stage.NEW, Stage.PAID)
+  end
+
+  func send()
+    self.move(Stage.PAID, Stage.SENT)
+  end
+
+  private func move(needed: Stage, next: Stage)
+    if self.current != needed then
+      throw Error("not now")
+    end
+    self.current = next
+  end
+end

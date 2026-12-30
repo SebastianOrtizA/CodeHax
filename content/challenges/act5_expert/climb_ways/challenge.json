@@ -1,0 +1,27 @@
+{
+  "id": "act5_climb_ways", "act": 5, "chapter": "algorithms", "order": 3, "version": 1, "type": "io",
+  "title": { "en": "Up the mast", "es": "Mástil arriba" },
+  "description": { "en": "A drone climbs one or two rungs at a time. Write `ways(rungs)`: in how many different ways it can reach the top. There is 1 way to climb no rungs, and there can be 60 of them.", "es": "Un dron sube uno o dos peldaños cada vez. Escribe `ways(rungs)`: de cuántas formas distintas puede llegar arriba. Hay 1 forma de subir cero peldaños, y puede haber hasta 60." },
+  "story": { "en": "The antenna mast is tall, and the drone wants a plan.", "es": "El mástil de la antena es alto y el dron quiere un plan." },
+  "topics": ["dynamic_programming", "big_o"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "ways", "params": ["rungs"] },
+  "visibleTests": [
+    { "args": [1], "expected": 1 },
+    { "args": [3], "expected": 3 },
+    { "args": [5], "expected": 8 }
+  ],
+  "hiddenTests": [
+    { "args": [0], "expected": 1, "category": { "en": "no rungs", "es": "ningún peldaño" } },
+    { "args": [2], "expected": 2, "category": { "en": "two rungs", "es": "dos peldaños" } },
+    { "args": [60], "expected": 2504730781961, "category": { "en": "a very tall mast", "es": "un mástil muy alto" } }
+  ],
+  "generator": { "count": 4, "args": [{ "type": "int", "range": [4, 40] }] },
+  "referenceSolution": "solution.hax",
+  "stars": { "efficiency": { "maxSteps": 1000 } },
+  "hints": [
+    { "en": "The last move was one rung or two, so `ways(n)` is `ways(n - 1) + ways(n - 2)`.", "es": "El último paso fue de un peldaño o de dos, así que `ways(n)` es `ways(n - 1) + ways(n - 2)`." },
+    { "en": "Plain recursion works out the same values again and again. Build them up from the bottom, or remember them.", "es": "La recursión sin más calcula lo mismo una y otra vez. Constrúyelos desde abajo o recuérdalos." },
+    { "en": "Keep the last two counts and move them forward `rungs` times.", "es": "Guarda las dos últimas cuentas y avánzalas `rungs` veces." }
+  ]
+}

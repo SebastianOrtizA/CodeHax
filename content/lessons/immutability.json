@@ -1,0 +1,25 @@
+{
+  "chapter": "immutability",
+  "cards": [
+    { "title": { "en": "Change nothing", "es": "No cambiar nada" }, "body": { "en": "A **pure** function only reads its parameters and returns a result. It changes nothing outside, so the same input always gives the same answer.", "es": "Una función **pura** solo lee sus parámetros y devuelve un resultado. No cambia nada fuera, así que la misma entrada da siempre la misma respuesta." },
+      "tryIt": {
+        "code": "func add_one(list)\n  push(list, 1)\n  return list\nend\n\nlet log = []\nadd_one(log)\nprint(log)",
+        "changes": [
+          { "label": { "en": "Work on a copy", "es": "Trabajar sobre una copia" }, "code": "func add_one(list)\n  let next = copy(list)\n  push(next, 1)\n  return next\nend\n\nlet log = []\nprint(add_one(log))\nprint(log)" }
+        ]
+      } },
+    { "title": { "en": "Values that stay", "es": "Valores que no cambian" }, "body": { "en": "A `record` cannot be changed. To get a different one, you build it.", "es": "Un `record` no se puede cambiar. Para tener otro distinto, lo construyes." },
+      "tryIt": {
+        "code": "record Cell\n  charge: number\nend\n\nlet old = Cell(5)\nlet new_cell = Cell(old.charge + 1)\nprint(old, new_cell)",
+        "changes": [
+          { "label": { "en": "Change the old one", "es": "Cambiar el anterior" }, "code": "record Cell\n  charge: number\nend\n\nlet old: Cell = Cell(5)\nold.charge = 6", "fails": "E_RECORD_IMMUTABLE" }
+        ]
+      } },
+    { "title": { "en": "Why it helps", "es": "Por qué ayuda" }, "body": { "en": "When nothing changes under your feet, you can share a value freely, test a function with one line and trust what you read.", "es": "Cuando nada cambia bajo tus pies, puedes compartir un valor sin miedo, probar una función con una línea y fiarte de lo que lees." } }
+  ],
+  "summary": [
+    { "en": "Write functions that change nothing", "es": "Escribir funciones que no cambian nada" },
+    { "en": "Use records for values", "es": "Usar records para los valores" },
+    { "en": "Copy before you change", "es": "Copiar antes de cambiar" }
+  ]
+}

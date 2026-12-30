@@ -1,0 +1,4 @@
+record Reading
+  node: text
+  power: number
+end

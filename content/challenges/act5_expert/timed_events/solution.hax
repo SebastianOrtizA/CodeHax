@@ -1,0 +1,16 @@
+func fire(delay, name, heard)
+  pause(delay)
+  push(heard, name)
+end
+
+func replay(events)
+  let heard = []
+  let running = []
+  for event in events do
+    push(running, task fire(event[0], event[1], heard))
+  end
+  for timer in running do
+    await timer
+  end
+  return heard
+end

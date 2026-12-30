@@ -1,0 +1,25 @@
+{
+  "id": "act5_node_groups", "act": 5, "chapter": "algorithms", "order": 2, "version": 1, "type": "io",
+  "title": { "en": "Islands", "es": "Islas" },
+  "description": { "en": "Nodes are numbered `0` to `count - 1`, and `links` is a list of pairs of them. Write `groups(count, links)`: how many separate networks there are. A node with no link is one of its own.", "es": "Los nodos van numerados de `0` a `count - 1`, y `links` es una lista de parejas. Escribe `groups(count, links)`: cuántas redes separadas hay. Un nodo sin enlaces forma una él solo." },
+  "story": { "en": "Parts of the network have drifted apart. Count them.", "es": "Partes de la red se han separado. Cuéntalas." },
+  "topics": ["dfs", "recursion", "graph"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "signature": { "name": "groups", "params": ["count", "links"] },
+  "visibleTests": [
+    { "args": [4, [[0, 1], [2, 3]]], "expected": 2 },
+    { "args": [3, []], "expected": 3 },
+    { "args": [3, [[0, 1], [1, 2]]], "expected": 1 }
+  ],
+  "hiddenTests": [
+    { "args": [0, []], "expected": 0, "category": { "en": "no nodes", "es": "ningún nodo" } },
+    { "args": [3, [[0, 1], [1, 2], [2, 0]]], "expected": 1, "category": { "en": "a ring", "es": "un anillo" } },
+    { "args": [6, [[5, 0], [4, 1]]], "expected": 4, "category": { "en": "loners and pairs", "es": "solitarios y parejas" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "Start at a node not yet seen and follow every link as far as it goes. That is one network.", "es": "Empieza en un nodo no visto y sigue cada enlace hasta el final. Eso es una red." },
+    { "en": "A recursive `visit` marks a node and then visits its neighbors. This is depth-first search.", "es": "Una `visit` recursiva marca un nodo y luego visita sus vecinos. Es la búsqueda en profundidad (DFS)." },
+    { "en": "for node from 0 to count - 1 do\n  if not seen[node] then\n    found += 1\n    visit(node, near, seen)", "es": "for node from 0 to count - 1 do\n  if not seen[node] then\n    found += 1\n    visit(node, near, seen)" }
+  ]
+}

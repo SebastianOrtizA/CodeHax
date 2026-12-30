@@ -1,0 +1,19 @@
+{
+  "id": "act5_review_labels", "act": 5, "chapter": "code_review", "order": 4, "version": 1, "type": "review",
+  "title": { "en": "Twice the same rule", "es": "La misma regla dos veces" },
+  "description": { "en": "The way a node is labelled will change. Tap the two lines that would both need editing.", "es": "La forma de etiquetar un nodo va a cambiar. Toca las dos líneas que habría que editar." },
+  "story": { "en": "Copied at midnight, forgotten by morning.", "es": "Copiado a medianoche, olvidado por la mañana." },
+  "topics": ["dry"],
+  "review": {
+    "code": "func alarm_line(id: number): text\n  let label = \"N-\" + str(id)\n  return \"alarm at \" + label\nend\n\nfunc repair_line(id: number): text\n  let label = \"N-\" + str(id)\n  return \"repair at \" + label\nend",
+    "answerLines": [2, 7],
+    "principle": "DRY",
+    "nudge": { "en": "What is written twice?", "es": "¿Qué está escrito dos veces?" },
+    "explanation": { "en": "The label rule belongs in one function that both lines use.", "es": "La regla de la etiqueta debe estar en una función que usen las dos." }
+  },
+  "hints": [
+    { "en": "Compare the two functions line by line.", "es": "Compara las dos funciones línea a línea." },
+    { "en": "One line is identical in both.", "es": "Una línea es idéntica en ambas." },
+    { "en": "The principle: do not repeat yourself.", "es": "El principio: no te repitas." }
+  ]
+}

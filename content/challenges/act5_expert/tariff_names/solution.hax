@@ -1,0 +1,15 @@
+let DAY_RATE = 7
+let NIGHT_RATE = 4
+let CONNECTION_FEE = 25
+
+func price(units, rate)
+  return units * rate + CONNECTION_FEE
+end
+
+func day_price(units)
+  return price(units, DAY_RATE)
+end
+
+func night_price(units)
+  return price(units, NIGHT_RATE)
+end

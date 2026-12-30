@@ -1,0 +1,5 @@
+func deposit(account, amount)
+  let seen = account.balance
+  account.confirm()
+  account.balance = seen + amount
+end

@@ -1,0 +1,3 @@
+func count_all(signals)
+  return max(signals, 1)
+end

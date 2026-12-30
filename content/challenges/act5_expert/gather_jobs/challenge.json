@@ -1,0 +1,23 @@
+{
+  "id": "act5_gather_jobs", "act": 5, "chapter": "concurrency", "order": 1, "version": 1, "type": "api",
+  "title": { "en": "All at once", "es": "Todo a la vez" },
+  "description": { "en": "`jobs` is a list of functions with no parameters. Write `gather(jobs)`: start **all** of them as tasks, then wait for them, and return their results in the order of the list.", "es": "`jobs` es una lista de funciones sin parámetros. Escribe `gather(jobs)`: arranca **todas** como tareas, luego espéralas y devuelve sus resultados en el orden de la lista." },
+  "story": { "en": "Forty stations to call. Do not wait for each one to answer before dialling the next.", "es": "Hay cuarenta estaciones que llamar. No esperes a que conteste una para marcar la siguiente." },
+  "topics": ["async", "tasks"],
+  "files": [{ "name": "main.hax", "starter": "starter.hax" }],
+  "visibleTests": [
+    { "script": "expect(gather([fn() -> 1, fn() -> 2])).toBe([1, 2])" },
+    { "script": "let log = []\nlet make = fn(name)\n  return fn()\n    push(log, name + \"1\")\n    pause()\n    push(log, name + \"2\")\n    return name\n  end\nend\nexpect(gather([make(\"a\"), make(\"b\")])).toBe([\"a\", \"b\"])\nexpect(log).toBe([\"a1\", \"b1\", \"a2\", \"b2\"])" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(gather([])).toBe([])", "category": { "en": "no jobs", "es": "ningún trabajo" } },
+    { "script": "let slow = fn()\n  pause(5)\n  return \"slow\"\nend\nexpect(gather([slow, fn() -> \"fast\"])).toBe([\"slow\", \"fast\"])", "category": { "en": "a slow first job", "es": "un primer trabajo lento" } },
+    { "script": "let bad = fn()\n  throw Error(\"broken\")\nend\nexpect(fn() -> gather([bad])).toThrow()", "category": { "en": "a job that fails", "es": "un trabajo que falla" } }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "`task job()` prepares a call. It runs when you wait.", "es": "`task job()` prepara una llamada. Se ejecuta cuando esperas." },
+    { "en": "Use two loops: one that starts every task, and one that awaits them.", "es": "Usa dos bucles: uno que arranque todas las tareas y otro que las espere." },
+    { "en": "push(running, task job())\n...\npush(results, await started)", "es": "push(running, task job())\n...\npush(results, await started)" }
+  ]
+}

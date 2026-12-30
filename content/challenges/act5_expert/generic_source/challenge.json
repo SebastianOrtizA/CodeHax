@@ -1,0 +1,35 @@
+{
+  "id": "act5_generic_source", "act": 5, "chapter": "generics", "order": 4, "version": 1, "type": "api",
+  "title": { "en": "From any source", "es": "De cualquier fuente" },
+  "description": { "en": "A `Source<T>` hands out one `T` at a time. Write `Countdown(start)`, a `Source<number>` that gives `start`, then one less each time. Write `take(source, count)`, which returns the next `count` items of any source.", "es": "Una `Source<T>` entrega un `T` cada vez. Escribe `Countdown(start)`, una `Source<number>` que da `start` y luego uno menos cada vez. Escribe `take(source, count)`, que devuelve los siguientes `count` elementos de cualquier fuente." },
+  "story": { "en": "Some sources send numbers, some send words. The reader should not mind.", "es": "Unas fuentes envían números y otras palabras. Al lector le debe dar igual." },
+  "topics": ["generics", "interfaces"],
+  "files": [
+    { "name": "Source.hax", "starter": "Source.hax", "readonly": true },
+    { "name": "main.hax", "starter": "starter.hax" }
+  ],
+  "visibleTests": [
+    { "script": "expect(take(Countdown(3), 3)).toBe([3, 2, 1])" }
+  ],
+  "hiddenTests": [
+    { "script": "expect(take(Countdown(5), 0)).toBe([])", "category": { "en": "taking nothing", "es": "no sacar nada" } },
+    { "script": "let c = Countdown(9)\ntake(c, 2)\nexpect(take(c, 1)).toBe([7])", "category": { "en": "asking again", "es": "volver a pedir" } }
+  ],
+  "extensionTests": [
+    {
+      "inject": "class Echo implements Source<text>\n  func next(): text\n    return \"hi\"\n  end\nend",
+      "script": "expect(take(Echo(), 2)).toBe([\"hi\", \"hi\"])",
+      "category": { "en": "a source of words", "es": "una fuente de palabras" }
+    }
+  ],
+  "rules": [
+    { "rule": "noPublicFields", "message": "rule.noPublicFields" },
+    { "rule": "allTyped", "message": "rule.allTyped" }
+  ],
+  "referenceSolution": "solution.hax",
+  "hints": [
+    { "en": "`take` should only use `next()`, whatever the source is.", "es": "`take` solo debe usar `next()`, sea cual sea la fuente." },
+    { "en": "`class Countdown implements Source<number>`, and `func take<T>(source: Source<T>, …)`.", "es": "`class Countdown implements Source<number>` y `func take<T>(source: Source<T>, …)`." },
+    { "en": "let taken: list<T> = []\nrepeat count times\n  push(taken, source.next())\nend", "es": "let taken: list<T> = []\nrepeat count times\n  push(taken, source.next())\nend" }
+  ]
+}

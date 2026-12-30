@@ -1,0 +1,10 @@
+func ways(rungs)
+  let before = 0
+  let count = 1
+  repeat rungs times
+    let next = before + count
+    before = count
+    count = next
+  end
+  return count
+end
